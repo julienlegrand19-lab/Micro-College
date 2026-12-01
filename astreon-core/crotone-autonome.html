@@ -1,6 +1,6 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V0.3 · Astréon RPM</title><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V0.4 · Astréon RPM</title><style>
 :root{color-scheme:dark;--gold:#efd09a;--panel:#1b3444;--ink:#f7ecd9}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#112430;color:var(--ink);font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:clamp(10px,3vw,24px)}a{color:#a7e8d8}h1{font:700 clamp(26px,5vw,45px) Georgia,serif;color:var(--gold);margin:8px 0}p{margin:8px 0}small{color:#c3d6d3}.scene{border:1px solid #8e9b86;border-radius:15px;overflow:hidden;background:#e2d4b8}canvas{display:block;width:100%;height:auto;touch-action:manipulation}.hud,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:12px 0}.controls{justify-content:center}button,input{font:inherit;min-height:44px;border-radius:10px;padding:8px 15px}button{background:#e8c58a;color:#182e38;border:1px solid #f3d9aa;font-weight:700;touch-action:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{background:#0d2433;color:var(--ink);border:1px solid #7d999b;max-width:140px}button:focus-visible,input:focus-visible{outline:3px solid #a9e8d7;outline-offset:3px}.panel{padding:16px;border:1px solid #617d7b;background:var(--panel);border-radius:12px;margin:12px 0}.near{min-height:24px;color:#c3e3da}.status{color:#abdcc8}#quiz{display:flex;gap:9px;flex-wrap:wrap;align-items:center}#reply{color:#ffe0a6;min-height:24px}.note{font-size:13px;color:#c1d0cd}@media(max-width:500px){button{padding:8px 12px}.hud{font-size:13px}.controls{gap:7px}.panel{padding:12px}}
-details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.1…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="watch" disabled>Observer la scène</button><button id="sound" aria-pressed="false">Activer le son</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><section id="cinema" class="panel" hidden><strong>Scène pédagogique</strong><p id="cinema-text" aria-live="polite"></p><button id="cinema-next">Suite</button> <button id="cinema-skip">Passer</button></section><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/10 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes de profil droit dans la rue</label><p class="note">Le décor original est consultable dans la galerie ; il nécessite encore un calibrage avant d'être utilisé en exploration.</p><div id="gallery"></div></details><p class="note">Prototype indépendant : scènes originales du jeu (non extraites du film), sons procéduraux facultatifs, illustrations vectorielles provisoires, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
+details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.1…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="watch" disabled>Observer la scène</button><button id="sound" aria-pressed="false">Activer le son</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><section id="cinema" class="panel" hidden><strong>Scène pédagogique</strong><p id="cinema-text" aria-live="polite"></p><button id="cinema-next">Suite</button> <button id="cinema-skip">Passer</button></section><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/10 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes de profil droit dans la rue</label><p class="note">Le décor original peut désormais être essayé en exploration après import vérifié. Régle la hauteur du sol pour aligner les appuis. C’est un aperçu expérimental, non une calibration validée.</p><label><input id="show-decor" type="checkbox" disabled> Utiliser le décor original importé</label><label>Hauteur du sol dans l’image <input id="ground-anchor" type="range" min="10" max="95" value="77" aria-label="Hauteur du sol dans le décor original"></label><div id="gallery"></div></details><p class="note">Prototype indépendant : scènes originales du jeu (non extraites du film), sons procéduraux facultatifs, décor panoramique vectoriel à trois plans et personnages provisoires, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
 const {solveLeg,targetGaze,footTarget,placement}=(()=>{/* Astréon Core v0.1.0: renderer-independent 2D rig math. Native pixels, y down. */
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const point = p => { if (!Array.isArray(p) || p.length !== 2 || !p.every(finite)) throw new TypeError('invalid point'); return p; };
@@ -395,6 +395,79 @@ function lessonGeometry(){
 }
 
 return {scenes,sceneAt,lessonGeometry}})();
+const {createScenery}=(()=>{/* Crotone V0.4 — layered procedural concept art, not original film images.
+   All drawing is isolated from collisions, dialogue, scores and walking. */
+const finite=n=>typeof n==='number'&&Number.isFinite(n);
+const rnd=i=>{const n=Math.sin(i*78.233+4.31)*43758.5453;return n-Math.floor(n)};
+function backgroundPlacement(width,height,world,floor,anchor=.77){
+ if(![width,height,world,floor,anchor].every(finite)||width<=0||height<=0||world<=0||floor<0||anchor<.1||anchor>.95)throw RangeError('invalid background calibration');
+ const scale=world/width;return {x:0,y:floor-height*scale*anchor,width:world,height:height*scale,scale};
+}
+function layerOffset(camera,factor){if(!finite(camera)||!finite(factor)||factor<0||factor>1)throw RangeError('invalid parallax');return camera*factor;}
+function painter(c){
+ const rect=(x,y,w,h,fill)=>{c.fillStyle=fill;c.fillRect(x,y,w,h)};
+ const path=(p,fill,stroke=null,w=1)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}};
+ const line=(a,b,color,w=1)=>{c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()};
+ const ellipse=(x,y,rx,ry,fill)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill()};
+ const grad=(x,y,X,Y,...stops)=>{const g=c.createLinearGradient(x,y,X,Y);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g;};
+ return {rect,path,line,ellipse,grad};
+}
+function hill(c,w,h,seed,color,base,amp){const {path}=painter(c);const pts=[[0,h]];for(let i=0;i<=Math.ceil(w/8);i++){const x=i*8,y=base-amp*(.48+.23*Math.sin(x*.009+seed)+.16*Math.sin(x*.019+seed*3)+.09*Math.sin(x*.042));pts.push([x,y]);}pts.push([w,h]);path(pts,color);}
+function tree(c,x,y,scale,seed){
+ const {path,ellipse,line}=painter(c);c.save();c.translate(x,y);c.scale(scale,scale);
+ path([[-5,0],[-4,-39],[1,-56],[6,-37],[5,0]],'#77634c');
+ for(let i=0;i<5;i++){const dx=(rnd(seed+i)-.5)*38;line([0,-24],[dx,-53-rnd(seed+i+10)*11],'#81745c',2.4);}
+ for(let i=0;i<22;i++){const xx=(rnd(seed+i*3)-.5)*57,yy=-51+(rnd(seed+i*3+1)-.5)*28;ellipse(xx,yy,7+rnd(seed+i*3+2)*12,5+rnd(seed+i*7)*6,['#687d62','#798867','#536f5d','#9aa578'][i%4]);}
+ c.restore();
+}
+function house(c,x,w,h,seed,style){
+ const {rect,path,line,ellipse,grad}=painter(c),y=276-h,wall=['#dcc6a2','#e1d3b5','#d6b694','#bdb8a2'][style%4];
+ rect(x+7,y+6,w+9,h,'#4e4b4530');
+ rect(x,y,w,h,grad(x,y,x+w,y,'#b09d7c',wall,'#ba9b79'));
+ rect(x,y,w,6,'#ebdbba');rect(x,267,w,9,'#a39278');
+ for(let r=0;r<h/12;r++){const yy=y+10+r*12;line([x+2,yy],[x+w-2,yy],'#8c76542a',.6);for(let j=0;j<w/28;j++){const xx=x+((r%2)*14)+j*28;line([xx,yy],[xx,Math.min(yy+12,267)],'#8b78562c',.6);}}
+ const ridge=y-22-(style%3)*7;
+ if(style%3===0){path([[x-8,y],[x+w*.49,ridge],[x+w+8,y]],'#9a624d','#77503c',1);path([[x-8,y],[x+w*.49,ridge],[x+w*.49+4,ridge+8],[x+5,y]],'#c28b6a');}
+ else{path([[x-6,y],[x+14,ridge],[x+w-11,ridge],[x+w+7,y]],grad(x,y,x,ridge,'#88543f','#bc8967'),'#794e3b');}
+ for(let j=0;j<Math.ceil(w/13);j++){const xx=x+j*13;line([xx,y-1],[style%3===0?x+w*.49+(j-w/26)*2:xx+4,ridge+4],'#74463258',.7);}
+ for(let i=0;i<Math.floor(w/35);i++){const xx=x+16+i*35,yy=y+24+(i%2)*5;rect(xx-3,yy-3,20,29,'#c7af8c');rect(xx,yy,14,23,grad(xx,yy,xx+14,yy,'#505d5b','#667571'));rect(xx,yy+11,14,1.4,'#c9b392');rect(xx+6,yy,1.3,23,'#c9b392');rect(xx-3,yy+23,20,3,'#e5d3b3');}
+ const door=x+w*.54-16;rect(door-4,212,40,64,'#cbb794');rect(door,217,32,59,grad(door,217,door+32,217,'#544b40','#85684c','#50463e'));
+ for(let j=1;j<5;j++)line([door+j*6,219],[door+j*6,275],'#d2ad724d',.8);ellipse(door+25,247,1.6,1.6,'#d7c092');
+ for(let j=0;j<26;j++){const xx=x+5+rnd(seed+j*5)*(w-10),yy=y+9+rnd(seed+j*7+1)*(h-15);line([xx,yy],[xx+2+rnd(seed+j)*6,yy],'#f4e3bf38',.65);}
+ if(style%2===0){rect(x+5,y+62,w*.37,4,'#7e694e');for(let j=0;j<5;j++)line([x+7+j*w*.075,y+46],[x+7+j*w*.075,y+62],'#796954',1.8);}
+}
+function temple(c,x){
+ const {rect,path,line,grad}=painter(c);rect(x-18,270,262,7,'#b9a98e');rect(x-12,263,250,7,'#d3c4a8');
+ rect(x,149,226,114,'#a99f8b');rect(x+5,158,216,103,grad(x,0,x+226,0,'#908a78','#7e8175'));
+ for(let j=0;j<5;j++){const xx=x+7+j*51;rect(xx,155,15,108,grad(xx,0,xx+15,0,'#aba28d','#eee0bf','#c5b59a'));for(let k=1;k<5;k++)line([xx+k*2.7,161],[xx+k*2.7,258],'#b4a78c88',.55);rect(xx-4,151,23,5,'#e7d6b3');rect(xx-4,260,23,4,'#d9c9ad');}
+ path([[x-12,150],[x+113,102],[x+238,150]],'#d6c39f','#ac997d');path([[x+7,146],[x+113,113],[x+219,146]],'#a59a80');rect(x-15,146,256,7,'#e9d8b8');
+}
+function createScenery(makeCanvas,world=1760,width=960,height=420,floor=320){
+ const layer=(w,h)=>{const cv=makeCanvas(w,h);cv.width=w;cv.height=h;return cv;};
+ const sky=layer(width,height),far=layer(world+width,height),town=layer(world,height);
+ {const c=sky.getContext('2d'),{rect,ellipse,grad}=painter(c);rect(0,0,width,height,grad(0,0,0,height,'#608caa','#b2d0d0','#f0ddae'));for(let i=0;i<7;i++)ellipse(width*.76,77,74-i*7,74-i*7,'#ffdea21a');ellipse(width*.76,77,30,30,'#fff0c1');}
+ {const c=far.getContext('2d'),{rect,line,ellipse}=painter(c);hill(c,far.width,height,2,'#9bbab9',201,94);hill(c,far.width,height,8,'#7e9f9e',226,76);rect(0,230,far.width,60,'#8fb2b0');for(let i=0;i<90;i++){const x=rnd(i*5)*far.width,y=231+rnd(i*7+5)*33;line([x,y],[x+9+rnd(i*4)*30,y],'#e1e4c780',.7);}for(let i=0;i<22;i++)tree(c,i*127+10,281,.65+rnd(i)*.45,100+i*70);}
+ {const c=town.getContext('2d'),{rect,path,line,ellipse,grad}=painter(c);
+ let x=-30;for(let i=0;i<13;i++){const w=120+rnd(i*17)*49,h=97+rnd(i*23+4)*82;house(c,x,w,h,60+i*77,i);x+=w+9;if(x>world)break;}
+ temple(c,1340);
+ for(let i=0;i<9;i++)tree(c,85+i*205,282,.6+rnd(i*5)*.24,i*37);
+ rect(0,276,world,height-276,grad(0,276,0,height,'#b8a88d','#d6c4a3','#998066'));
+ // paving blocks, perspective rows and irregular joins
+ let y=277,dy=5,row=0;while(y<height){const h=Math.min(dy,height-y),w=12+row*6;for(let j=-1;j<world/w+1;j++){const xx=j*w+(row%2)*w*.45;const fill=['#bba98c','#cfbd9d','#c3af92','#d1bea0','#ac987d'][Math.floor(rnd(row*207+j+5)*5)];path([[xx+1,y+1],[xx+w-1,y+1],[xx+w+1,y+h-1],[xx-1,y+h-1]],fill,'#8d7c6550',.5);}y+=dy;dy*=1.24;row++;}
+ for(let i=0;i<1100;i++){const xx=rnd(i*7)*world,yy=278+rnd(i*9+1)*(height-278);line([xx,yy],[xx+1+rnd(i)*3,yy],'#776a5540',.45);}
+ // soft building shadows, cast across the street
+ for(let i=0;i<8;i++){const xx=70+i*232;path([[xx,276],[xx+102,276],[xx+170,317],[xx+22,317]],'#6b65552a');}
+ }
+ return {draw(c,camera,{original=null,anchor=.77}={}){c.save();c.drawImage(sky,0,0);c.drawImage(far,-layerOffset(camera,.22),0);c.drawImage(town,-camera,0);if(original){const g=backgroundPlacement(original.width,original.height,world,floor,anchor);c.drawImage(original,g.x-camera,g.y,g.width,g.height);}c.restore();},
+ foreground(c,camera,t=0,reduced=false){
+ const {rect,line,ellipse,grad}=painter(c);c.save();
+ // Sparse foreground dust and warm edge lighting, never covers controls.
+ for(let i=0;i<18;i++){const x=((rnd(i*11)*world-camera+(reduced?0:t*.006))%world+world)%world,y=55+rnd(i*13+2)*223;if(x<width)ellipse(x,y,1+rnd(i)*.85,.65,'#fff3c54d');}
+ rect(0,0,width,23,grad(0,0,0,23,'#26394430','#26394400'));rect(0,height-40,width,40,grad(0,height-40,0,height,'#342b2400','#342b2452'));c.restore();
+ }};
+}
+
+return {createScenery}})();
 (()=>{const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
 const W=960,H=420,raw={"schema":1,"version":"16.0-candidate","units":"native_px","axes":"x_right_y_down","stride":108,"stance_fraction":0.62,"swing_height":21,"heel_roll_deg":12,"toe_roll_deg":-12,"roll_fraction":0.12,"pelvis_bob_px":1.4,"phase_offsets":[0,0.5],"status":"candidate","note":"Rig-specific dimensions are not universal; calibrate limb lengths and foot pivots before use."},p=calibrate(raw);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -403,6 +476,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#59
 const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
 let dialogStart=null,cut=null,cutStart=0,cutIndex=-1,cutClock=0;
 const audio=createAudio();
+const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
@@ -461,22 +535,18 @@ function render(t){
  const active=cut?sceneAt(cut,cutClock):null;
  const focus=active?stations.find(s=>s.id===active.actor)?.x??x:x;
  const offset=clamp(focus-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
- rect(0,0,W,H,grad(0,0,0,H,'#85b9c9','#efe2bd'));ellipse(780,62,38,38,'#fff0c1');
- for(let i=0;i<12;i++){const xx=i*175-cam*.16;poly([[xx-80,230],[xx+30,91+noise(i)*57],[xx+150,230]],'#9cbbb8');}
+ const original=$('show-decor').checked?records.find(r=>r.ref.kind==='decor')?.bitmap:null;
+ scenery.draw(c,cam,{original,anchor:Number($('ground-anchor').value)/100});
  c.save();c.translate(-cam,0);
- for(let i=0;i<11;i++)building(i*166-20,157,122+noise(i)*47,i);
- rect(0,276,WORLD,H-276,grad(0,276,0,H,'#cfbda0','#a88f70'));
- for(let i=0;i<23;i++){const yy=278+i*7;line([0,yy],[WORLD,yy],'#947c643d',.8);}
- for(let i=0;i<80;i++){const xx=i*24;line([xx,277],[xx+13,419],'#84745e30',.9);}
  // Distant animated passers-by, no collision with the learner.
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
- stations.slice(0,2).forEach(stall);
- // Courtyard / teacher's portico.
- rect(1350,159,230,9,'#b1a38b');for(let i=0;i<4;i++){const xx=1360+i*65;rect(xx,168,12,119,grad(xx,0,xx+12,0,'#a99a85','#efdfbf','#aa9b83'));rect(xx-4,164,20,5,'#e1cfad');rect(xx-3,284,18,6,'#e4d2b2');}
+ if(!original)stations.slice(0,2).forEach(stall);
  for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
+ scenery.foreground(c,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
+ if(original){rect(16,49,245,24,'#203744db');c.fillStyle='#fff0c6';c.font='12px system-ui';c.fillText('Décor original · aperçu à calibrer',25,65);}
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
  $('talk').disabled=!n||!!dialog||!!cut;
  $('watch').disabled=!n||!!dialog||!!cut;
@@ -524,7 +594,7 @@ $('asset-files').addEventListener('change',async e=>{
  const input=e.target;input.disabled=true;const errors=[];
  try{
  for(const file of Array.from(input.files||[])){
-  try{const item=await inspectAsset(file);if(records.some(r=>r.ref.sha256===item.ref.sha256)){item.bitmap.close?.();continue;}records.push(item);
+  try{const item=await inspectAsset(file);if(records.some(r=>r.ref.sha256===item.ref.sha256)){item.bitmap.close?.();continue;}records.push(item);if(item.ref.kind==='decor')$('show-decor').disabled=false;
    const fig=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');
    img.src=URL.createObjectURL(file);img.alt=item.ref.label;caption.textContent=item.ref.label+(item.ref.kind==='pose'?' — candidate non calibrée':' — empreinte vérifiée');fig.append(img,caption);$('gallery').append(fig);
   }catch(err){errors.push(file.name+' : '+err.message);}
