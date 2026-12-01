@@ -1,3 +1,4 @@
+import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
 import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
 import {createScenery} from './crotone-scenery.mjs';
@@ -24,7 +25,14 @@ function endSpeech(){voice.stop();silentActor=null;silentPlan=null;}
 function mouthFor(actor){if(still)return REST;if(voice.enabled())return voice.sample(actor);return silentPlan&&silentActor===actor?mouthAt(silentPlan,silentTime):REST;}
 const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
-let activePuzzle=null;
+let activePuzzle=null,duel=null,fx='idle',fxStart=0;
+function duelClose(){duel=null;fx='idle';$('duel').hidden=true;}
+function duelStart(){if(dialog||cut||duel||quest.guardian||!duelAllowed(quest,x))return;stop();endSpeech();duel=newDuel();fx='idle';$('duel').hidden=false;$('duel-result').textContent='Choisis le pouvoir adapté et calcule. Aucun chronomètre.';refreshDuel();$('duel').scrollIntoView({block:'nearest'});}
+function refreshDuel(){const q=duelChallenge(duel);$('duel-progress').textContent='Sceaux : '+duel.round+'/3 · Énergie : '+duel.energy+'/3';$('duel-title').textContent=q?.title||(duel.won?'Victoire !':'Entraînement à reprendre');$('duel-question').textContent=q?.prompt||'';$('duel-form').hidden=!q;$('duel-retry').hidden=!duel.failed;$('duel-power').value='';$('duel-value').value='';}
+$('challenge').addEventListener('click',duelStart);
+$('duel-close').addEventListener('click',duelClose);
+$('duel-retry').addEventListener('click',()=>{if(!duel?.failed)return;duel=newDuel();fx='idle';$('duel-result').textContent='Nouvel essai : les objets restent acquis.';refreshDuel();});
+$('duel-form').addEventListener('submit',e=>{e.preventDefault();if(!duel||!duelAllowed(quest,x))return;const result=strike(duel,$('duel-power').value,$('duel-value').value);if(result.type==='closed')return;$('duel-result').textContent=result.message;if(result.type==='choose')return;fx=result.type==='lost'?'wrong':result.type;fxStart=last??0;audio.play(result.type==='hit'||result.type==='victory'?'jeu.validation':'jeu.erreur');if(duel.won&&!quest.guardian){quest.guardian=true;quest.items.push('amulette');refreshQuest(true);$('quest-message').textContent='Le gardien reconnaît ton savoir : amulette obtenue !';}refreshDuel();});
 function refreshQuest(save=false){
  $('mission').textContent=questObjective(quest);
  $('visited').textContent=quest.visited.length+'/'+stations.length+' rencontres';
@@ -32,6 +40,22 @@ function refreshQuest(save=false){
  $('quest-count').textContent=quest.solved.length+'/3 missions annexes et de préparation';
  if(save){try{localStorage.setItem(SAVE,JSON.stringify(quest));}catch(e){storageOK=false;}}
  $('save-status').textContent=storageOK?'Progression locale du prototype (sans note).':'Sauvegarde indisponible : progression limitée à cette page.';
+}
+function drawGuardian(t){
+ const g=duelPose((t-fxStart)/700,fx,still),gx=guardianX,gy=FLOOR;
+ ellipse(gx,gy+2,43,9,'#2c283855');c.save();c.translate(gx,gy);c.rotate(g.lean*Math.PI/180);
+ const a=quest.guardian?'#a6dcb0':'#72d7c8',stone=grad(-36,-120,36,-10,'#4e656a','#99a5a0','#485c63');
+ poly([[-24,-56],[-31,-5],[-7,-5],[-3,-48]],stone,'#34434a',2);
+ poly([[8,-48],[7,-5],[32,-5],[25,-56]],stone,'#34434a',2);
+ poly([[-33,-117],[31,-117],[37,-65],[19,-48],[-20,-48],[-38,-68]],stone,'#34434a',2);
+ poly([[-22,-151],[23,-151],[30,-135],[22,-112],[-22,-112],[-30,-135]],stone,'#34434a',2);
+ rect(-17,-140,34,10,'#293b43');rect(-14,-137,10,3,a);rect(4,-137,10,3,a);
+ poly([[-5,-105],[16,-86],[-9,-70],[-19,-89]],'#284d53',a,1.4);
+ line([-9,-92],[8,-87],a,2);line([8,-87],[-6,-77],a,2);
+ for(const side of [-1,1]){c.save();c.translate(side*34,-104);c.rotate(side*g.arm*Math.PI/180);poly([[-12,-5],[12,-5],[16,38],[4,50],[-14,42]],stone,'#34434a',2);line([-8,16],[8,16],'#e1e4ce55',1);c.restore();}
+ for(let i=0;i<3;i++){const y=-125+i*23;line([-25,y],[-19,y+8],'#3b5055',1);line([21,y+3],[26,y+7],'#cad3c4',1);}
+ c.restore();
+ if(duel&&fx!=='idle'&&g.burst>0){const color=fx==='victory'?'#ffde87':'#9aeadd';const bx=gx+(x-gx)*(1-g.projectile),by=gy-93;ellipse(bx,by,8+g.burst*6,7,color);for(let i=0;i<10;i++){const k=i*Math.PI/5;line([gx+Math.cos(k)*25,by+Math.sin(k)*25],[gx+Math.cos(k)*(25+g.burst*30),by+Math.sin(k)*(25+g.burst*30)],color,1.5);}}
 }
 function drawObject(o,t){
  const y=FLOOR-19-(still?0:Math.sin(t/350)*3);
@@ -42,14 +66,14 @@ function drawObject(o,t){
  else{ellipse(o.x,y,12,12,'#b7832e');ellipse(o.x,y,9,9,'#f4d18a');poly([[o.x,y-6],[o.x+6,y+5],[o.x-6,y+5]],'#8f652e');}
 }
 function pickup(){
- if(dialog||cut)return;const o=objectAt(quest,x);if(!o)return;
+ if(dialog||cut||duel)return;const o=objectAt(quest,x);if(!o)return;
  if(collectQuest(quest,o.id,x)){audio.play('jeu.objet');$('quest-message').textContent=o.name+' ajouté au sac.';refreshQuest(true);}
  else $('quest-message').textContent=o.id==='sceau'?'Le maître doit d’abord valider ton épreuve.':'Parle d’abord au personnage qui te confie cet objet.';
 }
 $('collect').addEventListener('click',pickup);
 $('restart-quest').addEventListener('click',()=>{$('reset-confirm').hidden=false;});
 $('cancel-reset').addEventListener('click',()=>{$('reset-confirm').hidden=true;});
-$('confirm-reset').addEventListener('click',()=>{if(cut)finishCut();close();stop();quest=newQuest();visits=new Set();won=false;x=160;phase=0;face=1;settle=1;cam=0;$('reset-confirm').hidden=true;$('quest-message').textContent='Nouvelle aventure.';refreshQuest(true);});
+$('confirm-reset').addEventListener('click',()=>{if(cut)finishCut();duelClose();close();stop();quest=newQuest();visits=new Set();won=false;x=160;phase=0;face=1;settle=1;cam=0;$('reset-confirm').hidden=true;$('quest-message').textContent='Nouvelle aventure.';refreshQuest(true);});
 
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
@@ -109,7 +133,7 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0){
 }
 function render(t){
  const active=cut?sceneAt(cut,cutClock):null;
- const focus=active?stations.find(s=>s.id===active.actor)?.x??x:x;
+ const focus=duel?guardianX:active?stations.find(s=>s.id===active.actor)?.x??x:x;
  const offset=clamp(focus-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
  const original=$('show-decor').checked?records.find(r=>r.ref.kind==='decor')?.bitmap:null;
  scenery.draw(c,cam,{original,anchor:Number($('ground-anchor').value)/100});
@@ -119,15 +143,17 @@ function render(t){
  if(!original)stations.slice(0,2).forEach(stall);
  for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105));}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
+ drawGuardian(t);
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  scenery.foreground(c,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
  if(original){rect(16,49,245,24,'#203744db');c.fillStyle='#fff0c6';c.font='12px system-ui';c.fillText('Décor original · aperçu à calibrer',25,65);}
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
- $('talk').disabled=!n||!!dialog||!!cut;
- $('watch').disabled=!n||!!dialog||!!cut;
- const nearby=objectAt(quest,x);$('collect').disabled=!nearby||!!dialog||!!cut;$('collect').textContent=nearby?'Ramasser : '+nearby.name:'Ramasser';
+ $('talk').disabled=!n||!!dialog||!!cut||!!duel;
+ $('watch').disabled=!n||!!dialog||!!cut||!!duel;
+ $('challenge').disabled=!duelAllowed(quest,x)||!!dialog||!!cut||!!duel||quest.guardian;
+ const nearby=objectAt(quest,x);$('collect').disabled=!nearby||!!dialog||!!cut||!!duel;$('collect').textContent=nearby?'Ramasser : '+nearby.name:'Ramasser';
  if(active&&cut==='lesson')drawLesson(active.stage);
 }
 function drawLesson(stage){
@@ -141,7 +167,7 @@ function drawLesson(stage){
  if(stage>=2)c.fillText('BC² = 3² + 4²',653,210);
 }
 function startCut(){
- const n=closest(x);if(!n||dialog||cut)return;stop();
+ const n=closest(x);if(!n||dialog||cut||duel)return;stop();
  cut=n.id==='maitre'?'lesson':n.id==='huile'||n.id==='pain'?'market':'pupils';cutClock=0;cutIndex=-1;
  $('cinema').hidden=false;$('cinema-text').textContent='';$('cinema-next').textContent='Suite';$('cinema').scrollIntoView({block:'nearest'});
 }
@@ -154,24 +180,24 @@ $('cinema-skip').addEventListener('click',finishCut);
 $('sound').addEventListener('click',async()=>{try{const on=await audio.toggle();$('sound').textContent=on?'Couper le son':'Activer le son';$('sound').setAttribute('aria-pressed',String(on));}catch(e){$('sound').textContent='Son indisponible';}});
 function stop(){left=right=false;target=null}
 function close(){endSpeech();activePuzzle=null;$('quest-puzzle').hidden=true;dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
-function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;lineSpeech(n.id,n.line);visits.add(n.id);visitQuest(quest,n.id);refreshQuest(true);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre'||!quest.items.includes('cle');
+function speak(){const n=closest(x);if(!n||dialog||cut||duel)return;stop();dialog=n;dialogStart=last;lineSpeech(n.id,n.line);visits.add(n.id);visitQuest(quest,n.id);refreshQuest(true);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre'||!quest.items.includes('cle');
  const q=puzzleFor(quest,n.id);activePuzzle=q?.available&&!q.done?q:null;$('quest-puzzle').hidden=!activePuzzle;$('puzzle-value').value='';$('puzzle-submit').disabled=false;$('puzzle-title').textContent=q?.title||'';$('puzzle-question').textContent=q?.question||'';$('puzzle-reply').textContent='';$('value').value='';$('reply').textContent=n.id==='maitre'&&!quest.items.includes('cle')?'Apporte la clé de Daphné pour accéder à l’épreuve.':won&&n.id==='maitre'?'Épreuve déjà résolue.':q?.done?'Mission déjà accomplie.':q&&!q.available?'Objets nécessaires : '+q.requires.map(id=>inventoryLabels({items:[id]})[0]).join(', ')+'.':'';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
 $('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;const result=masterQuest(quest,$('value').value);if(result==='locked'){$('reply').textContent='La clé de la cour est nécessaire.';return;}if(result==='correct'){audio.play('jeu.validation');won=true;refreshQuest(true);$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('quest-message').textContent='Épreuve réussie. Récupère le sceau de Pythagore.';}else{audio.play('jeu.erreur');$('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';}});
 $('quest-puzzle').addEventListener('submit',e=>{e.preventDefault();if(!activePuzzle||dialog?.id!==activePuzzle.npc)return;const q=activePuzzle,result=solveQuest(quest,q.id,$('puzzle-value').value);if(result==='correct'){audio.play('jeu.validation');$('puzzle-reply').textContent='Bravo ! '+q.rewardName+' obtenu.';activePuzzle=null;$('puzzle-submit').disabled=true;refreshQuest(true);}else if(result==='wrong'){audio.play('jeu.erreur');$('puzzle-reply').textContent=q.hint;}else $('puzzle-reply').textContent='Mission déjà accomplie ou inaccessible.';});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
-for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut){target=clamp(x+d*48,60,WORLD-60);}});}
-addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
+for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut&&!duel){target=clamp(x+d*48,60,WORLD-60);}});}
+addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){if(duel)duelClose();else if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut&&!duel){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
 addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null;if(document.hidden)endSpeech();});
-cv.addEventListener('pointerdown',e=>{if(dialog||cut)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
+cv.addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
 function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
  let dir=left?-1:right?1:target===null?0:Math.sign(target-x);
- if(dialog||cut)dir=0;
+ if(dialog||cut||duel)dir=0;
  voice.tick(dt);silentTime+=dt;
  if(cut){const previous=sceneAt(cut,cutClock);if(!still){const next=sceneAt(cut,cutClock+dt);if(!voice.active()||(next.index===previous.index&&!next.done))cutClock+=dt;}const cue=sceneAt(cut,cutClock);if(cue.index!==cutIndex){cutIndex=cue.index;const who=stations.find(s=>s.id===cue.actor);$('cinema-text').textContent=who.name+' : '+cue.text;lineSpeech(cue.actor,cue.text);}$('cinema-next').textContent=cue.index===scenes[cut].length-1?'Terminer':'Suite';if(cue.done)finishCut();}
  let dx=dir*115*dt;if(target!==null&&Math.abs(dx)>=Math.abs(target-x)){dx=target-x;target=null;}
  const nx=clamp(x+dx,60,WORLD-60),delta=nx-x;
  if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}const oldPhase=phase;phase+=Math.abs(delta)/p.stride;for(const e of contacts(oldPhase,phase))audio.play(e.category,!!dialog||!!cut);x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
- render(t);requestAnimationFrame(frame);}
+ if(fx!=='idle'&&t-fxStart>700)fx='idle';render(t);requestAnimationFrame(frame);}
 $('asset-files').addEventListener('change',async e=>{
  const input=e.target;input.disabled=true;const errors=[];
  try{
