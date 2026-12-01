@@ -1,9 +1,15 @@
+import {behavior} from './behavior_v161.mjs';
+import {references,inspectAsset,candidateFor} from './crotone-assets.mjs';
+import {placement} from './core.mjs';
 import {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze} from './crotone-model.mjs';
 const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
 const W=960,H=420,raw=await fetch('./gait_v160.json').then(r=>{if(!r.ok)throw Error('Profil indisponible');return r.json()}),p=calibrate(raw);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,visits=new Set(),won=false,last=null,settle=1;
-const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#7798a9','#dfb991','#705341'],['#526d93','#ddb995','#8e8d8a']];
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#ad6a56','#dfb991','#705341'],['#7798a9','#dfb991','#705341'],['#8b9871','#d9ac84','#594236'],['#526d93','#ddb995','#8e8d8a']];
+const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
+let dialogStart=null;
+const neutral={gesture:0,nod:0,cape:0};
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
 function ellipse(x,y,a,b,fill){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
@@ -32,7 +38,7 @@ function stall(s,i){
  if(i===0){for(let j=0;j<6;j++){const xx=a+15+j*19;ellipse(xx,253,8,13,j%2?'#b87e53':'#cb9b6b');rect(xx-3,236,6,8,'#865739');ellipse(xx,236,4,2,'#76503b');line([xx-4,245],[xx-5,256],'#edc79b',1.4);}}
  else{for(let j=0;j<7;j++){const xx=a+11+j*17;ellipse(xx,260,8,5,'#c79751');line([xx-2,257],[xx+3,261],'#ead29b',1.2);}}
 }
-function actor(g,color,look=1,teacher=false){
+function actor(g,color,look=1,teacher=false,cue=neutral){
  const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
  ellipse(X,FLOOR+2,29,6,'#3b342d36');
  for(let i=0;i<2;i++){
@@ -43,17 +49,19 @@ function actor(g,color,look=1,teacher=false){
  }
  const v=Math.sin(g.cycles*2*Math.PI)*9*(1-g.settle);
  c.save();c.translate(X,Y);c.scale(F,1);
+ poly([[-12,-59],[-21,-42],[-24+cue.cape*4,2],[-12+cue.cape*2,-8]],'#756854','#514b42',.8);
  line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
  poly([[-13,-62],[8,-62],[17,-48],[13,-16],[20,5],[-19,5],[-15,-19],[-20,-44]],grad(-20,-60,20,5,'#554d41',cloth,'#9b7955'),'#504b43',.8);
  poly([[-11,-60],[1,-41],[12,-60],[16,-49],[5,-34],[-9,-46]],'#e0c49d');
  line([-15,-16],[14,-16],'#7a513b',5);for(let j=0;j<4;j++)line([-11+j*6,-12],[-15+j*8,3],'#e8cba15e',.8);
- line([13,-51],[18+v*.45,-31],cloth,10);line([18+v*.45,-31],[17+v,-13],skin,7);ellipse(17+v,-13,4,4,skin);
- rect(-4,-68,9,10,skin);ellipse(0,-82,15,20,grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54'));
+ const ex=18+v*.45+cue.gesture*6,ey=-31-cue.gesture*8,hx=17+v+cue.gesture*17,hy=-13-cue.gesture*22;
+ line([13,-51],[ex,ey],cloth,10);line([ex,ey],[hx,hy],skin,7);ellipse(hx,hy,4,4,skin);
+ rect(-4,-68,9,10,skin);c.save();c.translate(0,-64);c.rotate(cue.nod*.065);c.translate(0,64);ellipse(0,-82,15,20,grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54'));
  poly([[-12,-79],[-16,-93],[-7,-103],[8,-103],[16,-93],[11,-89],[3,-94],[-3,-88],[-7,-80]],hair);
  ellipse(7,-84,3.8,2.6,'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8,'#41474a');line([5,-89],[11,-88],'#664b3b',1.2);
  poly([[10,-83],[16,-78],[10,-76]],skin);line([6,-72],[11,-72],'#9c6054',1.2);
  if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
- c.restore();
+ c.restore();c.restore();
 }
 function render(t){
  const offset=clamp(x-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
@@ -69,7 +77,7 @@ function render(t){
  stations.slice(0,2).forEach(stall);
  // Courtyard / teacher's portico.
  rect(1350,159,230,9,'#b1a38b');for(let i=0;i<4;i++){const xx=1360+i*65;rect(xx,168,12,119,grad(xx,0,xx+12,0,'#a99a85','#efdfbf','#aa9b83'));rect(xx-4,164,20,5,'#e1cfad');rect(xx-3,284,18,6,'#e4d2b2');}
- for(let i=0;i<stations.length;i++){const s=stations[i],g=pose(p,.08,s.x,FLOOR, i===0?-1:1,1);actor(g,colors[i],i===0?-1:1,i===3);ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(let i=0;i<stations.length;i++){const s=stations[i],f=Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),cue=still?neutral:behavior(behaviors[s.id],seconds);const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
@@ -77,8 +85,8 @@ function render(t){
  $('talk').disabled=!n||!!dialog;
 }
 function stop(){left=right=false;target=null}
-function close(){dialog=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
-function speak(){const n=closest(x);if(!n||dialog)return;stop();dialog=n;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/4 rencontres';$('dialog').scrollIntoView({block:'nearest'});}
+function close(){dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
+function speak(){const n=closest(x);if(!n||dialog)return;stop();dialog=n;dialogStart=last;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
 $('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else $('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog){target=clamp(x+d*48,60,WORLD-60);}});}
@@ -92,4 +100,16 @@ function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
  const nx=clamp(x+dx,60,WORLD-60),delta=nx-x;
  if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}phase+=Math.abs(delta)/p.stride;x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
  render(t);requestAnimationFrame(frame);}
+$('asset-files').addEventListener('change',async e=>{
+ const input=e.target;input.disabled=true;const errors=[];
+ try{
+ for(const file of Array.from(input.files||[])){
+  try{const item=await inspectAsset(file);if(records.some(r=>r.ref.sha256===item.ref.sha256)){item.bitmap.close?.();continue;}records.push(item);
+   const fig=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');
+   img.src=URL.createObjectURL(file);img.alt=item.ref.label;caption.textContent=item.ref.label+(item.ref.kind==='pose'?' — candidate non calibrée':' — empreinte vérifiée');fig.append(img,caption);$('gallery').append(fig);
+  }catch(err){errors.push(file.name+' : '+err.message);}
+ }
+ $('asset-status').textContent=records.length+'/'+references.length+' ressources vérifiées. '+errors.join(' ; ');
+ }finally{input.value='';input.disabled=false;}
+});
 $('loading').hidden=true;requestAnimationFrame(frame);
