@@ -1,3 +1,4 @@
+import {createScenery} from './crotone-scenery.mjs';
 import {createAudio,contacts} from './rpm-audio.mjs';
 import {scenes,sceneAt,lessonGeometry} from './crotone-scenes.mjs';
 import {behavior} from './behavior_v161.mjs';
@@ -12,6 +13,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#59
 const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
 let dialogStart=null,cut=null,cutStart=0,cutIndex=-1,cutClock=0;
 const audio=createAudio();
+const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
@@ -70,22 +72,18 @@ function render(t){
  const active=cut?sceneAt(cut,cutClock):null;
  const focus=active?stations.find(s=>s.id===active.actor)?.x??x:x;
  const offset=clamp(focus-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
- rect(0,0,W,H,grad(0,0,0,H,'#85b9c9','#efe2bd'));ellipse(780,62,38,38,'#fff0c1');
- for(let i=0;i<12;i++){const xx=i*175-cam*.16;poly([[xx-80,230],[xx+30,91+noise(i)*57],[xx+150,230]],'#9cbbb8');}
+ const original=$('show-decor').checked?records.find(r=>r.ref.kind==='decor')?.bitmap:null;
+ scenery.draw(c,cam,{original,anchor:Number($('ground-anchor').value)/100});
  c.save();c.translate(-cam,0);
- for(let i=0;i<11;i++)building(i*166-20,157,122+noise(i)*47,i);
- rect(0,276,WORLD,H-276,grad(0,276,0,H,'#cfbda0','#a88f70'));
- for(let i=0;i<23;i++){const yy=278+i*7;line([0,yy],[WORLD,yy],'#947c643d',.8);}
- for(let i=0;i<80;i++){const xx=i*24;line([xx,277],[xx+13,419],'#84745e30',.9);}
  // Distant animated passers-by, no collision with the learner.
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
- stations.slice(0,2).forEach(stall);
- // Courtyard / teacher's portico.
- rect(1350,159,230,9,'#b1a38b');for(let i=0;i<4;i++){const xx=1360+i*65;rect(xx,168,12,119,grad(xx,0,xx+12,0,'#a99a85','#efdfbf','#aa9b83'));rect(xx-4,164,20,5,'#e1cfad');rect(xx-3,284,18,6,'#e4d2b2');}
+ if(!original)stations.slice(0,2).forEach(stall);
  for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
+ scenery.foreground(c,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
+ if(original){rect(16,49,245,24,'#203744db');c.fillStyle='#fff0c6';c.font='12px system-ui';c.fillText('Décor original · aperçu à calibrer',25,65);}
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
  $('talk').disabled=!n||!!dialog||!!cut;
  $('watch').disabled=!n||!!dialog||!!cut;
@@ -133,7 +131,7 @@ $('asset-files').addEventListener('change',async e=>{
  const input=e.target;input.disabled=true;const errors=[];
  try{
  for(const file of Array.from(input.files||[])){
-  try{const item=await inspectAsset(file);if(records.some(r=>r.ref.sha256===item.ref.sha256)){item.bitmap.close?.();continue;}records.push(item);
+  try{const item=await inspectAsset(file);if(records.some(r=>r.ref.sha256===item.ref.sha256)){item.bitmap.close?.();continue;}records.push(item);if(item.ref.kind==='decor')$('show-decor').disabled=false;
    const fig=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');
    img.src=URL.createObjectURL(file);img.alt=item.ref.label;caption.textContent=item.ref.label+(item.ref.kind==='pose'?' — candidate non calibrée':' — empreinte vérifiée');fig.append(img,caption);$('gallery').append(fig);
   }catch(err){errors.push(file.name+' : '+err.message);}
