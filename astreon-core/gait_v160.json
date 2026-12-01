@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "version": "16.0-candidate",
+  "units": "native_px",
+  "axes": "x_right_y_down",
+  "stride": 108,
+  "stance_fraction": 0.62,
+  "swing_height": 21,
+  "heel_roll_deg": 12,
+  "toe_roll_deg": -12,
+  "roll_fraction": 0.12,
+  "pelvis_bob_px": 1.4,
+  "phase_offsets": [0, 0.5],
+  "status": "candidate",
+  "note": "Rig-specific dimensions are not universal; calibrate limb lengths and foot pivots before use."
+}
