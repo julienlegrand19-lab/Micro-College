@@ -9,6 +9,34 @@ const palettes=[
  ['#89aeb6','#f4ddb1','#8c8f76','#a9a487','#d1b58a'],
  ['#8caacb','#eee1ed','#9887b3','#a9aac8','#d6c6e7']
 ];
+function rpmAtmosphere(c,{type="forest",world=0,cam=0,time=0,width=960,height=420,lite=false,light="#ffe5ae"}={}){
+ const reduced=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
+ const t=reduced||lite?0:time, wrap=(v,m)=>((v%m)+m)%m, noise=n=>{const x=Math.sin(n*78.233+world*31.7)*43758.5453;return x-Math.floor(x)};
+ const dark=["orbit","eclipse","rune","mirror","library","night"].includes(type), dry=["oasis","obelisk","tomb","temple","papyrus","desert"].includes(type), mechanical=["factory","workshop","forge"].includes(type), frozen=type==="snow";
+ const color=/^#[0-9a-f]{6}$/i.test(light)?light:"#ffe5ae", horizon=height*.64;
+ c.save();
+ try{
+  // Restrict all decoration to the distant scenery; never affect hitboxes or foreground.
+  c.beginPath();c.rect(0,0,width,horizon);c.clip();
+  const haze=c.createLinearGradient(0,height*.31,0,horizon);haze.addColorStop(0,color+"00");haze.addColorStop(.7,color+(dry?"26":"15"));haze.addColorStop(1,color+"06");c.fillStyle=haze;c.fillRect(0,height*.31,width,horizon-height*.31);
+  if(!dark&&!mechanical&&!lite){
+   const x=width*.76-cam*.045,beam=c.createLinearGradient(x,0,x-width*.22,horizon);beam.addColorStop(0,color+"27");beam.addColorStop(1,color+"00");c.fillStyle=beam;
+   for(let i=0;i<3;i++){const a=x+i*19; c.beginPath();c.moveTo(a,0);c.lineTo(a+12,0);c.lineTo(a-width*.17-i*24,horizon);c.lineTo(a-width*.23-i*24,horizon);c.closePath();c.fill();}
+  }
+  for(let i=0;i<(lite?5:18);i++){
+   const x=wrap(noise(i+1)*(width+36)-cam*(.085+.035*(i%3))+t*(dry?.019:mechanical?.012:.004)*(i%2?1:-1),width+36)-18;
+   const y=height*(.06+noise(i+51)*.48)+(reduced?0:Math.sin(t/1200+i)*3),r=1+noise(i+91)*1.8;
+   c.fillStyle=color+(i%3?"66":"a0");
+   if(dry){c.fillRect(x,y,8+r*3,.75);}
+   else if(mechanical){c.fillRect(x,y,r*1.3,r*1.3);}
+   else if(dark&&i%4===0){c.beginPath();c.moveTo(x,y-r*2);c.lineTo(x+r*.6,y-r*.6);c.lineTo(x+r*2,y);c.lineTo(x+r*.6,y+r*.6);c.lineTo(x,y+r*2);c.lineTo(x-r*.6,y+r*.6);c.lineTo(x-r*2,y);c.lineTo(x-r*.6,y-r*.6);c.closePath();c.fill();}
+   else{c.beginPath();c.ellipse(x,y,r,frozen?r:r*.65,0,0,Math.PI*2);c.fill();}
+  }
+  if(!lite){ // softly vignette only the upper frame, without darkening game controls.
+   const edge=c.createLinearGradient(0,0,width,0);edge.addColorStop(0,"#10263d30");edge.addColorStop(.18,"#10263d00");edge.addColorStop(.82,"#10263d00");edge.addColorStop(1,"#10263d30");c.fillStyle=edge;c.fillRect(0,0,width,height*.43);
+  }
+ }finally{c.restore();}
+}
 function landscape(c,w){
  const [sky,horizon,far,mid,ground]=palettes[w],W=840,H=320;
  const G=(x,y,X,Y,...stops)=>{let g=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g};
@@ -38,6 +66,7 @@ function landscape(c,w){
  for(let i=0;i<7;i++){let x=28+i*125,y=116+(i%3)*25;P([[x-20,252],[x-24,y+42],[x,y],[x+24,y+42],[x+20,252]],G(x-24,y,x+24,252,'#d7e3ef','#afabd1','#7e94b9'),'#f7f0ff',1);L(x,y,x,252,'#f6e8ff',2)}
  P([[300,253],[300,145],[420,65],[540,145],[540,253]],G(300,65,540,253,'#ddd4eb','#aeacce','#8886ae'),'#eee4f6',3);E(420,175,48,68,'#90a8d1');E(420,175,42,61,'#cfd9ef')
  }
+ rpmAtmosphere(c,{type:['forest','snow','desert','night','forge','rune'][w]||'forest',world:w,width:W,height:H,light:'#fff0cd',lite:false});
  R(0,253,W,67,G(0,253,0,320,ground,'#87928e'));L(0,253,W,253,'#f5e6bf',2);
  for(let i=0;i<22;i++){let x=i*43;L(x,255,x-13,320,'#637c7c40');}for(let y of [277,305])L(0,y,W,y,'#637c7c40');
  for(let i=0;i<42;i++){let x=(i*71+17)%W,y=259+(i*23)%58;E(x,y,1.5,1,'#f4e7ca88')}
