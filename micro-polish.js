@@ -169,6 +169,34 @@ function drawLandmark(c,type,base,dark,trim,variant,lite,x,y){
  }
  if(tile)c.drawImage(tile,x-92,y-202);else{c.save();c.translate(x,y);landmark(c,type,base,dark,trim,variant,lite);c.restore()}
 }
+function rpmAtmosphere(c,{type="forest",world=0,cam=0,time=0,width=960,height=420,lite=false,light="#ffe5ae"}={}){
+ const reduced=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
+ const t=reduced||lite?0:time, wrap=(v,m)=>((v%m)+m)%m, noise=n=>{const x=Math.sin(n*78.233+world*31.7)*43758.5453;return x-Math.floor(x)};
+ const dark=["orbit","eclipse","rune","mirror","library","night"].includes(type), dry=["oasis","obelisk","tomb","temple","papyrus","desert"].includes(type), mechanical=["factory","workshop","forge"].includes(type), frozen=type==="snow";
+ const color=/^#[0-9a-f]{6}$/i.test(light)?light:"#ffe5ae", horizon=height*.64;
+ c.save();
+ try{
+  // Restrict all decoration to the distant scenery; never affect hitboxes or foreground.
+  c.beginPath();c.rect(0,0,width,horizon);c.clip();
+  const haze=c.createLinearGradient(0,height*.31,0,horizon);haze.addColorStop(0,color+"00");haze.addColorStop(.7,color+(dry?"26":"15"));haze.addColorStop(1,color+"06");c.fillStyle=haze;c.fillRect(0,height*.31,width,horizon-height*.31);
+  if(!dark&&!mechanical&&!lite){
+   const x=width*.76-cam*.045,beam=c.createLinearGradient(x,0,x-width*.22,horizon);beam.addColorStop(0,color+"27");beam.addColorStop(1,color+"00");c.fillStyle=beam;
+   for(let i=0;i<3;i++){const a=x+i*19; c.beginPath();c.moveTo(a,0);c.lineTo(a+12,0);c.lineTo(a-width*.17-i*24,horizon);c.lineTo(a-width*.23-i*24,horizon);c.closePath();c.fill();}
+  }
+  for(let i=0;i<(lite?5:18);i++){
+   const x=wrap(noise(i+1)*(width+36)-cam*(.085+.035*(i%3))+t*(dry?.019:mechanical?.012:.004)*(i%2?1:-1),width+36)-18;
+   const y=height*(.06+noise(i+51)*.48)+(reduced?0:Math.sin(t/1200+i)*3),r=1+noise(i+91)*1.8;
+   c.fillStyle=color+(i%3?"66":"a0");
+   if(dry){c.fillRect(x,y,8+r*3,.75);}
+   else if(mechanical){c.fillRect(x,y,r*1.3,r*1.3);}
+   else if(dark&&i%4===0){c.beginPath();c.moveTo(x,y-r*2);c.lineTo(x+r*.6,y-r*.6);c.lineTo(x+r*2,y);c.lineTo(x+r*.6,y+r*.6);c.lineTo(x,y+r*2);c.lineTo(x-r*.6,y+r*.6);c.lineTo(x-r*2,y);c.lineTo(x-r*.6,y-r*.6);c.closePath();c.fill();}
+   else{c.beginPath();c.ellipse(x,y,r,frozen?r:r*.65,0,0,Math.PI*2);c.fill();}
+  }
+  if(!lite){ // softly vignette only the upper frame, without darkening game controls.
+   const edge=c.createLinearGradient(0,0,width,0);edge.addColorStop(0,"#10263d30");edge.addColorStop(.18,"#10263d00");edge.addColorStop(.82,"#10263d00");edge.addColorStop(1,"#10263d30");c.fillStyle=edge;c.fillRect(0,0,width,height*.43);
+  }
+ }finally{c.restore();}
+}
 function scenery(c,{chapter,world,cam=0,time=0,palette:p0}){
  const p=pen(c),[type,base,dark,trim]=theme(chapter,world),t=time,lite=!!root.MicroPlayPrefs?.lite,W=960,H=420;
  p.box(0,0,W,H,p.grad(0,0,0,H,p0.sky,p0.horizon));
@@ -183,6 +211,7 @@ function scenery(c,{chapter,world,cam=0,time=0,palette:p0}){
   const shift=cam*.21;for(let i=Math.floor(shift/340)-1;i<=Math.ceil((shift+W)/340);i++){const x=i*340-shift,y=278,h=76+hash(i+9)*73;p.poly([[x-95,y],[x,y-h],[x+102,y]],p.grad(x-95,y-h,x+102,y,trim,base));p.poly([[x,y-h],[x+102,y],[x+9,y]],dark+'a0');if(!lite)for(let j=1;j<5;j++)p.line(x-j*18,y-h+j*h/5,x+j*19,y-h+j*h/5,dark+'40',.9)}
  }
  ridge(110,.29,303,45,p0.hill||p0.mount,83);
+ rpmAtmosphere(c,{type,world,cam,time:t,width:W,height:H,lite,light:trim});
  const shift=cam*.38;for(let i=Math.floor(shift/155)-1;i<=Math.ceil((shift+W)/155)+1;i++){const x=i*155-shift,y=289+hash(i+12)*12;drawLandmark(c,type,base,dark,trim,((i%5)+5)%5,lite,x,y)}
  // Waterfall is attached to a distant rock, never to the screen or player.
  if(type==='forest'||type==='garden'){
