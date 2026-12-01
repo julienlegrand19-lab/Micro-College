@@ -1,5 +1,4 @@
-import {solveLeg,targetGaze} from './core.mjs';
-import {footGeometry} from './gait_v160.mjs';
+import {rigSolve,rigGaze,rigFoot} from './studio-bridge.mjs';
 
 export const WORLD=1760, FLOOR=320;
 export const stations=Object.freeze([
@@ -19,10 +18,10 @@ export function pose(profile,cycles,x,y=FLOOR,face=1,settle=0){
  settle=Math.max(0,Math.min(1,settle));
  const bob=(1-settle)*profile.pelvis_bob_px*(1-Math.cos(4*Math.PI*cycles));
  const legs=[0,.5].map((off,i)=>{
-  const geo=footGeometry(cycles,off,profile,{hipX:0,groundY:y,footWidth:23,footHeight:12});
+  const geo=rigFoot(cycles,off,profile,{hipX:0,groundY:y,footWidth:23,footHeight:12});
   const h=[i===0?-4:4,y-76+bob],k=[h[0]+5,h[1]+35],a=[h[0],h[1]+73];
   const idle=[i===0?-8:8,y-8.84],target=geo.ankle.map((v,j)=>v+(idle[j]-v)*settle),pitch=geo.pitch*(1-settle);
-  const leg=solveLeg([h,k,a],target,pitch);
+  const leg=rigSolve([h,k,a],target,pitch);
   const world=p=>[x+face*p[0],p[1]];
   return {hip:world(leg.hip),knee:world(leg.knee),ankle:world(leg.ankle),pivot:world(geo.pivot),pitch,planted:settle===1||settle===0&&geo.foot.planted,error:leg.error};
  });
@@ -30,4 +29,4 @@ export function pose(profile,cycles,x,y=FLOOR,face=1,settle=0){
 }
 export function closest(x){return stations.filter(p=>Math.abs(p.x-x)<=75).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0]||null;}
 export function answer(value){const s=String(value).trim().replace(',','.');return /^[0-9]+(?:\.[0-9]+)?$/.test(s)&&Number(s)===5;}
-export function gaze(x,y,tx,ty,face){return targetGaze([x,y],[tx,ty],face===1?0:180,35);}
+export function gaze(x,y,tx,ty,face){return rigGaze([x,y],[tx,ty],face===1?0:180,35);}
