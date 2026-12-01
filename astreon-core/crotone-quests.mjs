@@ -53,3 +53,21 @@ export function questObjective(s){
  return 'Récupère la tablette de cire après Nikos.';
 }
 export function inventoryLabels(s){return s.items.filter(i=>inventoryIds.includes(i)).map(i=>objects.find(o=>o.id===i)?.name||puzzles.find(q=>q.reward===i)?.rewardName||(i==='amulette'?'Amulette géométrique':i));}
+
+/* Navigation is a hint only: all actions retain the original proximity and quest guards. */
+export function routeGoal(s){
+ const item=id=>s.items.includes(id),seen=id=>s.visited.includes(id);
+ const route=[
+  [seen('huile'),'npc','huile','Mélissa'],
+  [item('corde'),'object','corde','Corde à nœuds'],
+  [seen('nikos'),'npc','nikos','Nikos'],
+  [item('tablette'),'object','tablette','Tablette de cire'],
+  [item('preuve'),'npc','leon','Léon'],
+  [item('cle'),'npc','daphne','Daphné'],
+  [s.master,'npc','maitre','Pythagore'],
+  [item('sceau'),'object','sceau','Sceau de la cour'],
+  [s.guardian,'guardian','guardian','Gardien']
+ ];
+ const i=route.findIndex(r=>!r[0]);
+ return i<0?null:{step:i+1,total:route.length,kind:route[i][1],id:route[i][2],label:route[i][3]};
+}
