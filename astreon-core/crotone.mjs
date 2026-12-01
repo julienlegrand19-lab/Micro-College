@@ -2,7 +2,7 @@ import {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze} from './crotone
 const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
 const W=960,H=420,raw=await fetch('./gait_v160.json').then(r=>{if(!r.ok)throw Error('Profil indisponible');return r.json()}),p=calibrate(raw);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,visits=new Set(),won=false,last=null;
+let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,visits=new Set(),won=false,last=null,settle=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#7798a9','#dfb991','#705341'],['#526d93','#ddb995','#8e8d8a']];
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
@@ -41,7 +41,7 @@ function actor(g,color,look=1,teacher=false){
   poly([[-4.6,-2],[3,-2],[5,4],[16,5.5],[16.56,8.84],[-2.76,8.84],[-4.6,5]],'#775035','#4e392e',.9);
   line([-2,4],[11,4],'#d2aa78',1);c.restore();
  }
- const v=Math.sin(g.cycles*2*Math.PI)*9;
+ const v=Math.sin(g.cycles*2*Math.PI)*9*(1-g.settle);
  c.save();c.translate(X,Y);c.scale(F,1);
  line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
  poly([[-13,-62],[8,-62],[17,-48],[13,-16],[20,5],[-19,5],[-15,-19],[-20,-44]],grad(-20,-60,20,5,'#554d41',cloth,'#9b7955'),'#504b43',.8);
@@ -65,12 +65,12 @@ function render(t){
  for(let i=0;i<23;i++){const yy=278+i*7;line([0,yy],[WORLD,yy],'#947c643d',.8);}
  for(let i=0;i<80;i++){const xx=i*24;line([xx,277],[xx+13,419],'#84745e30',.9);}
  // Distant animated passers-by, no collision with the learner.
- for(let i=0;i<3;i++){const travel=still?i*80:(t*.025+i*100)%260,xx=415+i*365+travel;const g=pose(p,travel/p.stride,xx,FLOOR,1);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
+ for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
  stations.slice(0,2).forEach(stall);
  // Courtyard / teacher's portico.
  rect(1350,159,230,9,'#b1a38b');for(let i=0;i<4;i++){const xx=1360+i*65;rect(xx,168,12,119,grad(xx,0,xx+12,0,'#a99a85','#efdfbf','#aa9b83'));rect(xx-4,164,20,5,'#e1cfad');rect(xx-3,284,18,6,'#e4d2b2');}
- for(let i=0;i<stations.length;i++){const s=stations[i],g=pose(p,.08,s.x,FLOOR, i===0?-1:1);actor(g,colors[i],i===0?-1:1,i===3);ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
- const g=pose(p,phase,x,FLOOR,face);const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
+ for(let i=0;i<stations.length;i++){const s=stations[i],g=pose(p,.08,s.x,FLOOR, i===0?-1:1,1);actor(g,colors[i],i===0?-1:1,i===3);ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
@@ -90,6 +90,6 @@ function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
  if(dialog)dir=0;
  let dx=dir*115*dt;if(target!==null&&Math.abs(dx)>=Math.abs(target-x)){dx=target-x;target=null;}
  const nx=clamp(x+dx,60,WORLD-60),delta=nx-x;
- if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}phase+=Math.abs(delta)/p.stride;x=nx;}
+ if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}phase+=Math.abs(delta)/p.stride;x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
  render(t);requestAnimationFrame(frame);}
 $('loading').hidden=true;requestAnimationFrame(frame);
