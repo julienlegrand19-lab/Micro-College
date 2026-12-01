@@ -42,13 +42,17 @@ function draw(ctx,{chapter='relatifs',world=0,kind='golem',x=0,y=0,time=0,scale=
   if(dragon){for(let j=0;j<3;j++)P([['M',17+j*6,-60],['L',14+j*6,-72+j*2],['L',23+j*6,-62],['Z']],edge,ink,.8);for(let j=0;j<5;j++)P([['M',-24+j*8,-35],['L',-21+j*8,-44],['L',-16+j*8,-36],['Z']],light,ink,.6)}
   E(33,-55,3.8,2.8,eyes,ink,.65);E(34,-55,1.2,2,ink);E(33,-56,.7,.7,'#fff');E(40,-50,1.4,1.1,ink);P([['M',34,-47],['Q',38,friendly?-44:-48,41,-47]],null,ink,1);
   if(!root.MicroPlayPrefs?.lite){for(let j=0;j<12;j++){const xx=-22+(j%6)*7,yy=-33+Math.floor(j/6)*9;P([['M',xx,yy],['Q',xx+2,yy+3,xx+5,yy+1]],null,dragon?edge+'7a':light+'80',.8)}}
+  if(!root.MicroPlayPrefs?.lite){ // Materials specific to the animal guardians.
+   for(let j=0;j<5;j++){const xx=-18+j*7; if(dragon)P([['M',xx,-30],['L',xx+3,-26],['L',xx+6,-30]],null,edge+'85',.75);else P([['M',xx,-30],['Q',xx+2,-27,xx+4,-28]],null,light+'95',.8);}
+   P([['M',23,-47],['Q',26,-42,27,-36]],null,edge+'80',.8);if(sphinx){for(let j=0;j<3;j++)L(15+j*2,-45+j*2,22+j,-43+j*2,edge,1);}
+  }
   emblem(4,-25,data[3]);
  }else if(['wraith','star','eclipse','veil','mirror','archon','pharaoh'].includes(name)){
   ctx.translate(0,bob);const w=boss?31:23,h=boss?76:48;
   if(name==='mirror'){for(let i=0;i<5;i++){const a=t/800+i*Math.PI*2/5;gem(Math.cos(a)*36,-38+Math.sin(a)*38,5+i%2*2,light)}P([['M',0,-h],['L',w,-h*.7],['L',w*.75,-9],['L',0,0],['L',-w*.75,-9],['L',-w,-h*.7],['Z']],metal);P([['M',0,-h+8],['L',w*.7,-h*.68],['L',w*.5,-12],['L',0,-4],['L',-w*.5,-12],['L',-w*.7,-h*.68],['Z']],grad(-25,-70,25,0,'#e6f4ff',dark));L(-14,-37,13,-65,'#ffffff99',2)}
   else{P([['M',0,-h],['Q',-w,-h*.8,-w,-h*.38],['L',-w-5,-7],['L',-w*.35,-15+bob],['L',-3,0],['L',8,-13],['L',w+3,-4],['L',w,-h*.42],['Q',w,-h*.8,0,-h],['Z']],metal);P([['M',-w*.54,-h*.65],['Q',0,-h*.9,w*.54,-h*.65],['L',w*.38,-h*.33],['Q',0,-h*.23,-w*.38,-h*.33],['Z']],'#20263d');L(-w*.8,-h*.39,-w*.37,-8,light+'bb',1.3);L(w*.8,-h*.39,w*.37,-8,light+'bb',1.3)}
   if(name!=='mirror'){for(const s of [-1,1]){P([['M',s*w*.69,-h*.67],['Q',s*w*.95,-h*.32,s*w*.62,-6],['M',s*w*.46,-h*.35],['Q',s*w*.3,-h*.2,s*w*.17,-4]],null,light+'80',1.4);P([['M',s*w*.65,-h*.67],['Q',s*w*.7,-h*.49,s*w*.44,-h*.4]],null,edge+'60',1)}}
-  const ey=-h*.55;E(-8,ey,4,2.6,eyes);E(8,ey,4,2.6,eyes);if(friendly)P([['M',-4,ey+8],['Q',0,ey+12,4,ey+8]],null,eyes,1.5);if(boss)emblem(0,-18,data[3]);
+  const ey=-h*.55,still=!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,blink=!still&&!attack&&t%5100>4930;E(-8,ey,4,blink?.8:2.6,eyes);E(8,ey,4,blink?.8:2.6,eyes);if(!blink&&!root.MicroPlayPrefs?.lite){E(-7.3,ey-.5,.8,.8,'#fff8df');E(8.7,ey-.5,.8,.8,'#fff8df');}if(friendly)P([['M',-4,ey+8],['Q',0,ey+12,4,ey+8]],null,eyes,1.5);if(boss)emblem(0,-18,data[3]);
   if(name==='pharaoh'){P([['M',-17,-h+8],['L',-24,-h-4],['L',24,-h-4],['L',17,-h+8],['Z']],grad(-24,-h,24,-h+8,'#e4c078',dark));gem(0,-h-5,7,'#ebd390')}
   if(name==='archon'||name==='eclipse'){for(const s of [-1,1])P([['M',s*14,-h+10],['L',s*24,-h-12],['L',s*24,-h+8],['Z']],metal);gem(0,-h,5,light)}
   if(name==='star')for(let i=0;i<5;i++)gem(Math.cos(t/900+i*1.26)*32,-38+Math.sin(t/900+i*1.26)*32,3,'#d6ecff');
@@ -68,6 +72,7 @@ function draw(ctx,{chapter='relatifs',world=0,kind='golem',x=0,y=0,time=0,scale=
   P([['M',-11,-h+1],['L',11,-h+1],['L',10,-h+10],['L',-10,-h+10],['Z']],'#202e43');
   E(-6,-h+5,3,2.7,eyes);E(6,-h+5,3,2.7,eyes);if(robot){L(0,-h-9,0,-h-17,edge,1.8);E(0,-h-18,3,3,light,ink)}
   else {L(-16,-h*.62,-6,-h*.45,edge,1.5);L(-6,-h*.45,-13,-h*.3,edge,1)}
+  if(!root.MicroPlayPrefs?.lite){for(const s of [-1,1]){for(let j=0;j<3;j++){const yy=-h*.61+j*6,xx=s*(15-j*1.6);if(robot){E(xx,yy,1.15,1.15,edge,dark,.5);L(xx-s*2,yy+2,xx+s*1.4,yy+2,dark,.65);}else{P([['M',xx-s*3,yy],['L',xx,yy+2],['L',xx+s*2,yy+1]],null,edge+'65',.65);}}} }
   if(name==='scribe'){P([['M',-20,-h*.45],['Q',-11,-h*.55,0,-h*.39],['Q',11,-h*.55,20,-h*.45],['L',19,-h*.14],['Q',10,-h*.22,0,-h*.06],['Q',-10,-h*.22,-19,-h*.14],['Z']],'#dfc99e',ink);L(0,-h*.39,0,-h*.06,dark,1);L(-14,-h*.36,-4,-h*.27,dark,1);L(4,-h*.27,14,-h*.36,dark,1)}
   else emblem(0,-h*.38,boss?data[3]:robot?'gear':'crack');
   if(name==='balance'){for(const s of [-1,1]){L(s*8,-h-11,s*31,-h-11,edge,2);L(s*27,-h-11,s*20,-h+5,edge,1);L(s*27,-h-11,s*34,-h+5,edge,1);E(s*27,-h+5,9,3,light,ink)}}
