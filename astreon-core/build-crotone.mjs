@@ -1,0 +1,13 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+function bundle(core,gait,raw,model,scene,html){
+ const clean=s=>s.replace(/^import[^\n]*\n/gm,"").replace(/^export /gm,"");
+ const body=clean(scene).replace("raw=await fetch('./gait_v160.json').then(r=>{if(!r.ok)throw Error('Profil indisponible');return r.json()})",`raw=${JSON.stringify(JSON.parse(raw))}`);
+ if(body.includes("await fetch"))throw Error("external profile");
+ const js=`(()=>{'use strict';\nconst {solveLeg,targetGaze,footTarget}=(()=>{${clean(core)}\nreturn {solveLeg,targetGaze,footTarget}})();\nconst {footGeometry}=(()=>{${clean(gait)}\nreturn {footGeometry}})();\nconst {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze}=(()=>{${clean(model)}\nreturn {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze}})();\n(()=>{${body}\n})();\n})();`;
+ new Function(js);
+ const result=html.replace('<script type="module" src="./crotone.mjs"></script>',`<script>${js.replace(/<\/script/gi,"<\\/script")}</script>`).replace('<a href="../dnb/index.html">← Astréon DNB</a>','<small>Astréon DNB · laboratoire autonome</small>');
+ if(result===html||result.includes('src="./crotone.mjs"'))throw Error("bundle failed");
+ return result;
+}
+const files=['core.mjs','gait_v160.mjs','gait_v160.json','crotone-model.mjs','crotone.mjs','crotone.html'].map(n=>readFileSync(new URL(n,import.meta.url),'utf8'));
+writeFileSync(new URL('crotone-autonome.html',import.meta.url),bundle(...files));
