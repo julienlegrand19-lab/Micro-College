@@ -45,14 +45,14 @@ export function createVoice(onStatus=()=>{},engine=globalThis.speechSynthesis,Ut
   const index={huile:1,pain:0,nikos:2,leon:3,daphne:1,maitre:0}[actor]??0;
   const u=new Utterance(spokenText(text)),id=serial;
   u.voice=list[index%list.length];u.lang='fr-FR';u.rate=actor==='maitre'?.9:.98;u.pitch=actor==='maitre'?.86:actor==='daphne'?1.09:actor==='nikos'?1.05:1;
-  current={actor,plan:compileMouth(text),started:false,elapsed:0,boundary:null};
+  current={actor,plan:compileMouth(text),started:false,elapsed:0,waiting:0};
   u.onstart=()=>{if(serial===id&&current){current.started=true;current.elapsed=0;}};
   u.onboundary=e=>{if(serial===id&&current&&Number.isFinite(e.elapsedTime)&&e.elapsedTime>=0)current.elapsed=Math.max(current.elapsed,e.elapsedTime);};
   u.onend=()=>{if(serial===id)current=null;};u.onerror=()=>{if(serial===id){current=null;onStatus('Lecture vocale interrompue ; texte conservé');}};
   try{engine.speak(u);}catch(e){current=null;onStatus('Lecture vocale indisponible');return false;}
   return true;
  }
- function tick(dt){if(current?.started&&Number.isFinite(dt)&&dt>=0)current.elapsed+=dt;}
+ function tick(dt){if(!current||!Number.isFinite(dt)||dt<0)return;current.waiting+=dt;if(current.started)current.elapsed+=dt;if((!current.started&&current.waiting>4)||current.waiting>Math.max(20,current.plan.duration*3+5)){stop();onStatus('Lecture vocale arrêtée : délai dépassé. Texte conservé.');}}
  function sample(actor){return current?.started&&current.actor===actor?mouthAt(current.plan,current.elapsed):REST;}
  return {toggle,speak,stop,tick,sample,active:()=>!!current,enabled:()=>enabled};
 }
