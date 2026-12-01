@@ -29,6 +29,13 @@ function draw(ctx,opts={}){
  if(kind==='scout'){L(-12,-47,10,-24,'#41615d',4);L(-12,-47,10,-24,'#b3d1a2',1)}
  if(kind==='ranger'){L(-10,-47,8,-23,'#785642',4);L(-10,-47,8,-23,gold,1)}
  P([['M',-14,-27],['L',14,-27],['L',12,-21],['L',-12,-21],['Z']],'#594653');P([['M',-3,-28],['L',4,-28],['L',4,-21],['L',-3,-21],['Z']],gold,ink,.8);E(.5,-24.5,1.6,1.5,'#4e4553');
+ if(!root.MicroPlayPrefs?.lite){
+  // Tailoring follows the torso, not the screen. Fine seams stay within the original silhouette.
+  const seam=tint(o,.54),thread=tint(o,1.28);
+  for(const s of [-1,1]){P([['M',s*10,-45],['Q',s*13,-39,s*11,-29]],null,seam,.65);for(let j=0;j<4;j++)L(s*(10+j*.45),-42+j*3,s*(11+j*.45),-41+j*3,thread,.55);}
+  if(kind==='ranger'){P([['M',-8,-34],['L',-1,-33],['L',-1,-28],['L',-7,-28],['Z']],tint(o,.81),seam,.6);L(-7,-33,-2,-32,thread,.6);}
+  if(kind==='mage'){for(let j=0;j<3;j++){const y=-45+j*5;P([['M',-4,y],['L',-2,y-2],['L',0,y],['L',-2,y+2],['Z']],null,gold,.6);}}
+ }
  // Different armor silhouettes and emblems.
  if(armor.id&&armor.id!=='basic'||kind==='knight'){
   const c=armor.id&&armor.id!=='basic'?ac:o,metal=G(-16,-49,16,-24,tint(c,1.33),tint(c,.56));
@@ -48,15 +55,17 @@ function draw(ctx,opts={}){
  const rearX=-17-back*.55,rearY=air?-39:-32+(running?Math.sin(cycle)*3:0),rearElbowX=-17-back*.25,rearElbowY=-39;
  limb(-12,-44,rearElbowX,rearElbowY,7,tint(o,.65));limb(rearElbowX,rearElbowY,rearX,rearY,6,tint(o,.72));E(rearX,rearY,3.8,3.8,skin,ink);
  const elbowX=casting?18:handX-3,elbowY=victory?-47:air?-40:-36;limb(12,-44,elbowX,elbowY,8,tint(o,.9));limb(elbowX,elbowY,handX,armY,6.5,tint(o,.82));E(handX,armY,4.7,4.2,G(handX-3,armY-4,handX+3,armY+4,tint(skin,1.16),skin),ink);
+ if(!root.MicroPlayPrefs?.lite){for(let j=0;j<3;j++){const u=(j+1)/4,x=elbowX+(handX-elbowX)*u,y=elbowY+(armY-elbowY)*u;L(x-1.6,y-1,x+1.6,y+1,tint(o,1.28),.75);}P([['M',handX+1,armY-2],['Q',handX+3,armY,handX+1,armY+2]],null,tint(skin,.7),.65);}
  const tipX=handX+(victory?2:13),tipY=armY-(victory?18:12);L(handX,armY,tipX,tipY,ink,4.5);L(handX,armY,tipX,tipY,'#d0ab71',2.5);halo(tipX,tipY,casting?19:11,magic);gem(tipX,tipY,casting?6:4,magic);
  if(casting){for(let i=0;i<5;i++){const a=t/80+i*Math.PI*2/5;E(tipX+Math.cos(a)*12,tipY+Math.sin(a)*8,1.3,1.3,magic)}}
  // Head: shaded skin, shaped hair, ears, eyes and expressive brows.
  const face=G(-13,-69,14,-46,tint(skin,1.14),tint(skin,.88));
  E(-11,-57,4,5,skin,ink);P([['M',-12,-62],['Q',-10,-73,3,-72],['Q',15,-71,16,-60],['L',18,-56],['L',15,-53],['Q',15,-45,5,-45],['Q',-8,-46,-11,-55],['Z']],face,ink);
  P([['M',-13,-60],['Q',-15,-75,-1,-76],['Q',11,-77,15,-67],['Q',5,-69,-1,-63],['L',-5,-67],['L',-9,-57],['Z']],G(-10,-76,12,-58,tint(hair,1.22),hair),ink);
- const blink=!casting&&!hurt&&t%4600>4430;
+ const still=!!root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches, eyeTime=still?0:t; const blink=!casting&&!hurt&&eyeTime%4600>4430;
  if(blink)L(6,-59,13,-59,ink,1.5);else{P([['M',4.8,-59],['Q',9,-63,13.2,-59],['Q',10,-55.4,4.8,-59],['Z']],'#fff4e6',ink,.7);E(10,-59,1.9,2.55,hurt?'#92555b':'#365963');E(10.55,-59.9,.7,.7,'#fff');}
- L(5,-64,13,-63.5,ink,1.2);P([['M',12,-58],['L',15.8,-54],['L',12.6,-53.4]],null,tint(skin,.68),.85);P([['M',-8,-54],['Q',-3,-48,5,-48]],null,tint(skin,.88),1.2);E(-9,-56,1.3,2.3,tint(skin,.74));if(!root.MicroPlayPrefs?.lite){for(let j=0;j<5;j++)P([['M',-10+j*3,-72],['Q',-8+j*3,-69,-7+j*3,-66]],null,tint(hair,1.34),.75)}P([['M',6,-50],['Q',10,hurt?-53:-47,14,-50]],null,'#925d55',1.2);
+ const browLift=victory?1.2:casting?-0.6:hurt?0.8:0;P([['M',5,-64-browLift],['Q',9,-65-browLift,13,-63.5+(casting?1:0)]],null,ink,1.15);P([['M',12,-58],['L',15.8,-54],['L',12.6,-53.4]],null,tint(skin,.68),.85);P([['M',-8,-54],['Q',-3,-48,5,-48]],null,tint(skin,.88),1.2);E(-9,-56,1.3,2.3,tint(skin,.74));if(!root.MicroPlayPrefs?.lite){for(let j=0;j<5;j++)P([['M',-10+j*3,-72],['Q',-8+j*3,-69,-7+j*3,-66]],null,tint(hair,1.34),.75)}P([['M',6,-50],['Q',10,hurt?-53:-47,14,-50]],null,'#925d55',1.2);
+ if(!root.MicroPlayPrefs?.lite){P([['M',8,-55],['Q',11,-54,13,-55]],null,tint(skin,1.2),.65);P([['M',-4,-51],['Q',-1,-48,3,-48]],null,tint(skin,.73),.55);E(8,-58.8,.65,.65,'#fff9ec');}
  if(kind==='ranger'){P([['M',-17,-69],['L',-13,-82],['Q',-2,-87,10,-81],['L',16,-70],['Z']],G(-14,-83,15,-68,tint(o,1.23),tint(o,.63)),ink);P([['M',-21,-69],['Q',-1,-73,21,-69],['L',20,-65],['Q',-3,-62,-21,-66],['Z']],'#594653',ink);L(-13,-72,13,-72,gold,1.5);gem(-4,-73,3,gold)}
  else if(kind==='scout'){P([['M',-15,-49],['Q',-28,-71,-10,-82],['Q',2,-88,15,-75],['L',19,-66],['Q',4,-74,-7,-65],['L',-7,-50],['Z']],G(-23,-85,15,-49,tint(o,1.26),tint(o,.62)),ink);L(-12,-78,2,-81,'#d4f1d8',1.4)}
  else if(kind==='knight'){P([['M',-16,-52],['L',-17,-70],['Q',-10,-84,3,-84],['Q',18,-82,20,-68],['L',18,-64],['L',-4,-64],['L',-5,-52],['Z']],G(-17,-82,20,-52,'#dbe5ed',tint(o,.64)),ink);P([['M',-2,-78],['L',2,-91],['L',9,-82],['L',6,-76],['Z']],o,ink);L(-13,-69,16,-69,gold,1.3)}
