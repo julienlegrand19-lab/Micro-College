@@ -10,3 +10,11 @@ Les fichiers gait_v160.mjs et gait_v160.json sont des copies exactes du dépôt 
 
 ## Suite
 Récupérer les ressources originales de Crotone avec leurs droits et leurs empreintes ; intégrer les profils calibrés de Daphné, Nikos et Léon ; partager les futurs comportements et les sons du moteur film sans copier les données confidentielles. Tester sur mobile et PC.
+
+## V0.3 — 1er décembre 2026
+
+Trois scènes interactives facultatives : marché, élèves, leçon de Pythagore. Caméra recentrée sur le locuteur, gestes V16.1 existants, texte, avance manuelle et saut. Le mode mouvements réduits attend l'avance manuelle. Le triangle ABC rectangle en A a des côtés 3 et 4, hypoténuse 5. Les dialogues sont originaux pour le jeu, non des extraits audio du film.
+
+Sons désactivés au départ et activables par l'utilisateur. Catégories, fréquences et gains repris de audio/generate_sfx.py (blob 9f2bfa94eb29e76f60de13e702b1bfb081bbb3d8) et audio/sound_catalog.json (blob 5559f78678fef73975497012dde721598854569d). Web Audio produit une approximation procédurale distincte du WAV cinéma. Pas d'enregistrement tiers ni d'ambiance de marché importée. Aucun test auditif réel. Le noyau commun et le moteur film sont inchangés.
+
+Test `node astreon-core/test-scenes-audio.mjs` : 1 020 contrôles des événements et gains, 2 292 échantillons de chronologie, vérification géométrique. Exécution de la logique JavaScript dans le chantier : six rencontres, trois scènes, 45 événements de pas et deux retours de réponse sur 237 images simulées. Démarrage autonome testé en DOM/Canvas simulés. Les images HD restent non importées ; navigateur réel et écoute à valider. Aucun déploiement.
