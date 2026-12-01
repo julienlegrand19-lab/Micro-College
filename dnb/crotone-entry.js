@@ -6,6 +6,7 @@
  const SAVE='astreon-rpm-crotone-practice-v1',DNB='gardiens-dnb-v1';
  function read(storage){
   try{
+   storage=storage??root.localStorage;
    const raw=storage.getItem(DNB),record=raw===null?null:JSON.parse(raw);
    if(record!==null&&(!record||typeof record!=='object'||Array.isArray(record)))return {readable:false};
    let quest=null;try{quest=JSON.parse(storage.getItem(SAVE)||'null')}catch{}
