@@ -1,4 +1,16 @@
 /* Décors vectoriels originaux : aucune ressource externe. */
+function rpmArcadeAtmosphere(id,light){
+ const motifs={lift:"rail",bridge:"river",robot:"gear",division:"signal",galaxy:"star",memory:"diamond",operator:"rune",vault:"lock",maze:"path",boss:"ember",hero:"star"};
+ const k=motifs[id]||"star",col=/^#[0-9a-f]{6}$/i.test(light)?light:"#a6ffe4";
+ let s='<g aria-hidden="true" pointer-events="none" fill="none" stroke="'+col+'" opacity=".32">';
+ // Edge details leave the existing interactive illustrations and labels untouched.
+ for(let i=0;i<6;i++){const x=i<3?15+i*19:625-(i-3)*19,y=16+(i%3)*15;
+ if(k==="gear"||k==="lock"){s+=`<circle cx="${x}" cy="${y}" r="5"/><path d="M${x-8} ${y}h16M${x} ${y-8}v16"/>`;}
+ else if(k==="rail"||k==="signal"||k==="river"||k==="path"){s+=`<path d="M${x-6} ${y+4}l6 -8 6 8" stroke-linecap="round"/>`;}
+ else{s+=`<path d="M${x} ${y-6}l4 6-4 6-4-6Z"/>`;}
+ }
+ return s+'<path d="M8 32V8H32M608 8H632V32M8 228V252H32M608 252H632V228" stroke-width="1.5"/></g>';
+}
 function arcadeScene(id,p=0){
  p=Math.max(0,Math.min(1,Number(p)||0));
  const palettes={lift:['#142b46','#3c8298','#7ff7df'],bridge:['#162f46','#8a577e','#f9cb82'],robot:['#202842','#33526e','#ffc36b'],division:['#111e49','#3e427b','#b7a0ff'],galaxy:['#171d48','#54407f','#6debe8'],memory:['#302244','#694768','#ffd3a5'],operator:['#133b43','#326569','#acf4ad'],vault:['#1c293b','#655246','#ffd078'],maze:['#132b35','#355a60','#8de4df'],boss:['#372338','#924b51','#ffad77'],hero:['#132b46','#514878','#8cf9e2']};
@@ -64,5 +76,6 @@ function arcadeScene(id,p=0){
   s+=hills()+C(510,72,55,'#635b99')+ship(160,105,.85)+crystal(320,128,1.35)+group(R(416,107,88,76,'#758da5',10)+R(427,118,66,31,'#1b3650',5)+C(443,133,6,light)+C(477,133,6,light)+L(460,107,460,91,light,3)+C(460,87,5,light),'','arc-float')+floor();
   for(let i=0;i<4;i++)s+=spark(265+i*36,40+(i%2)*23);
  }
+ s+=rpmArcadeAtmosphere(id,light);
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" aria-hidden="true" focusable="false">'+s+'</svg>';
 }
