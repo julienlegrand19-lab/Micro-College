@@ -1,6 +1,6 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V0.2 · Astréon RPM</title><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V0.3 · Astréon RPM</title><style>
 :root{color-scheme:dark;--gold:#efd09a;--panel:#1b3444;--ink:#f7ecd9}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#112430;color:var(--ink);font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:clamp(10px,3vw,24px)}a{color:#a7e8d8}h1{font:700 clamp(26px,5vw,45px) Georgia,serif;color:var(--gold);margin:8px 0}p{margin:8px 0}small{color:#c3d6d3}.scene{border:1px solid #8e9b86;border-radius:15px;overflow:hidden;background:#e2d4b8}canvas{display:block;width:100%;height:auto;touch-action:manipulation}.hud,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:12px 0}.controls{justify-content:center}button,input{font:inherit;min-height:44px;border-radius:10px;padding:8px 15px}button{background:#e8c58a;color:#182e38;border:1px solid #f3d9aa;font-weight:700;touch-action:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{background:#0d2433;color:var(--ink);border:1px solid #7d999b;max-width:140px}button:focus-visible,input:focus-visible{outline:3px solid #a9e8d7;outline-offset:3px}.panel{padding:16px;border:1px solid #617d7b;background:var(--panel);border-radius:12px;margin:12px 0}.near{min-height:24px;color:#c3e3da}.status{color:#abdcc8}#quiz{display:flex;gap:9px;flex-wrap:wrap;align-items:center}#reply{color:#ffe0a6;min-height:24px}.note{font-size:13px;color:#c1d0cd}@media(max-width:500px){button{padding:8px 12px}.hud{font-size:13px}.controls{gap:7px}.panel{padding:12px}}
-details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.1…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/10 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes de profil droit dans la rue</label><p class="note">Le décor original est consultable dans la galerie ; il nécessite encore un calibrage avant d'être utilisé en exploration.</p><div id="gallery"></div></details><p class="note">Prototype indépendant : illustrations vectorielles provisoires, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
+details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.1…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="watch" disabled>Observer la scène</button><button id="sound" aria-pressed="false">Activer le son</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><section id="cinema" class="panel" hidden><strong>Scène pédagogique</strong><p id="cinema-text" aria-live="polite"></p><button id="cinema-next">Suite</button> <button id="cinema-skip">Passer</button></section><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/10 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes de profil droit dans la rue</label><p class="note">Le décor original est consultable dans la galerie ; il nécessite encore un calibrage avant d'être utilisé en exploration.</p><div id="gallery"></div></details><p class="note">Prototype indépendant : scènes originales du jeu (non extraites du film), sons procéduraux facultatifs, illustrations vectorielles provisoires, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
 const {solveLeg,targetGaze,footTarget,placement}=(()=>{/* Astréon Core v0.1.0: renderer-independent 2D rig math. Native pixels, y down. */
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const point = p => { if (!Array.isArray(p) || p.length !== 2 || !p.every(finite)) throw new TypeError('invalid point'); return p; };
@@ -333,13 +333,76 @@ function answer(value){const s=String(value).trim().replace(',','.');return /^[0
 function gaze(x,y,tx,ty,face){return targetGaze([x,y],[tx,ty],face===1?0:180,35);}
 
 return {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze}})();
+const {createAudio,contacts}=(()=>{/* RPM adapter: shared sound event vocabulary from audio/generate_sfx.py
+   and audio/sound_catalog.json. Browser synthesis is a distinct approximation. */
+const soundSpec=Object.freeze({
+ 'pas.pierre':{duration:.48,lo:100,hi:3000,decay:.045,body:.30,gainDb:-22},
+ 'jeu.validation':{notes:[523.25,659.25,783.99],gainDb:-20},
+ 'jeu.erreur':{notes:[392,329.63],gainDb:-20},
+ 'jeu.objet':{notes:[659.25,880],gainDb:-20},
+ 'jeu.menu':{notes:[440],gainDb:-20}
+});
+function contacts(a,b){
+ if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b-a>4)return [];
+ const events=[];
+ for(const offset of [0,.5])for(let n=Math.floor(a+offset)+1;n<=Math.floor(b+offset);n++)events.push({phase:n-offset,foot:offset===0?0:1,category:'pas.pierre'});
+ return events.sort((x,y)=>x.phase-y.phase);
+}
+function audioPlan(category,variant=0,dialogue=false){
+ const spec=soundSpec[category];if(!spec)throw Error('Unknown sound');
+ const gain=10**((spec.gainDb-(dialogue?8:0))/20);
+ if(category==='pas.pierre')return {...spec,gain,frequency:75+((variant*17)%51)};
+ return {...spec,gain,notes:spec.notes.map(n=>n*2**((variant%3)/24))};
+}
+function createAudio(){
+ let ctx=null,master=null,enabled=false,variant=0;
+ async function toggle(){
+  if(enabled){enabled=false;master.gain.setTargetAtTime(0,ctx.currentTime,.025);return false;}
+  const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)throw Error('Audio indisponible');
+  if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);}
+  await ctx.resume();enabled=true;master.gain.setTargetAtTime(1,ctx.currentTime,.025);return true;
+ }
+ function play(category,dialogue=false){
+  if(!enabled||ctx.state!=='running')return;
+  const p=audioPlan(category,variant++%4,dialogue),now=ctx.currentTime;
+  function tone(f,start,duration,amplitude,decay){
+   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(amplitude,start+.008);g.gain.exponentialRampToValueAtTime(.00001,start+duration);o.connect(g);g.connect(master);o.start(start);o.stop(start+duration+.01);
+  }
+  if(category==='pas.pierre'){
+   const n=Math.floor(ctx.sampleRate*p.duration),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);let seed=1234567+variant*997;
+   for(let i=0;i<n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const t=i/ctx.sampleRate;data[i]=(seed/2147483648-1)*Math.exp(-t/p.decay)*(1-Math.exp(-t/.008));}
+   const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;bp.type='bandpass';bp.frequency.value=Math.sqrt(p.lo*p.hi);bp.Q.value=.7;g.gain.value=p.gain*.65;src.connect(bp);bp.connect(g);g.connect(master);src.start(now);tone(p.frequency,now,.16,p.gain*p.body,.045);
+  }else p.notes.forEach((f,i)=>tone(f,now+i*.115,.33,p.gain*.35,.12));
+ }
+ return {toggle,play};
+}
+
+return {createAudio,contacts}})();
+const {scenes,sceneAt,lessonGeometry}=(()=>{/* Deterministic encounter timeline; original RPM dialogue, not film transcript. */
+const scenes=Object.freeze({
+ market:[{actor:'huile',text:'Démétrios, sais-tu où se trouve Pythagore ?',duration:3.3},{actor:'pain',text:'Dans la cour, au bout de la rue. Ses élèves y travaillent avec une corde.',duration:4.7}],
+ pupils:[{actor:'nikos',text:'Léon, j’ai une corde de trois, quatre et cinq unités !',duration:3.4},{actor:'leon',text:'Vérifions : 3² + 4² = 25 et 5² = 25.',duration:3.8},{actor:'daphne',text:'D’après la réciproque du théorème de Pythagore, le triangle est rectangle.',duration:4.7}],
+ lesson:[{actor:'maitre',text:'Voici un triangle ABC rectangle en A.',duration:3.2,stage:0},{actor:'maitre',text:'Les côtés AB et AC mesurent 3 et 4 unités.',duration:3.5,stage:1},{actor:'maitre',text:'D’après le théorème de Pythagore, BC² = AB² + AC².',duration:4.8,stage:2},{actor:'maitre',text:'À toi : calcule la longueur BC, positive, en unités.',duration:3.8,stage:3}]
+});
+function sceneAt(id,t){
+ const lines=scenes[id];if(!lines||!Number.isFinite(t)||t<0)throw Error('invalid scene');
+ let elapsed=0;
+ for(let i=0;i<lines.length;i++){const l=lines[i];if(t<elapsed+l.duration)return {...l,index:i,elapsed:t-elapsed,done:false};elapsed+=l.duration;}
+ return {...lines.at(-1),index:lines.length-1,elapsed:lines.at(-1).duration,done:true};
+}
+function lessonGeometry(){
+ return {A:[0,0],B:[3,0],C:[0,4],lengths:[3,4,5]};
+}
+
+return {scenes,sceneAt,lessonGeometry}})();
 (()=>{const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
 const W=960,H=420,raw={"schema":1,"version":"16.0-candidate","units":"native_px","axes":"x_right_y_down","stride":108,"stance_fraction":0.62,"swing_height":21,"heel_roll_deg":12,"toe_roll_deg":-12,"roll_fraction":0.12,"pelvis_bob_px":1.4,"phase_offsets":[0,0.5],"status":"candidate","note":"Rig-specific dimensions are not universal; calibrate limb lengths and foot pivots before use."},p=calibrate(raw);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,visits=new Set(),won=false,last=null,settle=1;
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#ad6a56','#dfb991','#705341'],['#7798a9','#dfb991','#705341'],['#8b9871','#d9ac84','#594236'],['#526d93','#ddb995','#8e8d8a']];
 const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
-let dialogStart=null;
+let dialogStart=null,cut=null,cutStart=0,cutIndex=-1,cutClock=0;
+const audio=createAudio();
 const neutral={gesture:0,nod:0,cape:0};
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
@@ -395,7 +458,9 @@ function actor(g,color,look=1,teacher=false,cue=neutral){
  c.restore();c.restore();
 }
 function render(t){
- const offset=clamp(x-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
+ const active=cut?sceneAt(cut,cutClock):null;
+ const focus=active?stations.find(s=>s.id===active.actor)?.x??x:x;
+ const offset=clamp(focus-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
  rect(0,0,W,H,grad(0,0,0,H,'#85b9c9','#efe2bd'));ellipse(780,62,38,38,'#fff0c1');
  for(let i=0;i<12;i++){const xx=i*175-cam*.16;poly([[xx-80,230],[xx+30,91+noise(i)*57],[xx+150,230]],'#9cbbb8');}
  c.save();c.translate(-cam,0);
@@ -408,28 +473,52 @@ function render(t){
  stations.slice(0,2).forEach(stall);
  // Courtyard / teacher's portico.
  rect(1350,159,230,9,'#b1a38b');for(let i=0;i<4;i++){const xx=1360+i*65;rect(xx,168,12,119,grad(xx,0,xx+12,0,'#a99a85','#efdfbf','#aa9b83'));rect(xx-4,164,20,5,'#e1cfad');rect(xx-3,284,18,6,'#e4d2b2');}
- for(let i=0;i<stations.length;i++){const s=stations[i],f=Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),cue=still?neutral:behavior(behaviors[s.id],seconds);const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
- $('talk').disabled=!n||!!dialog;
+ $('talk').disabled=!n||!!dialog||!!cut;
+ $('watch').disabled=!n||!!dialog||!!cut;
+ if(active&&cut==='lesson')drawLesson(active.stage);
 }
+function drawLesson(stage){
+ const {A,B,C}=lessonGeometry(),map=([a,b])=>[680+a*28,165-b*28];
+ rect(635,35,305,190,'#132b38ee');
+ const a=map(A),b=map(B),d=map(C);
+ line(a,b,'#f3d09a',3);line(a,d,'#f3d09a',3);line(b,d,'#8bdcca',3);
+ line([a[0]+12,a[1]],[a[0]+12,a[1]-12],'#f3d09a',1.8);line([a[0]+12,a[1]-12],[a[0],a[1]-12],'#f3d09a',1.8);
+ c.fillStyle='#fff0c6';c.font='15px system-ui';c.fillText('A',a[0]-17,a[1]+13);c.fillText('B',b[0]+5,b[1]+13);c.fillText('C',d[0]-17,d[1]-3);
+ if(stage>=1){c.fillText('3',715,184);c.fillText('4',655,109);}
+ if(stage>=2)c.fillText('BC² = 3² + 4²',653,210);
+}
+function startCut(){
+ const n=closest(x);if(!n||dialog||cut)return;stop();
+ cut=n.id==='maitre'?'lesson':n.id==='huile'||n.id==='pain'?'market':'pupils';cutClock=0;cutIndex=-1;
+ $('cinema').hidden=false;$('cinema-text').textContent='';$('cinema-next').textContent='Suite';$('cinema').scrollIntoView({block:'nearest'});
+}
+function finishCut(){const done=cut;cut=null;$('cinema').hidden=true;if(done==='lesson'){$('near').textContent='À toi de répondre.';speak();}}
+function nextCut(){if(!cut)return;const a=sceneAt(cut,cutClock);if(a.done||a.index===scenes[cut].length-1){finishCut();return;}cutClock=scenes[cut].slice(0,a.index+1).reduce((sum,l)=>sum+l.duration,0)+.00001;}
+$('watch').addEventListener('click',startCut);
+$('cinema-next').addEventListener('click',nextCut);
+$('cinema-skip').addEventListener('click',finishCut);
+$('sound').addEventListener('click',async()=>{try{const on=await audio.toggle();$('sound').textContent=on?'Couper le son':'Activer le son';$('sound').setAttribute('aria-pressed',String(on));}catch(e){$('sound').textContent='Son indisponible';}});
 function stop(){left=right=false;target=null}
 function close(){dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
-function speak(){const n=closest(x);if(!n||dialog)return;stop();dialog=n;dialogStart=last;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
-$('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else $('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';});
+function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
+$('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){audio.play('jeu.validation');won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else{audio.play('jeu.erreur');$('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';}});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
-for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog){target=clamp(x+d*48,60,WORLD-60);}});}
-addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
+for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut){target=clamp(x+d*48,60,WORLD-60);}});}
+addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
 addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null});
-cv.addEventListener('pointerdown',e=>{if(dialog)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
+cv.addEventListener('pointerdown',e=>{if(dialog||cut)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
 function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
  let dir=left?-1:right?1:target===null?0:Math.sign(target-x);
- if(dialog)dir=0;
+ if(dialog||cut)dir=0;
+ if(cut){if(!still)cutClock+=dt;const cue=sceneAt(cut,cutClock);if(cue.index!==cutIndex){cutIndex=cue.index;const who=stations.find(s=>s.id===cue.actor);$('cinema-text').textContent=who.name+' : '+cue.text;}$('cinema-next').textContent=cue.index===scenes[cut].length-1?'Terminer':'Suite';if(cue.done)finishCut();}
  let dx=dir*115*dt;if(target!==null&&Math.abs(dx)>=Math.abs(target-x)){dx=target-x;target=null;}
  const nx=clamp(x+dx,60,WORLD-60),delta=nx-x;
- if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}phase+=Math.abs(delta)/p.stride;x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
+ if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}const oldPhase=phase;phase+=Math.abs(delta)/p.stride;for(const e of contacts(oldPhase,phase))audio.play(e.category,!!dialog||!!cut);x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
  render(t);requestAnimationFrame(frame);}
 $('asset-files').addEventListener('change',async e=>{
  const input=e.target;input.disabled=true;const errors=[];
