@@ -45,6 +45,36 @@ function temple(c,x){
  for(let j=0;j<5;j++){const xx=x+7+j*51;rect(xx,155,15,108,grad(xx,0,xx+15,0,'#aba28d','#eee0bf','#c5b59a'));for(let k=1;k<5;k++)line([xx+k*2.7,161],[xx+k*2.7,258],'#b4a78c88',.55);rect(xx-4,151,23,5,'#e7d6b3');rect(xx-4,260,23,4,'#d9c9ad');}
  path([[x-12,150],[x+113,102],[x+238,150]],'#d6c39f','#ac997d');path([[x+7,146],[x+113,113],[x+219,146]],'#a59a80');rect(x-15,146,256,7,'#e9d8b8');
 }
+
+// Painted environmental storytelling, cached with the town layer.
+function amphora(c,x,y,s,tone){
+ const {path,ellipse,line,grad}=painter(c);c.save();c.translate(x,y);c.scale(s,s);
+ ellipse(0,0,13,3,'#55433245');
+ path([[-5,-31],[-5,-24],[-11,-18],[-12,-11],[-8,-3],[0,0],[8,-3],[12,-11],[11,-18],[5,-24],[5,-31]],grad(-12,0,12,0,'#80513b',tone,'#8e5940'),'#744d3a',.7);
+ ellipse(0,-31,6,2,'#674735');line([-9,-15],[9,-15],'#684632',2);line([-8,-11],[8,-11],'#e1ba86',1);
+ c.restore();
+}
+function marketDetail(c,x,y,seed){
+ const {rect,path,line,ellipse,grad}=painter(c);
+ for(let i=0;i<3;i++)amphora(c,x+i*25,y+(i%2)*4,.65+rnd(seed+i)*.4,['#b97d53','#c89161','#b58a62'][i]);
+ rect(x+80,y-16,30,17,grad(x+80,0,x+110,0,'#796044','#bc9864','#8d6a43'));
+ for(let i=0;i<4;i++)line([x+82,y-14+i*4],[x+108,y-14+i*4],'#70563b',.7);
+}
+function courtyard(c,x){
+ const {rect,path,line,ellipse,grad}=painter(c);
+ // Recessed stone teaching bench and mosaic, behind the walkable plane.
+ ellipse(x+48,292,104,11,'#74634b30');
+ for(let i=0;i<7;i++)rect(x-34+i*24,283,22,4,'#a99575');
+ rect(x-25,253,9,29,'#9b8b73');rect(x+110,253,9,29,'#9b8b73');
+ rect(x-33,248,160,8,grad(0,248,0,256,'#eee0bc','#ad9878'));
+ for(let i=0;i<12;i++){const xx=x-22+i*12;path([[xx,297],[xx+5,294],[xx+10,297],[xx+5,300]],i%2?'#98694d':'#637e78');}
+ for(let i=0;i<2;i++)amphora(c,x+145+i*22,285,.75,'#bf8961');
+}
+function banners(c,x,y,seed){
+ const {path,line}=painter(c);line([x-70,y],[x+70,y+8],'#695e4a',1);
+ for(let i=0;i<6;i++){const xx=x-63+i*23,yy=y+i*1.3;path([[xx,yy],[xx+16,yy+1],[xx+12,yy+20],[xx+3,yy+17]],['#a96b4d','#617f83','#c3a16b'][Math.floor(rnd(seed+i)*3)],'#705b4930',.6);}
+}
+
 export function createScenery(makeCanvas,world=1760,width=960,height=420,floor=320){
  const layer=(w,h)=>{const cv=makeCanvas(w,h);cv.width=w;cv.height=h;return cv;};
  const sky=layer(width,height),far=layer(world+width,height),town=layer(world,height);
@@ -58,6 +88,8 @@ export function createScenery(makeCanvas,world=1760,width=960,height=420,floor=3
  // paving blocks, perspective rows and irregular joins
  let y=277,dy=5,row=0;while(y<height){const h=Math.min(dy,height-y),w=12+row*6;for(let j=-1;j<world/w+1;j++){const xx=j*w+(row%2)*w*.45;const fill=['#bba98c','#cfbd9d','#c3af92','#d1bea0','#ac987d'][Math.floor(rnd(row*207+j+5)*5)];path([[xx+1,y+1],[xx+w-1,y+1],[xx+w+1,y+h-1],[xx-1,y+h-1]],fill,'#8d7c6550',.5);}y+=dy;dy*=1.24;row++;}
  for(let i=0;i<1100;i++){const xx=rnd(i*7)*world,yy=278+rnd(i*9+1)*(height-278);line([xx,yy],[xx+1+rnd(i)*3,yy],'#776a5540',.45);}
+ marketDetail(c,115,287,8);marketDetail(c,470,288,19);marketDetail(c,735,286,27);
+ courtyard(c,1135);courtyard(c,1430);banners(c,360,154,3);banners(c,690,161,9);
  // soft building shadows, cast across the street
  for(let i=0;i<8;i++){const xx=70+i*232;path([[xx,276],[xx+102,276],[xx+170,317],[xx+22,317]],'#6b65552a');}
  }
