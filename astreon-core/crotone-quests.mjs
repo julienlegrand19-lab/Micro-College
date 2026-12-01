@@ -9,9 +9,9 @@ export const puzzles=Object.freeze([
  {id:'corde',npc:'leon',title:'Les trois piquets',requires:['corde','tablette'],question:'Les distances entre les piquets sont 5, 12 et 13 unités. Le carré de la plus grande longueur vaut combien ?',expected:169,hint:'Calcule 13 × 13, puis compare avec 5² + 12².',reward:'preuve',rewardName:'Tablette de la réciproque'},
  {id:'cour',npc:'daphne',title:'La cour du maître',requires:['tablette','preuve'],question:'Une échelle de 10 unités atteint une hauteur de 8 unités sur un mur vertical. À quelle distance du mur est son pied ?',expected:6,hint:'10² − 8² = 36. Cherche la longueur positive.',reward:'cle',rewardName:'Clé de la cour'}
 ]);
-const inventoryIds=['corde','tablette','sceau','pain','preuve','cle'];
+const inventoryIds=['corde','tablette','sceau','pain','preuve','cle','amulette'];
 const npcIds=['huile','pain','nikos','leon','daphne','maitre'];
-export function newQuest(){return {schema:1,visited:[],items:[],solved:[],master:false};}
+export function newQuest(){return {schema:1,visited:[],items:[],solved:[],master:false,guardian:false};}
 export function normalizeQuest(raw){
  const s=newQuest();if(!raw||raw.schema!==1)return s;
  const unique=(v,allowed)=>Array.isArray(v)?[...new Set(v.filter(x=>allowed.includes(x)))]:[];
@@ -23,6 +23,7 @@ export function normalizeQuest(raw){
  for(const q of puzzles)if(Array.isArray(raw.solved)&&raw.solved.includes(q.id)&&q.requires.every(i=>s.items.includes(i))&&s.visited.includes(q.npc)){s.solved.push(q.id);s.items.push(q.reward);}
  s.master=raw.master===true&&s.items.includes('cle')&&s.visited.includes('maitre');
  if(s.master&&found.includes('sceau'))s.items.push('sceau');
+ s.guardian=raw.guardian===true&&s.items.includes('sceau');if(s.guardian)s.items.push('amulette');
  return s;
 }
 export function visitQuest(s,id){if(!npcIds.includes(id))return false;if(!s.visited.includes(id))s.visited.push(id);return true;}
@@ -40,7 +41,8 @@ export function solveQuest(s,id,value){
 }
 export function masterQuest(s,value){if(!s.items.includes('cle')||!s.visited.includes('maitre'))return 'locked';if(!numeric(value,5))return 'wrong';s.master=true;return 'correct';}
 export function questObjective(s){
- if(s.items.includes('sceau'))return 'Aventure terminée — sceau de Pythagore obtenu !';
+ if(s.guardian)return 'Aventure terminée — amulette du gardien obtenue !';
+ if(s.items.includes('sceau'))return 'Défie le gardien de la cour, au bout de la rue.';
  if(s.master)return 'Récupère le sceau au bout de la rue.';
  if(s.items.includes('cle'))return 'Présente la clé à Pythagore et résous sa dernière énigme.';
  if(s.items.includes('preuve'))return 'Rencontre Daphné pour obtenir la clé de la cour.';
@@ -50,4 +52,4 @@ export function questObjective(s){
  if(!s.visited.includes('nikos'))return 'Rencontre Nikos. La livraison du boulanger est facultative.';
  return 'Récupère la tablette de cire après Nikos.';
 }
-export function inventoryLabels(s){return s.items.filter(i=>inventoryIds.includes(i)).map(i=>objects.find(o=>o.id===i)?.name||puzzles.find(q=>q.reward===i)?.rewardName||i);}
+export function inventoryLabels(s){return s.items.filter(i=>inventoryIds.includes(i)).map(i=>objects.find(o=>o.id===i)?.name||puzzles.find(q=>q.reward===i)?.rewardName||(i==='amulette'?'Amulette géométrique':i));}
