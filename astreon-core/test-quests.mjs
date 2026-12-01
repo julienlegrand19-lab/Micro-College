@@ -5,7 +5,7 @@ assert.equal(collectQuest(s,'corde',440),false);
 assert.equal(masterQuest(s,'5'),'locked');
 visitQuest(s,'huile');assert.equal(collectQuest(s,'corde',160),false);assert.ok(collectQuest(s,'corde',440));assert.equal(collectQuest(s,'corde',440),false);
 visitQuest(s,'pain');assert.equal(solveQuest(s,'boulanger','9'),'wrong');assert.equal(solveQuest(s,'boulanger','10,0'),'correct');assert.equal(solveQuest(s,'boulanger','10'),'done');
-visitQuest(s,'nikos');assert.ok(collectQuest(s,'tablette',930));visitQuest(s,'daphne');assert.equal(solveQuest(s,'cour','6'),'locked');visitQuest(s,'leon');assert.equal(solveQuest(s,'corde','169'),'correct');assert.equal(solveQuest(s,'cour','6'),'correct');visitQuest(s,'maitre');assert.equal(masterQuest(s,'4'),'wrong');assert.equal(masterQuest(s,'5'),'correct');assert.ok(collectQuest(s,'sceau',1600));assert.ok(questObjective(s).includes('terminée'));
+visitQuest(s,'nikos');assert.ok(collectQuest(s,'tablette',930));visitQuest(s,'daphne');assert.equal(solveQuest(s,'cour','6'),'locked');visitQuest(s,'leon');assert.equal(solveQuest(s,'corde','169'),'correct');assert.equal(solveQuest(s,'cour','6'),'correct');visitQuest(s,'maitre');assert.equal(masterQuest(s,'4'),'wrong');assert.equal(masterQuest(s,'5'),'correct');assert.ok(collectQuest(s,'sceau',1600));assert.ok(questObjective(s).includes('gardien'));
 const restored=normalizeQuest(JSON.parse(JSON.stringify(s)));assert.equal(restored.master,s.master);for(const k of ['items','visited','solved'])assert.deepEqual([...restored[k]].sort(),[...s[k]].sort());
 assert.equal(normalizeQuest({schema:1,master:true,items:['cle','sceau'],visited:[],solved:['cour']}).items.length,0);
 for(const value of ['5e0','5/1','5abc','','Infinity','-5','5,2'])assert.ok(!numeric(value,5));
