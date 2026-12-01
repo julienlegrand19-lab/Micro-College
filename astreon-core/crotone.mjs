@@ -1,5 +1,5 @@
 import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
-import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels} from './crotone-quests.mjs';
+import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels,routeGoal} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
 import {createScenery} from './crotone-scenery.mjs';
 import {createAudio,contacts} from './rpm-audio.mjs';
@@ -33,8 +33,52 @@ $('challenge').addEventListener('click',duelStart);
 $('duel-close').addEventListener('click',duelClose);
 $('duel-retry').addEventListener('click',()=>{if(!duel?.failed)return;duel=newDuel();fx='idle';$('duel-result').textContent='Nouvel essai : les objets restent acquis.';refreshDuel();});
 $('duel-form').addEventListener('submit',e=>{e.preventDefault();if(!duel||!duelAllowed(quest,x))return;const result=strike(duel,$('duel-power').value,$('duel-value').value);if(result.type==='closed')return;$('duel-result').textContent=result.message;if(result.type==='choose')return;fx=result.type==='lost'?'wrong':result.type;fxStart=last??0;audio.play(result.type==='hit'||result.type==='victory'?'jeu.validation':'jeu.erreur');if(duel.won&&!quest.guardian){quest.guardian=true;quest.items.push('amulette');refreshQuest(true);$('quest-message').textContent='Le gardien reconnaît ton savoir : amulette obtenue !';}refreshDuel();});
+function goalPosition(goal){
+ if(!goal)return null;
+ if(goal.kind==='guardian')return guardianX;
+ return (goal.kind==='npc'?stations:objects).find(a=>a.id===goal.id)?.x??null;
+}
+function guideAction(){
+ if(dialog||cut||duel)return;
+ const goal=routeGoal(quest),gx=goalPosition(goal);
+ if(gx===null)return;
+ if(Math.abs(x-gx)<=50){
+  if(goal.kind==='npc')speak();
+  else if(goal.kind==='object')pickup();
+  else duelStart();
+  return;
+ }
+ left=right=false;target=clamp(gx+(x<gx?-42:42),60,WORLD-60);
+}
+$('guide').addEventListener('click',guideAction);
+function drawRoute(goal,gx){
+ const mx=24,my=385,mw=350;
+ const px=a=>mx+clamp(a/WORLD,0,1)*mw;
+ rect(mx-9,my-16,mw+18,39,'#142d37ec');line([mx,my],[mx+mw,my],'#728e8f',3);
+ line([px(cam),my],[px(cam+W),my],'#b9d1c8',5);
+ for(const s of stations)ellipse(px(s.x),my,3.8,3.8,visits.has(s.id)?'#91d3ab':'#c3ac86');
+ for(const o of objects)if(!quest.items.includes(o.id))ellipse(px(o.x),my,2.4,2.4,'#e1bd70');
+ if(gx!==null){ellipse(px(gx),my,8,8,'#e8c175');ellipse(px(gx),my,4,4,'#664d29');}
+ ellipse(px(x),my,5,5,'#fff8df');
+ c.font='11px system-ui';c.fillStyle='#efe1bb';c.textAlign='left';c.fillText('Marché',mx,my+16);c.textAlign='right';c.fillText('Cour du maître',mx+mw,my+16);c.textAlign='left';
+ if(goal&&gx!==null){
+  const sx=gx-cam;
+  if(sx>36&&sx<W-36){
+   const yy=goal.kind==='object'?FLOOR-58:goal.kind==='guardian'?FLOOR-170:140;
+   const glow=still?0:Math.sin((last??0)/300)*3;
+   const y=yy+glow;
+   poly([[sx,y-13],[sx+9,y-4],[sx,y+7],[sx-9,y-4]],'#f6d184','#5a4729',1.8);
+   line([sx,y+7],[sx,y+15],'#f6d184',2);
+  }else{
+   const edge=sx<=36?29:W-29;
+   const sign=sx<=36?-1:1;
+   poly([[edge+sign*10,95],[edge-sign*10,85],[edge-sign*10,105]],'#f6d184','#594727',1.6);
+  }
+ }
+}
 function refreshQuest(save=false){
  $('mission').textContent=questObjective(quest);
+ const goal=routeGoal(quest);$('chapter-progress').textContent=goal?'Étape '+goal.step+' / '+goal.total:'Aventure terminée';
  $('visited').textContent=quest.visited.length+'/'+stations.length+' rencontres';
  $('inventory').textContent=inventoryLabels(quest).join(' · ')||'Sac vide';
  $('quest-count').textContent=quest.solved.length+'/3 missions annexes et de préparation';
@@ -165,6 +209,11 @@ function render(t){
  $('watch').disabled=!n||!!dialog||!!cut||!!duel;
  $('challenge').disabled=!duelAllowed(quest,x)||!!dialog||!!cut||!!duel||quest.guardian;
  const nearby=objectAt(quest,x);$('collect').disabled=!nearby||!!dialog||!!cut||!!duel;$('collect').textContent=nearby?'Ramasser : '+nearby.name:'Ramasser';
+ const goal=routeGoal(quest),gx=goalPosition(goal);
+ if(!active&&!duel)drawRoute(goal,gx);
+ const nearGoal=gx!==null&&Math.abs(x-gx)<=50;
+ $('guide').disabled=!goal||!!dialog||!!cut||!!duel;
+ $('guide').textContent=!goal?'Aventure terminée':nearGoal?(goal.kind==='npc'?'Parler à '+goal.label:goal.kind==='object'?'Ramasser : '+goal.label:'Défier le gardien'):'Suivre l’objectif : '+goal.label;
  if(active&&cut==='lesson')drawLesson(active.stage);
 }
 function drawLesson(stage){
@@ -197,7 +246,7 @@ $('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id
 $('quest-puzzle').addEventListener('submit',e=>{e.preventDefault();if(!activePuzzle||dialog?.id!==activePuzzle.npc)return;const q=activePuzzle,result=solveQuest(quest,q.id,$('puzzle-value').value);if(result==='correct'){audio.play('jeu.validation');$('puzzle-reply').textContent='Bravo ! '+q.rewardName+' obtenu.';activePuzzle=null;$('puzzle-submit').disabled=true;refreshQuest(true);}else if(result==='wrong'){audio.play('jeu.erreur');$('puzzle-reply').textContent=q.hint;}else $('puzzle-reply').textContent='Mission déjà accomplie ou inaccessible.';});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut&&!duel){target=clamp(x+d*48,60,WORLD-60);}});}
-addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){if(duel)duelClose();else if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut&&!duel){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
+addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;if(e.key==='Escape'){if(duel)duelClose();else if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut&&!duel){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
 addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null;if(document.hidden)endSpeech();});
 cv.addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
 function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
