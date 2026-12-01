@@ -1359,8 +1359,8 @@ const filmResults128=results;results=function(){let S=session;filmResults128();i
 /* RPM V1.0 — optional Crotone practice, not part of assessed DNB. */
 function crotoneContext100(){
  const E=globalThis.AstreonCrotoneEntry;if(!E)return {ok:false};
- const R=E.read(globalThis.localStorage);
- return {ok:E.allowed({online:onlineRequested,session,homework:store.hw||R.homework,readable:R.readable}),progress:R.progress};
+ const R=E.read();
+ return {ok:E.allowed({online:onlineRequested,session,homework:store.hw,readable:R.readable})&&E.allowed({homework:R.homework,readable:R.readable}),progress:R.progress};
 }
 function crotoneLink100(label){return AstreonCrotoneEntry.link(document,label,()=>crotoneContext100().ok);}
 const crotoneHome100=home;home=function(){crotoneHome100();const r=crotoneContext100();if(!r.ok)return;const tile=app.querySelector('[data-mentor="1"]')?.parentElement;if(!tile||tile.querySelector('.crotone-link'))return;const section=document.createElement('section');section.className='crotone-entry';const title=document.createElement('h3');title.textContent='Crotone — La rue des étals';const p=document.createElement('p');p.className='muted';p.textContent='Quêtes, inventaire et gardien de Pythagore. Entraînement libre, sans note. '+r.progress+'.';section.append(title,p,crotoneLink100('Explorer Crotone'));tile.append(section);};
