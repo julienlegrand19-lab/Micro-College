@@ -1,6 +1,6 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V0.5 · Astréon RPM</title><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V0.6 · Astréon RPM</title><style>
 :root{color-scheme:dark;--gold:#efd09a;--panel:#1b3444;--ink:#f7ecd9}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#112430;color:var(--ink);font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:clamp(10px,3vw,24px)}a{color:#a7e8d8}h1{font:700 clamp(26px,5vw,45px) Georgia,serif;color:var(--gold);margin:8px 0}p{margin:8px 0}small{color:#c3d6d3}.scene{border:1px solid #8e9b86;border-radius:15px;overflow:hidden;background:#e2d4b8}canvas{display:block;width:100%;height:auto;touch-action:manipulation}.hud,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:12px 0}.controls{justify-content:center}button,input{font:inherit;min-height:44px;border-radius:10px;padding:8px 15px}button{background:#e8c58a;color:#182e38;border:1px solid #f3d9aa;font-weight:700;touch-action:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{background:#0d2433;color:var(--ink);border:1px solid #7d999b;max-width:140px}button:focus-visible,input:focus-visible{outline:3px solid #a9e8d7;outline-offset:3px}.panel{padding:16px;border:1px solid #617d7b;background:var(--panel);border-radius:12px;margin:12px 0}.near{min-height:24px;color:#c3e3da}.status{color:#abdcc8}#quiz{display:flex;gap:9px;flex-wrap:wrap;align-items:center}#reply{color:#ffe0a6;min-height:24px}.note{font-size:13px;color:#c1d0cd}@media(max-width:500px){button{padding:8px 12px}.hud{font-size:13px}.controls{gap:7px}.panel{padding:12px}}
-details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.1…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="watch" disabled>Observer la scène</button><button id="sound" aria-pressed="false">Activer le son</button><button id="voice" aria-pressed="false">Activer les voix FR</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><p class="note" id="voice-status" role="status">Voix locales françaises facultatives ; texte toujours disponible.</p><section id="cinema" class="panel" hidden><strong>Scène pédagogique</strong><p id="cinema-text" aria-live="polite"></p><button id="cinema-next">Suite</button> <button id="cinema-skip">Passer</button></section><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/10 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes de profil droit dans la rue</label><p class="note">Le décor original peut désormais être essayé en exploration après import vérifié. Régle la hauteur du sol pour aligner les appuis. C’est un aperçu expérimental, non une calibration validée.</p><label><input id="show-decor" type="checkbox" disabled> Utiliser le décor original importé</label><label>Hauteur du sol dans l’image <input id="ground-anchor" type="range" min="10" max="95" value="77" aria-label="Hauteur du sol dans le décor original"></label><div id="gallery"></div></details><p class="note">Prototype indépendant : scènes originales du jeu (non extraites du film), sons procéduraux facultatifs, voix locales fr-FR si disponibles et mouvements labiaux approximatifs, décor panoramique vectoriel à trois plans et personnages provisoires, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
+details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville, rassemble les objets et gagne la confiance de Pythagore.</p><div class="hud"><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.1…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="collect" disabled>Ramasser</button><button id="watch" disabled>Observer la scène</button><button id="sound" aria-pressed="false">Activer le son</button><button id="voice" aria-pressed="false">Activer les voix FR</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><p class="note" id="voice-status" role="status">Voix locales françaises facultatives ; texte toujours disponible.</p><section class="panel"><strong>Sac de voyage</strong><p id="inventory">Sac vide</p><p id="quest-count">0/3 missions</p><p id="quest-message" role="status"></p><small id="save-status"></small><p><button id="restart-quest">Recommencer</button></p><div id="reset-confirm" hidden><p>Effacer la progression de ce prototype ?</p><button id="confirm-reset">Oui</button> <button id="cancel-reset">Non</button></div></section><section id="cinema" class="panel" hidden><strong>Scène pédagogique</strong><p id="cinema-text" aria-live="polite"></p><button id="cinema-next">Suite</button> <button id="cinema-skip">Passer</button></section><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><form id="quest-puzzle" hidden><strong id="puzzle-title"></strong><p id="puzzle-question"></p><label for="puzzle-value">Réponse :</label><input id="puzzle-value" inputmode="decimal" autocomplete="off" required> <button id="puzzle-submit">Valider la mission</button><p id="puzzle-reply" role="status" aria-live="polite"></p></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/10 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes de profil droit dans la rue</label><p class="note">Le décor original peut désormais être essayé en exploration après import vérifié. Régle la hauteur du sol pour aligner les appuis. C’est un aperçu expérimental, non une calibration validée.</p><label><input id="show-decor" type="checkbox" disabled> Utiliser le décor original importé</label><label>Hauteur du sol dans l’image <input id="ground-anchor" type="range" min="10" max="95" value="77" aria-label="Hauteur du sol dans le décor original"></label><div id="gallery"></div></details><p class="note">Prototype indépendant : scènes originales du jeu (non extraites du film), sons procéduraux facultatifs, voix locales fr-FR si disponibles et mouvements labiaux approximatifs, décor panoramique vectoriel à trois plans et personnages provisoires, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, sauvegarde locale indépendante, aucune note du DNB modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
 const {solveLeg,targetGaze,footTarget,placement}=(()=>{/* Astréon Core v0.1.0: renderer-independent 2D rig math. Native pixels, y down. */
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const point = p => { if (!Array.isArray(p) || p.length !== 2 || !p.every(finite)) throw new TypeError('invalid point'); return p; };
@@ -528,6 +528,61 @@ function createVoice(onStatus=()=>{},engine=globalThis.speechSynthesis,Utterance
 }
 
 return {REST,createVoice,compileMouth,mouthAt}})();
+const {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels}=(()=>{/* Crotone V0.6 — independent practice quests. No access to DNB grades. */
+const objects=Object.freeze([
+ {id:'corde',x:440,name:'Corde à nœuds',description:'Pour mesurer les distances.',icon:'rope',requires:'huile'},
+ {id:'tablette',x:930,name:'Tablette de cire',description:'Pour noter les carrés des longueurs.',icon:'tablet',requires:'nikos'},
+ {id:'sceau',x:1600,name:'Sceau de la cour',description:'Récompense du maître.',icon:'seal',requires:'master'}
+]);
+const puzzles=Object.freeze([
+ {id:'boulanger',npc:'pain',title:'La livraison du boulanger',requires:['corde'],question:'Pour traverser une cour rectangulaire de 6 m sur 8 m en diagonale, combien de mètres doit parcourir Démétrios ?',expected:10,hint:'La diagonale est l’hypoténuse : 6² + 8² = 100.',reward:'pain',rewardName:'Pain de voyage'},
+ {id:'corde',npc:'leon',title:'Les trois piquets',requires:['corde','tablette'],question:'Les distances entre les piquets sont 5, 12 et 13 unités. Le carré de la plus grande longueur vaut combien ?',expected:169,hint:'Calcule 13 × 13, puis compare avec 5² + 12².',reward:'preuve',rewardName:'Tablette de la réciproque'},
+ {id:'cour',npc:'daphne',title:'La cour du maître',requires:['tablette','preuve'],question:'Une échelle de 10 unités atteint une hauteur de 8 unités sur un mur vertical. À quelle distance du mur est son pied ?',expected:6,hint:'10² − 8² = 36. Cherche la longueur positive.',reward:'cle',rewardName:'Clé de la cour'}
+]);
+const inventoryIds=['corde','tablette','sceau','pain','preuve','cle'];
+const npcIds=['huile','pain','nikos','leon','daphne','maitre'];
+function newQuest(){return {schema:1,visited:[],items:[],solved:[],master:false};}
+function normalizeQuest(raw){
+ const s=newQuest();if(!raw||raw.schema!==1)return s;
+ const unique=(v,allowed)=>Array.isArray(v)?[...new Set(v.filter(x=>allowed.includes(x)))]:[];
+ s.visited=unique(raw.visited,npcIds);
+ // Restore only reachable states, with rewards derived from solved quests.
+ const found=unique(raw.items,['corde','tablette','sceau']);
+ if(found.includes('corde')&&s.visited.includes('huile'))s.items.push('corde');
+ if(found.includes('tablette')&&s.visited.includes('nikos'))s.items.push('tablette');
+ for(const q of puzzles)if(Array.isArray(raw.solved)&&raw.solved.includes(q.id)&&q.requires.every(i=>s.items.includes(i))&&s.visited.includes(q.npc)){s.solved.push(q.id);s.items.push(q.reward);}
+ s.master=raw.master===true&&s.items.includes('cle')&&s.visited.includes('maitre');
+ if(s.master&&found.includes('sceau'))s.items.push('sceau');
+ return s;
+}
+function visitQuest(s,id){if(!npcIds.includes(id))return false;if(!s.visited.includes(id))s.visited.push(id);return true;}
+function objectAt(s,x){return objects.filter(o=>!s.items.includes(o.id)&&Math.abs(o.x-x)<=65).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0]||null;}
+function collectQuest(s,id,x){
+ const o=objects.find(o=>o.id===id);if(!o||!Number.isFinite(x)||Math.abs(o.x-x)>65||s.items.includes(id))return false;
+ if(o.requires==='master'?!s.master:!s.visited.includes(o.requires))return false;s.items.push(id);return true;
+}
+function puzzleFor(s,npc){const q=puzzles.find(q=>q.npc===npc);if(!q)return null;return {...q,available:s.visited.includes(npc)&&q.requires.every(i=>s.items.includes(i)),done:s.solved.includes(q.id)};}
+function numeric(value,expected){const t=String(value).trim().replace(',','.');return /^[0-9]+(?:\.[0-9]+)?$/.test(t)&&Number(t)===expected;}
+function solveQuest(s,id,value){
+ const q=puzzles.find(q=>q.id===id);if(!q||!s.visited.includes(q.npc)||!q.requires.every(i=>s.items.includes(i)))return 'locked';
+ if(s.solved.includes(id))return 'done';if(!numeric(value,q.expected))return 'wrong';
+ s.solved.push(id);s.items.push(q.reward);return 'correct';
+}
+function masterQuest(s,value){if(!s.items.includes('cle')||!s.visited.includes('maitre'))return 'locked';if(!numeric(value,5))return 'wrong';s.master=true;return 'correct';}
+function questObjective(s){
+ if(s.items.includes('sceau'))return 'Aventure terminée — sceau de Pythagore obtenu !';
+ if(s.master)return 'Récupère le sceau au bout de la rue.';
+ if(s.items.includes('cle'))return 'Présente la clé à Pythagore et résous sa dernière énigme.';
+ if(s.items.includes('preuve'))return 'Rencontre Daphné pour obtenir la clé de la cour.';
+ if(s.items.includes('corde')&&s.items.includes('tablette'))return 'Montre ta corde et ta tablette à Léon.';
+ if(!s.visited.includes('huile'))return 'Parle à Mélissa, la marchande d’huile.';
+ if(!s.items.includes('corde'))return 'Récupère la corde à nœuds après le premier étal.';
+ if(!s.visited.includes('nikos'))return 'Rencontre Nikos. La livraison du boulanger est facultative.';
+ return 'Récupère la tablette de cire après Nikos.';
+}
+function inventoryLabels(s){return s.items.filter(i=>inventoryIds.includes(i)).map(i=>objects.find(o=>o.id===i)?.name||puzzles.find(q=>q.reward===i)?.rewardName||i);}
+
+return {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels}})();
 (()=>{const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
 const W=960,H=420,raw={"schema":1,"version":"16.0-candidate","units":"native_px","axes":"x_right_y_down","stride":108,"stance_fraction":0.62,"swing_height":21,"heel_roll_deg":12,"toe_roll_deg":-12,"roll_fraction":0.12,"pelvis_bob_px":1.4,"phase_offsets":[0,0.5],"status":"candidate","note":"Rig-specific dimensions are not universal; calibrate limb lengths and foot pivots before use."},p=calibrate(raw);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -535,6 +590,9 @@ let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,vi
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#ad6a56','#dfb991','#705341'],['#7798a9','#dfb991','#705341'],['#8b9871','#d9ac84','#594236'],['#526d93','#ddb995','#8e8d8a']];
 const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
 let dialogStart=null,cut=null,cutStart=0,cutIndex=-1,cutClock=0;
+const SAVE='astreon-rpm-crotone-practice-v1';
+let quest=newQuest(),storageOK=true;try{quest=normalizeQuest(JSON.parse(localStorage.getItem(SAVE)||'null'));}catch(e){storageOK=false;}
+visits=new Set(quest.visited);won=quest.master;
 const audio=createAudio(),voice=createVoice(message=>{$('voice-status').textContent=message;});
 let silentPlan=null,silentActor=null,silentTime=0;
 function lineSpeech(actor,text){silentActor=actor;silentPlan=compileMouth(text);silentTime=0;voice.speak(actor,text);}
@@ -542,6 +600,33 @@ function endSpeech(){voice.stop();silentActor=null;silentPlan=null;}
 function mouthFor(actor){if(still)return REST;if(voice.enabled())return voice.sample(actor);return silentPlan&&silentActor===actor?mouthAt(silentPlan,silentTime):REST;}
 const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
+let activePuzzle=null;
+function refreshQuest(save=false){
+ $('mission').textContent=questObjective(quest);
+ $('visited').textContent=quest.visited.length+'/'+stations.length+' rencontres';
+ $('inventory').textContent=inventoryLabels(quest).join(' · ')||'Sac vide';
+ $('quest-count').textContent=quest.solved.length+'/3 missions annexes et de préparation';
+ if(save){try{localStorage.setItem(SAVE,JSON.stringify(quest));}catch(e){storageOK=false;}}
+ $('save-status').textContent=storageOK?'Progression locale du prototype (sans note).':'Sauvegarde indisponible : progression limitée à cette page.';
+}
+function drawObject(o,t){
+ const y=FLOOR-19-(still?0:Math.sin(t/350)*3);
+ ellipse(o.x,FLOOR+1,19,4,'#352e293b');
+ ellipse(o.x,y,17,17,'#e9c78055');
+ if(o.id==='corde'){for(let i=0;i<3;i++){c.beginPath();c.ellipse(o.x,y+i*2,11-i,5,0,0,Math.PI*2);c.strokeStyle='#805b37';c.lineWidth=2.8;c.stroke();}line([o.x+9,y],[o.x+14,y+11],'#916a40',2);}
+ else if(o.id==='tablette'){rect(o.x-11,y-13,22,25,'#805b3b');rect(o.x-8,y-10,16,19,'#e1c691');for(let i=0;i<3;i++)line([o.x-5,y-6+i*5],[o.x+5,y-6+i*5],'#92714d',1);}
+ else{ellipse(o.x,y,12,12,'#b7832e');ellipse(o.x,y,9,9,'#f4d18a');poly([[o.x,y-6],[o.x+6,y+5],[o.x-6,y+5]],'#8f652e');}
+}
+function pickup(){
+ if(dialog||cut)return;const o=objectAt(quest,x);if(!o)return;
+ if(collectQuest(quest,o.id,x)){audio.play('jeu.objet');$('quest-message').textContent=o.name+' ajouté au sac.';refreshQuest(true);}
+ else $('quest-message').textContent=o.id==='sceau'?'Le maître doit d’abord valider ton épreuve.':'Parle d’abord au personnage qui te confie cet objet.';
+}
+$('collect').addEventListener('click',pickup);
+$('restart-quest').addEventListener('click',()=>{$('reset-confirm').hidden=false;});
+$('cancel-reset').addEventListener('click',()=>{$('reset-confirm').hidden=true;});
+$('confirm-reset').addEventListener('click',()=>{if(cut)finishCut();close();stop();quest=newQuest();visits=new Set();won=false;x=160;phase=0;face=1;settle=1;cam=0;$('reset-confirm').hidden=true;$('quest-message').textContent='Nouvelle aventure.';refreshQuest(true);});
+
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
 function ellipse(x,y,a,b,fill){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
@@ -609,6 +694,7 @@ function render(t){
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
  if(!original)stations.slice(0,2).forEach(stall);
  for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105));}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  scenery.foreground(c,cam,t,still);
@@ -617,6 +703,7 @@ function render(t){
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
  $('talk').disabled=!n||!!dialog||!!cut;
  $('watch').disabled=!n||!!dialog||!!cut;
+ const nearby=objectAt(quest,x);$('collect').disabled=!nearby||!!dialog||!!cut;$('collect').textContent=nearby?'Ramasser : '+nearby.name:'Ramasser';
  if(active&&cut==='lesson')drawLesson(active.stage);
 }
 function drawLesson(stage){
@@ -642,9 +729,11 @@ $('cinema-next').addEventListener('click',nextCut);
 $('cinema-skip').addEventListener('click',finishCut);
 $('sound').addEventListener('click',async()=>{try{const on=await audio.toggle();$('sound').textContent=on?'Couper le son':'Activer le son';$('sound').setAttribute('aria-pressed',String(on));}catch(e){$('sound').textContent='Son indisponible';}});
 function stop(){left=right=false;target=null}
-function close(){endSpeech();dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
-function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;lineSpeech(n.id,n.line);visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
-$('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){audio.play('jeu.validation');won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else{audio.play('jeu.erreur');$('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';}});
+function close(){endSpeech();activePuzzle=null;$('quest-puzzle').hidden=true;dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
+function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;lineSpeech(n.id,n.line);visits.add(n.id);visitQuest(quest,n.id);refreshQuest(true);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre'||!quest.items.includes('cle');
+ const q=puzzleFor(quest,n.id);activePuzzle=q?.available&&!q.done?q:null;$('quest-puzzle').hidden=!activePuzzle;$('puzzle-value').value='';$('puzzle-submit').disabled=false;$('puzzle-title').textContent=q?.title||'';$('puzzle-question').textContent=q?.question||'';$('puzzle-reply').textContent='';$('value').value='';$('reply').textContent=n.id==='maitre'&&!quest.items.includes('cle')?'Apporte la clé de Daphné pour accéder à l’épreuve.':won&&n.id==='maitre'?'Épreuve déjà résolue.':q?.done?'Mission déjà accomplie.':q&&!q.available?'Objets nécessaires : '+q.requires.map(id=>inventoryLabels({items:[id]})[0]).join(', ')+'.':'';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
+$('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;const result=masterQuest(quest,$('value').value);if(result==='locked'){$('reply').textContent='La clé de la cour est nécessaire.';return;}if(result==='correct'){audio.play('jeu.validation');won=true;refreshQuest(true);$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('quest-message').textContent='Épreuve réussie. Récupère le sceau de Pythagore.';}else{audio.play('jeu.erreur');$('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';}});
+$('quest-puzzle').addEventListener('submit',e=>{e.preventDefault();if(!activePuzzle||dialog?.id!==activePuzzle.npc)return;const q=activePuzzle,result=solveQuest(quest,q.id,$('puzzle-value').value);if(result==='correct'){audio.play('jeu.validation');$('puzzle-reply').textContent='Bravo ! '+q.rewardName+' obtenu.';activePuzzle=null;$('puzzle-submit').disabled=true;refreshQuest(true);}else if(result==='wrong'){audio.play('jeu.erreur');$('puzzle-reply').textContent=q.hint;}else $('puzzle-reply').textContent='Mission déjà accomplie ou inaccessible.';});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut){target=clamp(x+d*48,60,WORLD-60);}});}
 addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
@@ -671,7 +760,7 @@ $('asset-files').addEventListener('change',async e=>{
  $('asset-status').textContent=records.length+'/'+references.length+' ressources vérifiées. '+errors.join(' ; ');
  }finally{input.value='';input.disabled=false;}
 });
-$('loading').hidden=true;requestAnimationFrame(frame);
+refreshQuest();$('loading').hidden=true;requestAnimationFrame(frame);
 
 })();
 })();</script></body></html>
