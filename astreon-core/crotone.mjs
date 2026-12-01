@@ -202,7 +202,7 @@ function render(t){
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  scenery.foreground(c,cam,t,still);
- rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
+ rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText(x<780?'CROTONE · Le marché':x<1300?'CROTONE · La cour des élèves':'CROTONE · Le sanctuaire',25,33);
  if(original){rect(16,49,245,24,'#203744db');c.fillStyle='#fff0c6';c.font='12px system-ui';c.fillText('Décor original · aperçu à calibrer',25,65);}
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
  $('talk').disabled=!n||!!dialog||!!cut||!!duel;
