@@ -5,7 +5,9 @@ export const WORLD=1760, FLOOR=320;
 export const stations=Object.freeze([
  {id:'huile',x:310,name:'Mélissa',role:'Marchande d’huile',line:'Bienvenue à Crotone ! Tu cherches Pythagore ? Continue vers la place, au-delà des étals.'},
  {id:'pain',x:650,name:'Démétrios',role:'Boulanger',line:'J’ai disposé mes pains en rangées. Sur la place, Pythagore étudie les triangles et leurs longueurs.'},
+ {id:'nikos',x:825,name:'Nikos',role:'Élève',line:'J’ai tendu une corde entre trois piquets. Daphné dit que nous pouvons vérifier si notre triangle est rectangle.'},
  {id:'leon',x:1010,name:'Léon',role:'Élève',line:'Nikos et Daphné nous attendent dans la cour. Je viens de voir une corde de trois, quatre et cinq unités !'},
+ {id:'daphne',x:1210,name:'Daphné',role:'Élève',line:'Pour trouver le plus grand côté dans un triangle rectangle, nous additionnons les carrés des deux autres longueurs. Pythagore nous attend.'},
  {id:'maitre',x:1450,name:'Pythagore',role:'Mathématicien',line:'Un triangle est rectangle. Ses côtés de l’angle droit mesurent 3 et 4 unités. Quelle est la longueur de son hypoténuse ?'}
 ]);
 export function calibrate(source){
