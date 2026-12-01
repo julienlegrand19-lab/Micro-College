@@ -1,0 +1,205 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone · Prototype Astréon RPM</title><style>
+:root{color-scheme:dark;--gold:#efd09a;--panel:#1b3444;--ink:#f7ecd9}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#112430;color:var(--ink);font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:clamp(10px,3vw,24px)}a{color:#a7e8d8}h1{font:700 clamp(26px,5vw,45px) Georgia,serif;color:var(--gold);margin:8px 0}p{margin:8px 0}small{color:#c3d6d3}.scene{border:1px solid #8e9b86;border-radius:15px;overflow:hidden;background:#e2d4b8}canvas{display:block;width:100%;height:auto;touch-action:manipulation}.hud,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:12px 0}.controls{justify-content:center}button,input{font:inherit;min-height:44px;border-radius:10px;padding:8px 15px}button{background:#e8c58a;color:#182e38;border:1px solid #f3d9aa;font-weight:700;touch-action:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{background:#0d2433;color:var(--ink);border:1px solid #7d999b;max-width:140px}button:focus-visible,input:focus-visible{outline:3px solid #a9e8d7;outline-offset:3px}.panel{padding:16px;border:1px solid #617d7b;background:var(--panel);border-radius:12px;margin:12px 0}.near{min-height:24px;color:#c3e3da}.status{color:#abdcc8}#quiz{display:flex;gap:9px;flex-wrap:wrap;align-items:center}#reply{color:#ffe0a6;min-height:24px}.note{font-size:13px;color:#c1d0cd}@media(max-width:500px){button{padding:8px 12px}.hud{font-size:13px}.controls{gap:7px}.panel{padding:12px}}
+</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/4 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.0…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><p class="note">Prototype indépendant : illustrations vectorielles provisoires, marche V16.0 candidate calibrée pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
+const {solveLeg,targetGaze,footTarget}=(()=>{/* Astréon Core v0.1.0: renderer-independent 2D rig math. Native pixels, y down. */
+const finite = n => typeof n === 'number' && Number.isFinite(n);
+const point = p => { if (!Array.isArray(p) || p.length !== 2 || !p.every(finite)) throw new TypeError('invalid point'); return p; };
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1]];
+const length = v => Math.hypot(...v);
+const wrap = a => ((a+180)%360+360)%360-180;
+const angle = v => Math.atan2(v[1],v[0])*180/Math.PI;
+const clamp = (x,l,h) => Math.min(h,Math.max(l,x));
+
+/** Port of V15.3 solve_leg: preserves segment lengths, reports unreachable targets. */
+function solveLeg(pivots,target,pitch=0){
+  if (!Array.isArray(pivots)||pivots.length!==3||!finite(pitch)) throw new TypeError('invalid calibration');
+  const [hip,k0,a0]=pivots.map(point); point(target);
+  const u=sub(k0,hip),v=sub(a0,k0),rest=sub(a0,hip),l1=length(u),l2=length(v);
+  if(Math.min(l1,l2)<1e-6) throw new RangeError('degenerate leg');
+  const d=sub(target,hip),n=length(d),r=length(rest);
+  const dir=n>1e-9?d.map(x=>x/n):r>1e-9?rest.map(x=>x/r):[1,0];
+  const eps=Math.min(1e-4,Math.min(l1,l2)*.1),reach=clamp(n,Math.abs(l1-l2)+eps,l1+l2-eps);
+  const ankle=hip.map((x,i)=>x+dir[i]*reach),along=(l1*l1-l2*l2+reach*reach)/(2*reach);
+  const off=Math.sqrt(Math.max(0,l1*l1-along*along));
+  const side=u[0]*(-rest[1])+u[1]*rest[0]>=0?1:-1;
+  const normal=[-dir[1],dir[0]],knee=hip.map((x,i)=>x+along*dir[i]+side*off*normal[i]);
+  const h=wrap(angle(sub(knee,hip))-angle(u)),s=wrap(angle(sub(ankle,knee))-angle(v));
+  return {hip:[...hip],knee,ankle,angles:[h,wrap(s-h),wrap(pitch-s)],error:length(sub(ankle,target))};
+}
+
+/** Equivalent to V15 target_gaze; signed bounded screen-space control. */
+function targetGaze(eye,target,neutral=0,maxAngle=35){
+  point(eye);point(target);if(!finite(neutral)||!finite(maxAngle)||maxAngle<=0||maxAngle>180)throw new RangeError('invalid gaze');
+  const d=sub(target,eye);return length(d)<1e-8?0:clamp(wrap(angle(d)-neutral)/maxAngle,-1,1);
+}
+
+/** V15.9 gait, world position in native units, time in cycles. */
+function footTarget(cycles,offset=0,stride=78,duty=.62,lift=13){
+  if(![cycles,offset,stride,duty,lift].every(finite)||stride<=0||duty<.5||duty>=1||lift<0)throw new RangeError('invalid gait');
+  const q=cycles+offset,c=Math.floor(q),p=q-c,start=(c-offset)*stride+stride*duty/2;
+  if(p<duty)return {x:start,lift:0,planted:true};
+  const u=(p-duty)/(1-duty);return {x:start+stride*u*u*(3-2*u),lift:lift*Math.sin(Math.PI*u)**2,planted:false};
+}
+
+/** V15.4 candidate policy: never select an unapproved pose by default. */
+function selectPose(catalog,actor,yaw,{preview=false}={}){
+  if(!finite(yaw))throw new TypeError('invalid yaw');
+  const entries=catalog.poses.filter(p=>p.actor===actor&&(p.status==='approved'&&p.calibrated===true||preview&&p.status==='candidate'));
+  if(!entries.length)throw new RangeError('no eligible pose');
+  const angles=entries.map(p=>p.yaw_deg);if(yaw<Math.min(...angles)||yaw>Math.max(...angles))throw new RangeError('orientation absent');
+  return [...entries].sort((a,b)=>Math.abs(a.yaw_deg-yaw)-Math.abs(b.yaw_deg-yaw)||a.yaw_deg-b.yaw_deg)[0];
+}
+
+function placement(pose,height,foot){
+  point(foot);const [w,h]=point(pose.size),[x,y]=point(pose.anchor_px);
+  if(!finite(height)||height<=0||w<=0||h<=0||x<0||x>=w||y<0||y>=h)throw new RangeError('invalid geometry');
+  const scale=height/h;return {x:foot[0]-x*scale,y:foot[1]-y*scale,width:w*scale,height,scale};
+}
+
+return {solveLeg,targetGaze,footTarget}})();
+const {footGeometry}=(()=>{/* Astréon Core: V16.0 candidate heel/toe roll, renderer-independent. */
+
+function footGeometry(cycles,offset,profile,{hipX,groundY,footWidth,footHeight}){
+  const {stride,stance_fraction:duty,swing_height:lift,heel_roll_deg:heel,toe_roll_deg:toe,roll_fraction:roll}=profile;
+  if(![hipX,groundY,footWidth,footHeight,heel,toe,roll].every(Number.isFinite)||footWidth<=0||footHeight<=0||roll<=0||2*roll>=duty)throw new RangeError('invalid calibration');
+  const f=footTarget(cycles,offset,stride,duty,lift);
+  const q=((cycles+offset)%1+1)%1;
+  const pitch=q<duty?(q<roll?heel*(1-q/roll)**2:q>duty-roll?toe*((q-(duty-roll))/roll)**2:0):toe*Math.cos(Math.PI*(q-duty)/(1-duty));
+  const contact=[footWidth*(pitch>=0?.08:.92),footHeight-1];
+  const anchor=[footWidth*.20,footHeight*.18];
+  const origin=[hipX+f.x-cycles*stride-footWidth*.2,groundY-f.lift];
+  const pivot=[origin[0]+contact[0],origin[1]];
+  const ap=[origin[0]+anchor[0],origin[1]+anchor[1]-contact[1]];
+  const a=pitch*Math.PI/180,dx=ap[0]-pivot[0],dy=ap[1]-pivot[1];
+  return {ankle:[pivot[0]+dx*Math.cos(a)+dy*Math.sin(a),pivot[1]-dx*Math.sin(a)+dy*Math.cos(a)],pitch,anchor,foot:f,pivot};
+}
+
+return {footGeometry}})();
+const {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze}=(()=>{
+const WORLD=1760, FLOOR=320;
+const stations=Object.freeze([
+ {id:'huile',x:310,name:'Mélissa',role:'Marchande d’huile',line:'Bienvenue à Crotone ! Tu cherches Pythagore ? Continue vers la place, au-delà des étals.'},
+ {id:'pain',x:650,name:'Démétrios',role:'Boulanger',line:'J’ai disposé mes pains en rangées. Sur la place, Pythagore étudie les triangles et leurs longueurs.'},
+ {id:'leon',x:1010,name:'Léon',role:'Élève',line:'Nikos et Daphné nous attendent dans la cour. Je viens de voir une corde de trois, quatre et cinq unités !'},
+ {id:'maitre',x:1450,name:'Pythagore',role:'Mathématicien',line:'Un triangle est rectangle. Ses côtés de l’angle droit mesurent 3 et 4 unités. Quelle est la longueur de son hypoténuse ?'}
+]);
+function calibrate(source){
+ if(source?.version!=='16.0-candidate'||source.units!=='native_px')throw Error('Profil V16.0 attendu');
+ const scale=.5;
+ return {...source,stride:source.stride*scale,swing_height:source.swing_height*scale,pelvis_bob_px:source.pelvis_bob_px*scale};
+}
+function pose(profile,cycles,x,y=FLOOR,face=1,settle=0){
+ settle=Math.max(0,Math.min(1,settle));
+ const bob=(1-settle)*profile.pelvis_bob_px*(1-Math.cos(4*Math.PI*cycles));
+ const legs=[0,.5].map((off,i)=>{
+  const geo=footGeometry(cycles,off,profile,{hipX:0,groundY:y,footWidth:23,footHeight:12});
+  const h=[i===0?-4:4,y-76+bob],k=[h[0]+5,h[1]+35],a=[h[0],h[1]+73];
+  const idle=[i===0?-8:8,y-8.84],target=geo.ankle.map((v,j)=>v+(idle[j]-v)*settle),pitch=geo.pitch*(1-settle);
+  const leg=solveLeg([h,k,a],target,pitch);
+  const world=p=>[x+face*p[0],p[1]];
+  return {hip:world(leg.hip),knee:world(leg.knee),ankle:world(leg.ankle),pivot:world(geo.pivot),pitch,planted:settle===1||settle===0&&geo.foot.planted,error:leg.error};
+ });
+ return {legs,bodyY:y-76+bob,face,cycles,settle};
+}
+function closest(x){return stations.filter(p=>Math.abs(p.x-x)<=75).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0]||null;}
+function answer(value){const s=String(value).trim().replace(',','.');return /^[0-9]+(?:\.[0-9]+)?$/.test(s)&&Number(s)===5;}
+function gaze(x,y,tx,ty,face){return targetGaze([x,y],[tx,ty],face===1?0:180,35);}
+
+return {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze}})();
+(()=>{const $=id=>document.getElementById(id),cv=$('scene'),c=cv.getContext('2d');
+const W=960,H=420,raw={"schema":1,"version":"16.0-candidate","units":"native_px","axes":"x_right_y_down","stride":108,"stance_fraction":0.62,"swing_height":21,"heel_roll_deg":12,"toe_roll_deg":-12,"roll_fraction":0.12,"pelvis_bob_px":1.4,"phase_offsets":[0,0.5],"status":"candidate","note":"Rig-specific dimensions are not universal; calibrate limb lengths and foot pivots before use."},p=calibrate(raw);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,visits=new Set(),won=false,last=null,settle=1;
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#7798a9','#dfb991','#705341'],['#526d93','#ddb995','#8e8d8a']];
+function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
+function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
+function ellipse(x,y,a,b,fill){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
+function line(a,b,col,w=1){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke()}
+function grad(x,y,X,Y,...stops){const g=c.createLinearGradient(x,y,X,Y);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g}
+function noise(i){const n=Math.sin(i*81.3+13.2)*43258.55;return n-Math.floor(n)}
+function building(bx,w,h,i){
+ const y=276-h,base=i%3===0?'#d8bd90':i%3===1?'#e7d2ab':'#c6af8e';
+ rect(bx,y,w,h,grad(bx,y,bx+w,y,'#b39978',base,'#c7ab82'));
+ rect(bx,y,w,7,'#ebd8b6');rect(bx,268,w,8,'#a39175');
+ poly([[bx-10,y],[bx+w/2,y-35],[bx+w+10,y]],'#9c5e49','#764e40',1);
+ poly([[bx-10,y],[bx+w/2,y-35],[bx+w/2+12,y-27],[bx+5,y]],'#c28765');
+ for(let j=0;j<7;j++)line([bx+5+j*w/7,y-1],[bx+w/2+(j-3)*4,y-28],'#744e432e',1);
+ for(let j=0;j<Math.floor(w/36);j++){
+  const xx=bx+16+j*36;rect(xx,y+22,13,22,'#6c7776');rect(xx,y+22,2,22,'#f1dfbf');line([xx+6,y+23],[xx+6,y+43],'#b4b1a1',1);
+ }
+ rect(bx+w*.48-15,220,30,56,grad(bx,220,bx+w,276,'#896b50','#554c45'));rect(bx+w*.48-18,217,36,6,'#eddbbd');
+ for(let j=0;j<14;j++){const xx=bx+noise(i*19+j)*(w-12),yy=y+13+noise(i*21+j+7)*(h-20);line([xx,yy],[xx+10,yy],'#8a6e4e25',1);}
+}
+function stall(s,i){
+ const a=s.x-67,b=s.x+67,y=212;
+ ellipse(s.x,303,85,11,'#3c352930');rect(a,199,5,104,'#785039');rect(b-5,199,5,104,'#785039');
+ poly([[a-12,y],[a+12,y-31],[b-12,y-31],[b+12,y]],i?'#617f7b':'#aa5c46','#674c3c');
+ for(let j=0;j<6;j++){const xx=a-12+j*26;poly([[xx,y],[xx+26,y],[xx+21,y-31],[xx+4,y-31]],j%2?'#f4d5a0':i?'#789b94':'#bf7658');}
+ rect(a-3,266,b-a+6,10,'#81573d');rect(a+7,276,6,26,'#6e4a35');rect(b-13,276,6,26,'#6e4a35');
+ if(i===0){for(let j=0;j<6;j++){const xx=a+15+j*19;ellipse(xx,253,8,13,j%2?'#b87e53':'#cb9b6b');rect(xx-3,236,6,8,'#865739');ellipse(xx,236,4,2,'#76503b');line([xx-4,245],[xx-5,256],'#edc79b',1.4);}}
+ else{for(let j=0;j<7;j++){const xx=a+11+j*17;ellipse(xx,260,8,5,'#c79751');line([xx-2,257],[xx+3,261],'#ead29b',1.2);}}
+}
+function actor(g,color,look=1,teacher=false){
+ const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
+ ellipse(X,FLOOR+2,29,6,'#3b342d36');
+ for(let i=0;i<2;i++){
+  const l=g.legs[i],cc=i?'#b99a72':'#8c785f';line(l.hip,l.knee,'#5b5148',15);line(l.hip,l.knee,cc,12);line(l.knee,l.ankle,'#60483a',10);line(l.knee,l.ankle,skin,7.5);
+  c.save();c.translate(...l.ankle);c.scale(F,1);c.rotate(-l.pitch*Math.PI/180);
+  poly([[-4.6,-2],[3,-2],[5,4],[16,5.5],[16.56,8.84],[-2.76,8.84],[-4.6,5]],'#775035','#4e392e',.9);
+  line([-2,4],[11,4],'#d2aa78',1);c.restore();
+ }
+ const v=Math.sin(g.cycles*2*Math.PI)*9*(1-g.settle);
+ c.save();c.translate(X,Y);c.scale(F,1);
+ line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
+ poly([[-13,-62],[8,-62],[17,-48],[13,-16],[20,5],[-19,5],[-15,-19],[-20,-44]],grad(-20,-60,20,5,'#554d41',cloth,'#9b7955'),'#504b43',.8);
+ poly([[-11,-60],[1,-41],[12,-60],[16,-49],[5,-34],[-9,-46]],'#e0c49d');
+ line([-15,-16],[14,-16],'#7a513b',5);for(let j=0;j<4;j++)line([-11+j*6,-12],[-15+j*8,3],'#e8cba15e',.8);
+ line([13,-51],[18+v*.45,-31],cloth,10);line([18+v*.45,-31],[17+v,-13],skin,7);ellipse(17+v,-13,4,4,skin);
+ rect(-4,-68,9,10,skin);ellipse(0,-82,15,20,grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54'));
+ poly([[-12,-79],[-16,-93],[-7,-103],[8,-103],[16,-93],[11,-89],[3,-94],[-3,-88],[-7,-80]],hair);
+ ellipse(7,-84,3.8,2.6,'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8,'#41474a');line([5,-89],[11,-88],'#664b3b',1.2);
+ poly([[10,-83],[16,-78],[10,-76]],skin);line([6,-72],[11,-72],'#9c6054',1.2);
+ if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
+ c.restore();
+}
+function render(t){
+ const offset=clamp(x-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
+ rect(0,0,W,H,grad(0,0,0,H,'#85b9c9','#efe2bd'));ellipse(780,62,38,38,'#fff0c1');
+ for(let i=0;i<12;i++){const xx=i*175-cam*.16;poly([[xx-80,230],[xx+30,91+noise(i)*57],[xx+150,230]],'#9cbbb8');}
+ c.save();c.translate(-cam,0);
+ for(let i=0;i<11;i++)building(i*166-20,157,122+noise(i)*47,i);
+ rect(0,276,WORLD,H-276,grad(0,276,0,H,'#cfbda0','#a88f70'));
+ for(let i=0;i<23;i++){const yy=278+i*7;line([0,yy],[WORLD,yy],'#947c643d',.8);}
+ for(let i=0;i<80;i++){const xx=i*24;line([xx,277],[xx+13,419],'#84745e30',.9);}
+ // Distant animated passers-by, no collision with the learner.
+ for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
+ stations.slice(0,2).forEach(stall);
+ // Courtyard / teacher's portico.
+ rect(1350,159,230,9,'#b1a38b');for(let i=0;i<4;i++){const xx=1360+i*65;rect(xx,168,12,119,grad(xx,0,xx+12,0,'#a99a85','#efdfbf','#aa9b83'));rect(xx-4,164,20,5,'#e1cfad');rect(xx-3,284,18,6,'#e4d2b2');}
+ for(let i=0;i<stations.length;i++){const s=stations[i],g=pose(p,.08,s.x,FLOOR, i===0?-1:1,1);actor(g,colors[i],i===0?-1:1,i===3);ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
+ c.restore();
+ rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
+ $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
+ $('talk').disabled=!n||!!dialog;
+}
+function stop(){left=right=false;target=null}
+function close(){dialog=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
+function speak(){const n=closest(x);if(!n||dialog)return;stop();dialog=n;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/4 rencontres';$('dialog').scrollIntoView({block:'nearest'});}
+$('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else $('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';});
+$('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
+for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog){target=clamp(x+d*48,60,WORLD-60);}});}
+addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
+addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null});
+cv.addEventListener('pointerdown',e=>{if(dialog)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
+function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
+ let dir=left?-1:right?1:target===null?0:Math.sign(target-x);
+ if(dialog)dir=0;
+ let dx=dir*115*dt;if(target!==null&&Math.abs(dx)>=Math.abs(target-x)){dx=target-x;target=null;}
+ const nx=clamp(x+dx,60,WORLD-60),delta=nx-x;
+ if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}phase+=Math.abs(delta)/p.stride;x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
+ render(t);requestAnimationFrame(frame);}
+$('loading').hidden=true;requestAnimationFrame(frame);
+
+})();
+})();</script></body></html>
