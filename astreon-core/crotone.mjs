@@ -1,3 +1,4 @@
+import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
 import {createScenery} from './crotone-scenery.mjs';
 import {createAudio,contacts} from './rpm-audio.mjs';
@@ -13,6 +14,9 @@ let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,vi
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#ad6a56','#dfb991','#705341'],['#7798a9','#dfb991','#705341'],['#8b9871','#d9ac84','#594236'],['#526d93','#ddb995','#8e8d8a']];
 const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
 let dialogStart=null,cut=null,cutStart=0,cutIndex=-1,cutClock=0;
+const SAVE='astreon-rpm-crotone-practice-v1';
+let quest=newQuest(),storageOK=true;try{quest=normalizeQuest(JSON.parse(localStorage.getItem(SAVE)||'null'));}catch(e){storageOK=false;}
+visits=new Set(quest.visited);won=quest.master;
 const audio=createAudio(),voice=createVoice(message=>{$('voice-status').textContent=message;});
 let silentPlan=null,silentActor=null,silentTime=0;
 function lineSpeech(actor,text){silentActor=actor;silentPlan=compileMouth(text);silentTime=0;voice.speak(actor,text);}
@@ -20,6 +24,33 @@ function endSpeech(){voice.stop();silentActor=null;silentPlan=null;}
 function mouthFor(actor){if(still)return REST;if(voice.enabled())return voice.sample(actor);return silentPlan&&silentActor===actor?mouthAt(silentPlan,silentTime):REST;}
 const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
+let activePuzzle=null;
+function refreshQuest(save=false){
+ $('mission').textContent=questObjective(quest);
+ $('visited').textContent=quest.visited.length+'/'+stations.length+' rencontres';
+ $('inventory').textContent=inventoryLabels(quest).join(' · ')||'Sac vide';
+ $('quest-count').textContent=quest.solved.length+'/3 missions annexes et de préparation';
+ if(save){try{localStorage.setItem(SAVE,JSON.stringify(quest));}catch(e){storageOK=false;}}
+ $('save-status').textContent=storageOK?'Progression locale du prototype (sans note).':'Sauvegarde indisponible : progression limitée à cette page.';
+}
+function drawObject(o,t){
+ const y=FLOOR-19-(still?0:Math.sin(t/350)*3);
+ ellipse(o.x,FLOOR+1,19,4,'#352e293b');
+ ellipse(o.x,y,17,17,'#e9c78055');
+ if(o.id==='corde'){for(let i=0;i<3;i++){c.beginPath();c.ellipse(o.x,y+i*2,11-i,5,0,0,Math.PI*2);c.strokeStyle='#805b37';c.lineWidth=2.8;c.stroke();}line([o.x+9,y],[o.x+14,y+11],'#916a40',2);}
+ else if(o.id==='tablette'){rect(o.x-11,y-13,22,25,'#805b3b');rect(o.x-8,y-10,16,19,'#e1c691');for(let i=0;i<3;i++)line([o.x-5,y-6+i*5],[o.x+5,y-6+i*5],'#92714d',1);}
+ else{ellipse(o.x,y,12,12,'#b7832e');ellipse(o.x,y,9,9,'#f4d18a');poly([[o.x,y-6],[o.x+6,y+5],[o.x-6,y+5]],'#8f652e');}
+}
+function pickup(){
+ if(dialog||cut)return;const o=objectAt(quest,x);if(!o)return;
+ if(collectQuest(quest,o.id,x)){audio.play('jeu.objet');$('quest-message').textContent=o.name+' ajouté au sac.';refreshQuest(true);}
+ else $('quest-message').textContent=o.id==='sceau'?'Le maître doit d’abord valider ton épreuve.':'Parle d’abord au personnage qui te confie cet objet.';
+}
+$('collect').addEventListener('click',pickup);
+$('restart-quest').addEventListener('click',()=>{$('reset-confirm').hidden=false;});
+$('cancel-reset').addEventListener('click',()=>{$('reset-confirm').hidden=true;});
+$('confirm-reset').addEventListener('click',()=>{if(cut)finishCut();close();stop();quest=newQuest();visits=new Set();won=false;x=160;phase=0;face=1;settle=1;cam=0;$('reset-confirm').hidden=true;$('quest-message').textContent='Nouvelle aventure.';refreshQuest(true);});
+
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
 function ellipse(x,y,a,b,fill){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
@@ -87,6 +118,7 @@ function render(t){
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
  if(!original)stations.slice(0,2).forEach(stall);
  for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105));}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  scenery.foreground(c,cam,t,still);
@@ -95,6 +127,7 @@ function render(t){
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
  $('talk').disabled=!n||!!dialog||!!cut;
  $('watch').disabled=!n||!!dialog||!!cut;
+ const nearby=objectAt(quest,x);$('collect').disabled=!nearby||!!dialog||!!cut;$('collect').textContent=nearby?'Ramasser : '+nearby.name:'Ramasser';
  if(active&&cut==='lesson')drawLesson(active.stage);
 }
 function drawLesson(stage){
@@ -120,9 +153,11 @@ $('cinema-next').addEventListener('click',nextCut);
 $('cinema-skip').addEventListener('click',finishCut);
 $('sound').addEventListener('click',async()=>{try{const on=await audio.toggle();$('sound').textContent=on?'Couper le son':'Activer le son';$('sound').setAttribute('aria-pressed',String(on));}catch(e){$('sound').textContent='Son indisponible';}});
 function stop(){left=right=false;target=null}
-function close(){endSpeech();dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
-function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;lineSpeech(n.id,n.line);visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
-$('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){audio.play('jeu.validation');won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else{audio.play('jeu.erreur');$('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';}});
+function close(){endSpeech();activePuzzle=null;$('quest-puzzle').hidden=true;dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
+function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;lineSpeech(n.id,n.line);visits.add(n.id);visitQuest(quest,n.id);refreshQuest(true);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre'||!quest.items.includes('cle');
+ const q=puzzleFor(quest,n.id);activePuzzle=q?.available&&!q.done?q:null;$('quest-puzzle').hidden=!activePuzzle;$('puzzle-value').value='';$('puzzle-submit').disabled=false;$('puzzle-title').textContent=q?.title||'';$('puzzle-question').textContent=q?.question||'';$('puzzle-reply').textContent='';$('value').value='';$('reply').textContent=n.id==='maitre'&&!quest.items.includes('cle')?'Apporte la clé de Daphné pour accéder à l’épreuve.':won&&n.id==='maitre'?'Épreuve déjà résolue.':q?.done?'Mission déjà accomplie.':q&&!q.available?'Objets nécessaires : '+q.requires.map(id=>inventoryLabels({items:[id]})[0]).join(', ')+'.':'';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
+$('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;const result=masterQuest(quest,$('value').value);if(result==='locked'){$('reply').textContent='La clé de la cour est nécessaire.';return;}if(result==='correct'){audio.play('jeu.validation');won=true;refreshQuest(true);$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('quest-message').textContent='Épreuve réussie. Récupère le sceau de Pythagore.';}else{audio.play('jeu.erreur');$('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';}});
+$('quest-puzzle').addEventListener('submit',e=>{e.preventDefault();if(!activePuzzle||dialog?.id!==activePuzzle.npc)return;const q=activePuzzle,result=solveQuest(quest,q.id,$('puzzle-value').value);if(result==='correct'){audio.play('jeu.validation');$('puzzle-reply').textContent='Bravo ! '+q.rewardName+' obtenu.';activePuzzle=null;$('puzzle-submit').disabled=true;refreshQuest(true);}else if(result==='wrong'){audio.play('jeu.erreur');$('puzzle-reply').textContent=q.hint;}else $('puzzle-reply').textContent='Mission déjà accomplie ou inaccessible.';});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut){target=clamp(x+d*48,60,WORLD-60);}});}
 addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
@@ -149,4 +184,4 @@ $('asset-files').addEventListener('change',async e=>{
  $('asset-status').textContent=records.length+'/'+references.length+' ressources vérifiées. '+errors.join(' ; ');
  }finally{input.value='';input.disabled=false;}
 });
-$('loading').hidden=true;requestAnimationFrame(frame);
+refreshQuest();$('loading').hidden=true;requestAnimationFrame(frame);
