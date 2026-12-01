@@ -1,7 +1,7 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone · Prototype Astréon RPM</title><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V0.2 · Astréon RPM</title><style>
 :root{color-scheme:dark;--gold:#efd09a;--panel:#1b3444;--ink:#f7ecd9}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#112430;color:var(--ink);font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:clamp(10px,3vw,24px)}a{color:#a7e8d8}h1{font:700 clamp(26px,5vw,45px) Georgia,serif;color:var(--gold);margin:8px 0}p{margin:8px 0}small{color:#c3d6d3}.scene{border:1px solid #8e9b86;border-radius:15px;overflow:hidden;background:#e2d4b8}canvas{display:block;width:100%;height:auto;touch-action:manipulation}.hud,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:12px 0}.controls{justify-content:center}button,input{font:inherit;min-height:44px;border-radius:10px;padding:8px 15px}button{background:#e8c58a;color:#182e38;border:1px solid #f3d9aa;font-weight:700;touch-action:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{background:#0d2433;color:var(--ink);border:1px solid #7d999b;max-width:140px}button:focus-visible,input:focus-visible{outline:3px solid #a9e8d7;outline-offset:3px}.panel{padding:16px;border:1px solid #617d7b;background:var(--panel);border-radius:12px;margin:12px 0}.near{min-height:24px;color:#c3e3da}.status{color:#abdcc8}#quiz{display:flex;gap:9px;flex-wrap:wrap;align-items:center}#reply{color:#ffe0a6;min-height:24px}.note{font-size:13px;color:#c1d0cd}@media(max-width:500px){button{padding:8px 12px}.hud{font-size:13px}.controls{gap:7px}.panel{padding:12px}}
-</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/4 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.0…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><p class="note">Prototype indépendant : illustrations vectorielles provisoires, marche V16.0 candidate calibrée pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
-const {solveLeg,targetGaze,footTarget}=(()=>{/* Astréon Core v0.1.0: renderer-independent 2D rig math. Native pixels, y down. */
+details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville et rencontre les habitants avant de rejoindre Pythagore.</p><div class="hud"><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="loading">Chargement du moteur V16.1…</p><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><section id="dialog" class="panel" hidden><strong id="speaker"></strong><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/10 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes de profil droit dans la rue</label><p class="note">Le décor original est consultable dans la galerie ; il nécessite encore un calibrage avant d'être utilisé en exploration.</p><div id="gallery"></div></details><p class="note">Prototype indépendant : illustrations vectorielles provisoires, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, aucune note ni sauvegarde modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
+const {solveLeg,targetGaze,footTarget,placement}=(()=>{/* Astréon Core v0.1.0: renderer-independent 2D rig math. Native pixels, y down. */
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const point = p => { if (!Array.isArray(p) || p.length !== 2 || !p.every(finite)) throw new TypeError('invalid point'); return p; };
 const sub = (a,b) => [a[0]-b[0],a[1]-b[1]];
@@ -56,7 +56,7 @@ function placement(pose,height,foot){
   const scale=height/h;return {x:foot[0]-x*scale,y:foot[1]-y*scale,width:w*scale,height,scale};
 }
 
-return {solveLeg,targetGaze,footTarget}})();
+return {solveLeg,targetGaze,footTarget,placement}})();
 const {footGeometry}=(()=>{/* Astréon Core: V16.0 candidate heel/toe roll, renderer-independent. */
 
 function footGeometry(cycles,offset,profile,{hipX,groundY,footWidth,footHeight}){
@@ -75,12 +75,239 @@ function footGeometry(cycles,offset,profile,{hipX,groundY,footWidth,footHeight})
 }
 
 return {footGeometry}})();
+const {behavior}=(()=>{/* Shared deterministic cues, seconds, no renderer dependency. */
+function pulse(t,start,peak,end){
+  if(![t,start,peak,end].every(Number.isFinite)||!(start<peak&&peak<end))throw new RangeError('invalid cue');
+  if(t<=start||t>=end)return 0;
+  const u=t<=peak?(t-start)/(peak-start):(end-t)/(end-peak);return .5-.5*Math.cos(Math.PI*u);
+}
+const wave=(t,f,p=0)=>Math.sin(2*Math.PI*(f*t+p));
+function behavior(name,t){
+  if(!Number.isFinite(t))throw new RangeError('invalid time');
+  const rows={
+    eleve_rouge:()=>({gesture:pulse(t,2.1,3,4),nod:pulse(t,2.45,3.25,4),cape:wave(t,.95,.2)}),
+    eleve_vert:()=>({gesture:.25*pulse(t,3.3,4,4.8),nod:pulse(t,3.3,3.9,4.8),cape:wave(t,.8,.4)}),
+    daphne:()=>({gesture:0,nod:.7*pulse(t,3.8,4.4,5.3),cape:wave(t,.72,.1)}),
+    Ancien:()=>({gesture:0,nod:pulse(t,.9,1.8,3.6),cape:wave(t,.4)}),
+    Artisan:()=>({gesture:.3*pulse(t,2.2,3.4,5.3),nod:pulse(t,2.2,3.4,4.8),cape:wave(t,.5,.3)}),
+    Marchand:()=>({gesture:pulse(t,1.6,2.8,4.7),nod:.7*pulse(t,2,3.1,4.9),cape:wave(t,.6,.7)})
+  };
+  if(!Object.hasOwn(rows,name))throw new RangeError('unknown actor');return rows[name]();
+}
+
+return {behavior}})();
+const {references,inspectAsset,candidateFor}=(()=>{// Exact asset fingerprints from film manifests; no images are bundled.
+const references=Object.freeze([
+  {
+    "path": "facial/decors/rue_crotone.png",
+    "kind": "decor",
+    "label": "Rue originale de Crotone (pack V12)",
+    "bytes": 3402510,
+    "sha256": "312f3f327d308ef804e05e84e422865dd0266e4ebf69e5b1d21d74e145a088d5"
+  },
+  {
+    "actor": "Daphné",
+    "id": "profil_droit",
+    "yaw_deg": 90,
+    "path": "poses_v154/Daphné/profil_droit.png",
+    "size": [
+      141,
+      510
+    ],
+    "sha256": "176ee111d6b4a96c251fccf4bd0111b7fd53c5f9360e4065c9f5cb8202561618",
+    "anchor_px": [
+      83,
+      498
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Daphné · profil_droit"
+  },
+  {
+    "actor": "Daphné",
+    "id": "trois_quarts_dos_droit",
+    "yaw_deg": 135,
+    "path": "poses_v154/Daphné/trois_quarts_dos_droit.png",
+    "size": [
+      150,
+      511
+    ],
+    "sha256": "655f5f0464e07b23911132608a2527db27a390f5098158ab264db3bf428a9173",
+    "anchor_px": [
+      84,
+      499
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Daphné · trois_quarts_dos_droit"
+  },
+  {
+    "actor": "Daphné",
+    "id": "dos",
+    "yaw_deg": 180,
+    "path": "poses_v154/Daphné/dos.png",
+    "size": [
+      165,
+      511
+    ],
+    "sha256": "494ba2bbafda530d135b46c58961817bb91c7df6215b0a41271a84f1d36b21d5",
+    "anchor_px": [
+      87,
+      499
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Daphné · dos"
+  },
+  {
+    "actor": "Léon",
+    "id": "profil_droit",
+    "yaw_deg": 90,
+    "path": "poses_v154/Léon/profil_droit.png",
+    "size": [
+      152,
+      524
+    ],
+    "sha256": "f7e49e62e600cf75e61fde742df7f852f4afadbd6d22f6aee8fe9ddb5b116438",
+    "anchor_px": [
+      93.5,
+      512
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Léon · profil_droit"
+  },
+  {
+    "actor": "Léon",
+    "id": "trois_quarts_dos_droit",
+    "yaw_deg": 135,
+    "path": "poses_v154/Léon/trois_quarts_dos_droit.png",
+    "size": [
+      163,
+      524
+    ],
+    "sha256": "4b1125691c22245375877460ee78e54a4b64dbdad319c2c56bc3b5498a3827a0",
+    "anchor_px": [
+      95,
+      512
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Léon · trois_quarts_dos_droit"
+  },
+  {
+    "actor": "Léon",
+    "id": "dos",
+    "yaw_deg": 180,
+    "path": "poses_v154/Léon/dos.png",
+    "size": [
+      181,
+      523
+    ],
+    "sha256": "611bcce07f015b48287292a89b5fd3afea9e131784293d2ed2ac3a29fed5f8c1",
+    "anchor_px": [
+      106,
+      511
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Léon · dos"
+  },
+  {
+    "actor": "Nikos",
+    "id": "profil_droit",
+    "yaw_deg": 90,
+    "path": "poses_v154/Nikos/profil_droit.png",
+    "size": [
+      146,
+      499
+    ],
+    "sha256": "9aaa3e53daf3b142ca80b5401a9a4fa9927cbb43645841e7c060aad95db2035a",
+    "anchor_px": [
+      93,
+      487
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Nikos · profil_droit"
+  },
+  {
+    "actor": "Nikos",
+    "id": "trois_quarts_dos_droit",
+    "yaw_deg": 135,
+    "path": "poses_v154/Nikos/trois_quarts_dos_droit.png",
+    "size": [
+      157,
+      498
+    ],
+    "sha256": "e1aa27a32956eb43244b9c12d7ffe6df3dc3b43790352b195a43b0411920eeed",
+    "anchor_px": [
+      87,
+      486
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Nikos · trois_quarts_dos_droit"
+  },
+  {
+    "actor": "Nikos",
+    "id": "dos",
+    "yaw_deg": 180,
+    "path": "poses_v154/Nikos/dos.png",
+    "size": [
+      175,
+      498
+    ],
+    "sha256": "f050c01dac2bdc6e90fa99c66bf0f151c6e9841581be60ac339ac831e7d985ce",
+    "anchor_px": [
+      100,
+      486
+    ],
+    "status": "candidate",
+    "source": "generated_turnaround_v154",
+    "calibrated": false,
+    "kind": "pose",
+    "label": "Nikos · dos"
+  }
+]);
+async function inspectAsset(file,decode=createImageBitmap,digest=(bytes)=>crypto.subtle.digest('SHA-256',bytes)){
+ if(file.size>12*1024*1024)throw Error('Fichier trop volumineux (12 Mio maximum)');
+ const bytes=await file.arrayBuffer();
+ const hash=Array.from(new Uint8Array(await digest(bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ const ref=references.find(r=>r.sha256===hash);
+ if(!ref)throw Error('Empreinte inconnue : fichier non importé');
+ if(ref.bytes!==undefined&&ref.bytes!==bytes.byteLength)throw Error('Taille incohérente');
+ const bitmap=await decode(file);
+ if((ref.size&&(bitmap.width!==ref.size[0]||bitmap.height!==ref.size[1]))||bitmap.width<1||bitmap.height<1||bitmap.width*bitmap.height>24e6){bitmap.close?.();throw Error('Dimensions incohérentes');}
+ return {ref,bitmap,file};
+}
+function candidateFor(records,actor,yaw=90){return records.find(r=>r.ref.kind==='pose'&&r.ref.status==='candidate'&&r.ref.actor===actor&&r.ref.yaw_deg===yaw)||null;}
+
+return {references,inspectAsset,candidateFor}})();
 const {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze}=(()=>{
 const WORLD=1760, FLOOR=320;
 const stations=Object.freeze([
  {id:'huile',x:310,name:'Mélissa',role:'Marchande d’huile',line:'Bienvenue à Crotone ! Tu cherches Pythagore ? Continue vers la place, au-delà des étals.'},
  {id:'pain',x:650,name:'Démétrios',role:'Boulanger',line:'J’ai disposé mes pains en rangées. Sur la place, Pythagore étudie les triangles et leurs longueurs.'},
+ {id:'nikos',x:825,name:'Nikos',role:'Élève',line:'J’ai tendu une corde entre trois piquets. Daphné dit que nous pouvons vérifier si notre triangle est rectangle.'},
  {id:'leon',x:1010,name:'Léon',role:'Élève',line:'Nikos et Daphné nous attendent dans la cour. Je viens de voir une corde de trois, quatre et cinq unités !'},
+ {id:'daphne',x:1210,name:'Daphné',role:'Élève',line:'Pour trouver le plus grand côté dans un triangle rectangle, nous additionnons les carrés des deux autres longueurs. Pythagore nous attend.'},
  {id:'maitre',x:1450,name:'Pythagore',role:'Mathématicien',line:'Un triangle est rectangle. Ses côtés de l’angle droit mesurent 3 et 4 unités. Quelle est la longueur de son hypoténuse ?'}
 ]);
 function calibrate(source){
@@ -110,7 +337,10 @@ return {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze}})();
 const W=960,H=420,raw={"schema":1,"version":"16.0-candidate","units":"native_px","axes":"x_right_y_down","stride":108,"stance_fraction":0.62,"swing_height":21,"heel_roll_deg":12,"toe_roll_deg":-12,"roll_fraction":0.12,"pelvis_bob_px":1.4,"phase_offsets":[0,0.5],"status":"candidate","note":"Rig-specific dimensions are not universal; calibrate limb lengths and foot pivots before use."},p=calibrate(raw);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,visits=new Set(),won=false,last=null,settle=1;
-const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#7798a9','#dfb991','#705341'],['#526d93','#ddb995','#8e8d8a']];
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#ad6a56','#dfb991','#705341'],['#7798a9','#dfb991','#705341'],['#8b9871','#d9ac84','#594236'],['#526d93','#ddb995','#8e8d8a']];
+const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
+let dialogStart=null;
+const neutral={gesture:0,nod:0,cape:0};
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
 function poly(points,fill,stroke=null,w=1){c.beginPath();points.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}}
 function ellipse(x,y,a,b,fill){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=fill;c.fill()}
@@ -139,7 +369,7 @@ function stall(s,i){
  if(i===0){for(let j=0;j<6;j++){const xx=a+15+j*19;ellipse(xx,253,8,13,j%2?'#b87e53':'#cb9b6b');rect(xx-3,236,6,8,'#865739');ellipse(xx,236,4,2,'#76503b');line([xx-4,245],[xx-5,256],'#edc79b',1.4);}}
  else{for(let j=0;j<7;j++){const xx=a+11+j*17;ellipse(xx,260,8,5,'#c79751');line([xx-2,257],[xx+3,261],'#ead29b',1.2);}}
 }
-function actor(g,color,look=1,teacher=false){
+function actor(g,color,look=1,teacher=false,cue=neutral){
  const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
  ellipse(X,FLOOR+2,29,6,'#3b342d36');
  for(let i=0;i<2;i++){
@@ -150,17 +380,19 @@ function actor(g,color,look=1,teacher=false){
  }
  const v=Math.sin(g.cycles*2*Math.PI)*9*(1-g.settle);
  c.save();c.translate(X,Y);c.scale(F,1);
+ poly([[-12,-59],[-21,-42],[-24+cue.cape*4,2],[-12+cue.cape*2,-8]],'#756854','#514b42',.8);
  line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
  poly([[-13,-62],[8,-62],[17,-48],[13,-16],[20,5],[-19,5],[-15,-19],[-20,-44]],grad(-20,-60,20,5,'#554d41',cloth,'#9b7955'),'#504b43',.8);
  poly([[-11,-60],[1,-41],[12,-60],[16,-49],[5,-34],[-9,-46]],'#e0c49d');
  line([-15,-16],[14,-16],'#7a513b',5);for(let j=0;j<4;j++)line([-11+j*6,-12],[-15+j*8,3],'#e8cba15e',.8);
- line([13,-51],[18+v*.45,-31],cloth,10);line([18+v*.45,-31],[17+v,-13],skin,7);ellipse(17+v,-13,4,4,skin);
- rect(-4,-68,9,10,skin);ellipse(0,-82,15,20,grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54'));
+ const ex=18+v*.45+cue.gesture*6,ey=-31-cue.gesture*8,hx=17+v+cue.gesture*17,hy=-13-cue.gesture*22;
+ line([13,-51],[ex,ey],cloth,10);line([ex,ey],[hx,hy],skin,7);ellipse(hx,hy,4,4,skin);
+ rect(-4,-68,9,10,skin);c.save();c.translate(0,-64);c.rotate(cue.nod*.065);c.translate(0,64);ellipse(0,-82,15,20,grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54'));
  poly([[-12,-79],[-16,-93],[-7,-103],[8,-103],[16,-93],[11,-89],[3,-94],[-3,-88],[-7,-80]],hair);
  ellipse(7,-84,3.8,2.6,'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8,'#41474a');line([5,-89],[11,-88],'#664b3b',1.2);
  poly([[10,-83],[16,-78],[10,-76]],skin);line([6,-72],[11,-72],'#9c6054',1.2);
  if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
- c.restore();
+ c.restore();c.restore();
 }
 function render(t){
  const offset=clamp(x-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
@@ -176,7 +408,7 @@ function render(t){
  stations.slice(0,2).forEach(stall);
  // Courtyard / teacher's portico.
  rect(1350,159,230,9,'#b1a38b');for(let i=0;i<4;i++){const xx=1360+i*65;rect(xx,168,12,119,grad(xx,0,xx+12,0,'#a99a85','#efdfbf','#aa9b83'));rect(xx-4,164,20,5,'#e1cfad');rect(xx-3,284,18,6,'#e4d2b2');}
- for(let i=0;i<stations.length;i++){const s=stations[i],g=pose(p,.08,s.x,FLOOR, i===0?-1:1,1);actor(g,colors[i],i===0?-1:1,i===3);ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(let i=0;i<stations.length;i++){const s=stations[i],f=Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),cue=still?neutral:behavior(behaviors[s.id],seconds);const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText('CROTONE · La rue des étals',25,33);
@@ -184,8 +416,8 @@ function render(t){
  $('talk').disabled=!n||!!dialog;
 }
 function stop(){left=right=false;target=null}
-function close(){dialog=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
-function speak(){const n=closest(x);if(!n||dialog)return;stop();dialog=n;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/4 rencontres';$('dialog').scrollIntoView({block:'nearest'});}
+function close(){dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
+function speak(){const n=closest(x);if(!n||dialog)return;stop();dialog=n;dialogStart=last;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
 $('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else $('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog){target=clamp(x+d*48,60,WORLD-60);}});}
@@ -199,6 +431,18 @@ function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
  const nx=clamp(x+dx,60,WORLD-60),delta=nx-x;
  if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}phase+=Math.abs(delta)/p.stride;x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
  render(t);requestAnimationFrame(frame);}
+$('asset-files').addEventListener('change',async e=>{
+ const input=e.target;input.disabled=true;const errors=[];
+ try{
+ for(const file of Array.from(input.files||[])){
+  try{const item=await inspectAsset(file);if(records.some(r=>r.ref.sha256===item.ref.sha256)){item.bitmap.close?.();continue;}records.push(item);
+   const fig=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');
+   img.src=URL.createObjectURL(file);img.alt=item.ref.label;caption.textContent=item.ref.label+(item.ref.kind==='pose'?' — candidate non calibrée':' — empreinte vérifiée');fig.append(img,caption);$('gallery').append(fig);
+  }catch(err){errors.push(file.name+' : '+err.message);}
+ }
+ $('asset-status').textContent=records.length+'/'+references.length+' ressources vérifiées. '+errors.join(' ; ');
+ }finally{input.value='';input.disabled=false;}
+});
 $('loading').hidden=true;requestAnimationFrame(frame);
 
 })();
