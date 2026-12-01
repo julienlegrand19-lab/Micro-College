@@ -4,7 +4,7 @@ import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
 import {createScenery} from './crotone-scenery.mjs';
 import {createAudio,contacts} from './rpm-audio.mjs';
 import {scenes,sceneAt,lessonGeometry} from './crotone-scenes.mjs';
-import {behavior} from './behavior_v161.mjs';
+import {rigBehavior,getProvider} from './studio-bridge.mjs';
 import {references,inspectAsset,candidateFor,originalFor,anchorPreview} from './crotone-assets.mjs';
 import {placement} from './core.mjs';
 import {WORLD,FLOOR,stations,calibrate,pose,closest,answer,gaze} from './crotone-model.mjs';
@@ -152,7 +152,7 @@ function render(t){
  // Distant animated passers-by, no collision with the learner.
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
  if(!original)stations.slice(0,2).forEach(stall);
- for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const yaw=Number($('pose-angle').value),art=$('show-poses').checked&&f===1?candidateFor(records,s.name,yaw):null;if(art){const b=anchorPreview(art.ref,172,s.x,FLOOR);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105),s.id);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:rigBehavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const yaw=Number($('pose-angle').value),art=$('show-poses').checked&&f===1?candidateFor(records,s.name,yaw):null;if(art){const b=anchorPreview(art.ref,172,s.x,FLOOR);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105),s.id);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
  drawGuardian(t);
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
@@ -221,4 +221,4 @@ $('asset-files').addEventListener('change',async e=>{
  $('asset-status').textContent=records.length+'/'+references.length+' ressources vérifiées. '+errors.join(' ; ');
  }finally{input.value='';input.disabled=false;}
 });
-refreshQuest();$('loading').hidden=true;requestAnimationFrame(frame);
+refreshQuest();$('core-status').textContent='Animation : '+getProvider().id;$('loading').hidden=true;requestAnimationFrame(frame);
