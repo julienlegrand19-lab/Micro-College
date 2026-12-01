@@ -1,3 +1,4 @@
+import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
 import {createScenery} from './crotone-scenery.mjs';
 import {createAudio,contacts} from './rpm-audio.mjs';
 import {scenes,sceneAt,lessonGeometry} from './crotone-scenes.mjs';
@@ -12,7 +13,11 @@ let x=160,phase=0,face=1,cam=0,left=false,right=false,target=null,dialog=null,vi
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b)),colors=[['#b98650','#d9af84','#594236'],['#74978e','#bc875e','#3d302a'],['#ad6a56','#dfb991','#705341'],['#7798a9','#dfb991','#705341'],['#8b9871','#d9ac84','#594236'],['#526d93','#ddb995','#8e8d8a']];
 const records=[],behaviors={huile:'Marchand',pain:'Artisan',nikos:'eleve_rouge',leon:'eleve_vert',daphne:'daphne',maitre:'Ancien'};
 let dialogStart=null,cut=null,cutStart=0,cutIndex=-1,cutClock=0;
-const audio=createAudio();
+const audio=createAudio(),voice=createVoice(message=>{$('voice-status').textContent=message;});
+let silentPlan=null,silentActor=null,silentTime=0;
+function lineSpeech(actor,text){silentActor=actor;silentPlan=compileMouth(text);silentTime=0;voice.speak(actor,text);}
+function endSpeech(){voice.stop();silentActor=null;silentPlan=null;}
+function mouthFor(actor){if(still)return REST;if(voice.enabled())return voice.sample(actor);return silentPlan&&silentActor===actor?mouthAt(silentPlan,silentTime):REST;}
 const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
 function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
@@ -43,7 +48,7 @@ function stall(s,i){
  if(i===0){for(let j=0;j<6;j++){const xx=a+15+j*19;ellipse(xx,253,8,13,j%2?'#b87e53':'#cb9b6b');rect(xx-3,236,6,8,'#865739');ellipse(xx,236,4,2,'#76503b');line([xx-4,245],[xx-5,256],'#edc79b',1.4);}}
  else{for(let j=0;j<7;j++){const xx=a+11+j*17;ellipse(xx,260,8,5,'#c79751');line([xx-2,257],[xx+3,261],'#ead29b',1.2);}}
 }
-function actor(g,color,look=1,teacher=false,cue=neutral){
+function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0){
  const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
  ellipse(X,FLOOR+2,29,6,'#3b342d36');
  for(let i=0;i<2;i++){
@@ -63,9 +68,12 @@ function actor(g,color,look=1,teacher=false,cue=neutral){
  line([13,-51],[ex,ey],cloth,10);line([ex,ey],[hx,hy],skin,7);ellipse(hx,hy,4,4,skin);
  rect(-4,-68,9,10,skin);c.save();c.translate(0,-64);c.rotate(cue.nod*.065);c.translate(0,64);ellipse(0,-82,15,20,grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54'));
  poly([[-12,-79],[-16,-93],[-7,-103],[8,-103],[16,-93],[11,-89],[3,-94],[-3,-88],[-7,-80]],hair);
- ellipse(7,-84,3.8,2.6,'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8,'#41474a');line([5,-89],[11,-88],'#664b3b',1.2);
- poly([[10,-83],[16,-78],[10,-76]],skin);line([6,-72],[11,-72],'#9c6054',1.2);
- if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
+ if(blink>.9)line([3.5,-84],[10.5,-84],'#725444',1);else{ellipse(7,-84,3.8,2.6*(1-blink),'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8*(1-blink),'#41474a');}line([5,-89-cue.nod*.6],[11,-88-cue.gesture*.5],'#664b3b',1.2);
+ poly([[10,-83],[16,-78],[10,-76]],skin);if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
+ // The mouth remains in the same head-local coordinate system, including beard overlay.
+ const mw=2.6*mouth.width,mh=mouth.open*2.7;
+ if(mh<.12)line([8.5-mw,-72],[8.5+mw,-72],'#85564b',1.1);
+ else{ellipse(8.5,-72,mw*(1-mouth.round*.15),mh,'#633b38');line([8.5-mw*.65,-72+mh*.85],[8.5+mw*.65,-72+mh*.85],'#ad7460',.7);}
  c.restore();c.restore();
 }
 function render(t){
@@ -78,7 +86,7 @@ function render(t){
  // Distant animated passers-by, no collision with the learner.
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
  if(!original)stations.slice(0,2).forEach(stall);
- for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:behavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const art=$('show-poses').checked&&f===1?candidateFor(records,s.name,90):null;if(art){const b=placement(art.ref,172,[s.x,FLOOR]);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105));}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
  scenery.foreground(c,cam,t,still);
@@ -104,25 +112,27 @@ function startCut(){
  cut=n.id==='maitre'?'lesson':n.id==='huile'||n.id==='pain'?'market':'pupils';cutClock=0;cutIndex=-1;
  $('cinema').hidden=false;$('cinema-text').textContent='';$('cinema-next').textContent='Suite';$('cinema').scrollIntoView({block:'nearest'});
 }
-function finishCut(){const done=cut;cut=null;$('cinema').hidden=true;if(done==='lesson'){$('near').textContent='À toi de répondre.';speak();}}
-function nextCut(){if(!cut)return;const a=sceneAt(cut,cutClock);if(a.done||a.index===scenes[cut].length-1){finishCut();return;}cutClock=scenes[cut].slice(0,a.index+1).reduce((sum,l)=>sum+l.duration,0)+.00001;}
+function finishCut(){endSpeech();const done=cut;cut=null;$('cinema').hidden=true;if(done==='lesson'){$('near').textContent='À toi de répondre.';speak();}}
+function nextCut(){if(!cut)return;endSpeech();const a=sceneAt(cut,cutClock);if(a.done||a.index===scenes[cut].length-1){finishCut();return;}cutClock=scenes[cut].slice(0,a.index+1).reduce((sum,l)=>sum+l.duration,0)+.00001;}
+$('voice').addEventListener('click',()=>{const on=voice.toggle();$('voice').textContent=on?'Couper les voix':'Activer les voix FR';$('voice').setAttribute('aria-pressed',String(on));if(on&&dialog)lineSpeech(dialog.id,dialog.line);else if(on&&cut){const q=sceneAt(cut,cutClock);lineSpeech(q.actor,q.text);}});
 $('watch').addEventListener('click',startCut);
 $('cinema-next').addEventListener('click',nextCut);
 $('cinema-skip').addEventListener('click',finishCut);
 $('sound').addEventListener('click',async()=>{try{const on=await audio.toggle();$('sound').textContent=on?'Couper le son':'Activer le son';$('sound').setAttribute('aria-pressed',String(on));}catch(e){$('sound').textContent='Son indisponible';}});
 function stop(){left=right=false;target=null}
-function close(){dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
-function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
+function close(){endSpeech();dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
+function speak(){const n=closest(x);if(!n||dialog||cut)return;stop();dialog=n;dialogStart=last;lineSpeech(n.id,n.line);visits.add(n.id);$('dialog').hidden=false;$('speaker').textContent=n.name+' · '+n.role;$('prompt').textContent=n.line;$('quiz').hidden=n.id!=='maitre';$('value').value='';$('reply').textContent=won&&n.id==='maitre'?'Épreuve déjà résolue.': '';$('visited').textContent=visits.size+'/'+stations.length+' rencontres';$('dialog').scrollIntoView({block:'nearest'});}
 $('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id!=='maitre')return;if(answer($('value').value)){audio.play('jeu.validation');won=true;$('reply').textContent='Exact ! 3² + 4² = 25, donc l’hypoténuse mesure 5 unités. Première épreuve réussie !';$('mission').textContent='Épreuve de Pythagore réussie ✓';}else{audio.play('jeu.erreur');$('reply').textContent='Essaie encore : calcule 3² + 4², puis cherche sa racine carrée.';}});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut){target=clamp(x+d*48,60,WORLD-60);}});}
 addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if(e.key==='Escape'){if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
-addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null});
+addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null;if(document.hidden)endSpeech();});
 cv.addEventListener('pointerdown',e=>{if(dialog||cut)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
 function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
  let dir=left?-1:right?1:target===null?0:Math.sign(target-x);
  if(dialog||cut)dir=0;
- if(cut){if(!still)cutClock+=dt;const cue=sceneAt(cut,cutClock);if(cue.index!==cutIndex){cutIndex=cue.index;const who=stations.find(s=>s.id===cue.actor);$('cinema-text').textContent=who.name+' : '+cue.text;}$('cinema-next').textContent=cue.index===scenes[cut].length-1?'Terminer':'Suite';if(cue.done)finishCut();}
+ voice.tick(dt);silentTime+=dt;
+ if(cut){const previous=sceneAt(cut,cutClock);if(!still){const next=sceneAt(cut,cutClock+dt);if(!voice.active()||(next.index===previous.index&&!next.done))cutClock+=dt;}const cue=sceneAt(cut,cutClock);if(cue.index!==cutIndex){cutIndex=cue.index;const who=stations.find(s=>s.id===cue.actor);$('cinema-text').textContent=who.name+' : '+cue.text;lineSpeech(cue.actor,cue.text);}$('cinema-next').textContent=cue.index===scenes[cut].length-1?'Terminer':'Suite';if(cue.done)finishCut();}
  let dx=dir*115*dt;if(target!==null&&Math.abs(dx)>=Math.abs(target-x)){dx=target-x;target=null;}
  const nx=clamp(x+dx,60,WORLD-60),delta=nx-x;
  if(Math.abs(delta)>1e-8){const next=delta>0?1:-1;if(next!==face){face=next;phase=0;}const oldPhase=phase;phase+=Math.abs(delta)/p.stride;for(const e of contacts(oldPhase,phase))audio.play(e.category,!!dialog||!!cut);x=nx;settle=Math.max(0,settle-dt*7);}else{settle=Math.min(1,settle+dt*6);}
