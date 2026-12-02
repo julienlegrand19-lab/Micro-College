@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V1.8 — silhouettes et drapés · Astréon RPM</title><style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crotone V1.9 — dialogues et expressions · Astréon RPM</title><style>
 :root{color-scheme:dark;--gold:#efd09a;--panel:#1b3444;--ink:#f7ecd9}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#112430;color:var(--ink);font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:clamp(10px,3vw,24px)}a{color:#a7e8d8}h1{font:700 clamp(26px,5vw,45px) Georgia,serif;color:var(--gold);margin:8px 0}p{margin:8px 0}small{color:#c3d6d3}.scene{border:1px solid #8e9b86;border-radius:15px;overflow:hidden;background:#e2d4b8}canvas{display:block;width:100%;height:auto;touch-action:manipulation}.hud,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin:12px 0}.controls{justify-content:center}button,input{font:inherit;min-height:44px;border-radius:10px;padding:8px 15px}button{background:#e8c58a;color:#182e38;border:1px solid #f3d9aa;font-weight:700;touch-action:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{background:#0d2433;color:var(--ink);border:1px solid #7d999b;max-width:140px}button:focus-visible,input:focus-visible{outline:3px solid #a9e8d7;outline-offset:3px}.panel{padding:16px;border:1px solid #617d7b;background:var(--panel);border-radius:12px;margin:12px 0}.near{min-height:24px;color:#c3e3da}.status{color:#abdcc8}#quiz{display:flex;gap:9px;flex-wrap:wrap;align-items:center}#reply{color:#ffe0a6;min-height:24px}.note{font-size:13px;color:#c1d0cd}@media(max-width:500px){button{padding:8px 12px}.hud{font-size:13px}.controls{gap:7px}.panel{padding:12px}}
 details{margin-top:16px}#asset-files{max-width:100%;width:100%}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}figure{margin:0;padding:8px;background:#102634;border-radius:8px}figure img{width:100%;height:160px;object-fit:contain}figcaption{font-size:12px}summary{cursor:pointer;font-weight:700;color:var(--gold)}select{font:inherit;max-width:100%;min-height:44px;background:#102634;color:#f7ecd9;border:1px solid #799e99;border-radius:8px;padding:8px}.duel-panel{border-color:#d6b67a;background:linear-gradient(145deg,#203f4b,#142635)}.duel-panel h2{color:#f3d09a;font:700 22px Georgia,serif}.chapter-progress{color:#f2d394;font-weight:700;letter-spacing:.03em}.guide-bar{display:flex;align-items:center;gap:12px;padding:8px 0}.guide-bar button{background:linear-gradient(135deg,#f4d18c,#d5ab61);flex:0 1 auto}.guide-bar small{font-size:.85em}.hud .status{flex:1 1 100%;background:#213e4d;border-left:3px solid #e8c58a;padding:8px 12px;border-radius:4px}.controls button{min-height:48px}@media(max-width:600px){.guide-bar{display:grid;gap:6px}.guide-bar button{width:100%;min-height:48px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.controls button{font-size:14px;min-width:0}#left{grid-column:1;grid-row:1}#right{grid-column:2;grid-row:1}#talk,#collect,#challenge,#watch{min-height:48px}.scene{border-radius:8px}#core-status{font-size:11px}}#mission-diagrams svg{display:block;width:100%;max-width:420px;height:auto;margin:12px auto;border:1px solid #e8c58a;border-radius:12px}/* Compact landscape play mode: keeps movement controls visible without changing game state. */ .play-tools{display:flex;justify-content:flex-end;margin:6px 0}.play-tools button{min-height:44px}body.play-mode main{max-width:1200px;padding:8px}body.play-mode h1,body.play-mode main>p:first-of-type,body.play-mode main>details,body.play-mode #core-status,body.play-mode #voice-status{display:none}body.play-mode .scene canvas{max-height:48dvh;object-fit:contain;background:#142635}body.play-mode .hud,body.play-mode .controls{margin:5px 0}body.play-mode .controls{display:flex;gap:5px}body.play-mode .controls button{min-height:44px;padding:5px 9px}body.play-mode .guide-bar{display:flex;padding:3px 0}body.play-mode .guide-bar small{display:none}body.play-mode .near{margin:3px 0}body.play-mode .panel{scroll-margin-top:12px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}</style></head><body><main><small>Astréon DNB · laboratoire autonome</small><h1>Crotone, la rue des étals</h1><p>Explore la ville, rassemble les objets et gagne la confiance de Pythagore.</p><div class="hud"><span id="chapter-progress" class="chapter-progress">Étape 1 / 9</span><span id="visited">0/6 rencontres</span><span class="status" id="mission">Mission : trouver Pythagore</span></div><div class="play-tools"><button id="play-mode" type="button" aria-pressed="false">Mode jeu compact</button></div><div class="scene"><canvas id="scene" width="960" height="420" aria-label="Rue interactive de Crotone. Déplacements avec les commandes sous la scène."></canvas></div><p id="core-status" class="note">Noyau historique en attente de raccordement Studio Core.</p><p id="loading">Chargement du moteur V16.1…</p><div class="guide-bar"><button id="guide">Suivre l’objectif : Mélissa</button><small>Le losange doré indique la prochaine étape. Marche librement ou suis le guide.</small></div><p class="near" id="near">Avance vers les habitants.</p><div class="controls"><button id="left" aria-label="Aller à gauche">← Marcher</button><button id="talk" disabled>Parler</button><button id="collect" disabled>Ramasser</button><button id="challenge" disabled>Défier le gardien</button><button id="watch" disabled>Observer la scène</button><button id="sound" aria-pressed="false">Activer le son</button><button id="voice" aria-pressed="false">Activer les voix FR</button><button id="right" aria-label="Aller à droite">Marcher →</button></div><p class="note" id="voice-status" role="status">Voix locales françaises facultatives ; texte toujours disponible.</p><section class="panel"><strong>Sac de voyage</strong><p id="inventory">Sac vide</p><p id="quest-count">0/3 missions</p><p id="quest-message" role="status"></p><small id="save-status"></small><p><button id="restart-quest">Recommencer</button></p><div id="reset-confirm" hidden><p>Effacer la progression de ce prototype ?</p><button id="confirm-reset">Oui</button> <button id="cancel-reset">Non</button></div></section><section class="panel duel-panel" id="duel" hidden><strong>Le gardien des trois propriétés</strong><p id="duel-progress"></p><h2 id="duel-title"></h2><p id="duel-question"></p><form id="duel-form"><label for="duel-power">Pouvoir :</label><select id="duel-power" required><option value="">Choisir une propriété</option><option value="equerre">Éclair du théorème</option><option value="bouclier">Bouclier de la réciproque</option><option value="prisme">Prisme de la contraposée</option></select><p><label for="duel-value">Résultat numérique :</label> <input id="duel-value" required inputmode="decimal" autocomplete="off"></p><button>Activer le pouvoir</button></form><p id="duel-result" role="status" aria-live="polite"></p><button id="duel-retry" hidden>Réessayer</button> <button id="duel-close">Quitter le combat</button></section><section id="cinema" class="panel" hidden><strong>Scène pédagogique</strong><p id="cinema-text" aria-live="polite"></p><button id="cinema-next">Suite</button> <button id="cinema-skip">Passer</button></section><section id="dialog" class="panel" hidden><strong id="speaker"></strong><figure id="film-portrait" hidden><img id="film-portrait-img" alt=""><figcaption>Illustration originale importée, pose fixe.</figcaption></figure><p id="prompt"></p><form id="quiz" hidden><label for="value">Longueur :</label><input id="value" inputmode="decimal" autocomplete="off" required><button>Valider</button></form><form id="quest-puzzle" hidden><strong id="puzzle-title"></strong><p id="puzzle-question"></p><div id="mission-diagrams"><svg data-mission="boulanger" hidden viewBox="0 0 320 180" role="img" aria-label="Cour rectangulaire de 8 mètres sur 6 mètres, diagonale inconnue" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" rx="12" fill="#d9c39b"/><rect x="70" y="24" width="180" height="120" fill="#b9a17c" stroke="#67563d" stroke-width="3"/><path d="M70 144L250 24" stroke="#a13d25" stroke-width="4" stroke-dasharray="8 5"/><text x="160" y="166" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">8 m</text><text x="43" y="90" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">6 m</text><text x="170" y="76" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">? m</text></svg><svg data-mission="corde" hidden viewBox="0 0 320 180" role="img" aria-label="Trois piquets reliés par des cordes de 5, 12 et 13 unités" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" rx="12" fill="#d9c39b"/><path d="M48 130L264 130L48 40Z" fill="#b9a17c" stroke="#76502c" stroke-width="4"/><circle cx="48" cy="130" r="6" fill="#583c26"/><circle cx="264" cy="130" r="6" fill="#583c26"/><circle cx="48" cy="40" r="6" fill="#583c26"/><text x="156" y="155" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">12</text><text x="27" y="87" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">5</text><text x="169" y="70" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">13</text></svg><svg data-mission="cour" hidden viewBox="0 0 320 180" role="img" aria-label="Échelle de 10 unités contre un mur, hauteur 8 unités et distance au sol inconnue" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" rx="12" fill="#d9c39b"/><path d="M80 25V145H270" fill="none" stroke="#67563d" stroke-width="9"/><path d="M85 35L235 145M95 25L245 135" stroke="#875229" stroke-width="5"/><path d="M85 35l10 -10" stroke="#875229" stroke-width="4"/><path d="M110 53.33333333333333l10 -10" stroke="#875229" stroke-width="4"/><path d="M135 71.66666666666666l10 -10" stroke="#875229" stroke-width="4"/><path d="M160 90l10 -10" stroke="#875229" stroke-width="4"/><path d="M185 108.33333333333333l10 -10" stroke="#875229" stroke-width="4"/><path d="M210 126.66666666666667l10 -10" stroke="#875229" stroke-width="4"/><text x="53" y="90" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">8</text><text x="187" y="68" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">10</text><text x="160" y="169" fill="#24333b" font-size="16" font-weight="bold" text-anchor="middle">?</text></svg></div><label for="puzzle-value">Réponse :</label><input id="puzzle-value" inputmode="decimal" autocomplete="off" required> <button id="puzzle-submit">Valider la mission</button><p id="puzzle-reply" role="status" aria-live="polite"></p></form><p id="reply" role="status" aria-live="polite"></p><button id="close">Continuer l’exploration</button></section><details class="panel"><summary>Laboratoire : importer les illustrations originales</summary><p>Extrais les PNG des packs V12 et V15.4, puis sélectionne-les ici. Les fichiers restent sur cet appareil. Leur SHA-256 est vérifié avant affichage. Les orientations sont des candidates non calibrées. Les huit références originales supplémentaires peuvent illustrer les dialogues. Les images doivent être importées à chaque ouverture.</p><input id="asset-files" type="file" accept=".png,image/png" multiple><p id="asset-status" role="status">0/18 ressources vérifiées.</p><label><input id="show-poses" type="checkbox"> Aperçu expérimental des poses fixes dans la rue (côté droit)</label><label>Orientation candidate <select id="pose-angle"><option value="90">Profil droit</option><option value="135">Trois-quarts dos droit</option><option value="180">Dos</option></select></label><p class="note">Le décor original peut désormais être essayé en exploration après import vérifié. Régle la hauteur du sol pour aligner les appuis. C’est un aperçu expérimental, non une calibration validée.</p><label><input id="show-decor" type="checkbox" disabled> Utiliser le décor original importé</label><label>Hauteur du sol dans l’image <input id="ground-anchor" type="range" min="10" max="95" value="77" aria-label="Hauteur du sol dans le décor original"></label><div id="gallery"></div></details><p class="note">Prototype indépendant : scènes originales du jeu (non extraites du film), sons procéduraux facultatifs, voix locales fr-FR si disponibles et mouvements labiaux approximatifs, décor panoramique vectoriel à trois plans, étals détaillés et éclairage doux et personnages vectoriels individualisés, tuniques courbes et drapés animés, illustrations originales facultatives, marche V16.0 et comportements V16.1, profil candidat calibré pour ce personnage, sauvegarde locale indépendante, aucune note du DNB modifiée. Clique dans la rue ou maintiens les flèches. Compatible avec les touches ← et →.</p></main><script>(()=>{'use strict';
 const {solveLeg,targetGaze,footTarget,placement}=(()=>{/* Astréon Core v0.1.0: renderer-independent 2D rig math. Native pixels, y down. */
@@ -643,6 +643,53 @@ function paintCostume(c,id,cloth,cycles,settle,cape,reduced=false){
 }
 
 return {paintCostume,costumeGeometry}})();
+const {createPerformance,advancePerformance,conversationTarget}=(()=>{/* V1.9 local presentation controls, independent of IK and game state.
+ * Profile-to-profile turns are deliberately stylized, not true 3D or HD poses. */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const finite=(v,f=0)=>Number.isFinite(v)?v:f;
+const ease=u=>u*u*(3-2*u);
+function createPerformance(face=1){
+ const f=face<0?-1:1;
+ return {face:f,from:f,target:f,elapsed:.24,look:0,nod:0,gesture:0,cape:0,brow:0,breath:0,blink:0,time:0};
+}
+function advancePerformance(s,input,dt,reduced=false){
+ dt=clamp(finite(dt),0,.05);
+ const f=input.face<0?-1:1;
+ const turnDuration=.24;
+ if(f!==s.target){s.from=s.face;s.target=f;s.elapsed=0;}
+ s.elapsed=Math.min(turnDuration,s.elapsed+dt);
+ const turning=s.elapsed<turnDuration;
+ // Change the drawing direction only at the midpoint. Width never collapses to zero.
+ const u=ease(s.elapsed/turnDuration);
+ s.face=reduced?f:(u<.5?s.from:s.target);
+ const width=reduced?1:1-.24*Math.sin(Math.PI*u);
+ if(reduced){s.elapsed=turnDuration;s.from=s.target=f;s.face=f;s.look=clamp(finite(input.look),-1,1);s.nod=s.gesture=s.cape=s.brow=s.breath=s.blink=0;return {...s,width:1,turning:false};}
+ s.time+=dt;
+ const blend=(key,value,speed)=>{s[key]+=(value-s[key])*(1-Math.exp(-dt*speed));};
+ const speaking=!!input.speaking,listening=!!input.listening;
+ const cue=input.cue||{};
+ blend('look',clamp(finite(input.look),-1,1),12);
+ blend('gesture',clamp(finite(cue.gesture),0,1)*(speaking?1:listening?.12:.35),8);
+ blend('nod',clamp(finite(cue.nod),0,1)*(speaking?.65:listening?1:.4),7);
+ blend('cape',clamp(finite(cue.cape),-1,1),5);
+ blend('brow',speaking?.55:listening?.2:0,9);
+ s.breath=Math.sin(s.time*2*Math.PI*.28)*.65;
+ const phase=(s.time+finite(input.blinkOffset))%4.7;
+ s.blink=Math.max(0,1-Math.abs(phase-4.45)/.095);
+ return {...s,width,turning};
+}
+function conversationTarget(stations,actor,active,playerX,scene){
+ if(!active)return {x:playerX,y:220};
+ const speaker=stations.find(s=>s.id===active.actor);
+ if(!speaker)return {x:playerX,y:220};
+ if(speaker.id!==actor.id)return {x:speaker.x,y:220};
+ const group=scene==='market'?['huile','pain']:scene==='pupils'?['nikos','leon','daphne']:[];
+ const partners=stations.filter(s=>group.includes(s.id)&&s.id!==actor.id);
+ const partner=partners.sort((a,b)=>Math.abs(a.x-actor.x)-Math.abs(b.x-actor.x))[0];
+ return {x:partner?.x??playerX,y:220};
+}
+
+return {createPerformance,advancePerformance,conversationTarget}})();
 const {REST,createVoice,compileMouth,mouthAt}=(()=>{/* Text-based French viseme approximation for browser speech.
  * Inspired by the film's protected consonant closures, not its audio alignment.
  * No recording, remote TTS, or external dependencies. */
@@ -831,6 +878,8 @@ function endSpeech(){voice.stop();silentActor=null;silentPlan=null;}
 function mouthFor(actor){if(still)return REST;if(voice.enabled())return voice.sample(actor);return silentPlan&&silentActor===actor?mouthAt(silentPlan,silentTime):REST;}
 const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
+const performances=new Map();let previousRender=null;
+function perform(id,input,dt){if(!performances.has(id))performances.set(id,createPerformance(input.face));return advancePerformance(performances.get(id),input,dt,still);}
 let activePuzzle=null,duel=null,fx='idle',fxStart=0;
 function duelClose(){duel=null;fx='idle';$('duel').hidden=true;}
 function duelStart(){if(dialog||cut||duel||quest.guardian||!duelAllowed(quest,x))return;stop();endSpeech();duel=newDuel();fx='idle';$('duel').hidden=false;$('duel-result').textContent='Choisis le pouvoir adapté et calcule. Aucun chronomètre.';refreshDuel();$('duel').scrollIntoView({block:'nearest'});}
@@ -953,7 +1002,7 @@ function stall(s,i){
  if(i===0){for(let j=0;j<6;j++){const xx=a+15+j*19;ellipse(xx,253,8,13,j%2?'#b87e53':'#cb9b6b');rect(xx-3,236,6,8,'#865739');ellipse(xx,236,4,2,'#76503b');line([xx-4,245],[xx-5,256],'#edc79b',1.4);}}
  else{for(let j=0;j<7;j++){const xx=a+11+j*17;ellipse(xx,260,8,5,'#c79751');line([xx-2,257],[xx+3,261],'#ead29b',1.2);}}
 }
-function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,identity='hero'){
+function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,identity='hero',visual=null){
  const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
  const style=costumeGeometry(identity,g.cycles,g.settle,cue.cape,still);
  actorGround(c,X,FLOOR+2);
@@ -964,7 +1013,8 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
   line([-2,4],[11,4],'#d2aa78',1);c.restore();
  }
  const v=Math.sin(g.cycles*2*Math.PI)*9*(1-g.settle);
- c.save();c.translate(X,Y);c.scale(F,1);
+ c.save();c.translate(X,Y);c.scale(visual?visual.face*visual.width:F,1);
+ if(visual)c.translate(0,-visual.breath);
  // Arms behind and in front of the draped tunic, anchored to the same pose.
  line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
  paintCostume(c,identity,cloth,g.cycles,g.settle,cue.cape,still);
@@ -976,7 +1026,7 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
  if(style.hair==='bun'||style.hair==='braid'){ellipse(-15,-91,7,9,hair);line([-18,-95],[-14,-87],'#e9c39d65',1);if(style.hair==='braid'){for(let i=0;i<6;i++)ellipse(-13+(i%2)*2,-82+i*4,4.5,4.7,hair);line([-15,-63],[-8,-63],style.trim,1.8);}}
  if(style.hair==='elder'){for(let i=0;i<5;i++)line([-11+i*5,-98],[-10+i*5,-93],'#ede8d3',.9);line([2,-87],[11,-87],'#a68269',.6);}
  ellipse(-6,-82,3,4,skin);line([-6,-84],[-5,-81],'#98654f',.7);line([2,-76],[6,-75],'#bb886a6b',.8);
- if(blink>.9)line([3.5,-84],[10.5,-84],'#725444',1);else{ellipse(7,-84,3.8,2.6*(1-blink),'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8*(1-blink),'#41474a');}line([5,-89-cue.nod*.6],[11,-88-cue.gesture*.5],'#664b3b',1.2);
+ if(blink>.9)line([3.5,-84],[10.5,-84],'#725444',1);else{ellipse(7,-84,3.8,2.6*(1-blink),'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8*(1-blink),'#41474a');}line([5,-89-cue.nod*.6-(visual?.brow||0)],[11,-88-cue.gesture*.5-(visual?.brow||0)],'#664b3b',1.2);
  poly([[10,-83],[16,-78],[10,-76]],skin);if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
  // The mouth remains in the same head-local coordinate system, including beard overlay.
  const mw=2.6*mouth.width,mh=mouth.open*2.7;
@@ -985,6 +1035,7 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
  c.restore();c.restore();
 }
 function render(t){
+ const visualDt=previousRender===null?0:Math.min(.05,Math.max(0,(t-previousRender)/1000));previousRender=t;
  const active=cut?sceneAt(cut,cutClock):null;
  const focus=duel?guardianX:active?stations.find(s=>s.id===active.actor)?.x??x:x;
  const offset=clamp(focus-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
@@ -994,10 +1045,22 @@ function render(t){
  // Distant animated passers-by, no collision with the learner.
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
  if(!original)stations.slice(0,2).forEach((s,i)=>marketStall(c,s.x,i,t,still));
- for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:rigBehavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const yaw=Number($('pose-angle').value),art=$('show-poses').checked&&f===1?candidateFor(records,s.name,yaw):null;if(art){const b=anchorPreview(art.ref,172,s.x,FLOOR);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105),s.id);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(let i=0;i<stations.length;i++){
+ const s=stations[i],target=conversationTarget(stations,s,active,x,cut);
+ const f=active||Math.abs(x-s.x)<200?(target.x>=s.x?1:-1):(i%2?1:-1);
+ const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8);
+ const baseCue=still?neutral:rigBehavior(behaviors[s.id],seconds);
+ const speaking=active?.actor===s.id||dialog?.id===s.id,listening=!!active&&!speaking;
+ const view=perform(s.id,{face:f,look:gaze(s.x,220,target.x,target.y,f),cue:baseCue,speaking,listening,blinkOffset:i*.73},visualDt);
+ const g=pose(p,.08,s.x,FLOOR,view.face,1),yaw=Number($('pose-angle').value);
+ const art=$('show-poses').checked&&view.face===1&&!view.turning?candidateFor(records,s.name,yaw):null;
+ if(art){const b=anchorPreview(art.ref,172,s.x,FLOOR);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}
+ else{actor(g,colors[i],view.look,s.id==='maitre',view,mouthFor(s.id),view.blink,s.id,view);}
+ ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');
+ }
  for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
  drawGuardian(t);
- const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
+ const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x),heroView=perform('hero',{face,look:n?gaze(x,g.bodyY-84,n.x,220,face):1,cue:neutral,listening:!!dialog||!!cut,blinkOffset:.4},visualDt);actor(g,['#486c80','#e2b991','#504137'],heroView.look,false,heroView,REST,heroView.blink,'hero',{...heroView,face});
  c.restore();
  scenery.foreground(c,cam,t,still);sceneLight(c,W,H,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText(x<780?'CROTONE · Le marché':x<1300?'CROTONE · La cour des élèves':'CROTONE · Le sanctuaire',25,33);
