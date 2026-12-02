@@ -77,9 +77,26 @@ jobs:
           await page.reload();
           await page.waitForTimeout(500);
           await page.locator('#world').screenshot({path:'captures/11-gardien-thales.png'});
+          await page.evaluate(()=>localStorage.setItem('astreon-thales-v07',JSON.stringify({done:['shadow','bridge','gate','falsegate'],rune:true})));
+          await page.goto(base+'alexandria-rpm.html');
+          await page.locator('#start').click();
+          await page.waitForTimeout(500);
+          await page.locator('#world').screenshot({path:'captures/12-alexandrie.png'});
+          await page.evaluate(()=>localStorage.setItem('astreon-alexandrie-v22',JSON.stringify({done:['sine','cosine','tangent','angle'],rune:false})));
+          await page.goto(base+'alexandria-temple.html');
+          await page.locator('#room').waitFor({state:'visible'});
+          await page.locator('#world').screenshot({path:'captures/13-cadran.png'});
+          await page.evaluate(()=>localStorage.setItem('astreon-alexandrie-donjon-v23',JSON.stringify({stage:1})));
+          await page.reload();
+          await page.locator('#room').waitFor({state:'visible'});
+          await page.locator('#world').screenshot({path:'captures/14-etoiles.png'});
+          await page.evaluate(()=>localStorage.setItem('astreon-alexandrie-donjon-v23',JSON.stringify({stage:2,seal:true})));
+          await page.reload();
+          await page.locator('#room').waitFor({state:'visible'});
+          await page.locator('#world').screenshot({path:'captures/15-gardien-celeste.png'});
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: apercus-rpm-v21
+          name: apercus-rpm-v23
           path: captures/
