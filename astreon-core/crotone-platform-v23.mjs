@@ -1,6 +1,6 @@
 /* V2.3 optional platform chapter: fixed-step physics and separate progress. */
 export const platformWidth=960,platformHeight=420;
-const ground=Object.freeze([{id:'start',a:0,b:180,y:345},{id:'step',a:235,b:375,y:295},{id:'arch',a:430,b:580,y:245},{id:'treasure',a:780,b:960,y:245},{id:'secret',a:286,b:358,y:185}]);
+const ground=Object.freeze([{id:'start',a:0,b:180,y:345},{id:'step',a:235,b:375,y:295},{id:'arch',a:430,b:580,y:245},{id:'treasure',a:780,b:960,y:245},{id:'secret',a:286,b:358,y:210}]);
 const bridge={id:'bridge',a:580,b:780,y:245};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function newPlatform(){return {x:62,y:345,vy:0,grounded:true,surface:'start',face:1,checkpoint:'start',unlocked:false,secret:false,won:false,falls:0};}
@@ -12,7 +12,7 @@ export function platformStep(s,dir,jump,dt){
  dir=dir===-1?-1:dir===1?1:0;
  if(dir)s.face=dir;
  if(jump&&s.grounded){s.vy=-410;s.grounded=false;s.surface=null;}
- const ox=s.x,oy=s.y;
+ const oy=s.y;
  s.x=clamp(s.x+dir*190*dt,12,948);
  const support=surfaces(s).find(p=>p.id===s.surface);
  if(s.grounded&&(!support||s.x<support.a+3||s.x>support.b-3)){s.grounded=false;s.surface=null;}
@@ -52,8 +52,8 @@ export function paintPlatform(c,s){
  // stone lock, treasure chest, optional secret niche.
  rect(511,200,38,45,s.unlocked?'#668e81':'#6d6c5a');rect(515,205,30,31,'#334e50');poly([[530,209],[541,230],[519,230]],s.unlocked?'#9ce0b8':'#e5c984');
  text('Sceau',506,192,12);rect(855,218,40,27,s.won?'#608d72':'#98693e');rect(852,214,46,8,'#d5ac63');rect(873,225,7,9,'#f5d894');
- if(!s.secret){poly([[322,143],[332,160],[322,177],[312,160]],'#e9bd7a');}
- text('Niche secrète',260,139,12);
+ if(!s.secret){poly([[322,168],[332,185],[322,202],[312,185]],'#e9bd7a');}
+ text('Niche secrète',260,164,12);
  const x=s.x,y=s.y;
  c.save();c.translate(x,y);c.scale(s.face,1);
  line(-7,-17,-8,0,'#463c36',6);line(7,-17,9,0,'#463c36',6);
