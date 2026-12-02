@@ -33,3 +33,5 @@ jobs:
       - run: node dnb/tests/dungeons.mjs
       - run: node dnb/tests/secrets.mjs
       - run: node dnb/tests/life.mjs
+      - run: node dnb/tests/temporal-action.mjs
+      - run: node dnb/tests/temporal-cinema.mjs
