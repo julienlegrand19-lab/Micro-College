@@ -1,6 +1,7 @@
 import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
 import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels,routeGoal} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
+import {marketStall,actorGround,sceneLight} from './crotone-art-v17.mjs';
 import {createScenery} from './crotone-scenery.mjs';
 import {createAudio,contacts} from './rpm-audio.mjs';
 import {scenes,sceneAt,lessonGeometry} from './crotone-scenes.mjs';
@@ -150,7 +151,7 @@ function stall(s,i){
 function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,identity='hero'){
  const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
  const style={huile:{trim:'#ebd2a3',cape:'#a67c4e',hair:'bun'},pain:{trim:'#c6d9c5',cape:'#496b61',hair:'short'},nikos:{trim:'#e2b477',cape:'#914d3e',hair:'wave'},leon:{trim:'#d9e7bc',cape:'#4c7370',hair:'curl'},daphne:{trim:'#e2cd8f',cape:'#6a8056',hair:'braid'},maitre:{trim:'#e6d5aa',cape:'#435d89',hair:'elder'},hero:{trim:'#d2ceaf',cape:'#3b596e',hair:'short'}}[identity]||{trim:'#e0c49d',cape:'#756854',hair:'short'};
- ellipse(X,FLOOR+2,29,6,'#3b342d36');
+ actorGround(c,X,FLOOR+2);
  for(let i=0;i<2;i++){
   const l=g.legs[i],cc=i?'#b99a72':'#8c785f';line(l.hip,l.knee,'#5b5148',15);line(l.hip,l.knee,cc,12);line(l.knee,l.ankle,'#60483a',10);line(l.knee,l.ankle,skin,7.5);
   c.save();c.translate(...l.ankle);c.scale(F,1);c.rotate(-l.pitch*Math.PI/180);
@@ -161,10 +162,10 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
  c.save();c.translate(X,Y);c.scale(F,1);
  poly([[-12,-59],[-21,-42],[-24+cue.cape*4,2],[-12+cue.cape*2,-8]],style.cape,'#514b42',.8);
  line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
- poly([[-13,-62],[8,-62],[17,-48],[13,-16],[20,5],[-19,5],[-15,-19],[-20,-44]],grad(-20,-60,20,5,'#554d41',cloth,'#9b7955'),'#504b43',.8);
+ poly([[-13,-62],[8,-62],[17,-48],[13,-16],[20,5],[-19,5],[-15,-19],[-20,-44]],grad(-20,-60,20,5,'#454740',cloth,style.trim,'#867456'),'#504b43',.8);
  poly([[-11,-60],[1,-41],[12,-60],[16,-49],[5,-34],[-9,-46]],style.trim);
  for(let j=0;j<5;j++){const xx=-12+j*6;line([xx,-29],[xx+(j-2)*.7,-18],'#3e38302c',.75);line([xx,-11],[xx+(j-2)*1.6,2],'#fff4c34d',.65);}
- line([-17,2],[18,2],style.trim,1.3);line([-15,-19],[14,-19],style.trim,.9);
+ line([-17,2],[18,2],style.trim,1.3);for(let j=0;j<7;j++){const xx=-14+j*4.5;line([xx,-1],[xx+2,1],style.trim,.5);}line([-15,-19],[14,-19],style.trim,.9);
  if(identity==='huile'){poly([[-14,-37],[10,-37],[15,-4],[-14,-4]],'#b69b76','#826d52',.8);line([-11,-7],[12,-7],style.trim,1);}
  if(identity==='pain'){poly([[-12,-35],[12,-35],[9,-4],[-12,-4]],'#c8b79c','#846f56',.8);for(let j=0;j<3;j++)line([-7+j*6,-31],[-8+j*6,-6],'#8b78514d',.6);}
  if(identity==='daphne'){line([-13,-58],[-9,-22],style.trim,1.2);line([-10,-54],[-5,-21],'#baa97d',.7);}
@@ -195,13 +196,13 @@ function render(t){
  c.save();c.translate(-cam,0);
  // Distant animated passers-by, no collision with the learner.
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
- if(!original)stations.slice(0,2).forEach(stall);
+ if(!original)stations.slice(0,2).forEach((s,i)=>marketStall(c,s.x,i,t,still));
  for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:rigBehavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const yaw=Number($('pose-angle').value),art=$('show-poses').checked&&f===1?candidateFor(records,s.name,yaw):null;if(art){const b=anchorPreview(art.ref,172,s.x,FLOOR);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105),s.id);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
  for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
  drawGuardian(t);
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
  c.restore();
- scenery.foreground(c,cam,t,still);
+ scenery.foreground(c,cam,t,still);sceneLight(c,W,H,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText(x<780?'CROTONE · Le marché':x<1300?'CROTONE · La cour des élèves':'CROTONE · Le sanctuaire',25,33);
  if(original){rect(16,49,245,24,'#203744db');c.fillStyle='#fff0c6';c.font='12px system-ui';c.fillText('Décor original · aperçu à calibrer',25,65);}
  $('near').textContent=n?('À proximité : '+n.name+' · '+n.role):'Avance vers les habitants.';
