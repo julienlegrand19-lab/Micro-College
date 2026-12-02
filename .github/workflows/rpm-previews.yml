@@ -32,6 +32,9 @@ jobs:
           await page.locator('#start').click();
           await page.waitForTimeout(1300);
           await page.locator('#world').screenshot({path:'captures/02-crotone.png'});
+          await page.locator('#camera').click();
+          await page.waitForTimeout(700);
+          await page.locator('#world').screenshot({path:'captures/05-crotone-vue-generale.png'});
           await page.screenshot({path:'captures/03-interface.png',fullPage:true});
           await page.evaluate(()=>localStorage.setItem('astreon-time-v01','true'));
           await page.goto(base+'thales-rpm.html');
@@ -42,5 +45,5 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: apercus-rpm-v07
+          name: apercus-rpm-v08
           path: captures/
