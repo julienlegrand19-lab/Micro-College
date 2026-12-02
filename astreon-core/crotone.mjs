@@ -1,6 +1,7 @@
 import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
 import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels,routeGoal} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
+import {paintCostume,costumeGeometry} from './crotone-costume-v18.mjs';
 import {marketStall,actorGround,sceneLight} from './crotone-art-v17.mjs';
 import {createScenery} from './crotone-scenery.mjs';
 import {createAudio,contacts} from './rpm-audio.mjs';
@@ -150,7 +151,7 @@ function stall(s,i){
 }
 function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,identity='hero'){
  const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
- const style={huile:{trim:'#ebd2a3',cape:'#a67c4e',hair:'bun'},pain:{trim:'#c6d9c5',cape:'#496b61',hair:'short'},nikos:{trim:'#e2b477',cape:'#914d3e',hair:'wave'},leon:{trim:'#d9e7bc',cape:'#4c7370',hair:'curl'},daphne:{trim:'#e2cd8f',cape:'#6a8056',hair:'braid'},maitre:{trim:'#e6d5aa',cape:'#435d89',hair:'elder'},hero:{trim:'#d2ceaf',cape:'#3b596e',hair:'short'}}[identity]||{trim:'#e0c49d',cape:'#756854',hair:'short'};
+ const style=costumeGeometry(identity,g.cycles,g.settle,cue.cape,still);
  actorGround(c,X,FLOOR+2);
  for(let i=0;i<2;i++){
   const l=g.legs[i],cc=i?'#b99a72':'#8c785f';line(l.hip,l.knee,'#5b5148',15);line(l.hip,l.knee,cc,12);line(l.knee,l.ankle,'#60483a',10);line(l.knee,l.ankle,skin,7.5);
@@ -160,25 +161,17 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
  }
  const v=Math.sin(g.cycles*2*Math.PI)*9*(1-g.settle);
  c.save();c.translate(X,Y);c.scale(F,1);
- poly([[-12,-59],[-21,-42],[-24+cue.cape*4,2],[-12+cue.cape*2,-8]],style.cape,'#514b42',.8);
+ // Arms behind and in front of the draped tunic, anchored to the same pose.
  line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
- poly([[-13,-62],[8,-62],[17,-48],[13,-16],[20,5],[-19,5],[-15,-19],[-20,-44]],grad(-20,-60,20,5,'#454740',cloth,style.trim,'#867456'),'#504b43',.8);
- poly([[-11,-60],[1,-41],[12,-60],[16,-49],[5,-34],[-9,-46]],style.trim);
- for(let j=0;j<5;j++){const xx=-12+j*6;line([xx,-29],[xx+(j-2)*.7,-18],'#3e38302c',.75);line([xx,-11],[xx+(j-2)*1.6,2],'#fff4c34d',.65);}
- line([-17,2],[18,2],style.trim,1.3);for(let j=0;j<7;j++){const xx=-14+j*4.5;line([xx,-1],[xx+2,1],style.trim,.5);}line([-15,-19],[14,-19],style.trim,.9);
- if(identity==='huile'){poly([[-14,-37],[10,-37],[15,-4],[-14,-4]],'#b69b76','#826d52',.8);line([-11,-7],[12,-7],style.trim,1);}
- if(identity==='pain'){poly([[-12,-35],[12,-35],[9,-4],[-12,-4]],'#c8b79c','#846f56',.8);for(let j=0;j<3;j++)line([-7+j*6,-31],[-8+j*6,-6],'#8b78514d',.6);}
- if(identity==='daphne'){line([-13,-58],[-9,-22],style.trim,1.2);line([-10,-54],[-5,-21],'#baa97d',.7);}
- if(identity==='maitre'){poly([[-12,-60],[-4,-61],[12,-11],[3,4],[-8,-17]],style.cape,'#42566b',.7);line([-3,-57],[11,-12],style.trim,1.2);}
- line([-15,-16],[14,-16],'#7a513b',5);for(let j=0;j<4;j++)line([-11+j*6,-12],[-15+j*8,3],'#e8cba15e',.8);
+ paintCostume(c,identity,cloth,g.cycles,g.settle,cue.cape,still);
  const ex=18+v*.45+cue.gesture*6,ey=-31-cue.gesture*8,hx=17+v+cue.gesture*17,hy=-13-cue.gesture*22;
- line([13,-51],[ex,ey],cloth,10);line([ex,ey],[hx,hy],skin,7);ellipse(hx,hy,4,4,skin);
- rect(-4,-68,9,10,skin);c.save();c.translate(0,-64);c.rotate(cue.nod*.065);c.translate(0,64);ellipse(0,-82,15,20,grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54'));
+ line([13,-51],[ex,ey],'#514438',11);line([13,-51],[ex,ey],cloth,8.5);line([ex,ey],[hx,hy],'#976b50',8);line([ex,ey],[hx,hy],skin,6);ellipse(hx,hy,3.8,4.5,skin);line([hx-2,hy+1],[hx+1,hy+3],'#a9795c',.65);
+ rect(-4,-68,9,10,skin);c.save();c.translate(0,-64);c.rotate(cue.nod*.065);c.translate(0,64);c.beginPath();c.moveTo(-12,-99);c.bezierCurveTo(-3,-107,13,-104,15,-91);c.quadraticCurveTo(16,-80,10,-70);c.quadraticCurveTo(5,-62,-6,-68);c.bezierCurveTo(-16,-73,-17,-90,-12,-99);c.closePath();c.fillStyle=grad(-13,-100,16,-66,'#f1d2aa',skin,'#a66e54');c.fill();
  poly([[-12,-79],[-16,-93],[-7,-103],[8,-103],[16,-93],[11,-89],[3,-94],[-3,-88],[-7,-80]],hair);
  if(style.hair==='curl'||style.hair==='wave'){for(let i=0;i<6;i++)ellipse(-12+i*4.5,-96-Math.sin(i*.9)*3,4.4,4.3,hair);for(let i=0;i<4;i++)line([-12+i*5,-98],[-10+i*5,-94],'#e9c39d40',.7);}
  if(style.hair==='bun'||style.hair==='braid'){ellipse(-15,-91,7,9,hair);line([-18,-95],[-14,-87],'#e9c39d65',1);if(style.hair==='braid'){for(let i=0;i<6;i++)ellipse(-13+(i%2)*2,-82+i*4,4.5,4.7,hair);line([-15,-63],[-8,-63],style.trim,1.8);}}
  if(style.hair==='elder'){for(let i=0;i<5;i++)line([-11+i*5,-98],[-10+i*5,-93],'#ede8d3',.9);line([2,-87],[11,-87],'#a68269',.6);}
- ellipse(-6,-82,3,4,skin);line([-6,-84],[-5,-81],'#98654f',.7);
+ ellipse(-6,-82,3,4,skin);line([-6,-84],[-5,-81],'#98654f',.7);line([2,-76],[6,-75],'#bb886a6b',.8);
  if(blink>.9)line([3.5,-84],[10.5,-84],'#725444',1);else{ellipse(7,-84,3.8,2.6*(1-blink),'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8*(1-blink),'#41474a');}line([5,-89-cue.nod*.6],[11,-88-cue.gesture*.5],'#664b3b',1.2);
  poly([[10,-83],[16,-78],[10,-76]],skin);if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
  // The mouth remains in the same head-local coordinate system, including beard overlay.
