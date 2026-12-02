@@ -26,3 +26,4 @@ jobs:
       - run: node dnb/tests/temporal-music.mjs
       - run: node dnb/tests/temporal-interface.mjs
       - run: node dnb/tests/temporal-artwork.mjs
+      - run: node dnb/tests/temporal-art-calibration.mjs
