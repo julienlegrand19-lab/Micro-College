@@ -32,3 +32,4 @@ jobs:
       - run: node dnb/tests/temporal-egypt.mjs
       - run: node dnb/tests/temporal-thales-temple.mjs
       - run: node dnb/tests/temporal-alexandria.mjs
+      - run: node dnb/tests/temporal-celestial.mjs
