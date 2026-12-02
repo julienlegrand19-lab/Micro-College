@@ -34,3 +34,4 @@ jobs:
       - run: node dnb/tests/temporal-alexandria.mjs
       - run: node dnb/tests/temporal-celestial.mjs
       - run: node dnb/tests/temporal-baghdad.mjs
+      - run: node dnb/tests/temporal-wisdom.mjs
