@@ -271,3 +271,6 @@ $('asset-files').addEventListener('change',async e=>{
  }finally{input.value='';input.disabled=false;}
 });
 refreshQuest();$('core-status').textContent='Animation : '+getProvider().id;$('loading').hidden=true;requestAnimationFrame(frame);
+
+// Compact mode is optional, reversible and independent of save data.
+$('play-mode').addEventListener('click',()=>{const active=document.body.classList.toggle('play-mode');$('play-mode').setAttribute('aria-pressed',String(active));$('play-mode').textContent=active?'Quitter le mode compact':'Mode jeu compact';});
