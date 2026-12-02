@@ -1,6 +1,7 @@
 import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
 import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels,routeGoal} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
+import {cameraTarget,cameraStep,project,unprojectX,canvasPoint,spellFrame,paintSpell} from './crotone-cinema-v20.mjs';
 import {createPerformance,advancePerformance,conversationTarget} from './crotone-performance-v19.mjs';
 import {paintCostume,costumeGeometry} from './crotone-costume-v18.mjs';
 import {marketStall,actorGround,sceneLight} from './crotone-art-v17.mjs';
@@ -30,14 +31,15 @@ const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FL
 const neutral={gesture:0,nod:0,cape:0};
 const performances=new Map();let previousRender=null;
 function perform(id,input,dt){if(!performances.has(id))performances.set(id,createPerformance(input.face));return advancePerformance(performances.get(id),input,dt,still);}
-let activePuzzle=null,duel=null,fx='idle',fxStart=0;
+let activePuzzle=null,duel=null,fx='idle',fxStart=0,fxPower='equerre';
+let camera={cam:0,zoom:1,mode:'walk'};
 function duelClose(){duel=null;fx='idle';$('duel').hidden=true;}
 function duelStart(){if(dialog||cut||duel||quest.guardian||!duelAllowed(quest,x))return;stop();endSpeech();duel=newDuel();fx='idle';$('duel').hidden=false;$('duel-result').textContent='Choisis le pouvoir adapté et calcule. Aucun chronomètre.';refreshDuel();$('duel').scrollIntoView({block:'nearest'});}
 function refreshDuel(){const q=duelChallenge(duel);$('duel-progress').textContent='Sceaux : '+duel.round+'/3 · Énergie : '+duel.energy+'/3';$('duel-title').textContent=q?.title||(duel.won?'Victoire !':'Entraînement à reprendre');$('duel-question').textContent=q?.prompt||'';$('duel-form').hidden=!q;$('duel-retry').hidden=!duel.failed;$('duel-power').value='';$('duel-value').value='';}
 $('challenge').addEventListener('click',duelStart);
 $('duel-close').addEventListener('click',duelClose);
 $('duel-retry').addEventListener('click',()=>{if(!duel?.failed)return;duel=newDuel();fx='idle';$('duel-result').textContent='Nouvel essai : les objets restent acquis.';refreshDuel();});
-$('duel-form').addEventListener('submit',e=>{e.preventDefault();if(!duel||!duelAllowed(quest,x))return;const result=strike(duel,$('duel-power').value,$('duel-value').value);if(result.type==='closed')return;$('duel-result').textContent=result.message;if(result.type==='choose')return;fx=result.type==='lost'?'wrong':result.type;fxStart=last??0;audio.play(result.type==='hit'||result.type==='victory'?'jeu.validation':'jeu.erreur');if(duel.won&&!quest.guardian){quest.guardian=true;quest.items.push('amulette');refreshQuest(true);$('quest-message').textContent='Le gardien reconnaît ton savoir : amulette obtenue !';}refreshDuel();});
+$('duel-form').addEventListener('submit',e=>{e.preventDefault();if(!duel||!duelAllowed(quest,x))return;const chosenPower=$('duel-power').value;const result=strike(duel,chosenPower,$('duel-value').value);if(result.type==='closed')return;$('duel-result').textContent=result.message;if(result.type==='choose')return;fx=result.type==='lost'?'wrong':result.type;fxPower=chosenPower;fxStart=last??0;audio.play(result.type==='hit'||result.type==='victory'?'jeu.validation':'jeu.erreur');if(duel.won&&!quest.guardian){quest.guardian=true;quest.items.push('amulette');refreshQuest(true);$('quest-message').textContent='Le gardien reconnaît ton savoir : amulette obtenue !';}refreshDuel();});
 function goalPosition(goal){
  if(!goal)return null;
  if(goal.kind==='guardian')return guardianX;
@@ -60,18 +62,18 @@ function drawRoute(goal,gx){
  const mx=24,my=385,mw=350;
  const px=a=>mx+clamp(a/WORLD,0,1)*mw;
  rect(mx-9,my-16,mw+18,39,'#142d37ec');line([mx,my],[mx+mw,my],'#728e8f',3);
- line([px(cam),my],[px(cam+W),my],'#b9d1c8',5);
+ line([px(cam),my],[px(cam+W/camera.zoom),my],'#b9d1c8',5);
  for(const s of stations)ellipse(px(s.x),my,3.8,3.8,visits.has(s.id)?'#91d3ab':'#c3ac86');
  for(const o of objects)if(!quest.items.includes(o.id))ellipse(px(o.x),my,2.4,2.4,'#e1bd70');
  if(gx!==null){ellipse(px(gx),my,8,8,'#e8c175');ellipse(px(gx),my,4,4,'#664d29');}
  ellipse(px(x),my,5,5,'#fff8df');
  c.font='11px system-ui';c.fillStyle='#efe1bb';c.textAlign='left';c.fillText('Marché',mx,my+16);c.textAlign='right';c.fillText('Cour du maître',mx+mw,my+16);c.textAlign='left';
  if(goal&&gx!==null){
-  const sx=gx-cam;
+  const sx=project(camera,gx,FLOOR)[0];
   if(sx>36&&sx<W-36){
    const yy=goal.kind==='object'?FLOOR-58:goal.kind==='guardian'?FLOOR-170:140;
    const glow=still?0:Math.sin((last??0)/300)*3;
-   const y=yy+glow;
+   const y=clamp(project(camera,gx,yy)[1]+glow,65,H-70);
    poly([[sx,y-13],[sx+9,y-4],[sx,y+7],[sx-9,y-4]],'#f6d184','#5a4729',1.8);
    line([sx,y+7],[sx,y+15],'#f6d184',2);
   }else{
@@ -104,7 +106,7 @@ function drawGuardian(t){
  for(const side of [-1,1]){c.save();c.translate(side*34,-104);c.rotate(side*g.arm*Math.PI/180);poly([[-12,-5],[12,-5],[16,38],[4,50],[-14,42]],stone,'#34434a',2);line([-8,16],[8,16],'#e1e4ce55',1);c.restore();}
  for(let i=0;i<3;i++){const y=-125+i*23;line([-25,y],[-19,y+8],'#3b5055',1);line([21,y+3],[26,y+7],'#cad3c4',1);}
  c.restore();
- if(duel&&fx!=='idle'&&g.burst>0){const color=fx==='victory'?'#ffde87':'#9aeadd';const bx=gx+(x-gx)*(1-g.projectile),by=gy-93;ellipse(bx,by,8+g.burst*6,7,color);for(let i=0;i<10;i++){const k=i*Math.PI/5;line([gx+Math.cos(k)*25,by+Math.sin(k)*25],[gx+Math.cos(k)*(25+g.burst*30),by+Math.sin(k)*(25+g.burst*30)],color,1.5);}}
+ if(duel&&fx!=='idle')paintSpell(c,spellFrame(fxPower,fx,(t-fxStart)/700,x,gx,still),gx);
 }
 function drawObject(o,t){
  const y=FLOOR-19-(still?0:Math.sin(t/350)*3);
@@ -187,9 +189,12 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
 function render(t){
  const visualDt=previousRender===null?0:Math.min(.05,Math.max(0,(t-previousRender)/1000));previousRender=t;
  const active=cut?sceneAt(cut,cutClock):null;
- const focus=duel?guardianX:active?stations.find(s=>s.id===active.actor)?.x??x:x;
- const offset=clamp(focus-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
+ const partner=active?stations.find(s=>s.id===active.actor)?.x:dialog?.x;
+ const mode=duel?'duel':active?cut==='lesson'?'lesson':'scene':dialog?'dialog':'walk';
+ const requested=cameraTarget({player:x,partner,guardian:guardianX,mode,world:WORLD,width:W,enabled:!still&&$('cinematic-camera').checked});
+ camera=cameraStep(camera,requested,visualDt,WORLD,W,still);cam=camera.cam;
  const original=$('show-decor').checked?records.find(r=>r.ref.kind==='decor')?.bitmap:null;
+ c.save();c.translate(0,FLOOR*(1-camera.zoom));c.scale(camera.zoom,camera.zoom);
  scenery.draw(c,cam,{original,anchor:Number($('ground-anchor').value)/100});
  c.save();c.translate(-cam,0);
  // Distant animated passers-by, no collision with the learner.
@@ -211,7 +216,7 @@ function render(t){
  for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
  drawGuardian(t);
  const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x),heroView=perform('hero',{face,look:n?gaze(x,g.bodyY-84,n.x,220,face):1,cue:neutral,listening:!!dialog||!!cut,blinkOffset:.4},visualDt);actor(g,['#486c80','#e2b991','#504137'],heroView.look,false,heroView,REST,heroView.blink,'hero',{...heroView,face});
- c.restore();
+ c.restore();c.restore();
  scenery.foreground(c,cam,t,still);sceneLight(c,W,H,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText(x<780?'CROTONE · Le marché':x<1300?'CROTONE · La cour des élèves':'CROTONE · Le sanctuaire',25,33);
  if(original){rect(16,49,245,24,'#203744db');c.fillStyle='#fff0c6';c.font='12px system-ui';c.fillText('Décor original · aperçu à calibrer',25,65);}
@@ -226,6 +231,7 @@ function render(t){
  $('guide').disabled=!goal||!!dialog||!!cut||!!duel;
  $('guide').textContent=!goal?'Aventure terminée':nearGoal?(goal.kind==='npc'?'Parler à '+goal.label:goal.kind==='object'?'Ramasser : '+goal.label:'Défier le gardien'):'Suivre l’objectif : '+goal.label;
  if(active&&cut==='lesson')drawLesson(active.stage);
+ if(requested.mode!=='walk'){c.font='bold 12px system-ui';c.fillStyle='#ffedc5';c.textAlign='right';c.fillText(requested.mode==='duel'?'ÉPREUVE DU GARDIEN':requested.mode==='lesson'?'LEÇON DE PYTHAGORE':'CONVERSATION',W-24,H-18);c.textAlign='left';}
 }
 function drawLesson(stage){
  const {A,B,C}=lessonGeometry(),map=([a,b])=>[680+a*28,165-b*28];
@@ -259,7 +265,7 @@ $('close').addEventListener('click',close);$('talk').addEventListener('click',sp
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut&&!duel){target=clamp(x+d*48,60,WORLD-60);}});}
 addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;if(e.key==='Escape'){if(duel)duelClose();else if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut&&!duel){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
 addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null;if(document.hidden)endSpeech();});
-cv.addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;const r=cv.getBoundingClientRect();target=clamp(cam+(e.clientX-r.left)*W/r.width,60,WORLD-60);left=right=false;});
+cv.addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;const r=cv.getBoundingClientRect(),pt=canvasPoint(r,e.clientX,e.clientY,W,H);if(!pt)return;target=clamp(unprojectX(camera,pt.x),60,WORLD-60);left=right=false;});
 function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
  let dir=left?-1:right?1:target===null?0:Math.sign(target-x);
  if(dialog||cut||duel)dir=0;
