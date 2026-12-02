@@ -19,13 +19,13 @@ export const filmAssets=[
     "sha256": "870193319b7a7e0058224b99fa00bf60efa54e0af91c1589dda84ce833b571b3"
   },
   {
-    "id": "melissa",
+    "id": "passante",
     "path": "facial/personnages/Passante/0.png",
     "bytes": 115410,
     "sha256": "5c431b94d4eb8eba314cbac515085ed2de433f6aa48661cb3e1b0a0323279330"
   },
   {
-    "id": "artisan",
+    "id": "marchand",
     "path": "facial/personnages/Marchand/0.png",
     "bytes": 428889,
     "sha256": "eab4c7314a2087a24722e7b21e3f233d3abe0300da46a6273a6e62fe88ec5a67"
