@@ -17,5 +17,5 @@ export class IntentBridge{
  constructor(){this.latest=null;this.sink=null;this.lastKey='';this.error=null}
  connect(sink){if(typeof sink!=='function')throw new TypeError('A reviewed adapter function is required');this.sink=sink;this.lastKey='';this.error=null}
  disconnect(){this.sink=null;this.lastKey=''}
- publish(state){let f=intentFrame(state);this.latest=f;const key=JSON.stringify({...f,time_ms:0});if(this.sink&&key!==this.lastKey){try{this.sink(structuredClone(f));this.lastKey=key}catch(e){this.error=String(e);this.disconnect()}}return f}
+ publish(state){let f=intentFrame(state);this.latest=f;const key=JSON.stringify({...f,time_ms:0});if(this.sink&&key!==this.lastKey){try{this.sink(JSON.parse(JSON.stringify(f)));this.lastKey=key}catch(e){this.error=String(e);this.disconnect()}}return f}
 }
