@@ -24,3 +24,4 @@ jobs:
       - run: node dnb/tests/temporal-explore.mjs
       - run: node dnb/tests/temporal-tactics.mjs
       - run: node dnb/tests/temporal-music.mjs
+      - run: node dnb/tests/temporal-interface.mjs
