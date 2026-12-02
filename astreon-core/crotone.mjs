@@ -1,6 +1,7 @@
 import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
 import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels,routeGoal} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
+import {createPerformance,advancePerformance,conversationTarget} from './crotone-performance-v19.mjs';
 import {paintCostume,costumeGeometry} from './crotone-costume-v18.mjs';
 import {marketStall,actorGround,sceneLight} from './crotone-art-v17.mjs';
 import {createScenery} from './crotone-scenery.mjs';
@@ -27,6 +28,8 @@ function endSpeech(){voice.stop();silentActor=null;silentPlan=null;}
 function mouthFor(actor){if(still)return REST;if(voice.enabled())return voice.sample(actor);return silentPlan&&silentActor===actor?mouthAt(silentPlan,silentTime):REST;}
 const scenery=createScenery((w,h)=>document.createElement('canvas'),WORLD,W,H,FLOOR);
 const neutral={gesture:0,nod:0,cape:0};
+const performances=new Map();let previousRender=null;
+function perform(id,input,dt){if(!performances.has(id))performances.set(id,createPerformance(input.face));return advancePerformance(performances.get(id),input,dt,still);}
 let activePuzzle=null,duel=null,fx='idle',fxStart=0;
 function duelClose(){duel=null;fx='idle';$('duel').hidden=true;}
 function duelStart(){if(dialog||cut||duel||quest.guardian||!duelAllowed(quest,x))return;stop();endSpeech();duel=newDuel();fx='idle';$('duel').hidden=false;$('duel-result').textContent='Choisis le pouvoir adapté et calcule. Aucun chronomètre.';refreshDuel();$('duel').scrollIntoView({block:'nearest'});}
@@ -149,7 +152,7 @@ function stall(s,i){
  if(i===0){for(let j=0;j<6;j++){const xx=a+15+j*19;ellipse(xx,253,8,13,j%2?'#b87e53':'#cb9b6b');rect(xx-3,236,6,8,'#865739');ellipse(xx,236,4,2,'#76503b');line([xx-4,245],[xx-5,256],'#edc79b',1.4);}}
  else{for(let j=0;j<7;j++){const xx=a+11+j*17;ellipse(xx,260,8,5,'#c79751');line([xx-2,257],[xx+3,261],'#ead29b',1.2);}}
 }
-function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,identity='hero'){
+function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,identity='hero',visual=null){
  const [cloth,skin,hair]=color,X=(g.legs[0].hip[0]+g.legs[1].hip[0])/2,Y=g.bodyY,F=g.face;
  const style=costumeGeometry(identity,g.cycles,g.settle,cue.cape,still);
  actorGround(c,X,FLOOR+2);
@@ -160,7 +163,8 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
   line([-2,4],[11,4],'#d2aa78',1);c.restore();
  }
  const v=Math.sin(g.cycles*2*Math.PI)*9*(1-g.settle);
- c.save();c.translate(X,Y);c.scale(F,1);
+ c.save();c.translate(X,Y);c.scale(visual?visual.face*visual.width:F,1);
+ if(visual)c.translate(0,-visual.breath);
  // Arms behind and in front of the draped tunic, anchored to the same pose.
  line([-12,-58],[-16-v*.35,-30],skin,8);line([-16-v*.35,-30],[-12-v,-12],skin,6);
  paintCostume(c,identity,cloth,g.cycles,g.settle,cue.cape,still);
@@ -172,7 +176,7 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
  if(style.hair==='bun'||style.hair==='braid'){ellipse(-15,-91,7,9,hair);line([-18,-95],[-14,-87],'#e9c39d65',1);if(style.hair==='braid'){for(let i=0;i<6;i++)ellipse(-13+(i%2)*2,-82+i*4,4.5,4.7,hair);line([-15,-63],[-8,-63],style.trim,1.8);}}
  if(style.hair==='elder'){for(let i=0;i<5;i++)line([-11+i*5,-98],[-10+i*5,-93],'#ede8d3',.9);line([2,-87],[11,-87],'#a68269',.6);}
  ellipse(-6,-82,3,4,skin);line([-6,-84],[-5,-81],'#98654f',.7);line([2,-76],[6,-75],'#bb886a6b',.8);
- if(blink>.9)line([3.5,-84],[10.5,-84],'#725444',1);else{ellipse(7,-84,3.8,2.6*(1-blink),'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8*(1-blink),'#41474a');}line([5,-89-cue.nod*.6],[11,-88-cue.gesture*.5],'#664b3b',1.2);
+ if(blink>.9)line([3.5,-84],[10.5,-84],'#725444',1);else{ellipse(7,-84,3.8,2.6*(1-blink),'#f8ead8');ellipse(7+look*.9,-84,1.7,1.8*(1-blink),'#41474a');}line([5,-89-cue.nod*.6-(visual?.brow||0)],[11,-88-cue.gesture*.5-(visual?.brow||0)],'#664b3b',1.2);
  poly([[10,-83],[16,-78],[10,-76]],skin);if(teacher){poly([[-5,-79],[3,-75],[11,-75],[12,-66],[4,-61],[-5,-67]],'#b2b0a7');line([-2,-72],[2,-64],'#dfdcd0',.9);}
  // The mouth remains in the same head-local coordinate system, including beard overlay.
  const mw=2.6*mouth.width,mh=mouth.open*2.7;
@@ -181,6 +185,7 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
  c.restore();c.restore();
 }
 function render(t){
+ const visualDt=previousRender===null?0:Math.min(.05,Math.max(0,(t-previousRender)/1000));previousRender=t;
  const active=cut?sceneAt(cut,cutClock):null;
  const focus=duel?guardianX:active?stations.find(s=>s.id===active.actor)?.x??x:x;
  const offset=clamp(focus-W*.42,0,WORLD-W);cam=still?offset:cam+(offset-cam)*.17;
@@ -190,10 +195,22 @@ function render(t){
  // Distant animated passers-by, no collision with the learner.
  for(let i=0;i<3;i++){const q=still?i*80:(t*.025+i*100)%520,travel=q<=260?q:520-q,xx=415+i*365+travel,heading=q<=260?1:-1;const g=pose(p,(heading===1?travel:260-travel)/p.stride,xx,FLOOR,heading,still?1:0);c.save();c.translate(xx,300);c.scale(.7,.7);c.translate(-xx,-FLOOR);actor(g,colors[(i+1)%3],1);c.restore();}
  if(!original)stations.slice(0,2).forEach((s,i)=>marketStall(c,s.x,i,t,still));
- for(let i=0;i<stations.length;i++){const s=stations[i],f=active?(focus===s.x?(cut==='market'?-1:1):(focus>=s.x?1:-1)):Math.abs(x-s.x)<200?(x>=s.x?1:-1):(i%2?1:-1),g=pose(p,.08,s.x,FLOOR,f,1);const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8),baseCue=still?neutral:rigBehavior(behaviors[s.id],seconds),cue=active&&active.actor!==s.id?{...baseCue,gesture:0}:baseCue;const yaw=Number($('pose-angle').value),art=$('show-poses').checked&&f===1?candidateFor(records,s.name,yaw):null;if(art){const b=anchorPreview(art.ref,172,s.x,FLOOR);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}else{actor(g,colors[i],Math.abs(x-s.x)<200?gaze(s.x,g.bodyY-84,x,220,f):1,s.id==='maitre',cue,mouthFor(s.id),still?0:Math.max(0,1-Math.abs(((t/1000+i*.73)%4.7)-4.5)/.105),s.id);}ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');}
+ for(let i=0;i<stations.length;i++){
+ const s=stations[i],target=conversationTarget(stations,s,active,x,cut);
+ const f=active||Math.abs(x-s.x)<200?(target.x>=s.x?1:-1):(i%2?1:-1);
+ const seconds=active?active.elapsed:dialog?.id===s.id?(t-(dialogStart??t))/1000:((t/1000+i*.91)%8);
+ const baseCue=still?neutral:rigBehavior(behaviors[s.id],seconds);
+ const speaking=active?.actor===s.id||dialog?.id===s.id,listening=!!active&&!speaking;
+ const view=perform(s.id,{face:f,look:gaze(s.x,220,target.x,target.y,f),cue:baseCue,speaking,listening,blinkOffset:i*.73},visualDt);
+ const g=pose(p,.08,s.x,FLOOR,view.face,1),yaw=Number($('pose-angle').value);
+ const art=$('show-poses').checked&&view.face===1&&!view.turning?candidateFor(records,s.name,yaw):null;
+ if(art){const b=anchorPreview(art.ref,172,s.x,FLOOR);c.drawImage(art.bitmap,b.x,b.y,b.width,b.height);}
+ else{actor(g,colors[i],view.look,s.id==='maitre',view,mouthFor(s.id),view.blink,s.id,view);}
+ ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');
+ }
  for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
  drawGuardian(t);
- const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x);actor(g,['#486c80','#e2b991','#504137'],n?gaze(x,g.bodyY-84,n.x,220,face):1);
+ const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x),heroView=perform('hero',{face,look:n?gaze(x,g.bodyY-84,n.x,220,face):1,cue:neutral,listening:!!dialog||!!cut,blinkOffset:.4},visualDt);actor(g,['#486c80','#e2b991','#504137'],heroView.look,false,heroView,REST,heroView.blink,'hero',{...heroView,face});
  c.restore();
  scenery.foreground(c,cam,t,still);sceneLight(c,W,H,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText(x<780?'CROTONE · Le marché':x<1300?'CROTONE · La cour des élèves':'CROTONE · Le sanctuaire',25,33);
