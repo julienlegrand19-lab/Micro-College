@@ -1,4 +1,5 @@
 /* Crotone V0.2 — game rules, independent of DOM and renderer. */
+import {interiorPassable} from './temporal-explore.mjs';
 export const quests=[
 {id:'nikos',name:'Nikos',item:'Corde',x:200,y:315,actor:'eleve_rouge',color:'#a74f39',intro:'Le boulanger veut une corde pour tendre son auvent. Les deux côtés perpendiculaires mesurent 6 et 8 unités.',question:'Ajuste la longueur de la corde.',type:'length',min:5,max:16,answer:10,a:6,b:8,help:'6² + 8² = 100. Quelle longueur a pour carré 100 ?'},
 {id:'daphne',name:'Daphné',item:'Équerre',x:685,y:305,actor:'daphne',color:'#598e85',intro:'Le tailleur de pierre a préparé un cadre de côtés 5, 12 et 13. Il veut vérifier son angle droit.',question:'Quelle propriété permet de prouver que le cadre est rectangle au sommet opposé au côté 13 ?',type:'proof',answer:'reciprocal',a:5,b:12,h:13,help:'5² + 12² = 13². On déduit un angle droit à partir des longueurs.'},
@@ -14,5 +15,5 @@ export function clean(raw){let done=quests.filter(q=>Array.isArray(raw?.done)&&r
 export function answer(q,value){return q.type==='length'?typeof value==='number'&&Number.isFinite(value)&&value===q.answer:value===q.answer}
 export function complete(s,q,value){if(!answer(q,value))return false;if(quests.includes(q)){if(q.id==='pyth'&&!quests.slice(0,2).every(p=>s.done.includes(p.id)))return false;if(!s.done.includes(q.id))s.done.push(q.id);return true}if(s.done.length!==3||rooms[s.room]!==q)return false;s.room++;return true}
 export function collect(s){if(s.done.length!==3||s.room!==3)return false;s.treasure=true;return true}
-export function passable(x,y,zone,stage=0){if(x<35||x>925||y<85||y>510)return false;if(zone==='market')return !obstacles.some(r=>x>r.x-13&&x<r.x+r.w+13&&y>r.y-9&&y<r.y+r.h+18);if(zone==='dungeon'){if(x<265||x>695)return false;if(stage===0&&y<370)return false;if(stage===1&&y<245)return false;return true}return false}
+export function passable(x,y,zone,stage=0){if(['house','forge','secret'].includes(zone))return interiorPassable(x,y,zone);if(x<35||x>925||y<85||y>510)return false;if(zone==='market')return !obstacles.some(r=>x>r.x-13&&x<r.x+r.w+13&&y>r.y-9&&y<r.y+r.h+18);if(zone==='dungeon'){if(x<265||x>695)return false;if(stage===0&&y<370)return false;if(stage===1&&y<245)return false;return true}return false}
 export function near(list,x,y,r=62){return list.map(q=>({q,d:Math.hypot(q.x-x,q.y-y)})).filter(a=>a.d<=r).sort((a,b)=>a.d-b.d)[0]?.q??null}
