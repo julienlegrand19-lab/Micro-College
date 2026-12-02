@@ -1,0 +1,46 @@
+name: Aperçus RPM
+on:
+  workflow_dispatch:
+  push:
+    branches: [rpm-voyage-temporel-v1]
+    paths: ['.github/workflows/rpm-previews.yml']
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8765 > /tmp/preview.log 2>&1 &
+      - run: |
+          mkdir -p captures
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch();
+          const page=await browser.newPage({viewport:{width:1100,height:950},deviceScaleFactor:1});
+          const base='http://127.0.0.1:8765/dnb/';
+          await page.goto(base+'chronolithe.html');
+          await page.waitForTimeout(500);
+          await page.screenshot({path:'captures/01-sanctuaire.png',fullPage:true});
+          await page.goto(base+'crotone-rpm.html');
+          await page.locator('#start').click();
+          await page.waitForTimeout(1300);
+          await page.locator('#world').screenshot({path:'captures/02-crotone.png'});
+          await page.screenshot({path:'captures/03-interface.png',fullPage:true});
+          await page.evaluate(()=>localStorage.setItem('astreon-time-v01','true'));
+          await page.goto(base+'thales-rpm.html');
+          await page.locator('#start').click();
+          await page.waitForTimeout(700);
+          await page.locator('#world').screenshot({path:'captures/04-thales.png'});
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apercus-rpm-v07
+          path: captures/
