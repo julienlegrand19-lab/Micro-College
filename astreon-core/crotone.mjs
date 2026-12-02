@@ -1,3 +1,4 @@
+import {newTactical,tacticalThreat,tacticalDefense,tacticalStrike,tacticalX,paintArena,paintDefense,stances} from './crotone-tactics-v21.mjs';
 import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
 import {objects,newQuest,normalizeQuest,visitQuest,objectAt,collectQuest,puzzleFor,solveQuest,masterQuest,questObjective,inventoryLabels,routeGoal} from './crotone-quests.mjs';
 import {REST,createVoice,compileMouth,mouthAt} from './rpm-voice.mjs';
@@ -33,13 +34,26 @@ const performances=new Map();let previousRender=null;
 function perform(id,input,dt){if(!performances.has(id))performances.set(id,createPerformance(input.face));return advancePerformance(performances.get(id),input,dt,still);}
 let activePuzzle=null,duel=null,fx='idle',fxStart=0,fxPower='equerre';
 let camera={cam:0,zoom:1,mode:'walk'};
+let arenaX=1560,arenaPhase=0,arenaSettle=1,defenseTime=0;
 function duelClose(){duel=null;fx='idle';$('duel').hidden=true;}
-function duelStart(){if(dialog||cut||duel||quest.guardian||!duelAllowed(quest,x))return;stop();endSpeech();duel=newDuel();fx='idle';$('duel').hidden=false;$('duel-result').textContent='Choisis le pouvoir adapté et calcule. Aucun chronomètre.';refreshDuel();$('duel').scrollIntoView({block:'nearest'});}
-function refreshDuel(){const q=duelChallenge(duel);$('duel-progress').textContent='Sceaux : '+duel.round+'/3 · Énergie : '+duel.energy+'/3';$('duel-title').textContent=q?.title||(duel.won?'Victoire !':'Entraînement à reprendre');$('duel-question').textContent=q?.prompt||'';$('duel-form').hidden=!q;$('duel-retry').hidden=!duel.failed;$('duel-power').value='';$('duel-value').value='';}
+function duelStart(){if(dialog||cut||duel||quest.guardian||!duelAllowed(quest,x))return;stop();endSpeech();duel=newTactical();arenaX=x;arenaPhase=0;arenaSettle=1;fx='idle';$('duel').hidden=false;$('duel-result').textContent='Observe les zones menacées et prépare ta défense. Aucun chronomètre.';refreshDuel();$('duel').scrollIntoView({block:'nearest'});}
+function refreshDuel(){
+ const q=duelChallenge(duel),threat=tacticalThreat(duel),defending=!!q&&duel.stage==='defense';
+ $('duel-progress').textContent='Sceaux : '+duel.round+'/3 · Énergie : '+duel.energy+'/3 · Défenses réussies : '+duel.defended+'/'+duel.defenses;
+ $('duel-title').textContent=q?.title||(duel.won?'Victoire !':'Entraînement à reprendre');
+ $('duel-question').textContent=q&&duel.stage==='attack'?q.prompt:'';
+ $('tactics').hidden=!defending;$('threat-title').textContent=threat?.name||'';$('threat-tell').textContent=threat?.tell||'';
+ $('duel-form').hidden=!q||duel.stage!=='attack';$('duel-retry').hidden=!duel.failed;$('duel-power').value='';$('duel-value').value='';
+}
+for(const stance of stances)$('tactic-'+stance.id).addEventListener('click',()=>{
+ if(!duel||!duelAllowed(quest,x))return;
+ const result=tacticalDefense(duel,stance.id);if(result.type==='closed')return;
+ defenseTime=last??0;fx='idle';$('duel-result').textContent=result.message;audio.play(result.type==='safe'?'jeu.validation':'jeu.erreur');refreshDuel();
+});
 $('challenge').addEventListener('click',duelStart);
 $('duel-close').addEventListener('click',duelClose);
-$('duel-retry').addEventListener('click',()=>{if(!duel?.failed)return;duel=newDuel();fx='idle';$('duel-result').textContent='Nouvel essai : les objets restent acquis.';refreshDuel();});
-$('duel-form').addEventListener('submit',e=>{e.preventDefault();if(!duel||!duelAllowed(quest,x))return;const chosenPower=$('duel-power').value;const result=strike(duel,chosenPower,$('duel-value').value);if(result.type==='closed')return;$('duel-result').textContent=result.message;if(result.type==='choose')return;fx=result.type==='lost'?'wrong':result.type;fxPower=chosenPower;fxStart=last??0;audio.play(result.type==='hit'||result.type==='victory'?'jeu.validation':'jeu.erreur');if(duel.won&&!quest.guardian){quest.guardian=true;quest.items.push('amulette');refreshQuest(true);$('quest-message').textContent='Le gardien reconnaît ton savoir : amulette obtenue !';}refreshDuel();});
+$('duel-retry').addEventListener('click',()=>{if(!duel?.failed)return;duel=newTactical();arenaX=x;arenaPhase=0;arenaSettle=1;fx='idle';$('duel-result').textContent='Nouvel essai : les objets restent acquis.';refreshDuel();});
+$('duel-form').addEventListener('submit',e=>{e.preventDefault();if(!duel||!duelAllowed(quest,x))return;const chosenPower=$('duel-power').value;const result=tacticalStrike(duel,chosenPower,$('duel-value').value);if(result.type==='closed')return;$('duel-result').textContent=result.message;if(result.type==='choose')return;fx=result.type==='lost'?'wrong':result.type;fxPower=chosenPower;fxStart=last??0;audio.play(result.type==='hit'||result.type==='victory'?'jeu.validation':'jeu.erreur');if(duel.won&&!quest.guardian){quest.guardian=true;quest.items.push('amulette');refreshQuest(true);$('quest-message').textContent='Le gardien reconnaît ton savoir : amulette obtenue !';}refreshDuel();});
 function goalPosition(goal){
  if(!goal)return null;
  if(goal.kind==='guardian')return guardianX;
@@ -106,7 +120,7 @@ function drawGuardian(t){
  for(const side of [-1,1]){c.save();c.translate(side*34,-104);c.rotate(side*g.arm*Math.PI/180);poly([[-12,-5],[12,-5],[16,38],[4,50],[-14,42]],stone,'#34434a',2);line([-8,16],[8,16],'#e1e4ce55',1);c.restore();}
  for(let i=0;i<3;i++){const y=-125+i*23;line([-25,y],[-19,y+8],'#3b5055',1);line([21,y+3],[26,y+7],'#cad3c4',1);}
  c.restore();
- if(duel&&fx!=='idle')paintSpell(c,spellFrame(fxPower,fx,(t-fxStart)/700,x,gx,still),gx);
+ if(duel&&fx!=='idle')paintSpell(c,spellFrame(fxPower,fx,(t-fxStart)/700,arenaX,gx,still),gx);
 }
 function drawObject(o,t){
  const y=FLOOR-19-(still?0:Math.sin(t/350)*3);
@@ -191,7 +205,8 @@ function render(t){
  const active=cut?sceneAt(cut,cutClock):null;
  const partner=active?stations.find(s=>s.id===active.actor)?.x:dialog?.x;
  const mode=duel?'duel':active?cut==='lesson'?'lesson':'scene':dialog?'dialog':'walk';
- const requested=cameraTarget({player:x,partner,guardian:guardianX,mode,world:WORLD,width:W,enabled:!still&&$('cinematic-camera').checked});
+ if(duel){const targetX=tacticalX(duel,x),before=arenaX;arenaX=still?targetX:arenaX+Math.sign(targetX-arenaX)*Math.min(Math.abs(targetX-arenaX),visualDt*190);const delta=Math.abs(arenaX-before);arenaPhase+=delta/p.stride;arenaSettle=still?1:delta>.001?Math.max(0,arenaSettle-visualDt*8):Math.min(1,arenaSettle+visualDt*7);}
+ const requested=cameraTarget({player:duel?arenaX:x,partner,guardian:guardianX,mode,world:WORLD,width:W,enabled:!still&&$('cinematic-camera').checked});
  camera=cameraStep(camera,requested,visualDt,WORLD,W,still);cam=camera.cam;
  const original=$('show-decor').checked?records.find(r=>r.ref.kind==='decor')?.bitmap:null;
  c.save();c.translate(0,FLOOR*(1-camera.zoom));c.scale(camera.zoom,camera.zoom);
@@ -214,8 +229,11 @@ function render(t){
  ellipse(s.x,189,4,4,visits.has(s.id)?'#4a856c':'#fbe4a6');
  }
  for(const o of objects)if(!quest.items.includes(o.id))drawObject(o,t);
+ if(duel)paintArena(c,duel,FLOOR);
  drawGuardian(t);
- const g=pose(p,phase,x,FLOOR,face,settle*settle*(3-2*settle));const n=closest(x),heroView=perform('hero',{face,look:n?gaze(x,g.bodyY-84,n.x,220,face):1,cue:neutral,listening:!!dialog||!!cut,blinkOffset:.4},visualDt);actor(g,['#486c80','#e2b991','#504137'],heroView.look,false,heroView,REST,heroView.blink,'hero',{...heroView,face});
+ const heroX=duel?arenaX:x,heroFace=duel?1:face,heroSettle=duel?arenaSettle:settle;
+ const g=pose(p,duel?arenaPhase:phase,heroX,FLOOR,heroFace,heroSettle*heroSettle*(3-2*heroSettle));const n=closest(x),heroView=perform('hero',{face:heroFace,look:duel?1:n?gaze(x,g.bodyY-84,n.x,220,face):1,cue:neutral,listening:!!dialog||!!cut,blinkOffset:.4},visualDt);actor(g,['#486c80','#e2b991','#504137'],heroView.look,false,heroView,REST,heroView.blink,'hero',{...heroView,face:heroFace});
+ if(duel&&duel.stage==='attack')paintDefense(c,duel,arenaX,FLOOR,(t-defenseTime)/850,still);
  c.restore();c.restore();
  scenery.foreground(c,cam,t,still);sceneLight(c,W,H,cam,t,still);
  rect(16,12,220,32,'#203744db');c.fillStyle='#fff0c6';c.font='bold 15px system-ui';c.fillText(x<780?'CROTONE · Le marché':x<1300?'CROTONE · La cour des élèves':'CROTONE · Le sanctuaire',25,33);
