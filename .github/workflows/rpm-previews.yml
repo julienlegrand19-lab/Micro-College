@@ -69,5 +69,5 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: apercus-rpm-v16
+          name: apercus-rpm-v18
           path: captures/
