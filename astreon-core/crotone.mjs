@@ -1,3 +1,4 @@
+import {newPlatform,platformStep,platformReset,gateNear,openPlatformGate,chestNear,claimPlatformChest,paintPlatform} from './crotone-platform-v23.mjs';
 import {mechanisms,mechanism,mechanismValue,geometry,comparisonOK,apparatusAt,paintMechanism,paintPuzzle} from './crotone-mechanisms-v22.mjs';
 import {newTactical,tacticalThreat,tacticalDefense,tacticalStrike,tacticalX,paintArena,paintDefense,stances} from './crotone-tactics-v21.mjs';
 import {guardianX,powers,newDuel,duelAllowed,duelChallenge,strike,duelPose} from './crotone-duel.mjs';
@@ -203,7 +204,7 @@ function actor(g,color,look=1,teacher=false,cue=neutral,mouth=REST,blink=0,ident
 }
 function render(t){
  const visualDt=previousRender===null?0:Math.min(.05,Math.max(0,(t-previousRender)/1000));previousRender=t;
- const active=cut?sceneAt(cut,cutClock):null;
+ const active=cut?sceneAt(cut,cutClock):null;$('platform-enter').disabled=!!dialog||!!cut||!!duel;
  const partner=active?stations.find(s=>s.id===active.actor)?.x:dialog?.x;
  const mode=duel?'duel':active?cut==='lesson'?'lesson':'scene':dialog?'dialog':'walk';
  if(duel){const targetX=tacticalX(duel,x),before=arenaX;arenaX=still?targetX:arenaX+Math.sign(targetX-arenaX)*Math.min(Math.abs(targetX-arenaX),visualDt*190);const delta=Math.abs(arenaX-before);arenaPhase+=delta/p.stride;arenaSettle=still?1:delta>.001?Math.max(0,arenaSettle-visualDt*8):Math.min(1,arenaSettle+visualDt*7);}
@@ -276,6 +277,18 @@ $('cinema-next').addEventListener('click',nextCut);
 $('cinema-skip').addEventListener('click',finishCut);
 $('sound').addEventListener('click',async()=>{try{const on=await audio.toggle();$('sound').textContent=on?'Couper le son':'Activer le son';$('sound').setAttribute('aria-pressed',String(on));}catch(e){$('sound').textContent='Son indisponible';}});
 function stop(){left=right=false;target=null}
+let platform=null,platformOpen=false,plLeft=false,plRight=false,plJump=false;
+function plStop(){plLeft=plRight=plJump=false;}
+function refreshPlatform(){if(!platformOpen||!platform)return;const s=platform;const gate=gateNear(s);$('platform-gate').hidden=!gate;$('platform-chest').disabled=!chestNear(s);$('platform-status').textContent=s.won?'Coffre ouvert ! '+(s.secret?'Niche secrète trouvée.':'Tu peux recommencer pour découvrir la niche.'):s.unlocked?'Pont ouvert : rejoins le coffre.':gate?'Sceau accessible : calcule la longueur manquante.':'Saute entre les plateformes et rejoins le sceau.';}
+function openLevel(){if(dialog||cut||duel||platformOpen)return;stop();endSpeech();if(!platform)platform=newPlatform();platformOpen=true;plStop();document.body.classList.add('platform-mode');$('platform-level').hidden=false;$('platform-reply').textContent='';refreshPlatform();$('platform-exit').focus?.();}
+function exitLevel(){plStop();platformOpen=false;document.body.classList.remove('platform-mode');$('platform-level').hidden=true;$('platform-enter').focus?.();}
+$('platform-enter').addEventListener('click',openLevel);$('platform-exit').addEventListener('click',exitLevel);
+$('platform-restart').addEventListener('click',()=>{if(!platformOpen)return;platform=newPlatform();plStop();$('platform-answer').value='';$('platform-reply').textContent='';refreshPlatform();});
+$('platform-respawn').addEventListener('click',()=>{if(platformOpen&&!platform.won){platformReset(platform);plStop();refreshPlatform();}});
+for(const [id,d] of [['platform-left',-1],['platform-right',1]]){$(id).addEventListener('pointerdown',e=>{if(!platformOpen)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);if(d<0)plLeft=true;else plRight=true;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,()=>{if(d<0)plLeft=false;else plRight=false;});$(id).addEventListener('click',e=>{if(platformOpen&&e.detail===0){for(let i=0;i<6;i++)platformStep(platform,d,false,1/60);refreshPlatform();}});}
+$('platform-jump').addEventListener('pointerdown',e=>{if(platformOpen){e.preventDefault();plJump=true;}});$('platform-jump').addEventListener('click',e=>{if(platformOpen&&e.detail===0)plJump=true;});
+$('platform-gate').addEventListener('submit',e=>{e.preventDefault();if(!platformOpen)return;const r=openPlatformGate(platform,$('platform-answer').value);$('platform-reply').textContent=r==='open'?'Le pont se déploie !':r==='wrong'?'Calcule 9² + 12², puis cherche la racine carrée.':'Approche-toi du sceau.';refreshPlatform();});
+$('platform-chest').addEventListener('click',()=>{if(platformOpen&&claimPlatformChest(platform)){$('platform-reply').textContent='Bravo ! Tu as découvert le trésor des galeries.';plStop();refreshPlatform();}});
 function close(){$('mechanism-panel').hidden=true;$('film-portrait').hidden=true;$('film-portrait-img').removeAttribute('src');endSpeech();activePuzzle=null;$('quest-puzzle').hidden=true;dialog=null;dialogStart=null;$('dialog').hidden=true;$('prompt').textContent='';$('quiz').hidden=true;$('reply').textContent='';}
 function setupMechanism(q){
  const m=q&&mechanism(q.id);$('mechanism-panel').hidden=!m;$('comparison-row').hidden=m?.id!=='corde';$('comparison').value='';$('comparison').required=m?.id==='corde';
@@ -293,10 +306,11 @@ $('quiz').addEventListener('submit',e=>{e.preventDefault();if(!dialog||dialog.id
 $('quest-puzzle').addEventListener('submit',e=>{e.preventDefault();if(!activePuzzle||dialog?.id!==activePuzzle.npc)return;const q=activePuzzle;if(!comparisonOK(q.id,$('comparison').value)){$('puzzle-reply').textContent='Compare 5² + 12² et 13² avant de valider la tablette.';return;}const result=solveQuest(quest,q.id,$('puzzle-value').value);if(result==='correct'){audio.play('jeu.validation');$('puzzle-reply').textContent='Bravo ! '+q.rewardName+' obtenu.';activePuzzle=null;$('puzzle-submit').disabled=true;$('mechanism-slider').disabled=true;refreshQuest(true);}else if(result==='wrong'){audio.play('jeu.erreur');$('puzzle-reply').textContent=q.hint;}else $('puzzle-reply').textContent='Mission déjà accomplie ou inaccessible.';});
 $('close').addEventListener('click',close);$('talk').addEventListener('click',speak);
 for(const [id,d] of [['left',-1],['right',1]]){$(id).addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;e.preventDefault();$(id).setPointerCapture(e.pointerId);target=null;left=d<0;right=d>0;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,stop);$(id).addEventListener('click',e=>{if(e.detail===0&&!dialog&&!cut&&!duel){target=clamp(x+d*48,60,WORLD-60);}});}
-addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;if(e.key==='Escape'){if(duel)duelClose();else if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut&&!duel){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
-addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',stop);document.addEventListener('visibilitychange',()=>{stop();last=null;if(document.hidden)endSpeech();});
+addEventListener('keydown',e=>{if(platformOpen){if(e.key==='Escape'){exitLevel();return;}if(['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')plLeft=true;else if(e.key==='ArrowRight')plRight=true;else if(!e.repeat)plJump=true;}return;}if(e.target instanceof HTMLInputElement||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;if(e.key==='Escape'){if(duel)duelClose();else if(cut)finishCut();else close();stop();return}if(e.key==='Enter'&&e.target===document.body){speak();return}if(['ArrowLeft','ArrowRight'].includes(e.key)&&!dialog&&!cut&&!duel){e.preventDefault();target=null;left=e.key==='ArrowLeft';right=e.key==='ArrowRight';}});
+addEventListener('keyup',e=>{if(platformOpen){if(e.key==='ArrowLeft')plLeft=false;if(e.key==='ArrowRight')plRight=false;return;}if(['ArrowLeft','ArrowRight'].includes(e.key))stop()});addEventListener('blur',()=>{stop();plStop();});document.addEventListener('visibilitychange',()=>{stop();plStop();last=null;if(document.hidden)endSpeech();});
 cv.addEventListener('pointerdown',e=>{if(dialog||cut||duel)return;const r=cv.getBoundingClientRect(),pt=canvasPoint(r,e.clientX,e.clientY,W,H);if(!pt)return;const wx=unprojectX(camera,pt.x),wy=FLOOR+(pt.y-FLOOR)/camera.zoom;const m=apparatusAt(wx,wy,x);if(m&&closest(x)?.id===m.npc){speak();return;}target=clamp(wx,60,WORLD-60);left=right=false;});
-function frame(t){const dt=last===null?0:Math.min(.05,(t-last)/1000);last=t;
+function frame(t){const dt=last===null?0:Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+ if(platformOpen){const dir=plLeft===plRight?0:plLeft?-1:1;const jump=plJump;plJump=false;const n=Math.max(1,Math.ceil(dt*120));for(let i=0;i<n;i++)platformStep(platform,dir,jump&&i===0,dt/n);paintPlatform($('platform-canvas').getContext('2d'),platform);refreshPlatform();requestAnimationFrame(frame);return;}
  let dir=left?-1:right?1:target===null?0:Math.sign(target-x);
  if(dialog||cut||duel)dir=0;
  voice.tick(dt);silentTime+=dt;
