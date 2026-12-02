@@ -14,8 +14,7 @@ export function platformStep(s,dir,jump,dt){
  if(jump&&s.grounded){s.vy=-410;s.grounded=false;s.surface=null;}
  const oy=s.y;
  s.x=clamp(s.x+dir*190*dt,12,948);
- const support=surfaces(s).find(p=>p.id===s.surface);
- if(s.grounded&&(!support||s.x<support.a+3||s.x>support.b-3)){s.grounded=false;s.surface=null;}
+ if(s.grounded){const support=surfaces(s).find(p=>p.y===s.y&&s.x>=p.a&&s.x<=p.b);if(support){s.surface=support.id;if(support.id==='arch')s.checkpoint='arch';}else{s.grounded=false;s.surface=null;}}
  if(!s.grounded){
  s.vy+=850*dt;s.y+=s.vy*dt;
  if(s.vy>=0){
