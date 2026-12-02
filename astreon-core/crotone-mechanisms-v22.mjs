@@ -14,11 +14,11 @@ export function geometry(id,raw){
  const v=mechanismValue(id,raw);if(v===null)return null;
  if(id==='boulanger'){
   const ratio=v/10;
-  return {value:v,a:[64,135],b:[64+144*ratio,135-108*ratio],target:[208,27],fits:v===10};
+  return {value:v,a:[64,135],b:[64+112*ratio,135-84*ratio],target:[176,51],fits:v===10};
  }
  if(id==='cour'){
   const h=Math.sqrt(100-v*v);
-  return {value:v,foot:[56+18*v,157],top:[56,157-18*h],target:[56,13],fits:v===6};
+  return {value:v,foot:[56+14*v,157],top:[56,157-14*h],target:[56,45],fits:v===6};
  }
  return {value:v,filled:Math.min(169,Math.floor(v)),overflow:v>169,fits:v===169};
 }
@@ -51,10 +51,10 @@ export function paintPuzzle(c,id,value){
  const text=(s,x,y)=>{c.fillStyle='#28373c';c.font='bold 14px system-ui';c.fillText(s,x,y)};
  const peg=(x,y)=>{c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle='#755233';c.fill()};
  if(id==='boulanger'){
- c.fillStyle='#b9a17c';c.fillRect(64,27,144,108);c.strokeStyle='#726147';c.strokeRect(64,27,144,108);
- for(let i=1;i<8;i++)line([64+i*18,27],[64+i*18,135],'#9b896f',.55);
- for(let i=1;i<6;i++)line([64,27+i*18],[208,27+i*18],'#9b896f',.55);
- peg(64,135);peg(208,27);text('8 m',125,157);text('6 m',21,85);text('Arrivée',218,27);
+ c.fillStyle='#b9a17c';c.fillRect(64,51,112,84);c.strokeStyle='#726147';c.strokeRect(64,51,112,84);
+ for(let i=1;i<8;i++)line([64+i*14,51],[64+i*14,135],'#9b896f',.55);
+ for(let i=1;i<6;i++)line([64,51+i*14],[176,51+i*14],'#9b896f',.55);
+ peg(64,135);peg(176,51);text('8 m',105,157);text('6 m',21,95);text('Arrivée',190,42);
  if(g){line(g.a,g.b,'#9b5531',4);peg(...g.b);text(g.value+' m',218,55);}
  }else if(id==='corde'){
  const ox=18,oy=16,k=11;
@@ -62,7 +62,7 @@ export function paintPuzzle(c,id,value){
  text('13 × 13',185,32);text('5² + 12²',185,59);text('à comparer',185,81);
  if(g){text(g.value+' carreaux',185,125);if(g.overflow)text('Trop de carreaux',175,148);}
  }else if(id==='cour'){
- line([56,10],[56,157],'#766c59',7);line([56,157],[270,157],'#766c59',6);peg(56,13);text('8 unités',9,83);text('10 unités',190,35);
+ line([56,10],[56,157],'#766c59',7);line([56,157],[270,157],'#766c59',6);peg(56,45);text('8 unités',9,100);text('10 unités',190,35);
  if(g){line(g.foot,g.top,'#86532e',6);const dx=g.top[0]-g.foot[0],dy=g.top[1]-g.foot[1],norm=Math.hypot(dx,dy),nx=-dy/norm*5,ny=dx/norm*5;
  for(let i=1;i<10;i++){const u=i/10,x=g.foot[0]+u*dx,y=g.foot[1]+u*dy;line([x-nx,y-ny],[x+nx,y+ny],'#e1bd83',2);}
  text(g.value+' unités',75,175);}
