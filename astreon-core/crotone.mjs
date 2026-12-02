@@ -281,7 +281,7 @@ function setupMechanism(q){
  const m=q&&mechanism(q.id);$('mechanism-panel').hidden=!m;$('comparison-row').hidden=m?.id!=='corde';$('comparison').value='';$('comparison').required=m?.id==='corde';
  if(!m)return;
  $('mechanism-slider').min=m.min;$('mechanism-slider').max=m.max;$('mechanism-slider').value=m.start;$('mechanism-slider').step=1;$('mechanism-slider').disabled=false;
- $('mechanism-slider-row').hidden=m.id==='corde';$('mechanism-label').textContent=m.label;$('mechanism-instruction').textContent=m.id==='boulanger'?'Règle la longueur de la corde pour joindre les deux piquets.':m.id==='cour'?'Déplace le pied de l’échelle de longueur fixe jusqu’à atteindre le repère du mur.':'Calcule le nombre de carreaux du carré de côté 13 puis compare les carrés des longueurs.';
+ $('mechanism-slider-row').hidden=m.id==='corde';if(m.id!=='corde')$('puzzle-value').value=String(m.start);$('mechanism-label').textContent=m.label;$('mechanism-instruction').textContent=m.id==='boulanger'?'Règle la longueur de la corde pour joindre les deux piquets.':m.id==='cour'?'Déplace le pied de l’échelle de longueur fixe jusqu’à atteindre le repère du mur.':'Calcule le nombre de carreaux du carré de côté 13 puis compare les carrés des longueurs.';
  updateMechanism();
 }
 function updateMechanism(){if(!activePuzzle)return;const m=mechanism(activePuzzle.id);if(!m)return;const raw=$('puzzle-value').value;const value=mechanismValue(m.id,raw);$('mechanism-reading').textContent=value===null?'Aucune valeur choisie':value+' '+m.unit;if(value!==null&&m.id!=='corde')$('mechanism-slider').value=value;paintPuzzle($('mechanism-canvas').getContext('2d'),m.id,raw);}
