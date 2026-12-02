@@ -21,3 +21,4 @@ jobs:
       - run: python3 -m http.server 8765 > /tmp/astreon-rpm.log 2>&1 &
       - run: node dnb/tests/temporal-cinema.mjs
       - run: node dnb/tests/temporal-thales.mjs
+      - run: node dnb/tests/temporal-explore.mjs
