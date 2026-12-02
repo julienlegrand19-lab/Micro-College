@@ -28,7 +28,7 @@ export function spellFrame(power,kind,time,heroX,guardianX,reduced=false){
  const u=bound(finite(time),0,1),hit=kind==='hit'||kind==='victory',wrong=kind==='wrong';
  const color=wrong?'#e7a186':power==='bouclier'?'#9adbd1':power==='prisme'?'#ccb6f6':'#f6d088';
  const travel=bound(u/.55,0,1),ease=travel*travel*(3-2*travel),wave=hit?Math.sin(Math.PI*u):wrong?.35*Math.sin(Math.PI*u):0;
- return {power,kind,color,x:heroX+(guardianX-heroX)*ease,y:227-22*Math.sin(Math.PI*travel),radius:12+22*wave,alpha:reduced?(kind==='victory'?.7:0):Math.max(0,wave),impact:reduced?0:Math.max(0,Math.sin(Math.PI*bound((u-.45)/.55,0,1))),visible:hit||wrong};
+ return {power,kind,color,x:reduced?guardianX:wrong?heroX:heroX+(guardianX-heroX)*ease,y:reduced||wrong?227:227-22*Math.sin(Math.PI*travel),radius:12+22*wave,alpha:reduced?(kind==='victory'?.7:0):Math.max(0,wave),impact:reduced||!hit?0:Math.max(0,Math.sin(Math.PI*bound((u-.45)/.55,0,1))),visible:hit||wrong};
 }
 export function paintSpell(c,s,guardianX){
  if(!s.visible||s.alpha<=0)return;
