@@ -36,6 +36,21 @@ jobs:
           await page.waitForTimeout(700);
           await page.locator('#world').screenshot({path:'captures/05-crotone-vue-generale.png'});
           await page.screenshot({path:'captures/03-interface.png',fullPage:true});
+          await page.emulateMedia({reducedMotion:'reduce'});
+          await page.goto(base+'crotone-rpm.html');
+          await page.locator('#start').click();
+          async function visit(x,y,name){
+            await page.locator('#world').click({position:{x:x*await page.locator('#world').evaluate(c=>c.clientWidth)/960,y:y*await page.locator('#world').evaluate(c=>c.clientHeight)/540}});
+            await page.waitForFunction(n=>document.querySelector('#act').textContent.includes(n),name,{timeout:15000});
+            await page.locator('#act').click();
+            await page.waitForTimeout(1200);
+          }
+          await visit(105,112,'Maison de Mélissa');
+          await page.locator('#world').screenshot({path:'captures/06-maison.png'});
+          await visit(480,270,'Mosaïque');
+          await page.locator('#close').click();
+          await visit(480,128,'Passage');
+          await page.locator('#world').screenshot({path:'captures/07-salle-oubliee.png'});
           await page.evaluate(()=>localStorage.setItem('astreon-time-v01','true'));
           await page.goto(base+'thales-rpm.html');
           await page.locator('#start').click();
@@ -45,5 +60,5 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: apercus-rpm-v09
+          name: apercus-rpm-v10
           path: captures/
