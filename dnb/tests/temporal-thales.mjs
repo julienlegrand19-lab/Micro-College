@@ -17,5 +17,5 @@ for(const q of stations){
  if(q.kind==='length')await page.locator('dialog input[type=range]').fill(String(q.answer));else await page.locator('dialog input[value="'+q.answer+'"]').check();
  await page.locator('dialog form button').click();await page.waitForFunction(()=>document.querySelector('#reply').textContent.includes('Réussi'));await page.locator('#close').click();
 }
-assert(await page.locator('#return').isVisible());await page.locator('#return').click();assert((await page.locator('#progress').textContent()).includes('2/6'));assert.deepEqual(errors,[]);console.log('Thalès V0.7 campaign completed');
+assert(await page.locator('#temple').isVisible());assert(!(await page.locator('#return').isVisible()));await page.locator('#temple').click();assert(await page.locator('#room').isVisible());assert((await page.locator('#room').textContent()).includes('1/3'));assert.deepEqual(errors,[]);console.log('Thalès V0.7 campaign completed');
 }finally{await browser.close()}
