@@ -54,6 +54,6 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: apercus-rpm-v39
+          name: apercus-rpm-v42
           path: captures/
           if-no-files-found: error
