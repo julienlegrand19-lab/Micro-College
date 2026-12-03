@@ -59,3 +59,4 @@ jobs:
       - run: node dnb/tests/temporal-competencies.mjs
       - run: node dnb/tests/temporal-evidence.mjs
       - run: node dnb/tests/temporal-final-assessment.mjs
+      - run: node dnb/tests/temporal-guided-proofs.mjs
