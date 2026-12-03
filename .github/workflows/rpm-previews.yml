@@ -52,10 +52,12 @@ jobs:
           await page.locator('#world').screenshot({path:'captures/11-vesper.png'});
           await page.evaluate(async()=>{let {profile,residentUpper}=await import('./temporal-residents.mjs');let panel=document.createElement('section');panel.id='character-sheet';panel.style.cssText='position:relative;background:#182c38;color:#f4e3c2;padding:22px;width:1000px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font:18px Georgia';for(let [id,name] of [['pyth','Pythagore'],['thales','Thalès'],['ptolemy','Ptolémée'],['khwarizmi','Al-Khwārizmī'],['fibonacci','Fibonacci'],['euclid','Euclide']]){let box=document.createElement('div');box.style.cssText='text-align:center;background:#243f49;border:1px solid #947b56;padding:12px;border-radius:12px';let c=document.createElement('canvas');c.width=250;c.height=270;let ctx=c.getContext('2d'),p=profile({id});ctx.translate(125,298);ctx.scale(3.1*p.width,3.1*p.height);residentUpper(ctx,p,1000,{reduced:true});let title=document.createElement('div');title.textContent=name;box.append(c,title);panel.append(box)}document.body.replaceChildren(panel)});
           await page.locator('#character-sheet').screenshot({path:'captures/12-mathematiciens.png'});
+          await page.evaluate(async()=>{let {halls,dungeonHall,sanctuaryLights}=await import('./temporal-sanctuary-art.mjs');let panel=document.createElement('section');panel.id='sanctuary-sheet';panel.style.cssText='background:#182c38;color:#f4e3c2;padding:16px;width:1040px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;font:18px Georgia';for(let [id,name] of [['crotone','Crotone — Temple du triangle'],['thales','Gizeh — Sanctuaire des ombres'],['alexandria','Alexandrie — Sanctuaire céleste'],['baghdad','Bagdad — Bibliothèque des savoirs'],['pisa','Pise — Chambre des fractions'],['euclid','Euclide — Sanctuaire des formes'],['vesper','Citadelle de Vesper']]){let box=document.createElement('div');box.style.cssText='text-align:center;background:#243f49;border:1px solid #947b56;padding:8px;border-radius:8px';let c=document.createElement('canvas');c.width=960;c.height=540;c.style.width='100%';let ctx=c.getContext('2d');dungeonHall(ctx,id);sanctuaryLights(ctx,id,1000,true);let title=document.createElement('div');title.textContent=name;box.append(c,title);panel.append(box)}document.body.replaceChildren(panel)});
+          await page.locator('#sanctuary-sheet').screenshot({path:'captures/13-sanctuaires.png'});
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: apercus-rpm-v44
+          name: apercus-rpm-v47
           path: captures/
           if-no-files-found: error
