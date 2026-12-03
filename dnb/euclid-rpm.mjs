@@ -1,3 +1,4 @@
+import {sceneShadow,sceneAtmosphere,finishGround} from './temporal-scene-finish.mjs';
 import {publishRPM} from './temporal-core/world-bridge.mjs';
 import {instruments,mentor,euclidKey,restoreEuclid,solveEuclid,euclidPassable,euclidRoute} from './temporal-euclid.mjs';
 import {readInteger} from './temporal-baghdad.mjs';
@@ -18,9 +19,9 @@ function ellipse(x,y,a,b,color){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c
 function label(s,x,y,size=17){c.font='bold '+size+'px Georgia';c.textAlign='center';c.fillStyle='#322f29';c.fillText(s,x+1,y+1);c.fillStyle='#fff0ce';c.fillText(s,x,y)}
 function draw(t){if(!backdrop)backdrop=makeSprite(960,540,euclidArt);c.drawImage(backdrop,0,0);
 let items=[...instruments.map(q=>({...q,instrument:true})),mentor,{...p,hero:true}];items.sort((a,b)=>a.y-b.y);
-for(let a of items){if(a.instrument){instrumentArt(c,a,S.done.includes(a.id),t,reduced);label(a.name,a.x,a.y+22,14);continue}if(a.hero){shadow(c,p.x,p.y,25,9);if(globalThis.AstreonHero120)AstreonHero120.hero(c,{x:p.x,y:p.y,scale:.9,face,character:'ranger',outfit:'#577151',time:reduced?0:t,pose:moving?'run':'idle'});continue}shadow(c,a.x,a.y,22,8);c.save();c.translate(a.x,a.y);c.scale(p.x<a.x?-.85:.85,.85);let pr={...profile({id:'pyth'}),robe:'#a3976c',trim:'#476a75',hair:'#685343'};for(let x of [-7,7]){c.strokeStyle=pr.skin;c.lineWidth=7;c.beginPath();c.moveTo(x,-27);c.lineTo(x,-5);c.stroke();c.fillStyle='#594735';c.beginPath();c.ellipse(x+2,-3,6,3,0,0,Math.PI*2);c.fill()}residentUpper(c,pr,reduced?0:t,{gesture:Math.sin(t*.001)*.3,reduced});c.restore();label(a.name,a.x,a.y+15,14)}
+for(let a of items){if(a.instrument){instrumentArt(c,a,S.done.includes(a.id),t,reduced);label(a.name,a.x,a.y+22,14);continue}if(a.hero){sceneShadow(c,'euclid',p.x,p.y,76);if(globalThis.AstreonHero120)AstreonHero120.hero(c,{x:p.x,y:p.y,scale:.9,face,character:'ranger',outfit:'#577151',time:reduced?0:t,pose:moving?'run':'idle'});continue}sceneShadow(c,'euclid',a.x,a.y,62);c.save();c.translate(a.x,a.y);c.scale(p.x<a.x?-.85:.85,.85);let pr={...profile({id:'pyth'}),robe:'#a3976c',trim:'#476a75',hair:'#685343'};for(let x of [-7,7]){c.strokeStyle=pr.skin;c.lineWidth=7;c.beginPath();c.moveTo(x,-27);c.lineTo(x,-5);c.stroke();c.fillStyle='#594735';c.beginPath();c.ellipse(x+2,-3,6,3,0,0,Math.PI*2);c.fill()}residentUpper(c,pr,reduced?0:t,{gesture:Math.sin(t*.001)*.3,reduced});c.restore();label(a.name,a.x,a.y+15,14)}
 fx=fx.filter(q=>t-q.birth<q.life);drawParticles(c,fx,t,reduced)}
-function render(t,dt){draw(t);view=easeCamera(view,cameraView(960,540,p,reduced?1:1.13),dt);b.clearRect(0,0,960,540);b.drawImage(canvas,0,0);c.clearRect(0,0,960,540);c.drawImage(frame,view.x,view.y,view.w,view.h,0,0,960,540)}
+function render(t,dt){draw(t);sceneAtmosphere(c,'euclid',t,reduced);view=easeCamera(view,cameraView(960,540,p,reduced?1:1.13),dt);b.clearRect(0,0,960,540);b.drawImage(canvas,0,0);c.clearRect(0,0,960,540);c.drawImage(frame,view.x,view.y,view.w,view.h,0,0,960,540)}
 function available(){return [...instruments,mentor]}
 function nearest(){return available().map(q=>({q,d:Math.hypot(p.x-q.x,p.y-q.y)})).filter(a=>a.d<58).sort((a,b)=>a.d-b.d)[0]?.q}
 function goTo(goal,r=0){waypoints=euclidRoute(p,goal,r);target=waypoints.shift()||null}
