@@ -2,11 +2,12 @@
  * Not Studio Core V125. All dimensions are local to the legacy hero sprite. */
 import {solveLeg} from './core.mjs';
 import {UpperMotion} from './upper-motion.mjs';
+import {TurnMotion} from './turn-motion.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
 export class HeroMotion{
- constructor(){this.upper=new UpperMotion();this.reset()}
- reset(){this.last=null;this.phase=0;this.blend=0;this.guard=0;this.cast=0;this.speed=0;this.upper.reset()}
+ constructor(){this.upper=new UpperMotion();this.turn=new TurnMotion();this.reset()}
+ reset(){this.last=null;this.phase=0;this.blend=0;this.guard=0;this.cast=0;this.speed=0;this.upper.reset();this.turn.reset()}
  sample(s,{reduced=false}={}){
   if(!s||![s.t,s.x,s.y,s.face].every(finite))return null;
   let previous=this.last,dt=previous?clamp(s.t-previous.t,0,50):0,dist=previous?Math.hypot(s.x-previous.x,s.y-previous.y):0;
@@ -19,15 +20,15 @@ export class HeroMotion{
    if(active)this.phase=(this.phase+dist/42)%1;
    let a=1-Math.exp(-dt/55);this.guard+=((s.shield&&!s.dialog?1:0)-this.guard)*a;this.cast+=((s.attack&&!s.dialog&&!s.shield?1:0)-this.cast)*a;
   }
-  let phase=this.phase*Math.PI*2,amp=this.blend,legs=[-1,1].map(side=>{
+  let orientation=this.turn.sample(s,dt,reduced);let phase=this.phase*Math.PI*2,amp=this.blend*(1-.5*orientation.turnAmount),legs=[-1,1].map(side=>{
    let q=phase+(side===1?Math.PI:0),x=side*6,fx=x+Math.sin(q)*6*amp,fy=-Math.max(0,Math.cos(q))*4*amp;
    let k=solveLeg([[x,-34],[x+1,-18],[x,-6]], [fx,fy-7],0);
    return {side,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,error:k.error}
   });
-  let pose={legs,swing:Math.sin(phase)*8*amp,bob:reduced?0:-Math.abs(Math.sin(phase))*amp*.8,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...this.upper.sample(s,pose,dt,reduced)};
+  let pose={legs,swing:Math.sin(phase)*8*amp,bob:reduced?0:-Math.abs(Math.sin(phase))*amp*.8,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...orientation,...this.upper.sample({...s,face:orientation.face},pose,dt,reduced)};
  }
 }
 export function attachHeroMotion(bridge,root=globalThis){
  const hero=root.AstreonHero120;if(!hero||typeof hero.hero!=='function'||hero.rpmMotion35)return false;
- const original=hero.hero,motion=new HeroMotion();hero.hero=function(c,o={}){const s=bridge.motion;if(!s)return original.call(this,c,o);let pose=motion.sample(s,{reduced:root.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true});return original.call(this,c,pose?{...o,rigPose:pose}:o)};hero.rpmMotion35=true;return true
+ const original=hero.hero,motion=new HeroMotion();hero.hero=function(c,o={}){const s=bridge.motion;if(!s)return original.call(this,c,o);let pose=motion.sample(s,{reduced:root.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true});if(pose)hero.rpmLastPose={face:pose.face,width:pose.width,turning:pose.turning,goal:pose.goal};return original.call(this,c,pose?{...o,face:pose.face,rigPose:pose}:o)};hero.rpmMotion35=true;hero.rpmMotion37=true;return true
 }
