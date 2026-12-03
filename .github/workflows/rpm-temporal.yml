@@ -56,3 +56,4 @@ jobs:
       - run: node dnb/tests/temporal-soundscape.mjs
       - run: node dnb/tests/temporal-performance.mjs
       - run: node dnb/tests/temporal-release-audit.mjs
+      - run: node dnb/tests/temporal-competencies.mjs
