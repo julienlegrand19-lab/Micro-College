@@ -10,6 +10,9 @@ export const seals=[
 {id:'fraction',topic:'Fractions',weight:4,question:'Calcule 2/3 − 1/6 × 3/2.',choices:['3/4','5/12','1/2','1/4'],answer:1,explain:'1/6 × 3/2 = 1/4 ; 2/3 − 1/4 = 5/12.'},
 {id:'identity',topic:'Identités remarquables',weight:3,question:'Factorise 9x² − 25.',choices:['(3x − 5)²','(9x − 5)(9x + 5)','(3x − 5)(3x + 5)','(3x + 5)²'],answer:2,explain:'9x² − 25 = (3x)² − 5² = (3x − 5)(3x + 5).'}
 ];
-export function restoreFinal(raw){let stage=Number.isInteger(raw?.stage)?Math.max(0,Math.min(6,raw.stage)):0;return {stage,first:{},defeated:stage===6&&raw?.defeated===true}}
-export function answerFinal(s,id,index){let q=seals[s.stage];if(!q||q.id!==id||!Number.isInteger(index)||index<0||index>=q.choices.length)return false;if(index!==q.answer)return false;s.stage++;return true}
+export function restoreFinal(raw){let stage=Number.isInteger(raw?.stage)?Math.max(0,Math.min(6,raw.stage)):0;let first={};for(let q of seals.slice(0,Math.min(6,stage+1))){let v=raw?.first?.[q.id];if(Number.isInteger(v)&&v>=0&&v<q.choices.length)first[q.id]=v}return {stage,first,defeated:stage===6&&raw?.defeated===true}}
+export function answerFinal(s,id,index){let q=seals[s.stage];if(!q||q.id!==id||!Number.isInteger(index)||index<0||index>=q.choices.length)return false;if(!Object.hasOwn(s.first,id))s.first[id]=index;if(index!==q.answer)return false;s.stage++;return true}
 export function winFinal(s,armor){if(s.stage!==6||armor!==0||s.defeated)return false;s.defeated=true;return true}
+
+/* V0.31 — formative first-attempt score; retries and combat do not change it. */
+export function report(s){const rows=seals.map(q=>{let v=s.first?.[q.id],attempted=Number.isInteger(v)&&v>=0&&v<q.choices.length;return {id:q.id,topic:q.topic,max:q.weight,attempted,points:attempted?(v===q.answer?q.weight:0):null,correct:attempted?v===q.answer:null}});return {rows,points:rows.reduce((n,r)=>n+(r.points??0),0),max:rows.reduce((n,r)=>n+r.max,0),complete:rows.every(r=>r.attempted)}}
