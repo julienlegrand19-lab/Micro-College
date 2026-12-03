@@ -1,5 +1,6 @@
 /* RPM V0.39 — deterministic scene-local resident direction, independent of renderer. */
 import {behavior} from './behavior_v161.mjs';
+import {SecondaryMotion,capeOffsets} from './secondary-motion.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const roles={eleve_rouge:1,eleve_vert:.65,daphne:.55,Ancien:.32,Artisan:.45,Marchand:.85};
 export class ResidentDirector{
@@ -9,7 +10,7 @@ export class ResidentDirector{
   const key=actor.id??'visitor-'+actor.phase;
   if(![actor.x,actor.y,hero.x,hero.y,t].every(Number.isFinite))throw new TypeError('invalid resident frame');
   let s=this.states.get(key);
-  if(!s||t<s.t||t-s.t>1000)s={t,face:actor.face===-1?-1:1,attention:0,near:false};
+  if(!s||t<s.t||t-s.t>1000)s={t,face:actor.face===-1?-1:1,attention:0,near:false,secondary:new SecondaryMotion()};
   const dt=clamp(t-s.t,0,50),distance=Math.hypot(hero.x-actor.x,hero.y-actor.y);
   s.near=distance<(s.near?120:88);
   const attention=dialog||s.near,target=attention?hero:partner;
@@ -20,7 +21,7 @@ export class ResidentDirector{
   s.t=t;this.states.set(key,s);
   const role=Object.hasOwn(roles,actor.actor)?actor.actor:'Marchand',offset=Number.isFinite(actor.phase)?actor.phase:0,cue=behavior(role,(t/1000+offset)%6);
   const talk=!!speaking&&!attention||!!dialog,look=target?clamp((target.y-actor.y)/70,-1,1):0;
-  return {face:s.face,attention:s.attention,near:s.near,talking:talk,lookAt:target||null,look,gesture:reduced?0:cue.gesture*roles[role]*(1-.65*s.attention)+.24*s.attention,nod:reduced?0:cue.nod*(1-.5*s.attention)+.5*s.attention,cape:reduced?0:cue.cape};
+  let secondary=capeOffsets(s.secondary.sample({t,x:actor.x,y:actor.y,face:s.face,world:'crotone',zone:'market',moving:!!actor.moving,dialog},{reduced}));return {secondary,face:s.face,attention:s.attention,near:s.near,talking:talk,lookAt:target||null,look,gesture:reduced?0:cue.gesture*roles[role]*(1-.65*s.attention)+.24*s.attention,nod:reduced?0:cue.nod*(1-.5*s.attention)+.5*s.attention,cape:reduced?0:cue.cape};
  }
 }
 export class Patrols{
