@@ -13,7 +13,7 @@ function hero(c,o={}){
  const gold=G(-10,-50,15,-26,'#7f5732','#f1d8a1','#b4894d','#614527'),steel=G(-17,-56,17,-35,'#405365',shade(metal,1.3),'#e2e8eb',shade(metal,.55)),cloth=G(-20,-55,19,-20,shade(col,.45),shade(col,1.35),col,shade(col,.45));
  function gem(x,y,r,color=magic){let g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,color+'bb');g.addColorStop(1,color+'00');E(x,y,r*3,r*3,g);P([['M',x,y-r],['L',x+r,y],['L',x,y+r],['L',x-r,y],['Z']],G(x-r,y-r,x+r,y+r,'#f3f9ff',color,shade(color,.45)),'#e1c892',.6)}
  function stud(x,y){E(x,y,.8,.8,'#d7bd85','#6a563e')}
- c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*(o.face===-1?-1:1),o.scale||1);
+ c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*(o.face===-1?-1:1)*(rig?.width??1),o.scale||1);
  if(!air)E(0,-1,22,3,'#060e1c77');c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:Math.sin(t/460)*.4);c.rotate(hurt?-.12:rig?0:run?.045:0);
  // Long, separately lit cloak, embroidered edges and wind-blown hem.
  let hem=-25-swing*.6;
