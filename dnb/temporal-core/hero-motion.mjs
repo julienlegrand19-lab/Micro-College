@@ -1,11 +1,12 @@
 /* RPM V0.35 — local renderer adapter using the existing shared 2D IK solver.
  * Not Studio Core V125. All dimensions are local to the legacy hero sprite. */
 import {solveLeg} from './core.mjs';
+import {UpperMotion} from './upper-motion.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
 export class HeroMotion{
- constructor(){this.reset()}
- reset(){this.last=null;this.phase=0;this.blend=0;this.guard=0;this.cast=0;this.speed=0}
+ constructor(){this.upper=new UpperMotion();this.reset()}
+ reset(){this.last=null;this.phase=0;this.blend=0;this.guard=0;this.cast=0;this.speed=0;this.upper.reset()}
  sample(s,{reduced=false}={}){
   if(!s||![s.t,s.x,s.y,s.face].every(finite))return null;
   let previous=this.last,dt=previous?clamp(s.t-previous.t,0,50):0,dist=previous?Math.hypot(s.x-previous.x,s.y-previous.y):0;
@@ -23,7 +24,7 @@ export class HeroMotion{
    let k=solveLeg([[x,-34],[x+1,-18],[x,-6]], [fx,fy-7],0);
    return {side,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,error:k.error}
   });
-  return {legs,swing:Math.sin(phase)*8*amp,bob:reduced?0:-Math.abs(Math.sin(phase))*amp*.8,guard:this.guard,cast:this.cast,blend:amp};
+  let pose={legs,swing:Math.sin(phase)*8*amp,bob:reduced?0:-Math.abs(Math.sin(phase))*amp*.8,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...this.upper.sample(s,pose,dt,reduced)};
  }
 }
 export function attachHeroMotion(bridge,root=globalThis){
