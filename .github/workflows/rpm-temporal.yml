@@ -44,3 +44,4 @@ jobs:
       - run: node dnb/tests/temporal-upper-motion.mjs
       - run: node dnb/tests/temporal-turn-motion.mjs
       - run: node dnb/tests/temporal-prop-transfer.mjs
+      - run: node dnb/tests/temporal-resident-director.mjs
