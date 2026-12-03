@@ -47,3 +47,4 @@ jobs:
       - run: node dnb/tests/temporal-resident-director.mjs
       - run: node dnb/tests/temporal-face-director.mjs
       - run: node dnb/tests/temporal-secondary-motion.mjs
+      - run: node dnb/tests/temporal-scene-finish.mjs
