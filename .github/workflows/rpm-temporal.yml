@@ -41,3 +41,4 @@ jobs:
       - run: node dnb/tests/temporal-geometry-vault.mjs
       - run: node dnb/tests/temporal-finale.mjs
       - run: node dnb/tests/temporal-hero-motion.mjs
+      - run: node dnb/tests/temporal-upper-motion.mjs
