@@ -23,7 +23,7 @@ function poly(c,p,f,s){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.move
 function ellipse(c,x,y,w,h,f){c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=f;c.fill()}
 function line(c,x,y,a,b,color,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke()}
 function grad(c,x,y,X,Y,...colors){let g=c.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
-export function residentUpper(c,a,t,{gesture=0,nod=0,cape=0,talking=false,reduced=false,look=0,phase=0}={}){
+export function residentUpper(c,a,t,{gesture=0,nod=0,cape=0,talking=false,reduced=false,look=0,phase=0,faceCue=null}={}){
  const skin=a.skin,hair=a.hair;
  const g=reduced?0:(talking?Math.sin(t/210)*.8:gesture*.55);
  const cloth=grad(c,-16,-60,18,-30,'#332e2b',a.robe,a.robe,'#493c32');
@@ -48,9 +48,9 @@ export function residentUpper(c,a,t,{gesture=0,nod=0,cape=0,talking=false,reduce
  else if(a.style==='curly'){for(let i=0;i<7;i++)ellipse(c,-10+i*3.1,-8-Math.sin(i*.65)*4,4,5,hair)}
  else {ellipse(c,-2,-9,12,8,hair);if(a.style==='short')poly(c,[[-11,-8],[9,-8],[10,-3],[3,-5],[-7,-1],[-12,0]],hair)}
  if(a.style==='elder'||a.style==='beard'){poly(c,[[-9,5],[-3,8],[4,7],[11,4],[9,17],[2,a.style==='elder'?23:15],[-7,13]],hair);for(let i=0;i<3;i++)line(c,-5+i*4,9,-3+i*3,15,'#ffffff35')}
- for(let i=0;i<5;i++){let x=-7+i*3;line(c,x,-11,x+2,-7,a.style==='elder'?'#f8e8cd90':'#cfa77945',.75)}const blink=!reduced&&((t+phase*350)%4700<110);line(c,3,-2,9,-2,'#634934',1.1);
- if(!blink){ellipse(c,6,1,2.6,1.7,'#f7e9d2');ellipse(c,6.6+Math.max(-1,Math.min(1,look)),1,1.2,1.5,'#342b26')}else line(c,3,1,9,1,'#49362d');
+ for(let i=0;i<5;i++){let x=-7+i*3;line(c,x,-11,x+2,-7,a.style==='elder'?'#f8e8cd90':'#cfa77945',.75)}const blink=faceCue?faceCue.blink:(!reduced&&((t+phase*350)%4700<110)?1:0),expression=faceCue?.expression??0;line(c,3,-2-expression*.8,9,-2+expression*.45,'#634934',1.1);
+ if(blink<.9){ellipse(c,6,1,2.6,Math.max(.15,1.7*(1-blink)),'#f7e9d2');ellipse(c,6.6+Math.max(-1,Math.min(1,look)),1,1.2,Math.max(.1,1.5*(1-blink)),'#342b26')}else line(c,3,1,9,1,'#49362d');
  line(c,8,2,10,6,'#a87555',1.2);line(c,10,6,7,6,'#986e54',.8);line(c,5,-3,9,-3,'#49372c',.85);
- if(talking&&!reduced)ellipse(c,6,8,2.4,1+Math.abs(Math.sin(t/90))*1.6,'#70443a');else line(c,3,8,8,8,'#895a45',.9);
+ if(faceCue){if(faceCue.mouth>.12){ellipse(c,6,8,Math.max(.6,2.8*faceCue.mouthWidth),.5+faceCue.mouth*2,'#70443a');if(faceCue.mouth>.55)line(c,4.7,7.3,7.3,7.3,'#f4e3d3',.65)}else{c.beginPath();c.moveTo(3,8-expression*.7);c.quadraticCurveTo(6,8+expression*1.6,9,8-expression*.7);c.strokeStyle='#895a45';c.lineWidth=.9;c.stroke()}}else if(talking&&!reduced)ellipse(c,6,8,2.4,1+Math.abs(Math.sin(t/90))*1.6,'#70443a');else line(c,3,8,8,8,'#895a45',.9);
  c.restore();
 }
