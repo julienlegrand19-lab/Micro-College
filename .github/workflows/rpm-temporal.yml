@@ -52,3 +52,4 @@ jobs:
       - run: node dnb/tests/temporal-resident-profiles.mjs
       - run: node dnb/tests/temporal-shot-director.mjs
       - run: node dnb/tests/temporal-magic.mjs
+      - run: node dnb/tests/temporal-sanctuary-art.mjs
