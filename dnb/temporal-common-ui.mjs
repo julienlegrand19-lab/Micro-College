@@ -1,3 +1,4 @@
+import './temporal-competencies-ui.mjs';
 import {attachPerformanceControls,frameBudget} from './temporal-performance.mjs';
 attachPerformanceControls();
 import './temporal-journal-ui.mjs';
