@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {halls} from '../temporal-sanctuary-art.mjs';
+assert.equal(Object.keys(halls).length,7);assert.equal(new Set(Object.values(halls).map(p=>p.motif)).size,7);
+const browser=await chromium.launch();
+try{let page=await browser.newPage({viewport:{width:1100,height:950},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:8765/dnb/chronolithe.html');let sig=await page.evaluate(async()=>{let {halls,dungeonHall,sanctuaryLights}=await import('./temporal-sanctuary-art.mjs');let c=document.createElement('canvas');c.width=960;c.height=540;let ctx=c.getContext('2d');return Object.keys(halls).map(id=>{ctx.clearRect(0,0,960,540);dungeonHall(ctx,id);sanctuaryLights(ctx,id,1000,true);let p=ctx.getImageData(0,0,960,540).data,hash=2166136261,colors=new Set();for(let i=0;i<p.length;i+=64){colors.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);hash=Math.imul(hash^p[i]^p[i+1]^p[i+2],16777619)>>>0}return {id,hash,colors:colors.size}})});assert.equal(new Set(sig.map(x=>x.hash)).size,7);assert(sig.every(x=>x.colors>100));assert.deepEqual(errors,[])}finally{await browser.close()}
