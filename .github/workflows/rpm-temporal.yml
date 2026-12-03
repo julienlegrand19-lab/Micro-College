@@ -57,3 +57,4 @@ jobs:
       - run: node dnb/tests/temporal-performance.mjs
       - run: node dnb/tests/temporal-release-audit.mjs
       - run: node dnb/tests/temporal-competencies.mjs
+      - run: node dnb/tests/temporal-evidence.mjs
