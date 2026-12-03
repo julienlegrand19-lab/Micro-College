@@ -38,3 +38,5 @@ jobs:
       - run: node dnb/tests/temporal-pisa.mjs
       - run: node dnb/tests/temporal-fraction-vault.mjs
       - run: node dnb/tests/temporal-euclid.mjs
+      - run: node dnb/tests/temporal-geometry-vault.mjs
+      - run: node dnb/tests/temporal-finale.mjs
