@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {palettes,rng,shadowShape} from '../temporal-scene-finish.mjs';
+assert.equal(Object.keys(palettes).length,6);
+for(let world of Object.keys(palettes)){let a=rng(palettes[world].seed),b=rng(palettes[world].seed);for(let i=0;i<100;i++)assert.equal(a(),b());let s=shadowShape(world,480,250,76);assert(s.rx>0&&s.ry>0&&Object.values(s).every(Number.isFinite))}
+const browser=await chromium.launch();
+try{let page=await browser.newPage({viewport:{width:1100,height:950},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));const base='http://127.0.0.1:8765/dnb/';await page.goto(base+'chronolithe.html');await page.evaluate(()=>{for(let [k,v] of [['astreon-time-v01',true],['astreon-thales-v07',{done:['shadow','bridge','gate','falsegate'],rune:true}],['astreon-alexandrie-v22',{done:['sine','cosine','tangent','angle'],rune:true}],['astreon-bagdad-v24',{done:['courtyard','workshop','archive','seal'],rune:true}],['astreon-pise-v26',{done:['cloth','grain','cargo','oil'],rune:true}],['astreon-euclide-v28',{done:['sum','difference','conjugate','factor'],rune:true}]])localStorage.setItem(k,JSON.stringify(v))});
+let signatures=new Set();for(let world of Object.keys(palettes)){await page.goto(base+world+'-rpm.html');await page.locator('#start').click();await page.waitForFunction(()=>{let c=document.querySelector('#world');return c&&c.getContext('2d').getImageData(480,270,1,1).data[3]===255});let sig=await page.locator('#world').evaluate(c=>{let p=c.getContext('2d').getImageData(0,0,c.width,c.height).data,hash=2166136261,colors=new Set();for(let i=0;i<p.length;i+=64){colors.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);hash=Math.imul(hash^p[i]^p[i+1]^p[i+2],16777619)>>>0}return {hash,colors:colors.size}});assert(sig.colors>100,world+' palette');signatures.add(sig.hash)}
+assert.equal(signatures.size,6);assert.deepEqual(errors,[])}finally{await browser.close()}
