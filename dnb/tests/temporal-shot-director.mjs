@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {ShotDirector,shot,pointerWorld,contentRect} from '../temporal-shot-director.mjs';
+let d=new ShotDirector(),p={x:480,y:460};let v=d.sample(960,540,p,16,{zone:'market',moving:true});assert.equal(v.mode,'travel');
+for(let i=0;i<80;i++){v=d.sample(960,540,p,16,{zone:'market',dialog:true,target:{x:450,y:440}});assert(v.x>=0&&v.y>=0&&v.x+v.w<=960+1e-8&&v.y+v.h<=540+1e-8)}
+assert.equal(v.mode,'dialogue');assert(v.w<650);assert.equal(d.sample(960,540,p,16,{reduced:true,zone:'market'}).w,960);assert.equal(shot(960,540,p,{combat:true}).mode,'combat');
+let box=contentRect({left:0,top:0,width:390,height:700});assert.equal(pointerWorld({x:0,y:0,w:960,h:540},20,10,{left:0,top:0,width:390,height:700}),null);assert.deepEqual(pointerWorld({x:0,y:0,w:960,h:540},195,350,{left:0,top:0,width:390,height:700}),{x:480,y:270});
+const browser=await chromium.launch();
+try{let page=await browser.newPage({viewport:{width:1100,height:950},reducedMotion:'no-preference'}),errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto('http://127.0.0.1:8765/dnb/crotone-rpm.html');await page.locator('#start').click();if(await page.locator('#camera').getAttribute('aria-pressed')!=='true')await page.locator('#camera').click();await page.locator('#hint').click();await page.waitForFunction(()=>document.querySelector('#act').textContent.includes('Nikos')&&!document.querySelector('#act').disabled,null,{timeout:15000});await page.locator('#act').click();await page.waitForFunction(()=>document.querySelector('#world').dataset.shot==='dialogue');await page.locator('#close').click();await page.waitForFunction(()=>document.querySelector('#world').dataset.shot!=='dialogue');await page.locator('#camera').click();await page.waitForFunction(()=>document.querySelector('#world').dataset.shot==='overview');assert.deepEqual(errors,[])}finally{await browser.close()}
