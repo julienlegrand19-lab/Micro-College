@@ -16,10 +16,10 @@ function hero(c,o={}){
  c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*(o.face===-1?-1:1)*(rig?.width??1),o.scale||1);
  if(!air)E(0,-1,22,3,'#060e1c77');c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:Math.sin(t/460)*.4);c.rotate(hurt?-.12:rig?0:run?.045:0);
  // Long, separately lit cloak, embroidered edges and wind-blown hem.
- let hem=-25-swing*.6;
- P([['M',-12,-62],['C',-26,-57,-19,-36,hem,-8],['Q',-19,-4,-12,-11],['Q',-6,-3,6,-8],['Q',5,-30,10,-58],['Z']],G(-27,-50,6,-14,shade(col,.38),shade(col,1.16),shade(col,.52)));
- for(let j=0;j<5;j++)P([['M',-13+j*3,-58],['C',-15+j*2,-45,-18+j*4,-20,hem+j*6,-9]],null,j%2?'#101b2c65':shade(col,1.25),.65);
- P([['M',-15,-59],['Q',-21,-36,hem,-8],['Q',-19,-4,-12,-11],['Q',-6,-3,6,-8]],null,'#d6b77c',.85);
+ let secondary=rig?.secondary,mid=secondary?.mid??0,tip=secondary?.tip??0,hairShift=secondary?.hair??0,hem=-25+(secondary?tip:-swing*.6);
+ P([['M',-12,-62],['C',-26,-57,-19+mid,-36,hem,-8],['Q',-19+tip,-4,-12+tip,-11],['Q',-6+tip,-3,6+tip,-8],['Q',5+mid,-30,10,-58],['Z']],G(-27,-50,6,-14,shade(col,.38),shade(col,1.16),shade(col,.52)));
+ for(let j=0;j<5;j++)P([['M',-13+j*3,-58],['C',-15+j*2,-45,-18+j*4+mid,-20,hem+j*6,-9]],null,j%2?'#101b2c65':shade(col,1.25),.65);
+ P([['M',-15,-59],['Q',-21+mid,-36,hem,-8],['Q',-19+tip,-4,-12+tip,-11],['Q',-6+tip,-3,6+tip,-8]],null,'#d6b77c',.85);
  // Layered boots, greaves, straps and knee guards.
  for(let side of [-1,1]){
   let leg=rig?.legs.find(l=>l.side===side),x=side*6,fx=leg?leg.fx:x+side*swing,ky=leg?leg.knee[1]:-18-(air?3:0),kx=leg?leg.knee[0]:x+side*swing*.48,fy=leg?leg.fy:air?-5:0;
@@ -43,7 +43,7 @@ function hero(c,o={}){
  }
  P([['M',-13,-36],['L',13,-36],['L',12,-30],['L',-12,-30],['Z']],G(-12,-36,12,-30,'#7b593d','#48362c','#2b2626'));P([['M',-4,-37],['L',4,-37],['L',4,-30],['L',-4,-30],['Z']],null,'#e3c18a',1.1);line(0,-37,0,-30,'#e3c18a',.8);
  for(let i of [-9,-6,6,9])stud(i,-33);
- if(kind==='ranger'||kind==='scout'){P([['M',-12,-55],['L',-8,-58],['L',12,-34],['L',9,-31],['Z']],G(-11,-55,12,-34,'#af906a','#4c3629'));for(let i=0;i<4;i++)stud(-8+i*5,-53+i*6);P([['M',-14,-34],['L',-5,-35],['L',-5,-24],['L',-13,-23],['Z']],G(-14,-35,-5,-23,'#a18158','#473b2d'))}
+ if(kind==='ranger'||kind==='scout'){P([['M',-12,-55],['L',-8,-58],['L',12,-34],['L',9,-31],['Z']],G(-11,-55,12,-34,'#af906a','#4c3629'));for(let i=0;i<4;i++)stud(-8+i*5,-53+i*6);c.save();c.translate(-10,-35);c.rotate(secondary?.pouch??0);c.translate(10,35);P([['M',-14,-34],['L',-5,-35],['L',-5,-24],['L',-13,-23],['Z']],G(-14,-35,-5,-23,'#a18158','#473b2d'));c.restore()}
  if(kind==='mage'){gem(0,-48,2.4);for(let i=-1;i<=1;i++)P([['M',i*4,-29],['L',i*4+2,-25],['L',i*4,-21],['L',i*4-2,-25],['Z']],null,'#e3c18a',.6)}
  // Shoulder armor, articulated bracers and hands.
  let hx=rig?17+swing*.5+rig.cast*11:cast?28:air?19:17+swing*.5,hy=rig?-30-rig.cast*17:cast?-47:air?-39:-30,lhx=-19-swing*.35+(rig?rig.guard*9:0),lhy=-31-(rig?rig.guard*13:0);
@@ -74,7 +74,7 @@ function hero(c,o={}){
  P([['M',-5,-59],['L',-5,-66],['L',5,-66],['L',6,-59],['Z']],G(-5,-66,6,-59,shade(skin,.72),skin));
  P([['M',-9,-72],['Q',-10,-82,0,-84],['Q',10,-82,10,-73],['L',13,-69],['L',10,-67],['Q',10,-62,4,-60],['L',-2,-60],['Q',-8,-64,-9,-72],['Z']],G(-10,-83,12,-61,shade(skin,1.24),skin,shade(skin,.68)),'#453a35',.45);
  E(-6,-71,2,2.8,shade(skin,.85),'#6b5344');P([['M',-10,-70],['Q',-16,-84,-1,-87],['Q',10,-87,11,-79],['Q',5,-81,1,-77],['L',-4,-79],['L',-6,-70],['Z']],G(-12,-86,10,-69,shade(hair,1.35),hair,shade(hair,.58)));
- for(let j=0;j<5;j++)P([['M',-10+j*3,-82],['Q',-6+j*3,-88,0+j*2,-80]],null,shade(hair,1.5),.48);
+ for(let j=0;j<5;j++)P([['M',-10+j*3,-82],['Q',-6+j*3+hairShift,-88,0+j*2+hairShift,-80]],null,shade(hair,1.5),.48);
  line(3,-75,9,-74,'#4c3730',.65);E(6.7,-72.6,1.2,.65,'#e1ded5');E(7.2,-72.6+(rig?.gaze||0)*.35,.65,.65,'#263b3d');line(8,-66,10,-66,'#8a5546',.55);if(o.mouth>0.08)E(6,-64,1.8,.35+Math.min(1,o.mouth)*1.25,'#704638');else line(4,-64,8,-64,'#a57962',.45);
  if(kind==='knight'){
   P([['M',-13,-65],['L',-14,-78],['Q',-9,-90,2,-89],['Q',14,-86,14,-77],['L',12,-74],['L',-3,-75],['L',-4,-65],['Z']],G(-14,-87,14,-66,'#3b4e62','#dbe4e9','#8195a8','#354957'),'#223647',.7);
