@@ -51,3 +51,4 @@ jobs:
       - run: node dnb/tests/temporal-architecture-depth.mjs
       - run: node dnb/tests/temporal-resident-profiles.mjs
       - run: node dnb/tests/temporal-shot-director.mjs
+      - run: node dnb/tests/temporal-magic.mjs
