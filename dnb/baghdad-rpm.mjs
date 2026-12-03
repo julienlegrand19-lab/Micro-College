@@ -1,3 +1,5 @@
+import {updateText,updateDisabled} from './temporal-interface.mjs';
+import {frameBudget} from './temporal-performance.mjs';
 import {ShotDirector,pointerWorld} from './temporal-shot-director.mjs';
 import {architectureLayers,drawFacade,depthOrder} from './temporal-architecture-depth.mjs';
 import {obstacles as facadeObstacles} from './temporal-baghdad.mjs';
@@ -32,7 +34,7 @@ function available(){return [...instruments,mentor]}
 function nearest(){return available().map(q=>({q,d:Math.hypot(p.x-q.x,p.y-q.y)})).filter(a=>a.d<58).sort((a,b)=>a.d-b.d)[0]?.q}
 function goTo(goal,r=0){waypoints=alexRoute(p,goal,r);target=waypoints.shift()||null}
 function walk(dx,dy,step){let n=Math.hypot(dx,dy);if(!n)return;let d=Math.min(n,step),x=p.x+dx/n*d,y=p.y+dy/n*d,ox=p.x,oy=p.y;if(alexPassable(x,p.y))p.x=x;if(alexPassable(p.x,y))p.y=y;moving=ox!==p.x||oy!==p.y;if(Math.abs(dx)>1)face=Math.sign(dx)}
-function loop(t){let dt=Math.min(40,t-last||16);last=t;if(!$('game').hidden){moving=false;if(!D.open){let dx=(held.has('right')?1:0)-(held.has('left')?1:0),dy=(held.has('down')?1:0)-(held.has('up')?1:0);if(dx||dy){target=null;waypoints=[];walk(dx*100,dy*100,dt*.22)}else if(target){let dx=target.x-p.x,dy=target.y-p.y;if(Math.hypot(dx,dy)<3)target=waypoints.shift()||null;else walk(dx,dy,dt*.22)}}let q=nearest();$('act').disabled=!q||D.open;$('act').textContent=q?'Interagir · '+q.name:'Interagir';publishRPM('baghdad-rpm',{t,x:p.x,y:p.y,face,zone:'market',moving,dialog:D.open,target:q});render(t,dt);if(sound&&moving&&t-lastStep>380&&!D.open){lastStep=t;music.fx('step')}}requestAnimationFrame(loop)}
+function loop(t){let dt=frameBudget.begin(t,document.hidden);if(dt===null){requestAnimationFrame(loop);return}let frameStart=performance.now();last=t;if(!$('game').hidden){moving=false;if(!D.open){let dx=(held.has('right')?1:0)-(held.has('left')?1:0),dy=(held.has('down')?1:0)-(held.has('up')?1:0);if(dx||dy){target=null;waypoints=[];walk(dx*100,dy*100,dt*.22)}else if(target){let dx=target.x-p.x,dy=target.y-p.y;if(Math.hypot(dx,dy)<3)target=waypoints.shift()||null;else walk(dx,dy,dt*.22)}}let q=nearest();updateDisabled($('act'),!q||D.open);updateText($('act'),q?'Interagir · '+q.name:'Interagir');publishRPM('baghdad-rpm',{t,x:p.x,y:p.y,face,zone:'market',moving,dialog:D.open,target:q});render(t,dt);if(sound&&moving&&t-lastStep>380&&!D.open){lastStep=t;music.fx('step')}}frameBudget.end(performance.now()-frameStart);requestAnimationFrame(loop)}
 function paragraph(s){let e=document.createElement('p');e.textContent=s;return e}
 function signed(v){return v<0?'− '+Math.abs(v):'+ '+v}
 function term(v){return v===1?'x':v===-1?'−x':v+'x'}
