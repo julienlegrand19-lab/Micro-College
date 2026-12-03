@@ -1,3 +1,4 @@
+import {dungeonHall,sanctuaryLights} from './temporal-sanctuary-art.mjs';
 import {publishRPM} from './temporal-core/world-bridge.mjs';
 import {baghdadKey as key,restoreBaghdad as restore,readInteger} from './temporal-baghdad.mjs';
 import {wisdomKey as templeKey,chambers,canEnter,restoreWisdom as restoreTemple,answerWisdom as answerTemple,finishWisdom as finishTemple,hallPassable as templePassable,findSecret} from './temporal-wisdom.mjs';
@@ -19,7 +20,7 @@ function el(x,y,rx,ry,f){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill
 function current(){return T.defeated?null:chambers[T.stage]}
 function sites(){let q=current(),a=q?[q]:[];if(T.stage>=1&&!T.secret)a.push(secret);return a}
 function near(){return sites().map(q=>({q,d:Math.hypot(p.x-q.x,p.y-q.y)})).filter(a=>a.d<=66).sort((a,b)=>a.d-b.d)[0]?.q}
-function draw(t){if(!hall)hall=makeSprite(960,540,g=>{stoneHall(g);g.fillStyle='#755b3977';g.fillRect(265,65,430,455);for(let x of [280,646])for(let y of [100,200,300,400]){g.fillStyle='#674a37';g.fillRect(x,y,34,65);for(let i=0;i<5;i++){g.fillStyle=['#a37b51','#d1bc8d','#527f7a'][i%3];g.fillRect(x+3+i*6,y+5,4,50)}g.fillStyle='#d2a56d';g.fillRect(x,y+58,34,5)}for(let x of [278,682])for(let y of [145,325]){g.fillStyle='#a8925b';g.fillRect(x-9,y,18,49);g.fillStyle='#d5bc83';g.fillRect(x-13,y-5,26,6);g.strokeStyle='#514d3c';g.strokeRect(x-9,y,18,49)}for(let i=0;i<12;i++){g.fillStyle=i%2?'#bfa575':'#837e5f';g.fillRect(360+i*20,66,13,16)}});c.drawImage(hall,0,0);torchLights(c,t,reduced);
+function draw(t){if(!hall)hall=makeSprite(960,540,g=>dungeonHall(g,'baghdad'));c.drawImage(hall,0,0);sanctuaryLights(c,'baghdad',t,reduced);
 let q=current();rect(430,80,100,24,'#85765c');rect(444,88,72,16,'#4c4841');
 if(T.stage===0){for(let i=0;i<4;i++){let x=420+(i%2)*62,y=300+Math.floor(i/2)*45;rect(x,y,59,42,['#baa16c','#71968a','#8ca89b','#d5c198'][i])}}if(T.stage===1){for(let j=0;j<3;j++){let x=365+j*100,y=325;rect(x,y,70,37,'#a88659');for(let k=0;k<4;k++)rect(x+8,y+5+k*7,53,2,'#674b35')}}if(q&&T.stage<2){shadow(c,480,220,46,16);rect(437,186,86,34,'#b3a27c');rect(444,180,72,16,'#dfc99e');for(let i=0;i<3;i++){el(459+i*21,186,6,6,['#4e8d8a','#c39f55','#a9705b'][i])}label(T.stage===0?'Mosaïque du calcul':'Tablette des scribes',480,244)}
 if(T.stage>=1&&!T.secret){rect(596,346,28,30,'#87775b');rect(600,351,20,20,'#514c40');el(610,361,4,4,'#dbbe77');label('Manuscrit',610,397,13)}

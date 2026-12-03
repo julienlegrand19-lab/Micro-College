@@ -1,3 +1,4 @@
+import {dungeonHall,sanctuaryLights} from './temporal-sanctuary-art.mjs';
 import {publishRPM} from './temporal-core/world-bridge.mjs';
 import {alexKey as key,restoreAlex as restore} from './temporal-alexandria.mjs';
 import {starKey as templeKey,chambers,stars,canEnter,restoreStars as restoreTemple,answerStars as answerTemple,finishStars as finishTemple,hallPassable as templePassable,findSecret} from './temporal-celestial.mjs';
@@ -19,7 +20,7 @@ function el(x,y,rx,ry,f){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill
 function current(){return T.defeated?null:chambers[T.stage]}
 function sites(){let q=current(),a=q?[q]:[];if(T.stage>=1&&!T.secret)a.push(secret);return a}
 function near(){return sites().map(q=>({q,d:Math.hypot(p.x-q.x,p.y-q.y)})).filter(a=>a.d<=66).sort((a,b)=>a.d-b.d)[0]?.q}
-function draw(t){if(!hall)hall=makeSprite(960,540,g=>{stoneHall(g);g.fillStyle='#192e4a77';g.fillRect(265,65,430,455);for(let i=0;i<65;i++){g.fillStyle=i%3?'#d8caa055':'#f1dfb1';g.beginPath();g.arc(285+(i*137)%390,76+(i*79)%415,1+i%3*.45,0,Math.PI*2);g.fill()}for(let x of [278,682])for(let y of [145,325]){g.fillStyle='#a8925b';g.fillRect(x-9,y,18,49);g.fillStyle='#d5bc83';g.fillRect(x-13,y-5,26,6);g.strokeStyle='#514d3c';g.strokeRect(x-9,y,18,49)}for(let i=0;i<12;i++){g.fillStyle=i%2?'#bfa575':'#837e5f';g.fillRect(360+i*20,66,13,16)}});c.drawImage(hall,0,0);torchLights(c,t,reduced);
+function draw(t){if(!hall)hall=makeSprite(960,540,g=>dungeonHall(g,'alexandria'));c.drawImage(hall,0,0);sanctuaryLights(c,'alexandria',t,reduced);
 let q=current();rect(430,80,100,24,'#85765c');rect(444,88,72,16,'#4c4841');
 if(T.stage===0){c.save();c.translate(480,350);c.strokeStyle='#d7bd85';c.lineWidth=2;for(let r of [24,42,60]){c.beginPath();c.ellipse(0,0,r,r*.55,0,0,Math.PI*2);c.stroke()}for(let j=0;j<12;j++){let a=j*Math.PI/6;c.beginPath();c.moveTo(Math.cos(a)*48,Math.sin(a)*26);c.lineTo(Math.cos(a)*60,Math.sin(a)*33);c.stroke()}c.restore()}if(T.stage===1){for(let j=0;j<3;j++){let x=380+j*100,y=325-j*22;el(x,y,10,7,'#e1c98d');c.strokeStyle='#b0cbe488';c.beginPath();c.moveTo(480,410);c.lineTo(x,y);c.stroke()}}if(q&&T.stage<2){shadow(c,480,220,46,16);rect(437,186,86,34,'#b3a27c');rect(444,180,72,16,'#dfc99e');for(let i=0;i<3;i++){el(459+i*21,186,6,6,['#4e8d8a','#c39f55','#a9705b'][i])}label(T.stage===0?'Cadran':'Carte des étoiles',480,244)}
 if(T.stage>=1&&!T.secret){rect(596,346,28,30,'#87775b');rect(600,351,20,20,'#514c40');el(610,361,4,4,'#dbbe77');label('Atlas',610,397,13)}

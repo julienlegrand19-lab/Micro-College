@@ -1,3 +1,4 @@
+import {dungeonHall,sanctuaryLights} from './temporal-sanctuary-art.mjs';
 import {publishRPM} from './temporal-core/world-bridge.mjs';
 import {pisaKey as key,restorePisa as restore} from './temporal-pisa.mjs';
 import {readInteger} from './temporal-baghdad.mjs';
@@ -20,7 +21,7 @@ function el(x,y,rx,ry,f){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill
 function current(){return T.defeated?null:chambers[T.stage]}
 function sites(){let q=current(),a=q?[q]:[];if(T.stage>=1&&!T.secret)a.push(secret);return a}
 function near(){return sites().map(q=>({q,d:Math.hypot(p.x-q.x,p.y-q.y)})).filter(a=>a.d<=66).sort((a,b)=>a.d-b.d)[0]?.q}
-function draw(t){if(!hall)hall=makeSprite(960,540,g=>{stoneHall(g);g.fillStyle='#62533b66';g.fillRect(265,65,430,455);for(let x of [280,646])for(let y of [100,200,300,400]){g.fillStyle='#76543c';g.fillRect(x,y,34,65);for(let i=0;i<5;i++){g.strokeStyle='#c8ad7b';g.beginPath();g.ellipse(x+17,y+8+i*12,15,4,0,0,Math.PI*2);g.stroke()}g.fillStyle='#d2a56d';g.fillRect(x,y+58,34,5)}for(let x of [278,682])for(let y of [145,325]){g.fillStyle='#a8925b';g.fillRect(x-9,y,18,49);g.fillStyle='#d5bc83';g.fillRect(x-13,y-5,26,6);g.strokeStyle='#514d3c';g.strokeRect(x-9,y,18,49)}for(let i=0;i<12;i++){g.fillStyle=i%2?'#bfa575':'#837e5f';g.fillRect(360+i*20,66,13,16)}});c.drawImage(hall,0,0);torchLights(c,t,reduced);
+function draw(t){if(!hall)hall=makeSprite(960,540,g=>dungeonHall(g,'pisa'));c.drawImage(hall,0,0);sanctuaryLights(c,'pisa',t,reduced);
 let q=current();rect(430,80,100,24,'#85765c');rect(444,88,72,16,'#4c4841');
 if(T.stage===0){for(let i=0;i<24;i++){let x=380+(i%6)*34,y=300+Math.floor(i/6)*22;el(x,y,12,8,i<18?'#c2c7cb':'#b38b51');el(x,y-2,9,5,i<18?'#dce1e1':'#e5c285')}}if(T.stage===1){c.strokeStyle='#d4b77a';c.lineWidth=4;c.beginPath();c.moveTo(480,295);c.lineTo(480,365);c.moveTo(410,305);c.lineTo(550,305);c.moveTo(410,305);c.lineTo(390,343);c.moveTo(550,305);c.lineTo(570,343);c.stroke();el(400,346,28,8,'#bbaa7f');el(560,346,28,8,'#bbaa7f')}if(q&&T.stage<2){shadow(c,480,220,46,16);rect(437,186,86,34,'#b3a27c');rect(444,180,72,16,'#dfc99e');for(let i=0;i<3;i++){el(459+i*21,186,6,6,['#4e8d8a','#c39f55','#a9705b'][i])}label(T.stage===0?'Coffre des monnaies':'Balance des fractions',480,244)}
 if(T.stage>=1&&!T.secret){rect(596,346,28,30,'#87775b');rect(600,351,20,20,'#514c40');el(610,361,4,4,'#dbbe77');label('Registre',610,397,13)}

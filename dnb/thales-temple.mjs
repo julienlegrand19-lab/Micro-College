@@ -1,3 +1,4 @@
+import {dungeonHall,sanctuaryLights} from './temporal-sanctuary-art.mjs';
 import {publishRPM} from './temporal-core/world-bridge.mjs';
 import {key,restore,claim} from './thales-rules.mjs';
 import {templeKey,chambers,canEnter,restoreTemple,answerTemple,finishTemple,templePassable,findSecret} from './temporal-thales-temple.mjs';
@@ -19,7 +20,7 @@ function el(x,y,rx,ry,f){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill
 function current(){return T.defeated?null:chambers[T.stage]}
 function sites(){let q=current(),a=q?[q]:[];if(T.stage>=1&&!T.secret)a.push(secret);return a}
 function near(){return sites().map(q=>({q,d:Math.hypot(p.x-q.x,p.y-q.y)})).filter(a=>a.d<=66).sort((a,b)=>a.d-b.d)[0]?.q}
-function draw(t){if(!hall)hall=makeSprite(960,540,g=>{stoneHall(g);for(let x of [278,682])for(let y of [145,325]){g.fillStyle='#a8925b';g.fillRect(x-9,y,18,49);g.fillStyle='#d5bc83';g.fillRect(x-13,y-5,26,6);g.strokeStyle='#514d3c';g.strokeRect(x-9,y,18,49)}for(let i=0;i<12;i++){g.fillStyle=i%2?'#bfa575':'#837e5f';g.fillRect(360+i*20,66,13,16)}});c.drawImage(hall,0,0);torchLights(c,t,reduced);
+function draw(t){if(!hall)hall=makeSprite(960,540,g=>dungeonHall(g,'thales'));c.drawImage(hall,0,0);sanctuaryLights(c,'thales',t,reduced);
 let q=current();rect(430,80,100,24,'#85765c');rect(444,88,72,16,'#4c4841');
 if(T.stage===0){for(let i=0;i<5;i++){c.strokeStyle='#cbb68b';c.lineWidth=2;c.beginPath();c.ellipse(340+i*70,320,19,10,0,0,Math.PI*2);c.stroke()}}if(T.stage===1){for(let x of [345,615]){c.beginPath();c.moveTo(x-15,310);c.lineTo(x-9,248);c.lineTo(x,232);c.lineTo(x+9,248);c.lineTo(x+15,310);c.closePath();c.fillStyle='#ab9872';c.fill();rect(x-19,309,38,10,'#c6af82')}}if(q&&T.stage<2){shadow(c,480,220,46,16);rect(437,186,86,34,'#b3a27c');rect(444,180,72,16,'#dfc99e');for(let i=0;i<3;i++){el(459+i*21,186,6,6,['#4e8d8a','#c39f55','#a9705b'][i])}label('Mécanisme',480,244)}
 if(T.stage>=1&&!T.secret){rect(596,346,28,30,'#87775b');rect(600,351,20,20,'#514c40');el(610,361,4,4,'#dbbe77');label('Niche',610,397,13)}
