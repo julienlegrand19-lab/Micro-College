@@ -30,5 +30,5 @@ export class HeroMotion{
 }
 export function attachHeroMotion(bridge,root=globalThis){
  const hero=root.AstreonHero120;if(!hero||typeof hero.hero!=='function'||hero.rpmMotion35)return false;
- const original=hero.hero,motion=new HeroMotion();hero.hero=function(c,o={}){const s=bridge.motion;if(!s)return original.call(this,c,o);let pose=motion.sample(s,{reduced:root.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true});if(pose)hero.rpmLastPose={face:pose.face,width:pose.width,turning:pose.turning,goal:pose.goal};return original.call(this,c,pose?{...o,face:pose.face,rigPose:pose}:o)};hero.rpmMotion35=true;hero.rpmMotion37=true;return true
+ const original=hero.hero,motion=new HeroMotion();hero.hero=function(c,o={}){const s=bridge.motion;if(!s)return original.call(this,c,o);let pose=motion.sample(s,{reduced:root.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true});if(pose)hero.rpmLastPose={face:pose.face,width:pose.width,turning:pose.turning,goal:pose.goal,bob:pose.bob,arms:pose.arms.map(a=>({side:a.side,wrist:[...a.wrist]}))};return original.call(this,c,pose?{...o,face:pose.face,rigPose:pose}:o)};hero.rpmMotion35=true;hero.rpmMotion37=true;return true
 }
