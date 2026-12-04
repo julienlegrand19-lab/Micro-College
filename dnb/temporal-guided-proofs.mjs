@@ -12,10 +12,10 @@ return [
  choice('D’après la propriété suivante :',pythProperties,pythProperties[rectangle?1:2]),
  choice('Donc',['le triangle ABC est rectangle en A.','le triangle ABC n’est pas rectangle.','le triangle ABC est rectangle en B.','le triangle ABC est rectangle en C.'],rectangle?'le triangle ABC est rectangle en A.':'le triangle ABC n’est pas rectangle.')
 ]}
-function thales(id,{vertex,first,second,ratio1,ratio2,left,right,parallel,lines}){premises[id]='Je sais que les points '+first+' sont alignés dans cet ordre et que les points '+second+' sont alignés dans cet ordre.';
+function thales(id,{vertex,first,second,ratio1,ratio2,left,right,parallel,lines}){premises[id]='Je sais que les points '+first+' sont alignés dans cet ordre et que les points '+second+' sont alignés dans cet ordre. Je compare '+ratio1+' et '+ratio2+' à l’aide des produits en croix.';
 return [
- num('D’une part, le produit '+left.text+' =',left.value),
- num('D’autre part, le produit '+right.text+' =',right.value),
+ num('D’une part, '+left.text+' =',left.value),
+ num('D’autre part, '+right.text+' =',right.value),
  choice('Je constate que',[ratio1+' = '+ratio2,ratio1+' ≠ '+ratio2],ratio1+(parallel?' = ':' ≠ ')+ratio2),
  choice('D’après la propriété suivante :',thalesProperties,thalesProperties[parallel?1:2]),
  choice('Donc',[lines[0]+' et '+lines[1]+' sont parallèles.',lines[0]+' et '+lines[1]+' ne sont pas parallèles.'],lines[0]+' et '+lines[1]+(parallel?' sont parallèles.':' ne sont pas parallèles.'))
@@ -33,6 +33,7 @@ export const proofs={
  'thales-temple:guardian':standard('thales-temple:guardian',5,12,6,15,false)
 };
 export const proofPremises=Object.freeze(premises);
+export function proofCorrection(world,id){let key=world+':'+id,fields=proofs[key];if(!fields)return '';let order=world==='crotone'?[1,0,2,3,4]:[0,1,2,3,4];return [proofPremises[key],...order.map(i=>fields[i].label+' '+fields[i].answer+(String(fields[i].answer).endsWith('.')?'':'.'))].join(' ')}
 export function proofMarks(fields,values){if(!Array.isArray(values)||values.length!==fields.length)return null;return fields.map((f,i)=>{let v=values[i];if(f.type==='select')return f.options.includes(v)?v===f.answer:null;let s=String(v??'').trim().replace('−','-').replace(',','.');return /^[+-]?\d+(?:\.\d+)?$/.test(s)?Number(s)===f.answer:null})}
 export const proofKey='astreon-rpm-proofs-v54';
 export function restoreProofEvidence(raw){let result={};for(let id of Object.keys(proofs)){let r=raw?.[id];if(!r||!Number.isInteger(r.attempts)||r.attempts<1||r.attempts>10000||!Array.isArray(r.first)||r.first.length!==proofs[id].length||!r.first.every(x=>typeof x==='boolean'))continue;result[id]={attempts:r.attempts,first:r.first.slice(),complete:r.complete===true}}return result}
