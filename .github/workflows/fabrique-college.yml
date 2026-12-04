@@ -1,0 +1,47 @@
+name: Fabrique - construire le site collège
+on:
+  push:
+    branches: [rpm-college-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fabrique-college-production
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 plateforme/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabrique-college
+          path: dist-college/
+          if-no-files-found: error
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/rpm-college-production' && vars.COLLEGE_DEPLOY_ENABLED == 'true' && vars.COLLEGE_PAGES_PRODUCTION_BRANCH != ''
+    environment: college-production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fabrique-college
+          path: dist-college
+      - name: Publier après validation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COLLEGE_PAGES_PRODUCTION_BRANCH: ${{ vars.COLLEGE_PAGES_PRODUCTION_BRANCH }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$COLLEGE_PAGES_PRODUCTION_BRANCH"
+          npx --yes wrangler@4 pages deploy dist-college --project-name=fabrique-jeux-maths --branch="$COLLEGE_PAGES_PRODUCTION_BRANCH"
