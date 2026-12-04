@@ -14,8 +14,8 @@ return [
 ]}
 function thales(id,{vertex,first,second,ratio1,ratio2,left,right,parallel,lines}){premises[id]='Je sais que les points '+first+' sont alignés dans cet ordre et que les points '+second+' sont alignés dans cet ordre. Je compare '+ratio1+' et '+ratio2+' à l’aide des produits en croix.';
 return [
- num('D’une part, '+left.text+' =',left.value),
- num('D’autre part, '+right.text+' =',right.value),
+ num('D’une part, '+ratio1.split('/')[0]+' × '+ratio2.split('/')[1]+' = '+left.text+' =',left.value),
+ num('D’autre part, '+ratio2.split('/')[0]+' × '+ratio1.split('/')[1]+' = '+right.text+' =',right.value),
  choice('Je constate que',[ratio1+' = '+ratio2,ratio1+' ≠ '+ratio2],ratio1+(parallel?' = ':' ≠ ')+ratio2),
  choice('D’après la propriété suivante :',thalesProperties,thalesProperties[parallel?1:2]),
  choice('Donc',[lines[0]+' et '+lines[1]+' sont parallèles.',lines[0]+' et '+lines[1]+' ne sont pas parallèles.'],lines[0]+' et '+lines[1]+(parallel?' sont parallèles.':' ne sont pas parallèles.'))
