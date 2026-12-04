@@ -62,3 +62,4 @@ jobs:
       - run: node dnb/tests/temporal-guided-proofs.mjs
       - run: node dnb/tests/temporal-anti-copy.mjs
       - run: node dnb/tests/temporal-mizou.mjs
+      - run: node dnb/tests/temporal-measure-writing.mjs
