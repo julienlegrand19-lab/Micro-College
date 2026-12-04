@@ -17,7 +17,7 @@ await page.goto(base+'thales-rpm.html');assert(await page.locator('#locked').isV
 await page.evaluate(()=>localStorage.setItem('astreon-time-v01','true'));await page.reload();await page.locator('#start').click();
 for(const q of stations){
  await page.locator('#guide').click();await page.waitForFunction(name=>document.querySelector('#act').textContent.includes(name),q.name,{timeout:15000});await page.locator('#act').click();
- if(q.kind==='length'){await fillWriting(page,thalesWriting[q.id]);await page.locator('dialog input[type=range]').fill(String(q.answer))}else await fillProof(page,'thales',q.id);
+ if(q.kind==='length'){await fillWriting(page,thalesWriting[q.id]);await page.getByLabel('Longueur choisie',{exact:true}).fill(String(q.answer))}else await fillProof(page,'thales',q.id);
  await page.locator('dialog form button').click();await page.waitForFunction(()=>document.querySelector('#reply').textContent.includes('Réussi'));await page.locator('#close').click();
 }
 assert(await page.locator('#temple').isVisible());assert(!(await page.locator('#return').isVisible()));await page.locator('#temple').click();await page.waitForURL('**/thales-temple.html');await page.locator('#room').waitFor({state:'visible'});assert(await page.locator('#room').isVisible());assert((await page.locator('#room').textContent()).includes('1/3'));assert.deepEqual(errors,[]);console.log('Thalès V0.7 campaign completed');
