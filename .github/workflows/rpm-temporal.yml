@@ -63,3 +63,4 @@ jobs:
       - run: node dnb/tests/temporal-anti-copy.mjs
       - run: node dnb/tests/temporal-mizou.mjs
       - run: node dnb/tests/temporal-measure-writing.mjs
+      - run: node dnb/tests/temporal-practice-bank.mjs
