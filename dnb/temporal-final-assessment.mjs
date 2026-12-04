@@ -10,14 +10,14 @@ export const exercises=[
  select('On a…',['AB² = AC² + BC²','BC² = AB² + AC²','AC² = AB² + BC²'],'BC² = AB² + AC²','RA3'),
  number('Donc BC = … m',20)],explain:'ABC est rectangle en A. D’après le théorème de Pythagore, BC² = AB² + AC² = 144 + 256 = 400. BC = 20 m.'},
 {id:'thales',topic:'Thalès',weight:3,question:'A, M, B sont alignés dans cet ordre ; A, N, C également. AM = 4 m, AB = 10 m, AN = 6 m, AC = 15 m. Complète la démonstration du parallélisme de (MN) et (BC).',fields:[
- select('Comparaison des rapports AM/AB et AN/AC',['4/10 = 6/15','4/10 ≠ 6/15','4/6 = 10/6'],'4/10 = 6/15','RA3'),
+ select('Je sais que A, M, B et A, N, C sont alignés dans le même ordre. Je compare AM/AB et AN/AC',['4/10 = 6/15','4/10 ≠ 6/15','4/6 = 10/6'],'4/10 = 6/15','RA3'),
  select('Les points sont alignés dans le même ordre. On applique…',['le théorème de Thalès','la réciproque du théorème de Thalès','la contraposée du théorème de Thalès'],'la réciproque du théorème de Thalès','RA3'),
  select('On conclut que…',['(MN) ∥ (BC)','(MN) ⟂ (BC)','(MN) et (BC) ne sont pas parallèles'],'(MN) ∥ (BC)','RA3')],explain:'AM/AB = 4/10 = 0,4 et AN/AC = 6/15 = 0,4. Les points sont alignés dans le même ordre. Par la réciproque du théorème de Thalès, (MN) ∥ (BC).'},
 {id:'trig',topic:'Trigonométrie',weight:4,question:'Dans ABC rectangle en A, BC = 10 m et l’angle ABC mesure 30°. Détermine la hauteur AC.',fields:[
- select('Par rapport à l’angle ABC, AC est le côté…',['adjacent','opposé','hypoténuse'],'opposé','RE1'),
+ select('Je sais que le triangle ABC est rectangle en A. Par rapport à l’angle ABC, AC est le côté…',['adjacent','opposé','hypoténuse'],'opposé','RE1'),
  select('BC est…',['le côté adjacent','l’hypoténuse','le côté opposé'],'l’hypoténuse','RE1'),
- select('La relation correcte est…',['cos(30°) = AC/10','sin(30°) = AC/10','tan(30°) = 10/AC'],'sin(30°) = AC/10','MO2'),
- number('AC = … m',5)],explain:'AC est opposé à l’angle ABC et BC est l’hypoténuse. sin(30°) = AC/10, donc AC = 10 × sin(30°) = 5 m.'},
+ select('Dans ce triangle rectangle, la relation avec les lettres est…',['cos(∠ABC) = AC/BC','sin(∠ABC) = AC/BC','tan(∠ABC) = BC/AC'],'sin(∠ABC) = AC/BC','MO2'),
+ number('En remplaçant par les données, puis en calculant, AC = … m',5)],explain:'Je sais que ABC est rectangle en A. AC est opposé à l’angle ABC et BC est l’hypoténuse. sin(∠ABC) = AC/BC. En remplaçant : sin(30°) = AC/10, donc AC = 10 × sin(30°) = 5 m.'},
 {id:'distrib',topic:'Double distributivité',weight:3,question:'Développe et réduis (2x − 3)(x + 4). Complète les coefficients de ax² + bx + c.',fields:[number('a, coefficient de x²',2,'CA3'),number('b, coefficient de x',5,'CA3'),number('c, constante',-12,'CA3')],explain:'2x² + 8x − 3x − 12 = 2x² + 5x − 12.'},
 {id:'fraction',topic:'Fractions',weight:4,question:'Calcule exactement 2/3 − 1/6 × 3/2. Respecte les priorités opératoires.',fields:[fraction('Produit 1/6 × 3/2',[1,4]),fraction('Résultat final',[5,12])],explain:'1/6 × 3/2 = 1/4. Puis 2/3 − 1/4 = 8/12 − 3/12 = 5/12.'},
 {id:'identity',topic:'Identités remarquables',weight:3,question:'Factorise 9x² − 25 sous la forme (ax − b)(ax + b), avec a et b positifs.',fields:[
