@@ -14,6 +14,6 @@ export function variant(base,seed,revision=0){
  for(let [i,x] of f.entries())if(x.options){let shift=(n+i)%x.options.length;x.options=x.options.slice(shift).concat(x.options.slice(0,shift))}
  return q;
 }
-export function captureShortcut(e){let key=String(e.key||'').toLowerCase();return key==='printscreen'||e.code==='PrintScreen'||((e.metaKey||e.ctrlKey)&&e.shiftKey&&['s','3','4','5'].includes(key))}
+export function captureShortcut(e){let key=String(e.key||'').toLowerCase();return key==='printscreen'||e.code==='PrintScreen'||(e.metaKey&&e.shiftKey&&['s','3','4','5'].includes(key))}
 export function canRenew(s){return s?.format==='mixed-v53'&&s.anti===true&&s.stage<6&&!Object.hasOwn(s.first,s.stageId||['pyth','thales','trig','distrib','fraction','identity'][s.stage])}
-export function renew(s){if(!canRenew(s))return false;s.revision=(s.revision+1)%60;s.renewals=Math.min(100000,(s.renewals||0)+1);return true}
+export function renew(s){if(!canRenew(s))return false;s.revisions[s.stage]=(s.revisions[s.stage]+1)%60;s.renewals=Math.min(100000,(s.renewals||0)+1);return true}
