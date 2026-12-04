@@ -12,7 +12,7 @@ try{
  await page.waitForFunction(()=>{const c=document.querySelector('#world');return c.getContext('2d').getImageData(400,200,1,1).data[3]>0});
  await page.locator('#hint').click();
  await page.waitForFunction(()=>document.querySelector('#act').textContent.includes('Nikos'),{},{timeout:15000});
- await page.locator('#act').click();await fillWriting(page,nikosWriting);await page.locator('dialog input[type=range]').fill('10');await page.locator('dialog button[type=submit],dialog form button').click();
+ await page.locator('#act').click();await fillWriting(page,nikosWriting);await page.getByLabel('Longueur choisie',{exact:true}).fill('10');await page.locator('dialog button[type=submit],dialog form button').click();
  await page.waitForFunction(()=>document.querySelector('#reply').textContent.includes('Réussi'));
  await page.locator('#close').click();
  assert((await page.locator('#inventory').textContent()).includes('Corde'));
