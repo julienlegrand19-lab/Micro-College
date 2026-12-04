@@ -1,36 +1,42 @@
-/* V0.54 — guided proofs in the actual adventure, not autonomous proof grading. */
+/* V0.57 — full written guided proofs in the actual adventure, not autonomous proof grading. */
 const choice=(label,options,answer,skill='RA3')=>({type:'select',label,options,answer,skill});
 const num=(label,answer)=>({type:'number',label,answer,skill:'CA1'});
 const pythProperties=['Théorème de Pythagore','Réciproque du théorème de Pythagore','Contraposée du théorème de Pythagore'];
 const thalesProperties=['Théorème de Thalès','Réciproque du théorème de Thalès','Contraposée du théorème de Thalès'];
-function pyth(a,b,h,rectangle){return [
- num('Somme des carrés des deux plus petits côtés',a*a+b*b),
- num('Carré du plus grand côté',h*h),
- choice('Comparaison des deux résultats',['Ils sont égaux','Ils sont différents'],rectangle?'Ils sont égaux':'Ils sont différents'),
- choice('Propriété à appliquer',pythProperties,pythProperties[rectangle?1:2]),
- choice('Conclusion',['Le triangle est rectangle au sommet opposé au plus grand côté','Le triangle n’est pas rectangle'],rectangle?'Le triangle est rectangle au sommet opposé au plus grand côté':'Le triangle n’est pas rectangle')
+const premises={};
+function pyth(id,a,b,h,rectangle){premises[id]='Je sais que, dans le triangle ABC, AB = '+a+', AC = '+b+' et BC = '+h+'. [BC] est le plus grand côté.';
+return [
+ num('D’autre part, AB² + AC² = '+a+'² + '+b+'² =',a*a+b*b),
+ num('D’une part, BC² = '+h+'² =',h*h),
+ choice('Je constate que',['BC² = AB² + AC²','BC² ≠ AB² + AC²'],rectangle?'BC² = AB² + AC²':'BC² ≠ AB² + AC²'),
+ choice('D’après la propriété suivante :',pythProperties,pythProperties[rectangle?1:2]),
+ choice('Donc',['le triangle ABC est rectangle en A.','le triangle ABC n’est pas rectangle.','le triangle ABC est rectangle en B.','le triangle ABC est rectangle en C.'],rectangle?'le triangle ABC est rectangle en A.':'le triangle ABC n’est pas rectangle.')
 ]}
-function thales(left,right,parallel){return [
- num('Premier produit en croix : '+left.text,left.value),
- num('Second produit en croix : '+right.text,right.value),
- choice('Comparaison des rapports',['Les rapports sont égaux','Les rapports sont différents'],parallel?'Les rapports sont égaux':'Les rapports sont différents'),
- choice('Propriété à appliquer',thalesProperties,thalesProperties[parallel?1:2]),
- choice('Conclusion',['Les droites sont parallèles','Les droites ne sont pas parallèles'],parallel?'Les droites sont parallèles':'Les droites ne sont pas parallèles')
+function thales(id,{vertex,first,second,ratio1,ratio2,left,right,parallel,lines}){premises[id]='Je sais que les points '+first+' sont alignés dans cet ordre et que les points '+second+' sont alignés dans cet ordre. Je compare '+ratio1+' et '+ratio2+' à l’aide des produits en croix.';
+return [
+ num('D’une part, '+left.text+' =',left.value),
+ num('D’autre part, '+right.text+' =',right.value),
+ choice('Je constate que',[ratio1+' = '+ratio2,ratio1+' ≠ '+ratio2],ratio1+(parallel?' = ':' ≠ ')+ratio2),
+ choice('D’après la propriété suivante :',thalesProperties,thalesProperties[parallel?1:2]),
+ choice('Donc',[lines[0]+' et '+lines[1]+' sont parallèles.',lines[0]+' et '+lines[1]+' ne sont pas parallèles.'],lines[0]+' et '+lines[1]+(parallel?' sont parallèles.':' ne sont pas parallèles.'))
 ]}
 const product=(a,b)=>({text:a+' × '+b,value:a*b});
+const standard=(id,a,b,c,d,parallel)=>thales(id,{first:'A, D, B',second:'A, E, C',ratio1:'AD/AB',ratio2:'AE/AC',left:product(a,d),right:product(c,b),parallel,lines:['(DE)','(BC)']});
 export const proofs={
- 'crotone:daphne':pyth(5,12,13,true),
- 'crotone:pyth':pyth(6,8,11,false),
- 'crotone:gate':pyth(8,15,17,true),
- 'crotone:boss':pyth(7,24,26,false),
- 'thales:gate':thales(product(4,15),product(6,10),true),
- 'thales:falsegate':thales(product(3,10),product(4,8),false),
- 'thales-temple:alignment':thales(product(4,15),product(6,10),true),
- 'thales-temple:guardian':thales(product(5,15),product(6,12),false)
+ 'crotone:daphne':pyth('crotone:daphne',5,12,13,true),
+ 'crotone:pyth':pyth('crotone:pyth',6,8,11,false),
+ 'crotone:gate':pyth('crotone:gate',8,15,17,true),
+ 'crotone:boss':pyth('crotone:boss',7,24,26,false),
+ 'thales:gate':standard('thales:gate',4,10,6,15,true),
+ 'thales:falsegate':standard('thales:falsegate',3,8,4,10,false),
+ 'thales-temple:alignment':thales('thales-temple:alignment',{first:'A, O, B',second:'C, O, D',ratio1:'OA/OB',ratio2:'OC/OD',left:product(4,15),right:product(6,10),parallel:true,lines:['(AC)','(BD)']}),
+ 'thales-temple:guardian':standard('thales-temple:guardian',5,12,6,15,false)
 };
+export const proofPremises=Object.freeze(premises);
+export function proofCorrection(world,id){let key=world+':'+id,fields=proofs[key];if(!fields)return '';let order=world==='crotone'?[1,0,2,3,4]:[0,1,2,3,4];return [proofPremises[key],...order.map(i=>fields[i].label+' '+fields[i].answer+(String(fields[i].answer).endsWith('.')?'':'.'))].join(' ')}
 export function proofMarks(fields,values){if(!Array.isArray(values)||values.length!==fields.length)return null;return fields.map((f,i)=>{let v=values[i];if(f.type==='select')return f.options.includes(v)?v===f.answer:null;let s=String(v??'').trim().replace('−','-').replace(',','.');return /^[+-]?\d+(?:\.\d+)?$/.test(s)?Number(s)===f.answer:null})}
 export const proofKey='astreon-rpm-proofs-v54';
 export function restoreProofEvidence(raw){let result={};for(let id of Object.keys(proofs)){let r=raw?.[id];if(!r||!Number.isInteger(r.attempts)||r.attempts<1||r.attempts>10000||!Array.isArray(r.first)||r.first.length!==proofs[id].length||!r.first.every(x=>typeof x==='boolean'))continue;result[id]={attempts:r.attempts,first:r.first.slice(),complete:r.complete===true}}return result}
 export function recordProof(state,id,marks){if(!Object.hasOwn(proofs,id)||!Array.isArray(marks)||marks.length!==proofs[id].length||!marks.every(x=>typeof x==='boolean'))return false;let r=state[id];if(r?.complete||r?.attempts>=10000)return false;state[id]={attempts:(r?.attempts||0)+1,first:r?.first||marks.slice(),complete:marks.every(Boolean)};return true}
 export function loadProofEvidence(){try{return restoreProofEvidence(JSON.parse(localStorage.getItem(proofKey)))}catch{return {}}}
-export function attachProof(form,world,q){let fields=proofs[world+':'+q.id];if(!fields)throw Error('Missing guided proof '+world+':'+q.id);let box=document.createElement('fieldset');box.style.cssText='display:grid;gap:12px;min-width:0;border:1px solid currentColor;border-radius:8px;padding:12px';let legend=document.createElement('legend');legend.textContent='Complète la démonstration';box.append(legend);let controls=fields.map((f,i)=>{let l=document.createElement('label');l.style.cssText='display:grid;gap:4px;min-width:0';l.textContent=(i+1)+'. '+f.label;let input=document.createElement(f.type==='select'?'select':'input');input.required=true;input.setAttribute('aria-label',f.label);input.dataset.proofStep=String(i);input.style.cssText='width:100%;min-height:44px;font:inherit;box-sizing:border-box';if(f.type==='select'){for(let v of ['',...f.options]){let o=document.createElement('option');o.value=v;o.textContent=v||'Choisir…';input.append(o)}}else{input.type='text';input.inputMode='decimal'}l.append(input);box.append(l);return input});form.append(box);return ()=>{let marks=proofMarks(fields,controls.map(x=>x.value));try{let state=loadProofEvidence();if(recordProof(state,world+':'+q.id,marks)){localStorage.setItem(proofKey,JSON.stringify(state));globalThis.dispatchEvent(new Event('rpm-evidence-change'))}}catch{}return marks?.every(v=>v===true)?q.answer:undefined}}
+export function attachProof(form,world,q){let fields=proofs[world+':'+q.id];if(!fields)throw Error('Missing guided proof '+world+':'+q.id);let box=document.createElement('fieldset');box.style.cssText='display:grid;gap:12px;min-width:0;border:1px solid currentColor;border-radius:8px;padding:12px';let legend=document.createElement('legend');legend.textContent='Complète la démonstration';box.append(legend);let given=document.createElement('p');given.textContent=proofPremises[world+':'+q.id];given.style.cssText='margin:0 0 4px;line-height:1.55';box.append(given);let controls=[];let order=world==='crotone'?[1,0,2,3,4]:[0,1,2,3,4];for(let i of order){let f=fields[i];let l=document.createElement('label');l.style.cssText='display:block;min-width:0;margin:3px 0;line-height:1.65';l.textContent=f.label+' ';let input=document.createElement(f.type==='select'?'select':'input');input.required=true;input.setAttribute('aria-label',f.label);input.dataset.proofStep=String(i);input.style.cssText=f.type==='select'?'width:100%;min-height:44px;font:inherit;box-sizing:border-box;margin:4px 0':'width:8ch;max-width:100%;min-height:42px;font:inherit;box-sizing:border-box;text-align:center;padding:4px';if(f.type==='select'){for(let v of ['',...f.options]){let o=document.createElement('option');o.value=v;o.textContent=v||'Choisir…';input.append(o)}}else{input.type='text';input.inputMode='decimal'}l.append(input);box.append(l);controls[i]=input}form.append(box);return ()=>{let marks=proofMarks(fields,controls.map(x=>x.value));try{let state=loadProofEvidence();if(recordProof(state,world+':'+q.id,marks)){localStorage.setItem(proofKey,JSON.stringify(state));globalThis.dispatchEvent(new Event('rpm-evidence-change'))}}catch{}return marks?.every(v=>v===true)?q.answer:undefined}}
