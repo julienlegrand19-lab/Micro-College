@@ -36,3 +36,5 @@ jobs:
       - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/signes.svg')"
       - run: node tests/pythagore-v54.mjs
       - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/pythagore.svg')"
+      - run: node tests/thales-v54.mjs
+      - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/thales.svg')"
