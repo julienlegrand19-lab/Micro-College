@@ -47,7 +47,7 @@ let count=0;for(let f of families)for(let i=0;i<bankSize;i++){let q=generate(f.i
 if(q.type==='pyth'){ok(q.a+q.b>q.h&&q.h>q.a&&q.h>q.b);eq(fs[1].answer,q.h**2);eq(fs[2].answer,q.a**2+q.b**2);eq(q.right,q.h**2===q.a**2+q.b**2)}
 if(q.type==='thales'){ok(q.a<q.b&&q.c<q.d);eq(fs[1].answer,q.a*q.d);eq(fs[2].answer,q.c*q.b);eq(q.parallel,q.a*q.d===q.c*q.b)}
 if(q.type==='trig'){let d=q.diagram;let trig=d.denom==='AB'?'tan':d.numer==='AC'?'sin':'cos';let v=d.angleMode?Math.round(Math[trig==='sin'?'asin':trig==='cos'?'acos':'atan'](d.known/(d.known+d.other))*180/Math.PI):Math.round(d.known*Math[trig](d.angle*Math.PI/180)*10)/10;eq(fs[4].answer,v)}
-if(q.type==='fraction'){let parts=q.question.match(/Calcule exactement (.*)\./);let v=expression(parts[1]);let [a,b]=fs[5].answer;ok(equal(a/b,v));}
+if(q.type==='fraction'){let parts=q.question.match(/Calcule exactement (.*)\./);let v=expression(parts[1].replace(/\d+\/\d+/g,m=>'('+m+')'));let [a,b]=fs[5].answer;ok(equal(a/b,v));}
 if(f.id==='algebra-expand'){let m=q.question.match(/\((\d+)x ([+−]) (\d+)\)\((\d+)x ([+−]) (\d+)\)/);ok(m);let a=+m[1],b=+m[3]*(m[2]==='−'?-1:1),c=+m[4],d=+m[6]*(m[5]==='−'?-1:1);eq(fs.slice(0,5).map(x=>x.answer),[a*c,a*d,b*c,b*d,a*d+b*c]);for(let x of [-3,0,2])ok(equal((a*x+b)*(c*x+d),fs[0].answer*x*x+fs[4].answer*x+fs[3].answer))}
 if(f.id==='algebra-factor'){let [a,b]=fs.map(x=>x.answer);eq(fs[2].answer,a*a);let mid=fs[3].answer;let expr=q.question.match(/^Factorise (.*?)\./)[1];for(let x of [-3,0,2]){let v=expression(expr.replace(/(\d+)x²/g,(_,n)=>'('+n+'*('+x+')*('+x+'))').replace(/(\d+)x/g,(_,n)=>'('+n+'*('+x+'))'));eq(v,a*a*x*x+mid*x+(mid===0?-b*b:b*b))}}
 }
