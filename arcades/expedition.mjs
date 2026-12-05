@@ -1,3 +1,4 @@
+import {themes,paintWorld,worldMotion} from './world-art-v52.mjs';
 import {depthActors,missionMarker,contactShadow} from './scene-presentation.mjs';
 import {lightScene,groundLight} from "../shared/scene-light.mjs";
 import {HeroMotion} from '../dnb/temporal-core/hero-motion.mjs';
@@ -11,14 +12,20 @@ $('title').textContent=g.title;document.title=g.title+' — Astréon';$('tag').t
 $('scene').width=1920;$('scene').height=960;ctx.scale(2,2);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const guides={signes:['mage-f','knight','scout-f'],pythagore:['ranger','mage-f','knight'],thales:['scout-f','ranger','mage'],decimaux:['knight-f','scout','mage-f'],fractions:['ranger-f','scout','knight-f'],scratch:['mage','knight-f','scout-f']};
 const motion=new HeroMotion();let facing=1,lastFrame=null;
-const bg=new Image();bg.src='/arcades/'+id+'.svg';bg.onload=()=>ready=true;
+const bg=new Image(),backdrop=document.createElement('canvas');
+backdrop.width=1920;backdrop.height=960;
+const baked=backdrop.getContext('2d');baked.scale(2,2);
+function bake(loaded){baked.clearRect(0,0,960,480);baked.fillStyle='#19283c';baked.fillRect(0,0,960,480);if(loaded)baked.drawImage(bg,0,0,960,480);paintWorld(baked,id,pos);ready=true;}
+bake(false);
+bg.onload=()=>bake(true);bg.onerror=()=>bake(false);bg.src='/arcades/'+id+'.svg';
+$('scene').setAttribute('aria-label',themes[id].title+' — carte des trois missions');
 function draw(t){
  let dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy),moving=d>2;
  const dt=lastFrame===null?0:Math.max(0,Math.min(50,t-lastFrame));lastFrame=t;
  if(moving){const step=Math.min(1,252*dt/1000/d);hero.x+=dx*step;hero.y+=dy*step;if(Math.abs(dx)>1)facing=dx<0?-1:1;}
  const rig=motion.sample({t,x:hero.x,y:hero.y,face:facing,moving,world:id,zone:"expedition",dialog:$("mission").open},{reduced});
- ctx.fillStyle='#19283c';ctx.fillRect(0,0,960,480);if(ready)ctx.drawImage(bg,0,0,960,480);
- lightScene(ctx,id,t,reduced,960,480);
+ ctx.fillStyle='#19283c';ctx.fillRect(0,0,960,480);if(ready)ctx.drawImage(backdrop,0,0,960,480);
+ lightScene(ctx,id,t,reduced,960,480);worldMotion(ctx,id,t,reduced);
  const actors=[{kind:'hero',x:hero.x,y:hero.y}];
  for(let i=0;i<3;i++){const [x,y]=pos[i];groundLight(ctx,x,y+24,id,t,reduced);
   missionMarker(ctx,x,y+24,{accent:g.accent,done:state.done.includes(i),selected:selected===i,t,reduced});

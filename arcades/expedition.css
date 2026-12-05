@@ -32,3 +32,13 @@ body[data-world] .spot.done:not(.selected){color:#b4f4ce;border-color:#93d9aa}
 .journal{min-height:48px;gap:12px}.journal span{flex:none;color:var(--accent)}
 #mechanic .pick button,#mechanic .tile,.assist button,#check{min-height:44px}
 @media(max-width:600px){body[data-world] .spot{font-size:11px;padding:6px;max-width:31%;min-height:44px}#open{flex:1 0 auto}.world-footer{padding:10px}.intro{gap:10px}.meter{min-width:76px}.world-footer #status{flex-basis:100%}.world-footer .rpm-finish-btn{flex:1}.dialogtop,.actions{gap:10px}dialog{padding:16px}}
+
+/* V52.4 — refined expedition map and mission interface. */
+body[data-world] .world{border:1px solid color-mix(in srgb,var(--accent),#182337 40%);border-radius:14px}
+body[data-world] .intro{border-top:2px solid var(--accent)}
+body[data-world] .log aside h3{color:var(--accent)}
+body[data-world] #mission #stageTag{color:var(--accent);font-weight:800;letter-spacing:.1em}
+body[data-world] #mission .visual{border:1px solid color-mix(in srgb,var(--accent),transparent 60%);border-radius:12px;overflow:hidden}
+body[data-world] #mission .pick button.chosen,body[data-world] #mission .tile.chosen{box-shadow:0 0 0 2px var(--accent)}
+body[data-world] .meter progress{accent-color:var(--accent)}
+body[data-world] #rewardStatus{line-height:1.55}

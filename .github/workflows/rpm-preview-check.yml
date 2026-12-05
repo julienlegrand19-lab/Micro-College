@@ -23,3 +23,4 @@ jobs:
       - run: node tests/free-dependencies.mjs
       - run: node --check pyramides/mini.mjs && node --check alchimiste/mini.mjs
       - run: node tests/mini-world-art.mjs
+      - run: node --check arcades/expedition.mjs && node tests/expedition-world-art.mjs
