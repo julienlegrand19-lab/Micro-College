@@ -18,3 +18,5 @@ jobs:
       - run: node scripts/build-preview.mjs
       - run: node tests/preview-isolation.mjs
       - run: node tests/visual-shell.mjs
+      - run: node --check dnb/hub-art-v52.js
+      - run: node tests/dnb-scenery.mjs
