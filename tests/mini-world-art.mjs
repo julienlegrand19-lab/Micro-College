@@ -9,5 +9,5 @@ function fake(){let depth=0,ops=[];const grad={addColorStop(...a){assert.ok(Numb
 eq(nilSites.map(({kind,...o})=>o),egyptObstacles);eq(townSites.length,4);
 for(const [fn,args] of [[nilLandscape,[]],[townArchitecture,[]],...nilSites.map(o=>[nilFacade,[o]])]){let a=fake(),b=fake();fn(a.c,...args);fn(b.c,...args);eq(a.depth(),0);eq(a.ops,b.ops);eq(a.ops.length>20,true)}
 for(const [start,ms,route,passable] of [[{x:100,y:460},missions,egyptRoute,egyptPassable],[{x:100,y:395},alchemyMissions,townRoute,townPassable]])for(const m of ms){const pts=route(start,m,33);eq(pts.length>0,true);eq(pts.every(p=>passable(p.x,p.y)),true);eq(Math.hypot(pts.at(-1).x-m.x,pts.at(-1).y-m.y)<=33,true)}
-const src=await readFile('pyramides/mini.mjs','utf8');eq(src.includes('facadeCache.get(a.id)'),true);
+const src=await readFile('pyramides/mini.mjs','utf8');eq(src.includes("cacheBuildings('pyramides'")&&src.includes('c.drawImage(a.sprite,a.drawX,a.drawY,a.drawW,a.drawH)'),true);
 console.log(n+' contrôles décors déterministes, cache et accès aux missions réussis');
