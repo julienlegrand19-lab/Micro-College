@@ -50,3 +50,4 @@ jobs:
       - run: node --check arcades/logikron-platform.mjs && node --check arcades/expedition.mjs && node tests/logikron-platform.mjs
       - run: node --check arcades/bridge-builder.mjs && node --check arcades/expedition.mjs && node tests/bridge-builder.mjs
       - run: node tests/independent-questions.mjs
+      - run: node tests/pedagogical-audit.mjs

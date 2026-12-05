@@ -19,12 +19,12 @@ const data={
  sanctuaire:[
  q('Convertis 3,5 m³ en litres.',3500,'L','3,5 × 1 000 = 3 500.'),
  q('Convertis 2 400 cm³ en litres. Rappel : 1 L = 1 000 cm³.',2.4,'L','2 400 ÷ 1 000 = 2,4.'),
- q('Une pyramide a une base de 12 dm² et une hauteur de 9 dm. Calcule son volume en litres (1 dm³ = 1 L).',36,'L','12 × 9 ÷ 3 = 36 dm³.'),
+ q('Une pyramide a une aire de base de 12 dm² et une hauteur de 9 dm. Calcule son volume en litres (1 dm³ = 1 L).',36,'L','12 × 9 ÷ 3 = 36 dm³.'),
  q('Trois pyramides identiques de base carrée de côté 4 m et de hauteur 3 m sont construites. Quel est leur volume total en litres ?',48000,'L','3 × (16 × 3 ÷ 3) × 1 000 = 48 000.','MO')],
  boutique:[
  q('Calcule −8 + 13.',5,'','13 − 8 = 5.'),
  q('Calcule 4 − 17 + 6.',-7,'','4 − 17 = −13, puis −13 + 6 = −7.'),
- q('Une réserve est à −12 cristaux. On reçoit 5 cristaux, puis on en prête 9. Quel est le solde ?',-16,'','−12 + 5 − 9 = −16.'),
+ q('Le solde d’un registre est de −12 cristaux (une dette). On reçoit 5 cristaux, puis on en prête 9. Quel est le nouveau solde ?',-16,'','−12 + 5 − 9 = −16.'),
  q('Calcule −7 − (−11) + (−8).',-4,'','−7 + 11 − 8 = −4.')],
  forge:[
  q('Calcule (−5) × 4.',-20,'','Signes contraires : résultat négatif.'),
@@ -37,8 +37,8 @@ const data={
  q('Calcule (12 − 20) ÷ (−4) + 5.',7,'','−8 ÷ (−4) + 5 = 7.'),
  q('Calcule 36 ÷ (2 × (−3)) − (−4).',-2,'','36 ÷ (−6) + 4 = −2.')],
  laboratoire:[
- q('Choisis 5, ajoute 2, multiplie par 3. Quel est le résultat ?',21,'','(5 + 2) × 3 = 21.'),
- q('Choisis −3, soustrais 4, multiplie par −2. Résultat ?',14,'','(−3 − 4) × (−2) = 14.'),
+ q('Choisis 5, ajoute 2, puis multiplie le résultat par 3. Quel est le résultat ?',21,'','(5 + 2) × 3 = 21.'),
+ q('Choisis −3, soustrais 4, puis multiplie le résultat par −2. Résultat ?',14,'','(−3 − 4) × (−2) = 14.'),
  q('Choisis 8, divise par −2, ajoute 7, multiplie par 3. Résultat ?',9,'','8 ÷ (−2) = −4 ; −4 + 7 = 3 ; 3 × 3 = 9.'),
  q('Un programme multiplie le nombre choisi par 3 puis retire 5. Le résultat est 16. Quel nombre a été choisi ?',7,'','(16 + 5) ÷ 3 = 7.','RA')],
  golem:[

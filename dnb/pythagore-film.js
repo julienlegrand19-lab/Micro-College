@@ -30,7 +30,7 @@ const quiz=[
 {q:'ABC est rectangle en A. AB = 9 cm, AC = 12 cm. Calcule BC.',answer:15,hint:'BC² = 9² + 12² = 225 ; BC = √225 = 15 cm.'},
 {q:'ABC est rectangle en A. BC = 17 cm, AB = 8 cm. Calcule AC.',answer:15,hint:'AC² = 17² − 8² = 225 ; AC = 15 cm.'},
 {q:'Un triangle a pour côtés 6, 8 et 10 cm. Quelle propriété permet de démontrer qu’il est rectangle ?',options:['Théorème direct','Contraposée','Réciproque'],answer:'Réciproque',hint:'10² = 6² + 8² = 100. La réciproque permet de conclure qu’il est rectangle.'},
-{q:'Un triangle a pour côtés 4, 6 et 8 cm. Quelle propriété permet de conclure ?',options:['Réciproque','Contraposée','Théorème direct'],answer:'Contraposée',hint:'8² = 64 et 4² + 6² = 52. La contraposée permet de conclure qu’il n’est pas rectangle.'}
+{q:'Un triangle a pour côtés 4, 6 et 8 cm. Quelle propriété permet de démontrer que ce triangle n’est pas rectangle ?',options:['Réciproque','Contraposée','Théorème direct'],answer:'Contraposée',hint:'8² = 64 et 4² + 6² = 52. La contraposée permet de conclure qu’il n’est pas rectangle.'}
 ];
 const norm=v=>String(v??'').trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'').toLowerCase();
 function equal(e,v){let a=norm(v);return typeof e==='number'?/^[-+]?\d+(?:\.\d+)?$/.test(a)&&Math.abs(Number(a)-e)<1e-8:!!a&&a===norm(e)}

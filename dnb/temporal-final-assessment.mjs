@@ -13,7 +13,7 @@ export const exercises=[
  select('Je sais que A, M, B et A, N, C sont alignés dans le même ordre. Je compare AM/AB et AN/AC',['4/10 = 6/15','4/10 ≠ 6/15','4/6 = 10/6'],'4/10 = 6/15','RA3'),
  select('Les points sont alignés dans le même ordre. On applique…',['le théorème de Thalès','la réciproque du théorème de Thalès','la contraposée du théorème de Thalès'],'la réciproque du théorème de Thalès','RA3'),
  select('On conclut que…',['(MN) ∥ (BC)','(MN) ⟂ (BC)','(MN) et (BC) ne sont pas parallèles'],'(MN) ∥ (BC)','RA3')],explain:'AM/AB = 4/10 = 0,4 et AN/AC = 6/15 = 0,4. Les points sont alignés dans le même ordre. Par la réciproque du théorème de Thalès, (MN) ∥ (BC).'},
-{id:'trig',topic:'Trigonométrie',weight:4,question:'Dans ABC rectangle en A, BC = 10 m et l’angle ABC mesure 30°. Détermine la hauteur AC.',fields:[
+{id:'trig',topic:'Trigonométrie',weight:4,question:'Le triangle ABC est rectangle en A. BC = 10 m et l’angle ABC mesure 30°. Calcule la longueur AC.',fields:[
  select('Je sais que le triangle ABC est rectangle en A. Par rapport à l’angle ABC, AC est le côté…',['adjacent','opposé','hypoténuse'],'opposé','RE1'),
  select('BC est…',['le côté adjacent','l’hypoténuse','le côté opposé'],'l’hypoténuse','RE1'),
  select('Dans ce triangle rectangle, la relation avec les lettres est…',['cos(∠ABC) = AC/BC','sin(∠ABC) = AC/BC','tan(∠ABC) = BC/AC'],'sin(∠ABC) = AC/BC','MO2'),
