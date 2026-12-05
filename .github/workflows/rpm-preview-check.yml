@@ -46,3 +46,4 @@ jobs:
       - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/scratch.svg')"
       - run: node --check pyramides/living-nil-v55.mjs && node --check pyramides/mini.mjs && node tests/living-nil-v55.mjs
       - run: node --check pyramides/tomb-explore.mjs && node --check pyramides/mini.mjs && node tests/tomb-explore.mjs
+      - run: node --check alchimiste/alchemy-craft.mjs && node --check alchimiste/mini.mjs && node tests/alchemy-craft.mjs
