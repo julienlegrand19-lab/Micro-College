@@ -1,0 +1,20 @@
+/* RPM V0.42 — cached, theme-specific scene finish. Decorative only: navigation unchanged. */
+export const palettes=Object.freeze({
+ crotone:{seed:127,light:'#ffe5ae',shade:'#594332',stone:'#b69b76',accent:'#447e80',sky:'#fff2c2',direction:[.58,.31],dust:12,theme:'coastal'},
+ thales:{seed:173,light:'#ffdf9a',shade:'#795136',stone:'#c29b67',accent:'#568e89',sky:'#ffe2a3',direction:[-.62,.32],dust:17,theme:'sand'},
+ alexandria:{seed:721,light:'#c9dfef',shade:'#253f55',stone:'#9a9d97',accent:'#7fa7ad',sky:'#a6cee8',direction:[-.38,.2],dust:8,theme:'night'},
+ baghdad:{seed:827,light:'#f6d69d',shade:'#684631',stone:'#bd9c6d',accent:'#397d7d',sky:'#e8d4a0',direction:[.46,.28],dust:12,theme:'mosaic'},
+ pisa:{seed:1103,light:'#ffe2ba',shade:'#59483d',stone:'#aca99b',accent:'#994c3e',sky:'#f6ddbc',direction:[.51,.27],dust:9,theme:'brick'},
+ euclid:{seed:307,light:'#f9eed1',shade:'#58616b',stone:'#d0c3a9',accent:'#537f91',sky:'#e5eff0',direction:[-.45,.22],dust:9,theme:'marble'}
+});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+export function shadowShape(world,x,y,h){let p=palettes[world];if(!p||![x,y,h].every(Number.isFinite)||h<0)return null;return {x:x+h*p.direction[0]*.45,y:y+h*p.direction[1]*.45,rx:Math.max(3,h*.39),ry:Math.max(2,h*.105),angle:Math.atan2(p.direction[1],p.direction[0])}}
+function ell(c,x,y,rx,ry,f,angle=0){c.beginPath();c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);c.fillStyle=f;c.fill()}
+function line(c,x,y,X,Y,f,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.stroke()}
+function rect(c,x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function poly(c,p,f){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill()}
+export function sceneShadow(c,world,x,y,h=60){let p=palettes[world],s=shadowShape(world,x,y,h);if(!s)return;c.save();ell(c,s.x,s.y,s.rx,s.ry,p.shade+'29',s.angle);ell(c,x,y,Math.max(4,h*.23),Math.max(2,h*.085),p.shade+'34');c.restore()}
+export function finishGround(c,world,{blocked=()=>false}={}){let p=palettes[world];if(!p)return;c.save();let r=rng(p.seed);for(let i=0;i<1900;i++){let x=r()*960,y=126+r()*414;if(blocked(x,y))continue;let w=.4+r()*2.2,h=.3+r()*.65;ell(c,x,y,w,h,r()<.52?p.shade+'12':p.light+'26')}if(world==='baghdad'||world==='euclid'){for(let x=28;x<940;x+=24){for(let y of [134,520]){if(blocked(x,y))continue;poly(c,[[x,y-6],[x+6,y],[x,y+6],[x-6,y]],p.accent+'72');ell(c,x,y,1.7,1.7,p.light+'c0')}}}if(world==='pisa'){for(let y=150;y<520;y+=28){for(let x=10;x<950;x+=36){if(blocked(x,y))continue;line(c,x,y,x+8,y+1,p.shade+'24',.6)}}}c.restore()}
+export function finishBuildings(c,world,obstacles){let p=palettes[world];if(!p)return;c.save();for(let [i,o] of obstacles.entries()){let {x,y,w,h}=o;if(w<40||h<25)continue;let r=rng(p.seed+i*91);for(let k=0;k<Math.floor(w*h/160);k++){let X=x+3+r()*(w-6),Y=y+3+r()*(h-6);line(c,X,Y,Math.min(x+w-2,X+1+r()*4),Y+.4,r()<.5?p.shade+'19':p.light+'32',.65)}if(world==='thales'){for(let k=0;k<3;k++)line(c,x+3,y+8+k*11,x+w-3,y+8+k*11,p.shade+'23',.6)}else if(world==='baghdad'){for(let X=x+7;X<x+w-7;X+=10)poly(c,[[X,y+9],[X+3,y+12],[X,y+15],[X-3,y+12]],p.accent+'a0')}else if(world==='pisa'){for(let k=1;k<5;k++)line(c,x+3,y+k*h/5,x+w-3,y+k*h/5,p.shade+'32',.6)}else if(world==='euclid'){for(let X=x+9;X<x+w-8;X+=19){rect(c,X,y+4,7,h-8,p.light+'38');line(c,X+2,y+7,X+2,y+h-5,p.shade+'45',.65);rect(c,X-2,y+2,11,4,p.light+'a0')}}}c.restore()}
+export function sceneAtmosphere(c,world,t,reduced=false){let p=palettes[world];if(!p)return;c.save();let g=c.createLinearGradient(0,0,960,540);g.addColorStop(0,p.sky+'18');g.addColorStop(.55,p.light+'00');g.addColorStop(1,p.shade+'22');rect(c,0,0,960,540,g);let v=c.createRadialGradient(480,270,120,480,270,560);v.addColorStop(0,p.shade+'00');v.addColorStop(1,p.shade+'28');rect(c,0,0,960,540,v);if(!reduced){for(let i=0;i<p.dust;i++){let u=((t*.00006+i*.137)%1+1)%1,x=(i*173.7+u*42)%960,y=130+(i*91.3+u*30)%400;c.globalAlpha=Math.sin(u*Math.PI)*.24;ell(c,x,y,.7+i%3*.38,.7,p.light)}}c.restore()}

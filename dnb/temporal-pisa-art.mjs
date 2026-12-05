@@ -1,0 +1,15 @@
+import {finishGround,finishBuildings} from './temporal-scene-finish.mjs';
+/* Pise V0.26 — fictional medieval market, original vector art. */
+import {obstacles} from './temporal-pisa.mjs';
+function rect(c,x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function ell(c,x,y,w,h,f){c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=f;c.fill()}
+function poly(c,p,f){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill()}
+function line(c,x,y,X,Y,f,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=f;c.lineWidth=w;c.stroke()}
+function grad(c,x,y,X,Y,...v){let g=c.createLinearGradient(x,y,X,Y);v.forEach((s,i)=>g.addColorStop(i/(v.length-1),s));return g}
+export function pisaArt(c){rect(c,0,0,960,540,grad(c,0,0,0,540,'#94b2bc','#e2c99e','#a6a18b'));rect(c,0,73,960,51,'#699b9c');for(let i=0;i<80;i++){let x=i*137%960,y=76+i*17%45;line(c,x,y,x+15,y,'#b4d7d17a')}for(let x of [70,340,750]){poly(c,[[x-30,108],[x+30,108],[x+19,118],[x-21,118]],'#73513d');line(c,x,70,x,110,'#815f45',2);poly(c,[[x,72],[x,104],[x+26,104]],'#e4d7ae')}rect(c,0,124,960,416,grad(c,0,124,960,540,'#c7c0a3','#8c9383'));for(let row=0;row<14;row++)for(let col=-1;col<20;col++){let x=col*52+row%2*26,y=126+row*30;rect(c,x+1,y+1,50,28,['#b7b49e','#c5bca3','#a9ae9d','#cfc4a9'][(row+col+20)%4]);line(c,x+2,y+2,x+49,y+2,'#eee4c840')}
+for(let [i,o] of obstacles.entries()){let {x,y,w,h}=o;ell(c,x+w*.55,y+h+8,w*.64,14,'#413b3333');rect(c,x,y,w,h,grad(c,x,y,x+w,y+h,'#e1ceb1','#ae987c'));poly(c,[[x+w,y],[x+w+12,y-8],[x+w+12,y+h-8],[x+w,y+h]],'#8a7b65');poly(c,[[x-5,y],[x+w*.48,y-25],[x+w+5,y]],['#a86348','#8b5946','#b47b55'][i%3]);for(let j=0;j<4;j++){let xx=x+8+j*(w-22)/3;rect(c,xx,y+4,7,h-8,'#d7c6a9');ell(c,xx+9,y+22,6,9,'#536467');rect(c,xx+3,y+22,12,12,'#536467')}rect(c,x+w*.42,y+h-28,w*.17,24,'#526169');for(let j=0;j<w/13;j++)rect(c,x+j*13,y+1,8,4,'#dbbb95')}
+for(let x of [45,915])for(let y of [265,460]){ell(c,x+7,y+3,18,6,'#735e3b45');rect(c,x-4,y-37,7,37,'#826444');ell(c,x,y-35,19,17,'#63865f');ell(c,x-7,y-42,14,12,'#8ba278')}
+
+finishGround(c,'pisa',{blocked:(x,y)=>obstacles.some(o=>x>=o.x-7&&x<=o.x+o.w+15&&y>=o.y-32&&y<=o.y+o.h+6)});finishBuildings(c,'pisa',obstacles);
+}
+export function instrumentArt(c,q,done){c.save();c.translate(q.x,q.y);ell(c,6,7,43,12,'#423b3850');rect(c,-35,-30,70,30,'#987456');rect(c,-39,-34,78,7,'#d7b384');poly(c,[[-45,-68],[45,-68],[38,-49],[-38,-49]],'#d9d3b6');for(let i=0;i<6;i++)poly(c,[[-45+i*15,-68],[-38+i*15,-68],[-32+i*13,-49],[-38+i*13,-49]],'#9a5040');line(c,-35,-49,-35,-32,'#7c5c43',3);line(c,35,-49,35,-32,'#7c5c43',3);if(q.id==='cloth'){for(let i=0;i<5;i++){rect(c,-30+i*12,-46,10,12,['#688c92','#c3a45f','#a55b52'][i%3])}}else if(q.id==='grain'){for(let i=0;i<3;i++){ell(c,-20+i*20,-42,10,13,'#d6ba83');ell(c,-20+i*20,-50,6,3,'#9b7955')}}else{for(let i=0;i<4;i++){ell(c,-24+i*16,-41,7,11,q.id==='oil'?'#9c7d52':'#b37651');rect(c,-27+i*16,-54,6,5,'#dfc392')}}ell(c,0,-80,5,5,done?'#86dab7':'#f7d99b');c.restore()}
