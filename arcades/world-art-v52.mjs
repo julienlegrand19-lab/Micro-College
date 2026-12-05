@@ -81,7 +81,11 @@ export function paintWorld(c,id,positions){
 export function worldMotion(c,id,t,reduced=false){
  if(reduced||!themes[id]||!Number.isFinite(t))return;const p=themes[id];
  c.save();try{
-  if(id==='signes'){for(let i=0;i<10;i++){let u=((t*.00012+i*.173)%1+1)%1,x=(i*97+21)%960,y=435-u*185;c.globalAlpha=Math.sin(u*Math.PI)*.34;ellipse(c,x+Math.sin(u*6+i)*8,y,1.3,1.7,i%2?'#f4c27b':'#c3d9fb')}}
+  if(id==='signes'){
+ for(let i=0;i<12;i++){let u=((t*.00013+i*.143)%1+1)%1,x=(i*47+21)%330,y=293-u*190;c.globalAlpha=Math.sin(u*Math.PI)*.55;ellipse(c,x+Math.sin(u*6+i)*11,y,1.2,1.7,'#ffc586')}
+ for(let i=0;i<14;i++){let u=((t*.000065+i*.137)%1+1)%1,x=360+(i*61)%290,y=40+u*268;c.globalAlpha=Math.sin(u*Math.PI)*.42;ellipse(c,x+Math.sin(u*5+i)*12,y,.9,1.1,'#e1faff')}
+ c.globalAlpha=.16+.10*Math.sin(t*.002);glow(c,797,144,46,'#d7c1ff');
+}
   else if(id==='pythagore'){for(let i=0;i<9;i++){let u=((t*.00006+i*.131)%1+1)%1;c.globalAlpha=Math.sin(u*Math.PI)*.23;ellipse(c,50+i*101+u*35,130+(i*47)%200,1.3,.7,'#f8e4ae')}}
   else if(id==='thales'){for(let i=0;i<4;i++){let a=t*.00022+i*Math.PI/2;c.globalAlpha=.22;line(c,65,99,65+Math.cos(a)*23,99+Math.sin(a)*23,p.accent,.7)}}
   else if(id==='decimaux'){for(let i=0;i<14;i++){let u=.5+.5*Math.sin(t*.0016+i*1.7);c.globalAlpha=.15+u*.48;ellipse(c,30+(i*137)%900,14+(i*71)%108,1+u*.7,1+u*.7,'#dbf5ff')}}

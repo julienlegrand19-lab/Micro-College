@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {games} from '../arcades/data.mjs';
+import {questions} from '../arcades/question-bank-v53.mjs';
+const a=await readFile('arcades/signes.svg','utf8'),b=await readFile('dist-preview/arcades/signes.svg','utf8');
+assert.equal(a,b);
+assert.ok(a.includes('width="1920" height="960" viewBox="0 0 960 480"'));
+assert.ok(!/<script|<foreignObject|onload=|href="https?:/i.test(a));
+for(const marker of ['translate(180 269)','translate(480 224)','translate(795 266)','id="lava"','id="ice"','id="violetHalo"'])assert.ok(a.includes(marker),marker);
+assert.equal(games.signes.stages.length,3);
+for(let i=0;i<3;i++)assert.equal(questions('signes',i).length,5);
+console.log('Logikron V54.4 : trois monuments, décor HD, 15 questions et ressources locales vérifiés');

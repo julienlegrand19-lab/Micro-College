@@ -32,3 +32,5 @@ jobs:
       - run: node --check dnb/crotone-rpm.mjs && node tests/dnb-atlas-v54.mjs
       - run: node --check dnb/civilizations-v54.mjs && node tests/civilizations-v54.mjs
       - run: for world in thales alexandria baghdad pisa euclid; do node --check dnb/$world-rpm.mjs || exit 1; done
+      - run: node tests/logikron-v54.mjs
+      - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/signes.svg')"
