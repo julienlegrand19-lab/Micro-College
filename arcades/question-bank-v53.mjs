@@ -46,3 +46,5 @@ export function freshState(raw){const v=raw&&typeof raw==='object'?raw:{};let hi
 export function answerQuestion(state,stage,index,ok){const key=stage+':'+index;if(!Number.isInteger(stage)||stage<0||stage>2||!Number.isInteger(index)||index<0||index>=5||index!==nextIndex(state,stage))return false;
  if(!Object.hasOwn(state.first,key))state.first[key]=!!ok;
  if(ok){state.passed.push(key);if(nextIndex(state,stage)===FIVE&&!state.done.includes(stage))state.done.push(stage);if(state.done.length===3)state.earned=true;}return true;}
+
+export function parseAnswer(raw){const v=String(raw).trim().replace(',','.');return /^[+-]?[0-9]+(?:[.][0-9]+)?$/.test(v)&&Number.isFinite(Number(v))?Number(v):null;}
