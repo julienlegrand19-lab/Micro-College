@@ -10,7 +10,7 @@ for(let stage=0;stage<3;stage++){
   const p=ps[i],q=ps[i+1];let spins=0;while(r.x<p.x+p.w-20&&spins++<250)step(r,{right:true},i);
   eq(r.ground,i);step(r,{right:true,jump:true},i);spins=0;
   while((r.ground===null||r.ground===i)&&spins++<200)step(r,{right:true},i);
-  eq(r.ground,i+1);spins=0;while(r.x<q.crystal.x&&spins++<250)step(r,{right:true},i);
+  eq(r.ground,i+1);spins=0;while(Math.abs(r.x-q.crystal.x)>2&&spins++<250)step(r,{right:r.x<q.crystal.x,left:r.x>q.crystal.x},i);
   eq(L.nearCrystal(r,s),true);eq(answerQuestion(s,stage,i,false),true);eq(L.prefix(s,stage),i);eq(answerQuestion(s,stage,i,true),true);eq(L.prefix(s,stage),i+1);
  }
  eq(L.prefix(s,stage),5);eq(questions('signes',stage).length,5);
