@@ -25,3 +25,4 @@ jobs:
       - run: node tests/mini-world-art.mjs
       - run: node --check arcades/expedition.mjs && node tests/expedition-world-art.mjs
       - run: node --check dnb/hero-art-120.js && node tests/hero-art-v52.mjs
+      - run: node tests/victory-art.mjs

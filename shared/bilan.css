@@ -7,3 +7,18 @@
 .rpm-finish-actions{position:sticky;bottom:-1px;padding:10px 0 4px;background:#111b2b;border-top:1px solid #ffffff20;z-index:1}
 .rpm-finish-actions .rpm-finish-btn{min-height:48px;white-space:normal;text-align:center}.rpm-finish-item{border-radius:12px}.rpm-finish-gem{display:grid;place-items:center;width:48px;height:48px;margin-bottom:8px;border:1px solid #e8c17b66;border-radius:10px;background:radial-gradient(circle,#f4c57233,#0d182d)}
 @media(prefers-reduced-motion:no-preference){.rpm-finish[open] .rpm-finish-emblem{animation:rpm-emblem-in .55s ease-out both}@keyframes rpm-emblem-in{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}}
+
+/* V52.6: illustrated victory scene; score and navigation never wait for animation. */
+.rpm-victory-scene{position:relative;max-width:560px;margin:-12px auto 4px;isolation:isolate;overflow:hidden}
+.rpm-victory-scene img{width:100%;height:auto;max-height:210px;object-fit:contain;display:block;margin:auto}
+.rpm-finish-object{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto 6px}
+.rpm-finish-item[data-fresh=true]{border-color:#eac67e;background:radial-gradient(ellipse at 50% 0,#e9ba5840,transparent 70%),#17223a}
+.rpm-finish-item[data-fresh=true] small{color:#f6dfa6;font-weight:700}
+.rpm-finish-score strong{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+.rpm-finish[open] .rpm-victory-scene img{animation:rpm-treasure-arrive .7s ease-out both}
+.rpm-finish[open] .rpm-finish-item[data-fresh=true] .rpm-finish-object{animation:rpm-object-rise .7s ease-out both}
+@keyframes rpm-treasure-arrive{from{transform:translateY(12px) scale(.96);opacity:.2}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes rpm-object-rise{from{transform:translateY(6px) scale(.86);opacity:.3}to{transform:translateY(0) scale(1);opacity:1}}
+}
+@media(max-width:620px){.rpm-victory-scene img{max-height:135px}.rpm-finish-object{width:62px;height:62px}.rpm-finish-score{margin:12px 0;padding:14px 10px}}
