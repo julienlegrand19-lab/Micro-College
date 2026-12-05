@@ -29,3 +29,4 @@ jobs:
       - run: node --check arcades/expedition.mjs && node tests/five-questions.mjs
       - run: node --check pyramides/mini.mjs && node --check alchimiste/mini.mjs && node tests/mini-five.mjs
       - run: node --check shared/world-atlas-v54.mjs && node tests/world-atlas-v54.mjs
+      - run: node --check dnb/crotone-rpm.mjs && node tests/dnb-atlas-v54.mjs
