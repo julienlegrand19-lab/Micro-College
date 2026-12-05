@@ -1,0 +1,19 @@
+name: Validation du laboratoire RPM
+on:
+  push:
+    branches: [rpm-preview-site]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/check.mjs
+      - run: node tests/scene-presentation.mjs
+      - run: node scripts/build-preview.mjs
+      - run: node tests/preview-isolation.mjs
