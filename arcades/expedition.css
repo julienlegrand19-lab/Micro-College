@@ -50,3 +50,6 @@ body[data-world] #rewardStatus{line-height:1.55}
 
 /* Atelier de Pythagore : choix de la poutre et inspection du chantier. */
 .beam-preview{width:100%;height:auto;max-height:230px;object-fit:contain;background:#182c39;border:1px solid #e8c89b55;border-radius:12px}.beam-options button{min-height:44px;background:#584b3d;color:#ffedc9;border-color:#c5a57a}.beam-options button.chosen{background:#e5c597;color:#302b24}body[data-world=pythagore] .journal{cursor:default}
+
+/* Formules lisibles sur téléphone, sans découpe arbitraire des égalités. */
+.formula-options{display:grid;grid-template-columns:1fr;gap:8px}.formula-options button{min-height:44px;font-size:clamp(16px,3vw,20px);white-space:normal;overflow-wrap:normal}
