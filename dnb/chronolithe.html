@@ -8,8 +8,8 @@
 .panel{box-shadow:0 12px 32px #0005;border-color:#bca16b88;background-image:linear-gradient(145deg,#ffffff06,transparent 65%)}
 .panel canvas{outline:1px solid #c9ac7055;outline-offset:-1px}
 .controls button{box-shadow:0 2px 0 #0004}
-</style></head><body><main>
-<a href="/college?compte=1">← Mon compte</a> · <a href="/pyramides/index.html?avatar=1">Mon héros et mes objets</a><h1>Les Gardiens du Temps</h1><p>Vesper a fracturé la Clef de l’Aube. Lyra te confie le Chronolithe : retrouve les savoirs perdus à travers les siècles.</p><p id="progress" class="status"></p><a id="finale" class="link" href="vesper-rpm.html" hidden>Affronter Vesper</a>
+</style><link rel="stylesheet" href="/shared/rpm-shell.css"></head><body class="rpm-shell rpm-dnb"><main><div class="rpm-intro">
+<a href="/college?compte=1">← Mon compte</a> · <a href="/pyramides/index.html?avatar=1">Mon héros et mes objets</a><p class="rpm-chapter">ASTRÉON · GRANDE AVENTURE DU BREVET</p><h1>Les Gardiens du Temps</h1><p>Vesper a fracturé la Clef de l’Aube. Lyra te confie le Chronolithe : retrouve les savoirs perdus à travers les siècles.</p><p id="progress" class="status"></p><a id="finale" class="link" href="vesper-rpm.html" hidden>Affronter Vesper</a></div>
 <section class="panel" id="hub"><h2>Le sanctuaire des époques</h2><canvas id="map" width="900" height="500" tabindex="0" aria-label="Sanctuaire, six portails autour de la place centrale. Utilise les flèches ou les commandes."></canvas>
 <div class="controls"><button data-dir="left">←</button><button data-dir="up">↑</button><button data-dir="down">↓</button><button data-dir="right">→</button><button id="enter">Entrer / Examiner</button></div><p id="near" role="status" class="status"></p><div class="portal-list" id="portals"></div></section>
 <section class="panel" id="chapter" hidden><h2>Crotone — Le pont des trois propriétés</h2><p id="story"></p><canvas id="room" width="900" height="420" aria-label="Passerelle au-dessus d'un ravin, triangle rectangle et gardien"></canvas>

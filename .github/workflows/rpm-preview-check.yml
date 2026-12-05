@@ -17,3 +17,4 @@ jobs:
       - run: node tests/scene-presentation.mjs
       - run: node scripts/build-preview.mjs
       - run: node tests/preview-isolation.mjs
+      - run: node tests/visual-shell.mjs

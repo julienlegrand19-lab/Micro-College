@@ -1,0 +1,35 @@
+/* V52.1 — shared shell only. The original game logic and control IDs are unchanged. */
+body.rpm-shell{--rpm-gold:#efd39a;--rpm-surface:#18263c;--rpm-deep:#10192b;--rpm-accent:#a3dfd8;background:radial-gradient(ellipse at 60% 0,var(--rpm-surface),var(--rpm-deep) 68%);color:#f4ead8}
+body.rpm-shell.rpm-pyramides{--rpm-surface:#4c3b2e;--rpm-deep:#191b29;--rpm-accent:#f0cd8b}
+body.rpm-shell.rpm-alchimiste{--rpm-surface:#253f3b;--rpm-deep:#111c29;--rpm-accent:#b9e8a9}
+body.rpm-shell.rpm-dnb{--rpm-surface:#303a50;--rpm-deep:#10192b;--rpm-accent:#b2e2f2}
+.rpm-shell main>header,.rpm-shell .intro{padding:16px 18px;border:1px solid #d9bf8644;border-radius:12px;background:linear-gradient(135deg,#ffffff06,#07101c4a);margin-block:12px 18px}
+.rpm-shell main h1{color:#f4dcaa;font-family:Georgia,serif;text-shadow:0 3px 12px #080e22aa;letter-spacing:-.025em;line-height:1.12}
+.rpm-shell .game,.rpm-shell .panel,.rpm-shell .world{border-color:#ccb27c87;box-shadow:0 14px 42px #0509168c}
+.rpm-shell .hud,.rpm-shell .toolbar,.rpm-shell .world-footer{background:linear-gradient(110deg,var(--rpm-surface),#111c2c);border-block:1px solid #ccb27c33}
+.rpm-shell .hud progress,.rpm-shell .meter progress{accent-color:var(--rpm-accent)}
+.rpm-shell button:not(:disabled):focus-visible,.rpm-shell a:focus-visible,.rpm-shell select:focus-visible,.rpm-shell input:focus-visible{outline:3px solid #f8e0ab;outline-offset:3px}
+.rpm-shell #talk,.rpm-shell #mission,.rpm-shell #avatar{border:1px solid #d8c08f99;background:radial-gradient(ellipse at top left,var(--rpm-surface),#152033 72%);box-shadow:0 0 0 5px #dbc28a17,0 28px 95px #000b;border-radius:15px}
+.rpm-shell #talk .dialogtop,.rpm-shell #mission .dialogtop,.rpm-shell #avatar .dialogtop{padding-bottom:10px;border-bottom:1px solid #ccb27c55;margin-bottom:12px}
+.rpm-shell #talk .npcScene{padding:12px;border:1px solid #d8c08f44;border-radius:10px;background:#0d192c8c}
+.rpm-shell #question,.rpm-shell #mission #prompt{color:#fff3dc;line-height:1.65;font-size:1.06rem}
+.rpm-shell #answerForm,.rpm-shell #mission #mechanic{border:1px solid #d8c08f33;border-radius:10px;background:#0d1729a8;padding:14px;margin:12px 0}
+.rpm-shell #answerForm input,.rpm-shell #options select{border:1px solid #d4bc8e88;background:#101b30;color:#fff2db}
+.rpm-shell #talk #feedback,.rpm-shell #mission #feedback{line-height:1.5}
+.rpm-shell #avatar .heroStage{border:1px solid #d8c08f44;padding:10px;border-radius:12px;background:#0b1528a0}
+.rpm-shell #avatar #options fieldset{border-color:#d8c08f55}
+.rpm-shell #avatar #options legend{color:#f0d5a2}
+.rpm-shell #avatar h2{color:#f0d5a2}
+.rpm-shell #questList button,.rpm-shell .journal button{min-height:44px}
+.rpm-shell.rpm-dnb .rpm-intro{padding:18px;border:1px solid #ccb27c55;background:linear-gradient(120deg,#1d3046,#283346);border-radius:12px;margin:10px 0 16px}
+.rpm-shell.rpm-dnb .rpm-intro a:not(.link){display:inline-block;padding:6px 8px;min-height:40px;color:#bfe6e2}
+.rpm-shell.rpm-dnb .rpm-intro .rpm-chapter{margin:10px 0 4px;color:#e3c88e;font-size:11px;font-weight:800;letter-spacing:.18em}
+.rpm-shell.rpm-dnb #progress{background:#101b2c88;border-left:3px solid #e1c383;border-radius:5px;padding:8px 12px}
+.rpm-shell.rpm-dnb .portal-list button{border:1px solid #d8c08f88;color:#fff1d2;background:linear-gradient(145deg,#293b52,#18283c);min-height:54px}
+.rpm-shell.rpm-dnb .portal-list button span{color:#d5dfed}
+.rpm-shell.rpm-dnb .portal-list button:disabled{opacity:.64}
+.rpm-shell.rpm-dnb #hub .controls button{min-width:44px}
+.rpm-shell.rpm-dnb #hub h2{padding:6px 4px 10px}
+.rpm-shell.rpm-dnb #hub canvas{border:1px solid #d8c08f88}
+.rpm-shell.rpm-dnb #chapter fieldset,.rpm-shell.rpm-dnb #puzzle{padding:12px;border-radius:8px;border:1px solid #d8c08f55;background:#101b2c}
+@media(max-width:600px){.rpm-shell main>header,.rpm-shell .intro{padding:12px;margin-block:7px 12px}.rpm-shell #answerForm,.rpm-shell #mission #mechanic{padding:10px}.rpm-shell #avatar .heroStage{padding:6px}.rpm-shell.rpm-dnb .rpm-intro{padding:10px}.rpm-shell #avatar .avatarLayout{grid-template-columns:minmax(0,1fr);gap:10px}.rpm-shell #avatar .heroStage{position:relative;top:auto}.rpm-shell #avatar #portrait{max-width:220px;margin-inline:auto}}
