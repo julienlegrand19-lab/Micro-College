@@ -3,7 +3,7 @@ import {readFile,access} from 'node:fs/promises';
 const source=await readFile('dist-preview/_worker.js','utf8');
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 let touches=0;
-const env={ASSETS:{async fetch(req){let p=new URL(req.url).pathname;if(p.endsWith('/'))p+='index.html';if(!/\\.[a-z]+$/i.test(p))p+='.html';try{return new Response(await readFile('dist-preview'+p),{status:200});}catch{return new Response('not found',{status:404});}}},get DB(){touches++;throw Error('DB interdite');},get COLLEGE_PEPPER(){touches++;throw Error('Secret interdit');}};
+const env={ASSETS:{async fetch(req){let p=new URL(req.url).pathname;if(p.endsWith('/'))p+='index.html';if(!p.split('/').at(-1).includes('.'))p+='.html';try{return new Response(await readFile('dist-preview'+p),{status:200});}catch{return new Response('not found',{status:404});}}},get DB(){touches++;throw Error('DB interdite');},get COLLEGE_PEPPER(){touches++;throw Error('Secret interdit');}};
 let n=0;async function check(p,status,method='GET'){const res=await worker.fetch(new Request('https://laboratoire.example'+p,{method}),env);assert.equal(res.status,status,p);n++;return res;}
 for(const p of ['/college','/college.html','/api/college/health','/api/college/login','/api/college/admin/students','/dnb-classe','/%63ollege','/api/college/rpm/save'])await check(p,403);
 await check('/api/college/login',403,'POST');await check('/arcades/',405,'POST');
