@@ -27,3 +27,4 @@ jobs:
       - run: node --check dnb/hero-art-120.js && node tests/hero-art-v52.mjs
       - run: node tests/victory-art.mjs
       - run: node --check arcades/expedition.mjs && node tests/five-questions.mjs
+      - run: node --check pyramides/mini.mjs && node --check alchimiste/mini.mjs && node tests/mini-five.mjs
