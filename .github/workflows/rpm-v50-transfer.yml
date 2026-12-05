@@ -1,0 +1,41 @@
+name: Importer le bundle RPM V50 vérifié
+on:
+  push:
+    branches: [rpm-v50-transfert]
+    paths: ['transfert/RPM_V50_reprise.bundle']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rpm-v50-transfer
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/rpm-v50-transfert'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier et importer sans réécriture
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="$GITHUB_WORKSPACE/transfert/RPM_V50_reprise.bundle"
+          expected=40401d0fb57107e4566bc41245270b19b2d7a1fe
+          target=refs/heads/rpm-visual-v50
+          printf '%s  %s\n' '48d445f74ceb9334793bd449379952d6fd1235c6be9f4d0efe832059d5bd90ec' "$bundle" | sha256sum --check
+          git bundle verify "$bundle"
+          git fetch --no-tags "$bundle" "$target:refs/rpm-import/v50"
+          test "$(git rev-parse refs/rpm-import/v50)" = "$expected"
+          git fsck --full --no-dangling
+          current="$(git ls-remote --heads origin "$target" | cut -f1)"
+          if [ "$current" = "$expected" ]; then
+            echo "V50 déjà synchronisée, aucune modification."
+          elif [ -n "$current" ]; then
+            echo "Branche distante différente : arrêt sans écrasement."
+            exit 1
+          else
+            git push origin "$expected:$target"
+          fi
+          test "$(git ls-remote --heads origin "$target" | cut -f1)" = "$expected"
+          echo "Commit original V50 confirmé : $expected" >> "$GITHUB_STEP_SUMMARY"
+          echo "Aucune fusion, aucun déploiement, aucune opération D1." >> "$GITHUB_STEP_SUMMARY"

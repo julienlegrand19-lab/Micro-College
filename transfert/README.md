@@ -1,0 +1,3 @@
+# Transfert sécurisé de la V50
+
+Ajouter dans ce dossier le fichier original RPM_V50_reprise.bundle, sans le décompresser ni le renommer. Le workflow vérifie son SHA-256 et le commit 40401d0fb57107e4566bc41245270b19b2d7a1fe avant de publier uniquement la branche rpm-visual-v50. Une branche existante différente bloque le transfert. Aucun secret à saisir, aucune opération Cloudflare, aucune fusion avec main ou rpm-college-production. Ce dépôt étant public, ne téléverser aucun fichier contenant des données personnelles ou secrets. Si GitHub Actions est interdit en écriture, consulter son rapport sans contourner la politique du dépôt.
