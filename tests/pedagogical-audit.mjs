@@ -32,7 +32,7 @@ for(let i=0;i<3;i++){let qs=questions('scratch',i);eq(qs.length,5);eq(qs.filter(
 const miniKeys=[[144,64,63,30,9],[180,60,196,60,60],[9,9,60,9,6],[48000,3500,2.4,36,48000],[1,5,-7,-16,-4],[6,-20,3,7,13],[-5,3,-2,7,-2],[19,21,14,9,7],[9,20,6,19,-5],[-12,7,6,-30,-14]];
 for(const [i,m] of [...missions,...alchemyMissions].entries())eq(miniQuestions(m).map(q=>q.answer),miniKeys[i]);
 eq(parseAnswer('−18'),-18);eq(numeric('−18'),-18);eq(numeric('2,4'),2.4);
-for(const q of [...quests,...rooms]){let h=q.h??q.answer;ok(q.a+q.b>h);if(q.type==='length')eq(q.answer,Math.hypot(q.a,q.b));else eq(q.answer,q.a*q.a+q.b*q.b===h*h?'reciprocal':'contra')}
+for(const q of [...quests,...rooms]){let h=q.h??q.answer;ok(q.a+q.b>h);if(q.type==='length')eq(q.answer**2,q.a**2+q.b**2);else eq(q.answer,q.a*q.a+q.b*q.b===h*h?'reciprocal':'contra')}
 eq(stations.map(q=>q.answer),[45*2/3,8*9/6,4*15===6*10?'reciprocal':'contra',3*10===4*8?'reciprocal':'contra']);
 eq(thales.map(q=>q.answer),[20*6/15,4*15===6*10?'yes':'no',5*15===6*12?'yes':'no']);
 eq(alex.map(q=>q.answer),[6,10,Math.round(18*Math.tan(40*Math.PI/180)*10)/10,Math.round(Math.atan(6/8)*180/Math.PI)]);
@@ -53,7 +53,7 @@ if(f.id==='algebra-factor'){let [a,b]=fs.map(x=>x.answer);eq(fs[2].answer,a*a);l
 }
 eq(count,600);
 let variants=0;for(let base of exercises)for(let n=0;n<60;n++){let q=variant(base,n),fs=q.fields,ns=numbers(q.question);variants++;eq(grade(q,fs.map(x=>x.answer)),fs.map(()=>true));eq(fs.reduce((a,f)=>a+f.points,0),base.weight);
-switch(q.id){case'pyth':eq(fs[2].answer,Math.hypot(ns[0],ns[1]));break;case'thales':{let [m,b,a,c]=ns;eq(fs[2].answer==='(MN) ∥ (BC)',m*c===a*b);break}case'trig':eq(fs[3].answer,ns[0]/2);break;case'distrib':eq(fs.map(f=>f.answer),[ns[0],ns[0]*ns[2]-ns[1],-ns[1]*ns[2]]);break;case'fraction':{let [a,b]=fs[1].answer;ok(equal(a/b,2/3-1/(ns[3]*ns[5])));break}case'identity':eq(fs[1].answer**2,ns[0]);eq(fs[2].answer**2,ns[2]);break}
+switch(q.id){case'pyth':eq(fs[2].answer**2,ns[0]**2+ns[1]**2);break;case'thales':{let [m,b,a,c]=ns;eq(fs[2].answer==='(MN) ∥ (BC)',m*c===a*b);break}case'trig':eq(fs[3].answer,ns[0]/2);break;case'distrib':eq(fs.map(f=>f.answer),[ns[0],ns[0]*ns[2]-ns[1],-ns[1]*ns[2]]);break;case'fraction':{let [a,b]=fs[1].answer;ok(equal(a/b,2/3-1/(ns[3]*ns[5])));break}case'identity':eq(fs[1].answer**2,ns[0]);eq(fs[2].answer**2,ns[2]);break}
 }eq(variants,360);
 eq(exercises.reduce((a,q)=>a+q.weight,0),20);
 for(let id of Object.keys(games))for(let s of games[id].stages)for(let i=0;i<20;i++){let seed=i+1,rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),q=practiceStage(s,rng);if(q.type==='bridge')eq(q.answer,Math.hypot(q.a,q.b));if(q.type==='scale')eq(q.answer,q.ac*q.am/q.ab);if(q.type==='line')ok(Array.from({length:11},(_,j)=>+(q.start+j*q.step).toFixed(2)).includes(q.answer));if(q.type==='sign')eq(q.answer,expression(q.prompt.match(/produit (.*)\./)[1])<0?'−':'+');if(q.type==='cargo')ok(q.answer>0&&q.answer<q.total)}
