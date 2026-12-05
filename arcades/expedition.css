@@ -44,3 +44,6 @@ body[data-world] .meter progress{accent-color:var(--accent)}
 body[data-world] #rewardStatus{line-height:1.55}
 
 .rpm-number-answer{box-sizing:border-box;min-height:48px;width:100%;padding:12px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--ink);color:#fff3dc;font:inherit}.rpm-number-answer:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Logikron side-scrolling mode. The other five expeditions keep their UI. */
+#platformControls[hidden],#spots[hidden]{display:none!important}.platform-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:#1a2134;border-top:1px solid #e5b46d55;touch-action:none}.platform-controls>div{display:flex;gap:8px}.platform-controls button{min-width:60px;min-height:48px;touch-action:none;user-select:none;background:#29334a;border-color:#e5b46d80}.platform-controls button[data-platform=jump]{background:#e5b46d;color:#232033;min-width:100px}.platform-controls span{font-size:12px;color:#e3ddcf;text-align:center}body[data-world=signes] #scene{touch-action:none;outline-offset:-3px}body[data-world=signes] .journal{cursor:default}@media(max-width:600px){.platform-controls{padding:7px}.platform-controls button{min-width:48px;padding:8px}.platform-controls span{font-size:10px}}
