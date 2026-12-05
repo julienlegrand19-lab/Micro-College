@@ -1,0 +1,19 @@
+name: RPM V51 - contrôles de non-régression
+on:
+  push:
+    branches: [rpm-visual-v51]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/check.mjs
+      - run: node tests/scene-presentation.mjs
+      - name: Syntaxe JavaScript
+        run: find arcades shared -name '*.mjs' -print0 | xargs -0 -n1 node --check

@@ -19,3 +19,16 @@ body[data-world] .visual{background:var(--ink)}
 body[data-world] #open,body[data-world] #check{min-height:44px;box-shadow:0 3px 0 #0005}
 body[data-world] .spot{min-height:40px}
 @media(prefers-reduced-motion:no-preference){body[data-world] .journal,body[data-world] .spot{transition:background-color .15s,box-shadow .15s}body[data-world] .spot.selected{box-shadow:0 0 0 5px #ffffff20,0 5px 16px #0009}}
+
+/* V51 — atlas adventure, larger touch targets and stable map coordinates */
+.world{border-radius:16px;box-shadow:0 12px 40px #0008,0 0 0 1px color-mix(in srgb,var(--accent),transparent 72%)}
+.world-footer{flex-wrap:wrap;min-height:64px;padding:12px 16px}.world-footer #status{flex:1 1 200px;line-height:1.4}.world-footer button{min-height:44px}
+/* The overlay must track the canvas rather than a guessed footer height. */
+#spots{inset:0 auto auto 0;width:100%;height:auto;aspect-ratio:2/1;bottom:auto}
+body[data-world] .spot{border:1px solid color-mix(in srgb,var(--accent),white 16%);border-radius:7px;padding:9px 13px;min-height:44px;background:linear-gradient(180deg,var(--panel),var(--ink));color:#fff7e6;box-shadow:0 3px 0 #0009,0 8px 18px #0006;white-space:normal;max-width:31%;line-height:1.2}
+body[data-world] .spot.selected{background:var(--accent);color:#152035;border-color:#fff;outline:2px solid #fff9;outline-offset:3px}
+body[data-world] .spot.done:not(.selected){color:#b4f4ce;border-color:#93d9aa}
+.log aside{position:relative;overflow:hidden}.log aside::before{content:'';position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);pointer-events:none}
+.journal{min-height:48px;gap:12px}.journal span{flex:none;color:var(--accent)}
+#mechanic .pick button,#mechanic .tile,.assist button,#check{min-height:44px}
+@media(max-width:600px){body[data-world] .spot{font-size:11px;padding:6px;max-width:31%;min-height:44px}#open{flex:1 0 auto}.world-footer{padding:10px}.intro{gap:10px}.meter{min-width:76px}.world-footer #status{flex-basis:100%}.world-footer .rpm-finish-btn{flex:1}.dialogtop,.actions{gap:10px}dialog{padding:16px}}
