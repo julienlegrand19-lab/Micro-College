@@ -42,3 +42,5 @@ jobs:
       - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/decimaux.svg')"
       - run: node tests/fractions-v54.mjs
       - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/fractions.svg')"
+      - run: node tests/scratch-v54.mjs
+      - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/scratch.svg')"
