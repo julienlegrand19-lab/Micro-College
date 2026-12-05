@@ -31,3 +31,10 @@ main{max-width:1280px;padding:12px 24px}header{margin-bottom:6px}header h1{font-
 
 /* V41: equal visual weight for all eight playable characters. */
 #avatar .roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#avatar .roleChoice{min-width:0;width:100%;padding:5px 2px;overflow-wrap:anywhere;line-height:1.2}#avatar .roleChoice canvas{width:min(65px,100%);height:auto}#avatar .roleChoice span{display:block;text-align:center} @media(max-width:520px){#avatar .roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* V42: interface materials */
+body{background:radial-gradient(ellipse at 70% 0,#695338,transparent 65%),#14252c;min-height:100vh}
+.game{box-shadow:0 18px 55px #0008,0 0 0 4px #ffffff09}
+.hud,.toolbar{background:linear-gradient(110deg,#394035,#14252c);border-bottom:1px solid #d5bc8050}
+.journal{background:linear-gradient(90deg,#394035,transparent);padding-inline:12px;border-radius:8px}
+dialog{background:linear-gradient(145deg,#394035,#14252c)}
