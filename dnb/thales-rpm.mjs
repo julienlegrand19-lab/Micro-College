@@ -1,3 +1,4 @@
+import {bakeCivilization,bakeArchitecture} from './civilizations-v54.mjs';
 import {attachWrittenChoices,thalesWriting,attachMeasure,thalesCorrections} from './temporal-written-choices.mjs';
 import {attachProof,proofCorrection} from './temporal-guided-proofs.mjs';
 import {trackAttempt} from './temporal-evidence.mjs';
@@ -28,9 +29,9 @@ function poly(pts,color){c.beginPath();for(let i=0;i<pts.length;i++)i?c.lineTo(.
 function ellipse(x,y,a,b,color){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=color;c.fill()}
 function label(s,x,y,size=17){c.font='bold '+size+'px Georgia';c.textAlign='center';c.fillStyle='#322f29';c.fillText(s,x+1,y+1);c.fillStyle='#fff0ce';c.fillText(s,x,y)}
 function pyramid(x,y,w,h){shadow(c,x,y,w*.55,17);poly([[x-w/2,y],[x,y-h],[x+5,y]],'#d6b17a');poly([[x,y-h],[x+w/2,y],[x+5,y]],'#a97d4c');c.strokeStyle='#e6c59470';c.lineWidth=1;for(let i=1;i<10;i++){let u=i/10;c.beginPath();c.moveTo(x-w/2*u,y-h+h*(1-u));c.lineTo(x+w/2*u,y-h+h*(1-u));c.stroke()} }
-const architecture=architectureLayers('thales',facadeObstacles);const facadeSprites=new Map();
-function drawArchitecture(o){let sprite=facadeSprites.get(o.id);if(!sprite){sprite=makeSprite(Math.ceil(o.w),Math.ceil(o.h),ctx=>drawFacade(ctx,{...o,x:0,y:0}));facadeSprites.set(o.id,sprite)}c.drawImage(sprite,o.x,o.y)}
-function draw(t){if(!backdrop)backdrop=makeSprite(960,540,egyptArt);c.drawImage(backdrop,0,0);waterMotion(c,t,reduced);
+const architecture=bakeArchitecture('thales',facadeObstacles,()=>document.createElement('canvas'));
+function drawArchitecture(o){c.drawImage(o.sprite,o.drawX,o.drawY,o.drawW,o.drawH)}
+function draw(t){if(!backdrop)backdrop=bakeCivilization('thales',()=>document.createElement('canvas'));c.drawImage(backdrop,0,0,960,540);waterMotion(c,t,reduced);
 function stationArt(q){let done=S.done.includes(q.id);sceneShadow(c,'thales',q.x,q.y,68);c.fillStyle=done?'#5c8573':'#8c6745';c.fillRect(q.x-28,q.y-24,56,24);poly([[q.x-34,q.y-24],[q.x,q.y-49],[q.x+34,q.y-24]],done?'#a6d9ba':'#ead09b');label(q.name,q.x,q.y+23,15);if(q.id===stations[S.done.length]?.id){ellipse(q.x,q.y-57,5,5,'#fff0a0')}}
 let actors=villagers.filter(q=>q.kind!=='pickup').map(q=>({...q}));actors.push({...p,hero:true},...architecture,...stations.map(q=>({...q,station:true})));for(let a of depthOrder(actors)){if(a.facade){drawArchitecture(a);continue}if(a.station){stationArt(a);continue}if(a.hero){sceneShadow(c,'thales',p.x,p.y,72);if(globalThis.AstreonHero120)AstreonHero120.hero(c,{x:p.x,y:p.y,scale:.82,face,character:'ranger',outfit:'#577151',time:reduced?0:t,pose:moving?'run':'idle'});else ellipse(p.x,p.y-20,12,22,'#55795c');continue}sceneShadow(c,'thales',a.x,a.y,62);c.save();c.translate(a.x,a.y);let pr=profile({id:a.id});c.scale((p.x<a.x?-0.82:0.82)*pr.width,.82*pr.height);let cue=behavior(a.actor,t*.001);try{for(let x of [-7,7]){c.strokeStyle=pr.skin;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(x,-27);c.lineTo(x,-5);c.stroke();c.fillStyle='#594735';c.beginPath();c.ellipse(x+2,-3,6,3,0,0,Math.PI*2);c.fill()}residentUpper(c,pr,reduced?0:t,{...cue,reduced})}finally{c.restore()}label(a.name,a.x,a.y+15,13)}if(!E.amulet){let q=villagers.find(q=>q.id==='amulet');ellipse(q.x,q.y-3,9,6,'#458f89');ellipse(q.x,q.y-5,4,3,'#9cc7b1');label('Objet brillant',q.x,q.y+15,12)}fx=fx.filter(q=>t-q.birth<q.life);drawParticles(c,fx,t,reduced)}
 const shots=new ShotDirector();
