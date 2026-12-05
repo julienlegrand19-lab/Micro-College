@@ -93,7 +93,10 @@ export function worldMotion(c,id,t,reduced=false){
  for(let [x,y] of [[180,171],[493,91],[704,268],[886,268]]){let u=.5+.5*Math.sin(t*.0021+x);c.globalAlpha=.24+u*.56;glow(c,x,y,10+u*7,'#a4edff');ellipse(c,x,y,1.8,1.8,'#e1fcff')}
  c.globalAlpha=.12+.08*Math.sin(t*.0018);ellipse(c,180,171,18+3*Math.sin(t*.0018),8,null,'#a4edff',1);
 }
-  else if(id==='fractions'){for(let i=0;i<8;i++){let u=((t*.00009+i*.18)%1+1)%1;c.globalAlpha=Math.sin(u*Math.PI)*.32;let x=i%2?927:29,y=145+i*38;ellipse(c,x,y,7+u*13,1.5+u*2,null,'#d2f3e5',.8)}}
+  else if(id==='fractions'){
+ for(let i=0;i<16;i++){let u=((t*.00007+i*.167)%1+1)%1;c.globalAlpha=Math.sin(u*Math.PI)*.42;let x=20+(i*137)%920,y=188+(i*29)%40;ellipse(c,x+u*12,y,5+u*14,1+u*1.6,null,'#d9f5e1',.8)}
+ let u=.5+.5*Math.sin(t*.0017);c.globalAlpha=.22+.34*u;glow(c,795,138,20+u*14,'#ffe0a0');ellipse(c,795,138,2,2,'#fff0c1')
+}
   else if(id==='scratch'){for(let i=0;i<8;i++){let u=((t*.0005+i*.14)%1+1)%1;c.globalAlpha=.16+.55*Math.sin(u*Math.PI);rect(c,24+i*12,32,7,3,i%3?'#a1cae0':'#ff94b9')}}
  }finally{c.restore()}
 }
