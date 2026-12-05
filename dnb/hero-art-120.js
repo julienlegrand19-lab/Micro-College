@@ -1,4 +1,4 @@
-/* Astréon V1.20 — original layered fantasy hero art; live poses and colours. */
+/* Astréon V1.20 / RPM V52.5 — layered hero artwork, refined materials and facial detail. */
 (function(root){
 'use strict';
 const defaults={knight:['#42658e','#e1b68c','#514039'],mage:['#765697','#ad795b','#30283c'],ranger:['#577151','#d9ae87','#594036'],scout:['#397b85','#c39170','#332f35']};
@@ -23,6 +23,8 @@ function hero(c,o={}){
  P([['M',-12,-62],['C',-26,-57,-19+mid,-36,hem,-8],['Q',-19+tip,-4,-12+tip,-11],['Q',-6+tip,-3,6+tip,-8],['Q',5+mid,-30,10,-58],['Z']],G(-27,-50,6,-14,shade(capeCol,.38),shade(capeCol,1.16),shade(capeCol,.52)));
  for(let j=0;j<5;j++)P([['M',-13+j*3,-58],['C',-15+j*2,-45,-18+j*4+mid,-20,hem+j*6,-9]],null,j%2?'#101b2c65':shade(capeCol,1.25),.65);
  P([['M',-15,-59],['Q',-21+mid,-36,hem,-8],['Q',-19+tip,-4,-12+tip,-11],['Q',-6+tip,-3,6+tip,-8]],null,'#d6b77c',.85);
+ // V52.5: embroidered cape border follows existing secondary motion.
+ for(let j=0;j<7;j++){let q=j/6,x=hem+q*(30+tip-hem)*.55,y=-9+Math.sin(q*Math.PI*2)*2;P([['M',x,y-2.6],['L',x+1.5,y],['L',x,y+1.4],['L',x-1.5,y],['Z']],shade(capeCol,1.35),'#d7bd8577',.3)}
  // Layered boots, greaves, straps and knee guards.
  for(let side of [-1,1]){
   let leg=rig?.legs.find(l=>l.side===side),x=side*6,fx=leg?leg.fx:x+side*swing,ky=leg?leg.knee[1]:-18-(air?3:0),kx=leg?leg.knee[0]:x+side*swing*.48,fy=leg?leg.fy:air?-5:0;
@@ -30,7 +32,7 @@ function hero(c,o={}){
   P([['M',kx-4,ky],['L',kx+5,ky],['L',fx+3,fy-7],['L',fx-4,fy-7],['Z']],G(kx-5,ky,fx+5,fy-7,'#705a45','#b29a7a','#382c28'));
   if(kind==='knight'){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
   else{for(let j=0;j<3;j++){line(kx-3,ky+5+j*3,kx+3,ky+6+j*3,'#bc9d76',.8)}}
-  P([['M',fx-4,fy-9],['L',fx+4,fy-9],['L',fx+6,fy-4],['Q',fx+12,fy-3,fx+11,fy+1],['L',fx-6,fy+1],['Z']],G(fx-6,fy-9,fx+10,fy+1,'#886d51','#483a31','#26282c'));line(fx-5,fy,fx+10,fy,'#bd9c6e',.75)
+  P([['M',fx-4,fy-9],['L',fx+4,fy-9],['L',fx+6,fy-4],['Q',fx+12,fy-3,fx+11,fy+1],['L',fx-6,fy+1],['Z']],G(fx-6,fy-9,fx+10,fy+1,'#886d51','#483a31','#26282c'));line(fx-5,fy,fx+10,fy,'#bd9c6e',.75);line(fx-4,fy+1.5,fx+10,fy+1.5,'#182633',.8);for(let j=0;j<3;j++)line(fx-2+j*2,fy-5-j*.35,fx+j*2,fy-5-j*.35,'#c7ab8177',.55);
  }
  // Torso, leather undersuit, embroidered tabard and individual equipment.
  P([['M',-13,-58],['Q',0,-62,13,-58],['L',17,-46],['L',11,-33],['L',-10,-33],['L',-16,-47],['Z']],cloth);
@@ -48,6 +50,15 @@ function hero(c,o={}){
  for(let i of [-9,-6,6,9])stud(i,-33);
  if(kind==='ranger'||kind==='scout'){P([['M',-12,-55],['L',-8,-58],['L',12,-34],['L',9,-31],['Z']],G(-11,-55,12,-34,'#af906a','#4c3629'));for(let i=0;i<4;i++)stud(-8+i*5,-53+i*6);c.save();c.translate(-10,-35);c.rotate(secondary?.pouch??0);c.translate(10,35);P([['M',-14,-34],['L',-5,-35],['L',-5,-24],['L',-13,-23],['Z']],G(-14,-35,-5,-23,'#a18158','#473b2d'));c.restore()}
  if(kind==='mage'){gem(0,-48,2.4);for(let i=-1;i<=1;i++)P([['M',i*4,-29],['L',i*4+2,-25],['L',i*4,-21],['L',i*4-2,-25],['Z']],null,'#e3c18a',.6)}
+ // V52.5: individual cloth folds, material highlights and role emblems.
+ if(kind==='knight'){
+  for(let j=0;j<5;j++){let x=-8+j*4;line(x,-53,x*.8,-44,'#eff5f766',.45)}
+  for(let j=0;j<3;j++){E(-8+j*8,-49,.65,.65,'#eff1e5','#59636a')}
+ }else{
+  for(let side of [-1,1])for(let j=0;j<3;j++){let x=side*(4+j*2);P([['M',x,-55],['Q',x+side*2,-47,x*.75,-39]],null,j%2?shade(col,.65):shade(col,1.18),.45)}
+  if(kind==='mage'){for(let j=0;j<4;j++){let x=-6+j*4;P([['M',x,-45],['L',x+1,-43],['L',x,-41],['L',x-1,-43],['Z']],null,'#dfc99a88',.45)}}
+  if(kind==='scout'){line(-8,-47,8,-47,'#d7bc8888',.8);for(let j=0;j<4;j++)line(-7+j*4,-47,-7+j*4,-45,'#d7bc8888',.5)}
+ }
  // Shoulder armor, articulated bracers and hands.
  let hx=rig?17+swing*.5+rig.cast*11:cast?28:air?19:17+swing*.5,hy=rig?-30-rig.cast*17:cast?-47:air?-39:-30,lhx=-19-swing*.35+(rig?rig.guard*9:0),lhy=-31-(rig?rig.guard*13:0);
  if(rig?.arms?.length===2){[lhx,lhy]=rig.arms[0].wrist;[hx,hy]=rig.arms[1].wrist}
@@ -100,13 +111,18 @@ function hero(c,o={}){
  const brow=hurt?1.1:cast?-.7:0;
  P([['M',2,-75+brow],['Q',5,-76.2,9,-74.7+brow]],null,shade(hair,.72),.8);
  E(6.7,-72.6,1.8,.85*blink,'#e8e2d6');
- if(blink>.25){E(7.1,-72.6+(rig?.gaze||0)*.25,.78,.73*blink,'#43595a');E(7.35,-72.7,.35,.42*blink,'#19282c');E(6.9,-72.9,.23,.23,'#fff7e5');}
+ if(blink>.25){const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze)||0));E(7.0+gx,-72.6,.9,.77*blink,'#354e50');E(7.0+gx,-72.6,.55,.57*blink,'#688b80');E(7.15+gx,-72.7,.38,.48*blink,'#19282c');E(6.85+gx,-72.9,.25,.25,'#fff7e5');}
  P([['M',4.8,-72.8],['Q',6.8,-73.8*blink-72.8*(1-blink),8.8,-72.7]],null,shade(skin,.48),.48);
  P([['M',9,-71],['Q',10,-69,11.4,-68],['L',9.4,-67.6]],null,shade(skin,.74),.48);
- E(4,-68,2.1,1.15,shade(skin,1.12));
+ // Subtle cheek plane and reflected light, rather than a hard spot.
+ E(3.9,-68.5,2.3,1.4,G(2,-70,6,-67,shade(skin,1.16),skin));
+ P([['M',-3,-65],['Q',0,-61.5,4,-61.7]],null,shade(skin,.84),.5);
+ line(9.4,-70,10.8,-68.7,shade(skin,1.15),.45);
  P([['M',-7,-72],['Q',-5,-74,-5,-70],['L',-6,-69]],null,shade(skin,.66),.48);
  if(o.mouth>0.08)E(6,-64,1.8,.35+Math.min(1,o.mouth)*1.25,'#704638');
  else P([['M',3.8,-64],['Q',6,-63.5+(hurt?-.8:.2),8.4,-64.2]],null,shade(skin,.62),.55);
+ // Lower lip light and cheek contour retain the existing mouth animation.
+ if(!(o.mouth>0.08))P([['M',4.5,-63.3],['Q',6,-62.9,7.4,-63.4]],null,shade(skin,1.14),.38);
  // fine stitching and role-specific heraldry on the visible tabard
  for(let j=0;j<5;j++){const y=-30+j*2;line(-5-j*.35,y,-4-j*.35,y+.7,'#e3c18a',.42);line(5+j*.35,y,4+j*.35,y+.7,'#e3c18a',.42);}
  if(kind==='knight'){P([['M',0,-29],['L',2.4,-26],['L',0,-23],['L',-2.4,-26],['Z']],gold,null);}
@@ -132,8 +148,12 @@ function hero(c,o={}){
  if(o.headItem==='amulette-valombre'){line(-5,-63,0,-55,'#eed5a0',1);line(0,-55,5,-63,'#eed5a0',1);gem(0,-55,2.4,'#75dfb1')}
  if(o.headItem==='diademe-batisseur'){P([['M',-12,-77],['L',-12,-83],['L',-4,-83],['L',-4,-86],['L',4,-86],['L',4,-83],['L',12,-83],['L',12,-77],['Z']],gold,'#f8e0a1',.8);gem(0,-82,2,'#f1c57b')}
  if(o.headItem==='diademe-cyber'){P([['M',-13,-78],['L',-9,-84],['L',9,-84],['L',13,-78],['L',7,-76],['L',-7,-76],['Z']],steel,'#e3b5ff',.8);line(-7,-80,7,-80,'#c095ef',1.8);gem(0,-80,2,'#c095ef')}
+ // Final material accents on the visible headgear, without changing silhouette.
+ if(kind==='knight'){P([['M',-11,-81],['Q',-7,-87,1,-87]],null,'#edf4f5',.7);for(let j=0;j<3;j++)E(-11,-75+j*3,.65,.65,'#c9d4db')}
+ else if(kind==='mage'){for(let j=0;j<3;j++){let x=-9+j*5,y=-80-Math.abs(j-1)*2;P([['M',x,y-1.6],['L',x+1.3,y],['L',x,y+1.6],['L',x-1.3,y],['Z']],null,'#e1cc91',.45)}}
+ else{P([['M',-12,-79],['Q',-8,-85,-3,-86]],null,shade(col,1.45),.65);for(let j=0;j<3;j++)line(-10,-73+j*3,-9,-72+j*3,'#e2cb9188',.5)}
  if(o.magic&&o.magic!=='#b3dcf0')gem(8,-49,2.4,magic);
  c.restore()
 }
-root.AstreonHero120={hero};
+root.AstreonHero120={hero,artVersion:'52.5'};
 })(globalThis);
