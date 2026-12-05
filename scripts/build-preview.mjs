@@ -27,6 +27,12 @@ export default {async fetch(req,env){
    u.pathname='/libre'+path;return Response.redirect(u,302);
  }
  // Deliberately pass only static assets, never DB or secrets, even if bound by mistake.
+ // Relative imports from /libre/dnb or /libre/pyramides resolve under /libre/shared.
+ // Expose only the known static shared directory, with no database or secret access.
+ if(/^\\/libre\\/shared\\/[a-zA-Z0-9_-]+\\.(?:mjs|js|css)$/.test(path)){
+   u.pathname=path.slice('/libre'.length);
+   req=new Request(u,req);
+ }
  const response=await originalWorker.fetch(req,{ASSETS:env.ASSETS});
  const headers=new Headers(response.headers);headers.set('X-Robots-Tag','noindex, nofollow');
  return new Response(response.body,{status:response.status,headers});

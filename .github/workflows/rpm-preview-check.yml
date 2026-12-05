@@ -20,3 +20,4 @@ jobs:
       - run: node tests/visual-shell.mjs
       - run: node --check dnb/hub-art-v52.js
       - run: node tests/dnb-scenery.mjs
+      - run: node tests/free-dependencies.mjs
