@@ -157,10 +157,10 @@ function guidedGeometry(Q,w,i){
   steps=[choice('Dans ABC rectangle en A, on utilise :','tan(ACB) = AB/AC','sin(ACB) = AB/AC','cos(ACB) = AB/AC','tan(ACB) = AC/AB'),choice('On remplace par les données :','tan(ACB) = '+a+'/'+b,'tan(ACB) = '+b+'/'+a,'tan(ACB) = '+a+' × '+b,'tan(ACB) = '+a+' + '+b),choice('Pour trouver l’angle, on utilise :','arctan('+a+'/'+b+')','tan('+a+'/'+b+')','arcsin('+a+'/'+b+')','arccos('+a+'/'+b+')'),number('Donc ACB ≈ (en degrés, au dixième)',v)];
  }
  if(steps.length!==4)return Q;
- let options=steps.map(p=>{if(!p.options)return null;let a=[...new Set(p.options)];while(a.length<4)a.push('Aucune de ces expressions'+(a.length===3?'':' ('+a.length+')'));for(let j=a.length-1;j>0;j--){let k=rand(0,j);[a[j],a[k]]=[a[k],a[j]]}return a});
+ let options=steps.map(p=>{if(!p.options)return null;let a=[...new Set(p.options)];if(w===2&&i<2&&p.label.startsWith('Pour calculer')){const value=t=>{let m=t.match(/^(\d+) × (\d+) \/ (\d+)$/);if(m)return +m[1]*+m[2]/+m[3];m=t.match(/^(\d+) ([+−]) (\d+)$/);if(m)return +m[1]+(m[2]==='+'?1:-1)*+m[3];return NaN};a=a.filter(t=>t===p.answer||Math.abs(value(t)-value(p.answer))>1e-10||!Number.isFinite(value(t)));}while(a.length<4)a.push('Aucune de ces expressions'+(a.length===3?'':' ('+a.length+')'));for(let j=a.length-1;j>0;j--){let k=rand(0,j);[a[j],a[k]]=[a[k],a[j]]}return a});
  return {...Q,kind:'proof',labels:steps.map(p=>p.label),expected:steps.map(p=>p.answer),options,solution:steps.map(p=>p.label+' : '+p.answer).join('\n')};
 }
-function homeworkQuestion(w,i){let Q=baseMake(w,i);if(w>=1&&w<=3){Q=guidedGeometry(Q,w,i)}return {...Q,w,i}}
+function homeworkQuestion(w,i){let Q=baseMake(w,i);if(w===2&&i>=2)Q={...Q,diagram:''};if(w>=1&&w<=3){Q=guidedGeometry(Q,w,i)}return {...Q,w,i}}
 
 function normalize(v){return String(v??'').trim().replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'').toLowerCase()}
 function proofFraction(Q,ans){if(!Array.isArray(Q.expected)||!Array.isArray(ans)||ans.length!==Q.expected.length)return 0;return Q.expected.reduce((n,e,i)=>{let a=normalize(ans[i]);return n+Number(!!a&&(typeof e==='number'?/^[-+]?\d+(?:\.\d+)?$/.test(a)&&Math.abs(Number(a)-e)<1e-8:a===normalize(e)))},0)/Q.expected.length}
