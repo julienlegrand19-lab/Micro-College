@@ -34,3 +34,5 @@ jobs:
       - run: for world in thales alexandria baghdad pisa euclid; do node --check dnb/$world-rpm.mjs || exit 1; done
       - run: node tests/logikron-v54.mjs
       - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/signes.svg')"
+      - run: node tests/pythagore-v54.mjs
+      - run: python -c "import xml.etree.ElementTree as ET; ET.parse('arcades/pythagore.svg')"
