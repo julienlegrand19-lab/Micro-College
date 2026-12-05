@@ -16,7 +16,7 @@ function hero(c,o={}){
  function gem(x,y,r,color=magic){let g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,color+'bb');g.addColorStop(1,color+'00');E(x,y,r*3,r*3,g);P([['M',x,y-r],['L',x+r,y],['L',x,y+r],['L',x-r,y],['Z']],G(x-r,y-r,x+r,y+r,'#f3f9ff',color,shade(color,.45)),'#e1c892',.6)}
  function stud(x,y){E(x,y,.8,.8,'#d7bd85','#6a563e')}
  c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*(o.face===-1?-1:1)*(rig?.width??1),o.scale||1);
- if(!air)E(0,-1,22,3,'#060e1c77');c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:Math.sin(t/460)*.4);c.rotate(hurt?-.12:rig?0:run?.045:0);
+ if(!air){const shadow=c.createRadialGradient(0,-1,0,0,-1,22);shadow.addColorStop(0,"#060e1c88");shadow.addColorStop(1,"#060e1c00");E(0,-1,22,4,shadow);}c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:Math.sin(t/460)*.4);c.rotate(hurt?-.12:rig?0:run?.045:0);
  const capeCol=valid(o.capeColor,col);
  // Long, separately lit cloak, embroidered edges and wind-blown hem.
  let secondary=rig?.secondary,mid=secondary?.mid??0,tip=secondary?.tip??0,hairShift=secondary?.hair??0,hem=-25+(secondary?tip:-swing*.6);
