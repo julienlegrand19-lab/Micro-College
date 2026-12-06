@@ -3,6 +3,7 @@ import {bridgeOverlay,studioOverlay,valley,studio} from './art.mjs';
 import {bridgeProof,lineProof,proofCheck} from './preuve.mjs';
 import {makeSound} from './son.mjs';
 import {makeCinema} from './cinema.mjs';
+import {makeCoach,constructionAdvice,proofAdvice,checkPractice} from './coach.mjs';
 const $=id=>document.getElementById(id);
 const leo=new URLSearchParams(location.search).get('jeu')==='leo',missions=leo?[...bisectors,...compassMissions()]:bridges;
 let index=0,done=false,help=false,value=1,p,q,selected='p',drag=null,compass=null,proof=null,zoom=matchMedia('(max-width:600px)').matches;
@@ -25,6 +26,10 @@ const title=leo?'L’Atelier de Léonard':'Les Bâtisseurs de l’impossible';
 $('gameTitle').textContent=title;document.title=title+' · Le Parc des savoirs';$('subtitle').textContent=leo?'Le dessin devient démonstration.':'La géométrie au service de la construction.';
 $('review').href='../?notion='+ (leo?'symetrie-axiale':'pythagore');
 const m=()=>missions[index];
+const coach=makeCoach();let activePractice=null;
+function clearCoach(reset=true){if(reset)coach.reset();activePractice=null;$('coach').hidden=true;$('practice').hidden=true;$('coachText').textContent='';$('practiceFeedback').textContent='';$('practiceAnswer').value='';}
+function showCoach(advice){const step=coach.offer(advice);$('coach').hidden=false;$('coachLevel').textContent='AIDE '+step.level+' / 3';$('coachText').textContent=step.level===1?step.message:step.message+' '+step.method;activePractice=step.practice;$('practice').hidden=!activePractice;$('practiceFeedback').textContent='';$('practiceAnswer').value='';if(activePractice)$('practiceQuestion').textContent=activePractice.question;if(step.visual&&!proof){help=true;update();}return step;}
+$('practice').onsubmit=e=>{e.preventDefault();if(!activePractice)return;if(checkPractice(activePractice,$('practiceAnswer').value)){$('practiceFeedback').textContent='Très bien ! Retourne à ta construction ou à ta justification.';}else{$('practiceFeedback').textContent=activePractice.hint;}};
 function button(text,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b;}
 function update(){
  $('mathLayer').innerHTML=leo?studioOverlay(m(),p,q,selected,done,help,compass,!!proof):bridgeOverlay(m(),value,done,help,!!proof);
@@ -34,7 +39,7 @@ function update(){
 function move(dx,dy){if(done||compass||proof)return;const pos=selected==='p'?p:q;const next=clampPoint([pos[0]+dx,pos[1]+dy]);if(selected==='p')p=next;else q=next;update();}
 function setValue(n){if(done||proof)return;value=Math.min(32,Math.max(1,Math.round(n)));update();}
 function start(){
- cinema.stop();done=false;help=false;drag=null;proof=null;selected='p';$('proof').hidden=true;$('proofFields').replaceChildren();$('proofFeedback').textContent='';$('proofConclusion').textContent='';$('proofSubmit').disabled=false;$('proofEdit').hidden=false;const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null}:null;
+ cinema.stop();clearCoach();done=false;help=false;drag=null;proof=null;selected='p';$('proof').hidden=true;$('proofFields').replaceChildren();$('proofFeedback').textContent='';$('proofConclusion').textContent='';$('proofSubmit').disabled=false;$('proofEdit').hidden=false;const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null}:null;
  $('step').textContent='CHANTIER '+(index+1)+' / '+missions.length;$('mission').textContent=leo?'TABLE DE CONSTRUCTION':'PLAN DE CONSTRUCTION';$('missionTitle').textContent=mission.title;$('story').textContent=mission.story;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('review').hidden=true;$('verify').hidden=false;$('hint').disabled=false;
  const c=$('controls');c.replaceChildren();
  if(compass){
@@ -53,11 +58,11 @@ function start(){
 $('hint').onclick=()=>{if(proof)return;sound.cue('hint');help=true;$('feedback').className='';$('feedback').textContent=compass?'L’ouverture doit être strictement supérieure à la moitié de AB, sans sortir du plan. Trace un cercle depuis A, puis depuis B, avec le même rayon.':leo?'La médiatrice est perpendiculaire à [AB] et passe par son milieu. Les deux arcs de compas ont le même rayon.':m().hint+' Calcule la racine carrée du résultat.';update();};
 $('verify').onclick=()=>{
  if(done||proof)return;const result=compass?{ok:compass.a&&compass.b&&!!compass.intersections&&compass.marked===2}:leo?lineCheck(m(),p,q):bridgeCheck(m(),value);
- if(!result.ok){$('feedback').className='';$('feedback').textContent=compass?'Trace deux cercles de même rayon qui se coupent en deux points sur le plan, puis marque les deux intersections.':leo?(!result.distinct?'P et Q doivent être distincts.':!result.perpendicular?'Ta droite doit être perpendiculaire à [AB].':'Ta droite doit passer par le milieu de [AB].'):(result.delta<0?'La poutre est trop courte.':'La poutre est trop longue.')+' Reprends le calcul avec Pythagore.';return;}
+ if(!result.ok){$('feedback').className='';const advice=constructionAdvice(m(),{kind:compass?'compass':leo?'line':'bridge',result,compass});$('feedback').textContent=advice.message;showCoach(advice);return;}
  openProof();
 };
 function openProof(){
- sound.cue('place');proof=leo?lineProof(!!compass):bridgeProof(m());drag=null;
+ clearCoach();sound.cue('place');proof=leo?lineProof(!!compass):bridgeProof(m());drag=null;
  for(const el of $('controls').querySelectorAll('button,input'))el.disabled=true;
  $('hint').disabled=true;$('verify').hidden=true;$('feedback').className='good';$('feedback').textContent='La construction est correcte. Justifie-la pour terminer la mission.';
  $('proof').hidden=false;$('proofIntro').textContent=proof.intro;$('proofTheorem').textContent=proof.theorem;$('proofFormula').textContent=proof.formula||'';$('proofFormula').hidden=!proof.formula;$('proofFields').replaceChildren();$('proofFeedback').textContent='';
@@ -68,10 +73,11 @@ function openProof(){
   label.append(input);$('proofFields').append(label);
  }update();$('proofField0').focus();
 }
-$('proofEdit').onclick=()=>{if(!proof||done)return;proof=null;$('proof').hidden=true;$('proofFeedback').textContent='';$('feedback').textContent='Tu peux ajuster la construction.';$('feedback').className='';$('verify').hidden=false;$('hint').disabled=false;for(const el of $('controls').querySelectorAll('button,input'))el.disabled=false;update();};
+$('proofEdit').onclick=()=>{if(!proof||done)return;clearCoach();proof=null;$('proof').hidden=true;$('proofFeedback').textContent='';$('feedback').textContent='Tu peux ajuster la construction.';$('feedback').className='';$('verify').hidden=false;$('hint').disabled=false;for(const el of $('controls').querySelectorAll('button,input'))el.disabled=false;update();};
 $('proof').onsubmit=e=>{e.preventDefault();if(!proof||done)return;const values=proof.fields.map((f,i)=>$('proofField'+i).value),result=proofCheck(proof,values);
  for(const [i,ok] of result.details.entries())$('proofField'+i).setAttribute('aria-invalid',String(!ok));
- if(!result.ok){$('proofFeedback').textContent=proof.fields[result.details.indexOf(false)].hint;$('proofField'+result.details.indexOf(false)).focus();return;}
+ if(!result.ok){const advice=proofAdvice(m(),proof,values,result,leo?'line':'bridge');$('proofFeedback').textContent=advice.message;showCoach(advice);$('proofField'+result.details.indexOf(false)).focus();return;}
+ clearCoach();
  $('proofFeedback').textContent='Justification réussie.';$('proofConclusion').textContent=proof.conclusion;$('proofSubmit').disabled=true;$('proofEdit').hidden=true;for(const el of $('proofFields').querySelectorAll('input,select'))el.disabled=true;
  done=true;sound.cue('success');$('feedback').className='good';$('feedback').textContent=leo?'Exact ! Ta droite est perpendiculaire à [AB] et passe par son milieu.':'Exact ! '+m().hint+' La longueur cherchée vaut '+value+' m.';for(const b of $('controls').querySelectorAll('button,input'))b.disabled=true;$('hint').disabled=true;$('verify').hidden=true;if(zoom&&!leo){zoom=false;applyZoom();}$('next').textContent=index===missions.length-1?'Recommencer les missions':'Mission suivante';$('next').hidden=false;if(index===missions.length-1){$('review').hidden=false;$('review').textContent='Revenir à la révision';}$('next').focus();update();cinema.play(leo?'leo':'bat','success',index);
 };
