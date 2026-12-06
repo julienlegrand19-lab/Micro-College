@@ -53,11 +53,14 @@ export function drawCitizen(c,p){const col=p.clothes,s=.68+(p.y/540)*.13,k=p.ste
  line(c,-7,-43,-11-k*2,-28,shade(far,.62),6);
  poly(c,[[-8,-47],[7,-47],[12,-34],[10,-20],[0,-17],[-11,-20],[-13,-34]],gradient(c,-13,-37,12,-37,shade(col,.58),near,col,shade(col,.65)),'#483d32');
  line(c,-9,-24,9,-24,'#67513e',2.2);line(c,0,-43,3,-27,'#ebd4af88',1);
- line(c,8,-43,12+k*2,-32,shade(col,.82),7);ellipse(c,12+k*2,-29,2.7,3.8,skin);
- if(p.world==='pisa'||p.world==='thales'){let x=13+k*2;poly(c,[[x-5,-31],[x+5,-31],[x+6,-21],[x-6,-21]],gradient(c,x-6,-31,x+6,-21,'#c69a66','#805b3d'),'#594937');for(let j=0;j<3;j++)line(c,x-4,-28+j*3,x+4,-28+j*3,'#d7b17b',.6)}
- else{let x=12+k*2;poly(c,[[x-6,-31],[x+5,-33],[x+7,-25],[x-3,-23]],'#e8d1a2','#85694b');line(c,x-3,-29,x+3,-30,'#a0825b',.6)}
+ const g=Math.max(0,Math.min(1,p.gesture||0)),hx=12+k*2+g*3,hy=-29-g*12;
+ line(c,8,-43,10+g*3,-38,shade(col,.82),7);line(c,10+g*3,-38,hx,hy,shade(col,.82),5);ellipse(c,hx,hy,2.7,3.8,skin);
+ if(p.prop==='lantern'){let x=hx,y=hy+4;line(c,x,y-9,x,y-2,'#b99b63',1.2);poly(c,[[x-4,y],[x+4,y],[x+5,y+10],[x-5,y+10]],'#c5b36c','#644f36');ellipse(c,x,y+5,2.4,3.2,'#f8e6a4');}
+ else if(p.prop==='parcel'){poly(c,[[hx-5,hy-2],[hx+5,hy-2],[hx+6,hy+8],[hx-6,hy+8]],'#ae9069','#5a493a');line(c,hx,hy-2,hx,hy+8,'#e1cc9a',1);}
+ else if(p.prop==='basket'||(!p.prop&&(p.world==='pisa'||p.world==='thales'))){let x=hx+1;poly(c,[[x-5,hy-2],[x+5,hy-2],[x+6,hy+8],[x-6,hy+8]],gradient(c,x-6,hy-2,x+6,hy+8,'#c69a66','#805b3d'),'#594937');for(let j=0;j<3;j++)line(c,x-4,hy+1+j*3,x+4,hy+1+j*3,'#d7b17b',.6)}
+ else{let x=hx;poly(c,[[x-6,hy-2],[x+5,hy-4],[x+7,hy+4],[x-3,hy+6]],'#e8d1a2','#85694b');line(c,x-3,hy,x+3,hy-1,'#a0825b',.6)}
  ellipse(c,1,-51,7.3,9.3,gradient(c,-6,-58,7,-46,shade(skin,1.12),skin,shade(skin,.7)));
- ellipse(c,6,-51,1.1,.85,'#342c29');
+ ellipse(c,6,-51,1.1,.85,'#342c29');if(p.mouth>0)ellipse(c,5.5,-47,1.25,.25+Math.min(1,p.mouth)*.9,'#69473d');else if(p.activity==='cheer')line(c,4,-47,7,-46.5,'#69473d',.65);
  if(p.world==='thales'||p.world==='baghdad'){poly(c,[[-8,-55],[-7,-61],[4,-62],[8,-56],[6,-53],[-8,-53]],gradient(c,-8,-60,8,-54,'#eee0ba','#bba789'),'#76664e');line(c,-7,-56,6,-56,'#9b8666',.8)}
  else{poly(c,[[-8,-50],[-8,-58],[-3,-62],[6,-60],[8,-55],[4,-55],[1,-58],[-3,-53]],'#59473b');}
  }finally{c.restore()}}
