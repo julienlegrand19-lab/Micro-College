@@ -9,7 +9,7 @@ export const seals=Object.freeze(names.map((name,i)=>Object.freeze({id:'tomb-sea
 export const gates=Object.freeze(seals.map(q=>q.y-35));
 /* Offset stone partitions make every gallery a small navigable chamber.
  * The open edge alternates; the central gate is still governed only by maths. */
-export const partitions=Object.freeze(seals.map((q,i)=>Object.freeze({x:i%2?438:260,y:q.y+30,w:i%2?262:262,h:8})));
+export const partitions=Object.freeze(seals.map((q,i)=>Object.freeze({x:i%2?438:260,y:q.y+27,w:262,h:8})));
 export function blockedByPartition(x,y){return partitions.some(r=>x>=r.x-5&&x<=r.x+r.w+5&&Math.abs(y-r.y)<=r.h/2+3)}
 export const unlocked=s=>s?.done?.includes('scribe')===true;
 export const count=s=>worldProgress(s).sanctuaire;
