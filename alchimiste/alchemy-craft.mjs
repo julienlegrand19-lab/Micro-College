@@ -9,6 +9,37 @@ export function cleanIngredients(s){const legacy=s?.done?.includes('laboratoire'
 export function pickups(s){const owned=cleanIngredients(s);return ingredients.filter(v=>s?.done?.includes(v.mission)&&!owned.includes(v.id))}
 export function collectIngredient(s,id){if(!pickups(s).some(v=>v.id===id))return false;s.ingredients=[...cleanIngredients(s),id];return true}
 export function laboratoryReady(s){return cleanIngredients(s).length===ingredients.length}
+export function cleanMixture(s){
+ if(!laboratoryReady(s))return [];
+ if(s?.done?.includes('laboratoire')||s?.passed?.some(k=>k.startsWith('laboratoire:')))return ingredients.map(q=>q.id);
+ return ingredients.filter(q=>Array.isArray(s?.mixture)&&s.mixture.includes(q.id)).map(q=>q.id);
+}
+export function pourIngredient(s,id){if(!laboratoryReady(s)||!ingredients.some(q=>q.id===id)||cleanMixture(s).includes(id))return false;s.mixture=[...cleanMixture(s),id];return true}
+export function mixtureReady(s){return cleanMixture(s).length===ingredients.length}
+export function paintMixture(c,s,t=0,reduced=false){c.save();try{
+ let poured=cleanMixture(s),n=poured.length;
+ rect(c,0,0,720,280,grad(c,0,0,720,280,'#142d37','#273f3e','#152335'));
+ halo(c,360,127,136,n===3?'#a4e7b5':'#8291d7');
+ for(let i=0;i<5;i++){let x=74+i*142;rect(c,x-49,31,98,28,'#0e202d88');rect(c,x-50,57,100,5,'#af906c');for(let j=0;j<3;j++){let X=x-25+j*25;rect(c,X-5,39,10,16,['#83a8ab','#c7b2dd','#c29a6d'][(i+j)%3]);ellipse(c,X,39,5,2.4,'#e6d7b6')}}
+ ellipse(c,360,245,149,20,'#08192188');rect(c,185,238,350,10,grad(c,185,0,535,0,'#705a42','#c5a879','#68543b'));
+ poly(c,[[249,132],[266,192],[307,232],[413,232],[454,192],[471,132]],grad(c,249,0,471,0,'#202e39','#718781','#293b45'),'#b9bd9e');
+ ellipse(c,360,132,111,28,'#a4a88f','#d4cda6',2);
+ ellipse(c,360,132,101,21,grad(c,259,120,461,140,n?'#485a82':'#263a43',n===3?'#99e3ad':n?'#ab91d3':'#40545b'),n===3?'#b8efb9':'#b0a7d2');
+ for(let i=0;i<n*5;i++){let x=285+(i*29)%150,y=132-((i*17+(reduced?0:t*.027))%60);ellipse(c,x,y,2+i%4,2+i%4,ingredients[i%3].color+'b0')}
+ for(let [i,q] of ingredients.entries()){let x=96+i*265,used=poured.includes(q.id);if(i===1)x=360;if(i===2)x=624;
+  let y=used?203:100;if(i===1)y=used?203:92;let X=used?321+i*39:x;
+  if(!used){halo(c,X,y,32,q.color);crystal(c,X,y,14,q.color);text(c,q.name,X,y+26,'#eee2cb',12)}
+  else crystal(c,X,215,7,q.color);
+ }
+ text(c,n+' / 3 ingrédients incorporés',360,267,'#e9deb7',15);
+ }finally{c.restore()}}
+export function attachMixture(root,s,onPour,onReady){
+ root.replaceChildren();let wrap=make('section','alchemy-mixture'),title=make('h3','alchemy-station-title','Préparation du chaudron'),note=make('p','alchemy-station-note','Verse chaque ingrédient de ta sacoche dans le chaudron. L’ordre est libre : aucun point n’est attribué à cette manipulation.'),cv=make('canvas','alchemy-station-art');cv.width=720;cv.height=280;cv.setAttribute('aria-hidden','true');
+ let controls=make('div','alchemy-mixture-controls'),out=make('p','alchemy-mixture-status');out.setAttribute('role','status');let next=make('button','alchemy-mix-next','Commencer les cinq défis du laboratoire →');next.type='button';next.onclick=()=>{if(mixtureReady(s))onReady()};
+ let buttons=ingredients.map(q=>{let b=make('button','alchemy-mix-ingredient',q.name);b.type='button';b.style.setProperty('--ingredient',q.color);b.onclick=()=>{if(pourIngredient(s,q.id)){onPour(q);refresh();if(!next.hidden)next.focus()}};controls.append(b);return b});
+ function refresh(){let used=cleanMixture(s);for(let [i,b] of buttons.entries()){let done=used.includes(ingredients[i].id);b.disabled=done;b.textContent=(done?'✓ Versé : ':'Verser : ')+ingredients[i].name}out.textContent=mixtureReady(s)?'Le mélange est prêt. Le laboratoire est ouvert.':used.length+' / 3 ingrédients versés';next.hidden=!mixtureReady(s);paintMixture(cv.getContext('2d'),s,0,true)}
+ wrap.append(title,note,cv,controls,out,next);root.append(wrap);refresh();return {refresh};
+}
 export function progress(s,id){return Array.isArray(s?.passed)?s.passed.filter(k=>k.startsWith(id+':')).length:0}
 export const stationKinds=Object.freeze({boutique:{title:'Le comptoir des cristaux',instruction:'Ajuste le solde de la réserve. Les cristaux positifs entrent ; les cristaux négatifs représentent les dettes.',kind:'crystals'},forge:{title:'Le régulateur de la forge',instruction:'Règle la valeur du cadran pour calibrer le mécanisme.',kind:'temperature'},foret:{title:'La lanterne des runes',instruction:'Tourne le cadran jusqu’au nombre signé qui déverrouillera la lanterne.',kind:'rune'},laboratoire:{title:'Le chaudron de transmutation',instruction:'Compose une dose de magie positive ou négative ; confirme seulement lorsque le résultat de la recette est prêt.',kind:'potion'},golem:{title:'Le sceau de neutralisation',instruction:'Prépare une charge signée pour désactiver une protection du golem.',kind:'spell'},secret:{title:'La rune d’Émeraude',instruction:'Ajuste la rune pour libérer le familier.',kind:'rune'}});
 export function adjustValue(value,delta){let n=Number.isFinite(value)?value:0;if(![-10,-5,-1,1,5,10].includes(delta))return n;return Math.max(-99,Math.min(99,n+delta))}

@@ -5,12 +5,16 @@ export const spawn=Object.freeze({x:480,y:495});
 export const exit=Object.freeze({id:'tomb-exit',name:'Retour au Nil',x:480,y:508});
 export const treasure=Object.freeze({id:'tomb-treasure',name:'Coffre des archives',x:480,y:82});
 const names=['La chambre des réservoirs','La citerne du Nil','Le conduit des offrandes','La salle hydraulique','Le sceau solaire'];
-export const seals=Object.freeze(names.map((name,i)=>Object.freeze({id:'tomb-seal-'+i,name,index:i,x:480,y:440-i*70})));
+export const seals=Object.freeze(names.map((name,i)=>Object.freeze({id:'tomb-seal-'+i,name,index:i,x:i%2?595:365,y:440-i*70})));
 export const gates=Object.freeze(seals.map(q=>q.y-35));
+/* Offset stone partitions make every gallery a small navigable chamber.
+ * The open edge alternates; the central gate is still governed only by maths. */
+export const partitions=Object.freeze(seals.map((q,i)=>Object.freeze({x:i%2?438:260,y:q.y+30,w:i%2?262:262,h:8})));
+export function blockedByPartition(x,y){return partitions.some(r=>x>=r.x-5&&x<=r.x+r.w+5&&Math.abs(y-r.y)<=r.h/2+3)}
 export const unlocked=s=>s?.done?.includes('scribe')===true;
 export const count=s=>worldProgress(s).sanctuaire;
 export function sites(s){let n=count(s);return [exit,...(n===5?[treasure]:[seals[n]])]}
-export function passable(x,y,s){if(![x,y].every(Number.isFinite)||x<260||x>700||y<62||y>516||!unlocked(s))return false;return !gates.some((g,i)=>i>=count(s)&&Math.abs(y-g)<12)}
+export function passable(x,y,s){if(![x,y].every(Number.isFinite)||x<260||x>700||y<62||y>516||!unlocked(s))return false;return !blockedByPartition(x,y)&&!gates.some((g,i)=>i>=count(s)&&Math.abs(y-g)<12)}
 export function route(start,goal,radius,s){
  if(!passable(start.x,start.y,s)||![goal.x,goal.y].every(Number.isFinite))return [];
  const hit=p=>Math.hypot(p.x-goal.x,p.y-goal.y)<=radius+1e-6;
@@ -36,8 +40,15 @@ export function paintTomb(c){c.save();try{
  for(let x of [235,700]){rect(c,x,48,25,480,grad(c,x,48,x+25,48,'#493f35','#c0a472','#5e5040'));for(let y=60;y<530;y+=70){rect(c,x-4,y,33,8,'#b49a6d');line(c,x-4,y+1,x+29,y+1,'#f1d8a1',.8)}}
  for(let side of [0,1]){let x=side?725:235;poly(c,[[x,48],[x+(side?104:-104),9],[x+(side?104:-104),535],[x,528]],grad(c,x,0,x+(side?104:-104),0,'#705a43','#263036'),'#4b4136');for(let y=57;y<525;y+=35)line(c,x,y,x+(side?102:-102),y-6,'#a78e5b55');for(let y=90;y<500;y+=70){let X=x+(side?35:-35);rect(c,X-13,y-25,26,34,'#52483b');for(let j=0;j<2;j++)inscription(c,X-6,y-16+j*18,j)}}
  // Floor bands and carved symbols separate five galleries.
- for(let i=0;i<5;i++){let y=seals[i].y;ellipse(c,480,y,77,24,'#675b46','#b7a074',1.5);ellipse(c,480,y,66,19,'#9b815b','#d7bd85',1);for(let j=0;j<8;j++){let a=j*Math.PI/4;line(c,480+Math.cos(a)*49,y+Math.sin(a)*14,480+Math.cos(a)*64,y+Math.sin(a)*19,'#e3c991',1.2)}
-  poly(c,[[460,y+9],[480,y-14],[500,y+9]],'#bba071','#ead5a3');line(c,480,y-14,480,y+9,'#806c4c');for(let x of [292,668]){rect(c,x-20,y-29,40,41,'#61513e');rect(c,x-15,y-24,30,31,'#af9468');for(let j=0;j<3;j++)inscription(c,x-6,y-19+j*10,j)}}
+ for(let i=0;i<5;i++){let y=seals[i].y,X=seals[i].x;ellipse(c,X,y,77,24,'#675b46','#b7a074',1.5);ellipse(c,X,y,66,19,'#9b815b','#d7bd85',1);for(let j=0;j<8;j++){let a=j*Math.PI/4;line(c,X+Math.cos(a)*49,y+Math.sin(a)*14,X+Math.cos(a)*64,y+Math.sin(a)*19,'#e3c991',1.2)}
+  poly(c,[[X-20,y+9],[X,y-14],[X+20,y+9]],'#bba071','#ead5a3');line(c,X,y-14,X,y+9,'#806c4c');
+  // Five room-specific reliefs on the opposite side of the seal.
+  let bx=i%2?350:610,by=y-5;
+  if(i<3){ellipse(c,bx,by,39,14,'#384a49','#bc9e68',2);ellipse(c,bx,by-2,33,10,grad(c,bx-30,by,bx+30,by,'#255c63','#80b9b0','#28565a'));for(let j=0;j<4;j++)line(c,bx-23+j*8,by-3+j%2*4,bx-10+j*8,by-3+j%2*4,'#c4e6d280',.8)}
+  else if(i===3){for(let j=0;j<3;j++){let xx=bx-27+j*27;rect(c,xx-7,by-9,14,18,grad(c,xx-7,by,xx+7,by,'#826444','#c3a36a','#795e40'));ellipse(c,xx,by-9,8,4,'#d4b77b')}}
+  else {ellipse(c,bx,by,24,12,'#8e6d43','#e4c47f',1.8);ellipse(c,bx,by,11,7,'#e4bf71');for(let j=0;j<12;j++){let a=j*Math.PI/6;line(c,bx+Math.cos(a)*13,by+Math.sin(a)*8,bx+Math.cos(a)*23,by+Math.sin(a)*12,'#e9c47b',1.1)}}for(let x of [292,668]){rect(c,x-20,y-29,40,41,'#61513e');rect(c,x-15,y-24,30,31,'#af9468');for(let j=0;j<3;j++)inscription(c,x-6,y-19+j*10,j)}}
+ // Partitions have a solid top and shadow; the visible gap is the real route.
+ for(let r of partitions){rect(c,r.x,r.y+4,r.w,5,'#352f2c99');rect(c,r.x,r.y-4,r.w,8,grad(c,r.x,r.y-4,r.x,r.y+4,'#dac08c','#ab8b5e','#6b573e'));for(let x=r.x+15;x<r.x+r.w;x+=28)line(c,x,r.y-3,x,r.y+4,'#755f47',.8);let end=r.x===260?r.x+r.w:r.x;ellipse(c,end,r.y,6,6,'#cfb37a','#f0d8a4')}
  rect(c,260,52,440,13,'#c5a674');rect(c,260,517,440,10,'#b99a66');ellipse(c,480,83,98,27,'#917850','#e4c589',2);
  }finally{c.restore()}}
 function label(c,s,x,y,color='#ffe8b5'){c.font='bold 12px system-ui';c.textAlign='center';let w=c.measureText(s).width+14;rect(c,x-w/2,y-13,w,18,'#15242bec');c.fillStyle=color;c.fillText(s,x,y)}
