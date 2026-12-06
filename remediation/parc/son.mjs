@@ -2,10 +2,19 @@
 const TAU=2*Math.PI;
 const profiles={
  bat:{seed:715,wind:.046,water:.083,hum:.012,notes:[[1,196],[4,293.665],[8,246.942],[13,220],[17,293.665],[21,196]],bird:true},
- leo:{seed:182,wind:.018,water:.012,hum:.021,notes:[[2,261.626],[6,329.628],[10,392],[14,293.665],[19,349.228],[22,261.626]],bird:false}
+ leo:{seed:182,wind:.018,water:.012,hum:.021,notes:[[2,261.626],[6,329.628],[10,392],[14,293.665],[19,349.228],[22,261.626]],bird:false},
+ cuisine:{seed:301,wind:.012,water:.024,hum:.008,notes:[[1,261.626],[5,329.628],[9,392],[14,349.228],[19,293.665]],bird:false},
+ robots:{seed:302,wind:.02,water:.009,hum:.024,notes:[[2,146.832],[5,220],[9,293.665],[15,196],[21,146.832]],bird:false},
+ abyssia:{seed:303,wind:.06,water:.072,hum:.019,notes:[[2,110],[8,164.814],[14,146.832],[20,110]],bird:false},
+ enquetes:{seed:304,wind:.014,water:.012,hum:.01,notes:[[3,196],[7,233.082],[12,261.626],[18,220]],bird:false},
+ andromede:{seed:305,wind:.025,water:.008,hum:.027,notes:[[1,130.813],[7,196],[13,293.665],[19,261.626]],bird:false},
+ city:{seed:306,wind:.031,water:.017,hum:.012,notes:[[2,220],[6,261.626],[12,329.628],[18,293.665]],bird:true},
+ hasards:{seed:307,wind:.013,water:.009,hum:.008,notes:[[1,349.228],[4,440],[8,523.251],[13,392],[18,440],[21,349.228]],bird:false},
+ miroirs:{seed:308,wind:.01,water:.006,hum:.014,notes:[[2,293.665],[8,440],[14,349.228],[20,293.665]],bird:false},
+ solides:{seed:309,wind:.018,water:.009,hum:.016,notes:[[1,196],[6,261.626],[12,293.665],[18,220]],bird:false}
 };
 export function renderAmbience(world,rate=22050){
- const p=profiles[world];if(!p||!Number.isInteger(rate)||rate<8000||rate>48000)throw Error('Profil sonore invalide');
+ const p=Object.hasOwn(profiles,world)?profiles[world]:null;if(!p||!Number.isInteger(rate)||rate<8000||rate>48000)throw Error('Profil sonore invalide');
  const duration=24,n=rate*duration,out=new Float32Array(n);let seed=p.seed,slow=0,fast=0;
  const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
  for(let i=0;i<n;i++){

@@ -26,6 +26,21 @@ export function block(w,d,h){
  }
  return {faces,volume:w*d*h};
 }
+// In exploded mode each unit layer is a separate rigid cuboid.
+// Its volume is unchanged; the gaps are illustrative, not empty cubes.
+export function stackMesh(w,d,h,{gap=0,lift=0}={}){
+ const solid=block(w,d,h);
+ if(!Number.isFinite(gap)||gap<0||gap>.65||!Number.isFinite(lift)||lift<0||lift>1)throw Error('Séparation invalide');
+ if(gap===0&&lift===0)return solid;
+ const faces=[];
+ for(let z=0;z<h;z++){
+  const dz=z-(h-1)/2+(z-(h-1)/2)*gap+(z===h-1?lift:0);
+  // For a falling top slab, the remaining lower slabs are a single intact block.
+  if(gap===0&&z<h-1){if(z!==0)continue;for(const f of block(w,d,h-1).faces)faces.push({normal:f.normal,vertices:f.vertices.map(([x,y,z])=>[x,y,z-.5])});}
+  else for(const f of block(w,d,1).faces)faces.push({normal:f.normal,vertices:f.vertices.map(([x,y,z])=>[x,y,z+dz])});
+ }
+ return {faces,volume:solid.volume};
+}
 export function visibleFaces(mesh,c,light='day'){
  return mesh.faces.filter(f=>dot(f.normal,c.front)>1e-9).map(f=>{
   const vertices=f.vertices.map(p=>project(p,c));
@@ -40,8 +55,8 @@ export function fit(faces,{x=480,y=270,width=430,height=325,padding=14}={}){
 }
 const color=(hex,shade)=>'#'+hex.slice(1).match(/../g).map(s=>Math.round(parseInt(s,16)*shade).toString(16).padStart(2,'0')).join('');
 export function solidScene(w,d,h,azimuth=45,elevation=30,options={}){
- const {material='stone',light='day',effects=true}=options;
- const mesh=block(w,d,h),c=camera(azimuth,elevation),scene=fit(visibleFaces(mesh,c,light));
+ const {material='stone',light='day',effects=true,exploded=false,lift=0}=options;
+ const mesh=stackMesh(w,d,h,{gap:exploded?.48:0,lift:exploded?0:lift}),c=camera(azimuth,elevation),scene=fit(visibleFaces(mesh,c,light));
  const fmt=n=>n.toFixed(2);
  const xs=scene.faces.flatMap(f=>f.points.map(p=>p[0])),width=Math.max(...xs)-Math.min(...xs);
  let svg='<g pointer-events="none" aria-hidden="true">'+(effects?floorShadow({width},light):'');
