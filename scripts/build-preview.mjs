@@ -3,7 +3,7 @@ import { join } from 'node:path';
 const out='dist-preview';
 if(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH!=='rpm-preview-site') throw Error('Déploiement interdit sur cette branche');
 await rm(out,{recursive:true,force:true});await mkdir(out);
-for(const p of ['accueil.css','catalogue','arcades','dnb','pyramides','alchimiste','shared']) await cp(p,join(out,p),{recursive:true});
+for(const p of ['accueil.css','catalogue','arcades','dnb','pyramides','alchimiste','shared','remediation']) await cp(p,join(out,p),{recursive:true});
 let home=await readFile('index.html','utf8');
 home=home.replace(/<a class="school-link"[^>]*>.*?<\/a>/s,'<span class="school-link">LABORATOIRE · TEST</span>')
  .replace(/<div class="school-call">.*?<\/div><a href="\/college">.*?<\/a><\/div>/s,'<div class="school-call"><div><strong>Version de prévisualisation</strong><small>Mode libre uniquement. Aucun compte élève, aucun résultat transmis au collège.</small></div></div>')

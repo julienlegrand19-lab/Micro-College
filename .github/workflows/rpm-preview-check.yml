@@ -66,6 +66,7 @@ jobs:
       - run: node --check shared/scene-director.mjs && node tests/scene-director.mjs
       - run: node --check shared/narrative-shots.mjs && node tests/narrative-shots.mjs
       - run: node tests/animation-budget.mjs
+      - run: node --check remediation/app.mjs && node tests/remediation.mjs
       - run: node --check _worker.js && node --check college.js && node tests/fourth-competencies.mjs
       - run: node --check shared/world-ambience.mjs && node tests/world-ambience.mjs
       - run: node --check shared/local-light.mjs && node tests/local-light.mjs

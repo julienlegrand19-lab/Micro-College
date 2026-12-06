@@ -12,6 +12,7 @@ const home=await (await check('/',200)).text();assert.ok(home.includes('Version 
 for(const p of ['/libre/dnb/chronolithe.html','/libre/pyramides/','/libre/alchimiste/','/arcades/?jeu=signes','/arcades/?jeu=pythagore','/arcades/?jeu=thales','/arcades/?jeu=decimaux','/arcades/?jeu=fractions','/arcades/?jeu=scratch'])await check(p,200);
 await check('/libre/dnb/college-rpm.js',200);
 await check('/shared/bilan.mjs',200);
+await check('/remediation/',200);await check('/remediation/catalogue.mjs',200);await check('/remediation/app.mjs',200);
 await check('/libre/dnb/art/crotone-backdrop-v54.svg',200);
 for(const p of ['victory-art.mjs','victory-chest-v52.svg','reward-cape.svg','reward-dragon.svg','reward-jewel.svg','reward-staff.svg','reward-crystal.svg','reward-token.svg'])await check('/shared/'+p,200);
 for(const p of ['/libre/shared/scene-light.mjs','/libre/shared/bilan.mjs','/libre/shared/bilan.css','/libre/dnb/crotone-rpm.html','/libre/dnb/crotone-rpm.mjs'])await check(p,200);
