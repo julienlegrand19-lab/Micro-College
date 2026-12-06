@@ -56,6 +56,7 @@ jobs:
       - run: node tests/hero-gait.mjs
       - run: node --check shared/village-life.mjs && node tests/village-life.mjs
       - run: node --check shared/scene-director.mjs && node tests/scene-director.mjs
+      - run: node --check shared/world-ambience.mjs && node tests/world-ambience.mjs
       - run: node --check dnb/mission-presentation.mjs && node tests/dnb-mission-presentation.mjs
       - run: node --check dnb/living-civilizations.mjs && node tests/living-civilizations.mjs
       - run: node tests/mini-identities.mjs
@@ -81,6 +82,10 @@ jobs:
           grep -o 'id="result">[^<]*' artifacts/mission-review/dom.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=10000 --hide-scrollbars --window-size=1220,860 --screenshot="$PWD/artifacts/mission-review/mission.png" "$URL"
           grep -o 'id="result">MISSION_BROWSER_OK[^<]*' artifacts/mission-review/dom.html
+          AMBIENCE=http://127.0.0.1:8765/tests/fixtures/ambience-review.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=5000 --dump-dom "$AMBIENCE" > artifacts/mission-review/ambience.html
+          grep -o 'id="result">AMBIENCE_BROWSER_OK' artifacts/mission-review/ambience.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=5000 --window-size=1280,920 --screenshot="$PWD/artifacts/mission-review/ambience.png" "$AMBIENCE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

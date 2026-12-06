@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Comparatif des ambiances RPM</title><style>body{background:#142132;color:#f8e9ca;font:16px system-ui;margin:20px}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}figure{margin:0}canvas{width:100%;height:auto}figcaption{margin-bottom:5px}</style><h1>Direction artistique — avant / après progression</h1><main id="grid"></main><p id="result">Chargement</p><script type="module">
+import {ambienceFrame,paintAmbience,castAmbientShadow} from '../../shared/world-ambience.mjs';
+import {paintNil} from '../../shared/world-atlas-v54.mjs';
+const main=document.getElementById('grid');
+for(const [world,color] of [['pyramides','#b29468'],['alchimiste','#557d67']])for(const progress of [0,1]){
+ const figure=document.createElement('figure'),caption=document.createElement('figcaption'),cv=document.createElement('canvas');
+ cv.width=640;cv.height=330;caption.textContent=world+' — '+(progress*100)+' %';figure.append(caption,cv);main.append(figure);
+ const c=cv.getContext('2d');const g=c.createLinearGradient(0,0,0,330);g.addColorStop(0,'#83a2aa');g.addColorStop(.52,color);g.addColorStop(1,'#686d53');c.fillStyle=g;c.fillRect(0,0,640,330);
+ for(let i=0;i<7;i++){let x=i*102-20;c.fillStyle='#364b4b';c.fillRect(x,105,66,100);c.fillStyle='#c2b08b';c.beginPath();c.moveTo(x-6,106);c.lineTo(x+33,65);c.lineTo(x+73,106);c.fill();}
+ const f=ambienceFrame(world,progress,3400);paintAmbience(c,f,640,330);
+ for(let x of [180,330,480]){castAmbientShadow(c,x,278,70,f);c.fillStyle='#566f8a';c.fillRect(x-10,230,20,43);c.fillStyle='#d3b18a';c.beginPath();c.arc(x,219,11,0,Math.PI*2);c.fill();}
+}
+document.getElementById('result').textContent='AMBIENCE_BROWSER_OK';
+</script></html>
