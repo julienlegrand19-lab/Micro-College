@@ -7,3 +7,11 @@ let compassCases=0;
 for(const m of compassMissions()){let valid=0;for(let i=4;i<=48;i++){const radius=i/4,r=compassIntersections(m,radius),dist=Math.hypot(m.a[0]-m.b[0],m.a[1]-m.b[1]);if(r){valid++;assert.ok(radius>dist/2);for(const pt of r){assert.ok(Math.abs(Math.hypot(pt[0]-m.a[0],pt[1]-m.a[1])-radius)<1e-10);assert.ok(Math.abs(Math.hypot(pt[0]-m.b[0],pt[1]-m.b[1])-radius)<1e-10);}assert.ok(Math.abs((r[0][0]-r[1][0])*(m.b[0]-m.a[0])+(r[0][1]-r[1][1])*(m.b[1]-m.a[1]))<1e-10);}else if(radius<=dist/2)assert.equal(r,null);compassCases++;}assert.ok(valid>0);}
 assert.ok(scopedArt(valley(),'bat').includes('id="bat-sky"'));assert.ok(scopedArt(valley(),'bat').includes('url(#bat-sky)'));assert.equal(bridges.length,6);assert.equal(compassMissions().length,3);
 console.log('PARC_GEOMETRIE_OK : '+n+' configurations exactes, '+compassCases+' ouvertures de compas, 12 missions, aucune persistance');
+
+// V84: independent numerical keys for the six bridge proofs and geometric justifications.
+const {bridgeProof,lineProof,proofCheck}=await import('../remediation/parc/preuve.mjs');
+const expected84=[[100,10],[144,12],[289,17],[144,12],[576,24],[841,29]];
+for(let i=0;i<bridges.length;i++){const proof=bridgeProof(bridges[i]),expected=expected84[i].map(String);assert.deepEqual(proof.fields.map(f=>String(f.answer)),expected);assert.ok(proofCheck(proof,expected).ok);for(let j=0;j<expected.length;j++){const v=expected.slice();v[j]='0';assert.equal(proofCheck(proof,v).ok,false);}assert.equal(proofCheck(proof,['',expected[1]]).ok,false);assert.equal(proofCheck(proof,[expected[0]+'x',expected[1]]).ok,false);}
+for(const mode of [false,true]){const proof=lineProof(mode),values=proof.fields.map(f=>f.answer);assert.ok(proofCheck(proof,values).ok);for(let i=0;i<values.length;i++){const v=values.slice();v[i]=proof.fields[i].choices.find(c=>c!==values[i]);assert.equal(proofCheck(proof,v).ok,false);}}
+assert.equal(proofCheck(lineProof(false),[]).ok,false);
+console.log('PARC_V84_PREUVES_OK : six rédactions numériques, deux modèles géométriques, refus des étapes fausses');

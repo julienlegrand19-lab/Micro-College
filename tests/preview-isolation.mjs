@@ -18,5 +18,5 @@ for(const p of ['victory-art.mjs','victory-chest-v52.svg','reward-cape.svg','rew
 for(const p of ['/libre/shared/scene-light.mjs','/libre/shared/bilan.mjs','/libre/shared/bilan.css','/libre/dnb/crotone-rpm.html','/libre/dnb/crotone-rpm.mjs'])await check(p,200);
 await check('/libre/shared/college.html',404);
 await check('/libre/shared/unknown.mjs',404);
-for(const p of ['/remediation/parc/','/remediation/parc/jeu.html','/remediation/parc/jeu.mjs','/remediation/parc/art.mjs','/remediation/parc/mecanique.mjs','/remediation/parc/parc.css'])await check(p,200);await assert.rejects(access('dist-preview/college.html'));assert.equal(touches,0);
+for(const p of ['/remediation/parc/','/remediation/parc/jeu.html','/remediation/parc/jeu.mjs','/remediation/parc/art.mjs','/remediation/parc/mecanique.mjs','/remediation/parc/parc.css','/remediation/parc/preuve.mjs'])await check(p,200);await assert.rejects(access('dist-preview/college.html'));assert.equal(touches,0);
 console.log(n+' contrôles HTTP simulés réussis; zéro accès DB/secret');

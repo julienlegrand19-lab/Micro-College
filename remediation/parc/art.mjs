@@ -76,7 +76,7 @@ export function studio(){
  <ellipse cx="495" cy="252" rx="440" ry="285" fill="url(#glow)" opacity=".21" pointer-events="none"/>${dust}${studioDetails()}<rect width="960" height="540" fill="url(#vignette)" pointer-events="none" opacity=".55"/>`;
 }
 export function bridgeArt(m,value,done,hint){return valley()+bridgeOverlay(m,value,done,hint);}
-export function bridgeOverlay(m,value,done,hint){
+export function bridgeOverlay(m,value,done,hint,provenShape=false){
  const scale=Math.min(315/m.b,205/m.a),ax=325,ay=347,bx=ax,by=ay-m.a*scale,cx=ax+m.b*scale,cy=ay;
  const x=m.missing==='c'?bx+(cx-bx)*value/m.c:m.missing==='b'?ax+value*scale:ax,y=m.missing==='c'?by+(cy-by)*value/m.c:m.missing==='a'?ay-value*scale:ay;
  const sx=m.missing==='c'?bx:ax,sy=m.missing==='c'?by:ay;
@@ -87,17 +87,17 @@ export function bridgeOverlay(m,value,done,hint){
  ${m.missing!=='c'?`<path d="M${bx} ${by}L${cx} ${cy}" stroke="#d7c9a2" stroke-width="7"/>`:''}
  <g clip-path="url(#planBounds)" filter="url(#shadow)"><line x1="${sx}" y1="${sy}" x2="${x}" y2="${y}" stroke="#49372b" stroke-width="19" stroke-linecap="round"/><line x1="${sx}" y1="${sy}" x2="${x}" y2="${y}" stroke="${done?'#a9d8a8':'#e4b46e'}" stroke-width="12" stroke-linecap="round"/><line x1="${sx}" y1="${sy}" x2="${x}" y2="${y}" stroke="#fff2b7" opacity=".65" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="5" fill="#6b5641"/><circle cx="${x}" cy="${y}" r="8" fill="#e9d6ad" stroke="#524838" stroke-width="2"/></g>
  ${label(ax-15,ay+23,'A')}${label(bx-19,by-7,'B')}${label(cx+15,cy+23,'C')}${label(ax-43,(ay+by)/2,(m.missing==='a'&&!done?'?':m.a+' m'))}${label((ax+cx)/2,ay+27,m.missing==='b'&&!done?'?':m.b+' m')}${label((bx+cx)/2+18,(by+cy)/2-18,m.missing==='c'&&!done?'?':m.c+' m')}
- ${hint?`<text x="482" y="102" fill="#f4d599" text-anchor="middle" font-size="18" font-weight="700">${m.hint.split('. ').at(-1)}</text>`:''}
+ ${provenShape&&!done?`<g class="proofSeal"><rect x="360" y="83" width="240" height="32" rx="8" fill="#244f4a" stroke="#bceac2"/><text x="480" y="105" fill="#dcf6cb" text-anchor="middle" font-size="15" font-weight="800">AJUSTEMENT CORRECT</text></g>`:''}${hint&&!provenShape?`<text x="482" y="102" fill="#f4d599" text-anchor="middle" font-size="18" font-weight="700">${m.hint.split('. ').at(-1)}</text>`:''}
  </g>${done?`<g class="completed"><rect x="352" y="402" width="256" height="47" rx="23" fill="#183c37" stroke="#a5d9ae" stroke-width="2"/><text x="480" y="432" text-anchor="middle" fill="#dcf6cb" font-size="20" font-weight="800">RENFORT INSTALLÉ</text></g>`:''}`;
 }
 export const gridPoint=p=>[288+32*p[0],459-32*p[1]];
 export function studioArt(m,p,q,selected,done,hint){return studio()+studioOverlay(m,p,q,selected,done,hint);}
-export function studioOverlay(m,p,q,selected,done,hint,compass=null){
+export function studioOverlay(m,p,q,selected,done,hint,compass=null,provenShape=false){
  const [a,b,u,v]=[m.a,m.b,p,q].map(gridPoint),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
  const line=(x,y,color,width,dash='')=>`<path d="M${x.join(' ')}L${y.join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
  const mark=(pos,name,color,active=false)=>`<g><circle cx="${pos[0]}" cy="${pos[1]}" r="${active?11:7}" fill="${color}" stroke="#fff6d8" stroke-width="2"/><text x="${pos[0]+13}" y="${pos[1]-12}" font-size="16" font-weight="700" fill="#263e41" stroke="#f8edc5" stroke-width="3" paint-order="stroke">${name}</text></g>`;
  let ext='';if(u[0]!==v[0]||u[1]!==v[1]){const dx=v[0]-u[0],dy=v[1]-u[1];ext=line([u[0]-30*dx,u[1]-30*dy],[v[0]+30*dx,v[1]+30*dy],done?'#34785d':'#934e35',done?4:3,'7 4');}
- return `<defs><clipPath id="board"><rect x="288" y="75" width="384" height="384"/></clipPath></defs><g clip-path="url(#board)">${line(a,b,'#314f65',5)}${compass?compassDrawing(m,compass):''}${hint&&!compass?`<circle cx="${a[0]}" cy="${a[1]}" r="${Math.hypot(a[0]-b[0],a[1]-b[1])*.71}" fill="none" stroke="#547c83" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${b[0]}" cy="${b[1]}" r="${Math.hypot(a[0]-b[0],a[1]-b[1])*.71}" fill="none" stroke="#547c83" stroke-width="2" stroke-dasharray="6 5"/>`:''}${(!compass||compass.marked===2)?ext+line(u,v,done?'#34785d':'#b35b38',5):''}</g>${mark(a,'A','#314f65')}${mark(b,'B','#314f65')}${(!compass||compass.marked>=1)?mark(u,'P','#b35b38',selected==='p'):''}${(!compass||compass.marked===2)?mark(v,'Q','#b35b38',selected==='q'):''}${hint||done?mark(mid,'I','#62805c'):''}
+ return `<defs><clipPath id="board"><rect x="288" y="75" width="384" height="384"/></clipPath></defs><g clip-path="url(#board)">${line(a,b,'#314f65',5)}${compass?compassDrawing(m,compass):''}${hint&&!compass?`<circle cx="${a[0]}" cy="${a[1]}" r="${Math.hypot(a[0]-b[0],a[1]-b[1])*.71}" fill="none" stroke="#547c83" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${b[0]}" cy="${b[1]}" r="${Math.hypot(a[0]-b[0],a[1]-b[1])*.71}" fill="none" stroke="#547c83" stroke-width="2" stroke-dasharray="6 5"/>`:''}${(!compass||compass.marked===2)?ext+line(u,v,done?'#34785d':'#b35b38',5):''}</g>${mark(a,'A','#314f65')}${mark(b,'B','#314f65')}${(!compass||compass.marked>=1)?mark(u,'P','#b35b38',selected==='p'):''}${(!compass||compass.marked===2)?mark(v,'Q','#b35b38',selected==='q'):''}${hint||done||provenShape?mark(mid,'I','#62805c'):''}${done||provenShape?geometricCodes(a,b,mid,u,v,!!compass):''}
  ${Array.from({length:13},(_,i)=>`<text x="${288+32*i}" y="476" text-anchor="middle" font-size="10" fill="#514839">${i}</text><text x="279" y="${463-32*i}" text-anchor="end" font-size="10" fill="#514839">${i}</text>`).join('')}
  ${done?`<g class="completed"><rect x="344" y="13" width="272" height="36" rx="18" fill="#285447" stroke="#d9e3a8"/><text x="480" y="36" text-anchor="middle" fill="#edf6d1" font-size="16" font-weight="800">MÉDIATRICE CONSTRUITE</text></g>`:''}`;
 }
@@ -111,3 +111,14 @@ function compassDrawing(m,c){
 }
 // Namespace SVG definition IDs on gallery thumbnails so separate cards cannot reference each other's gradients.
 export function scopedArt(markup,prefix){return markup.replace(/id="([a-zA-Z][\w-]*)"/g,(_,id)=>'id="'+prefix+'-'+id+'"').replace(/url\(#([a-zA-Z][\w-]*)\)/g,(_,id)=>'url(#'+prefix+'-'+id+')');}
+
+// Codings added only when the construction has been checked.
+// Exact SVG geometry is based on the segment direction, not screen appearance.
+function geometricCodes(a,b,mid,p,q,compass){
+ const len=Math.hypot(b[0]-a[0],b[1]-a[1]);const ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len,vx=-uy,vy=ux;
+ const xy=(u,v)=>[mid[0]+u*ux+v*vx,mid[1]+u*uy+v*vy].join(' ');
+ const tick=(u)=>`<path d="M${xy(u,-7)}L${xy(u,7)}" fill="none" stroke="#28614e" stroke-width="2.5"/>`;
+ const sq=`<path d="M${xy(18,0)}L${xy(18,18)}L${xy(0,18)}" fill="none" stroke="#28614e" stroke-width="2.5"/>`;
+ let rays='';if(compass){for(const [pt,color] of [[p,'#487d80'],[q,'#986d49']])for(const center of [a,b])rays+=`<path d="M${pt.join(' ')}L${center.join(' ')}" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="4 5" opacity=".8"/>`;}
+ return '<g pointer-events="none">'+rays+tick(-len/4)+tick(len/4)+sq+'</g>';
+}

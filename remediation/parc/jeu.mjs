@@ -1,8 +1,9 @@
 import {bridges,bisectors,bridgeCheck,lineCheck,clampPoint,compassMissions,compassIntersections} from './mecanique.mjs';
 import {bridgeOverlay,studioOverlay,valley,studio} from './art.mjs';
+import {bridgeProof,lineProof,proofCheck} from './preuve.mjs';
 const $=id=>document.getElementById(id);
 const leo=new URLSearchParams(location.search).get('jeu')==='leo',missions=leo?[...bisectors,...compassMissions()]:bridges;
-let index=0,done=false,help=false,value=1,p,q,selected='p',drag=null,compass=null,zoom=matchMedia('(max-width:600px)').matches;
+let index=0,done=false,help=false,value=1,p,q,selected='p',drag=null,compass=null,proof=null,zoom=matchMedia('(max-width:600px)').matches;
 const stage=$('stage');stage.innerHTML=(leo?studio():valley())+'<g id="mathLayer"></g>';
 function applyZoom(){stage.setAttribute('viewBox',zoom?(leo?'238 35 484 464':'228 66 510 405'):'0 0 960 540');stage.classList.toggle('zoom',zoom);$('zoom').setAttribute('aria-pressed',String(zoom));$('zoom').textContent=zoom?'Voir tout le décor':'Agrandir le plan';}
 $('zoom').onclick=()=>{zoom=!zoom;applyZoom();};applyZoom();
@@ -12,14 +13,14 @@ $('review').href='../?notion='+ (leo?'symetrie-axiale':'pythagore');
 const m=()=>missions[index];
 function button(text,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b;}
 function update(){
- $('mathLayer').innerHTML=leo?studioOverlay(m(),p,q,selected,done,help,compass):bridgeOverlay(m(),value,done,help);
+ $('mathLayer').innerHTML=leo?studioOverlay(m(),p,q,selected,done,help,compass,!!proof):bridgeOverlay(m(),value,done,help,!!proof);
  $('stage').setAttribute('aria-label',leo?'Segment AB et droite passant par P et Q sur une grille.':'Triangle ABC rectangle en A, poutre ajustable.');
  if(compass){$('radiusValue').textContent=String(compass.radius).replace('.',',')+' unités';$('radius').value=compass.radius;$('arcA').setAttribute('aria-pressed',String(compass.a));$('arcB').setAttribute('aria-pressed',String(compass.b));$('markPoint').disabled=done||!compass.a||!compass.b||!compass.intersections||compass.marked===2;$('markPoint').textContent=compass.marked===0?'Marquer P':compass.marked===1?'Marquer Q':'Deux intersections marquées';$('coords').textContent=compass.a&&compass.b?(compass.intersections?'Deux intersections visibles · '+compass.marked+'/2 marquées':'Aucune paire d’intersections visible : ajuste le rayon.'):'Trace les deux cercles avec la même ouverture.';}else if(leo){$('coords').textContent='P ('+p.join(' ; ')+') · Q ('+q.join(' ; ')+')';$('handleP').setAttribute('aria-pressed',String(selected==='p'));$('handleQ').setAttribute('aria-pressed',String(selected==='q'));}else{$('length').value=value;$('value').textContent=value+' m';}
 }
-function move(dx,dy){if(done||compass)return;const pos=selected==='p'?p:q;const next=clampPoint([pos[0]+dx,pos[1]+dy]);if(selected==='p')p=next;else q=next;update();}
-function setValue(n){if(done)return;value=Math.min(32,Math.max(1,Math.round(n)));update();}
+function move(dx,dy){if(done||compass||proof)return;const pos=selected==='p'?p:q;const next=clampPoint([pos[0]+dx,pos[1]+dy]);if(selected==='p')p=next;else q=next;update();}
+function setValue(n){if(done||proof)return;value=Math.min(32,Math.max(1,Math.round(n)));update();}
 function start(){
- done=false;help=false;drag=null;selected='p';const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null}:null;
+ done=false;help=false;drag=null;proof=null;selected='p';$('proof').hidden=true;$('proofFields').replaceChildren();$('proofFeedback').textContent='';$('proofConclusion').textContent='';$('proofSubmit').disabled=false;$('proofEdit').hidden=false;const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null}:null;
  $('step').textContent='CHANTIER '+(index+1)+' / '+missions.length;$('mission').textContent=leo?'TABLE DE CONSTRUCTION':'PLAN DE CONSTRUCTION';$('missionTitle').textContent=mission.title;$('story').textContent=mission.story;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('review').hidden=true;$('verify').hidden=false;$('hint').disabled=false;
  const c=$('controls');c.replaceChildren();
  if(compass){
@@ -34,15 +35,34 @@ function start(){
   const label=document.createElement('label');label.htmlFor='length';label.textContent='Longueur du renfort '+(mission.missing==='c'?'[BC]':mission.missing==='b'?'[AC]':'[AB]');const out=document.createElement('output');out.id='value';out.className='value';out.htmlFor='length';const adjust=document.createElement('div');adjust.className='adjust';const slider=document.createElement('input');slider.id='length';slider.type='range';slider.min=1;slider.max=32;slider.step=1;slider.oninput=()=>setValue(Number(slider.value));adjust.append(button('−',()=>setValue(value-1),'Réduire la longueur'),slider,button('+',()=>setValue(value+1),'Augmenter la longueur'));c.append(label,out,adjust);
  }update();
 }
-$('hint').onclick=()=>{help=true;$('feedback').className='';$('feedback').textContent=compass?'L’ouverture doit être strictement supérieure à la moitié de AB, sans sortir du plan. Trace un cercle depuis A, puis depuis B, avec le même rayon.':leo?'La médiatrice est perpendiculaire à [AB] et passe par son milieu. Les deux arcs de compas ont le même rayon.':m().hint+' Calcule la racine carrée du résultat.';update();};
+$('hint').onclick=()=>{if(proof)return;help=true;$('feedback').className='';$('feedback').textContent=compass?'L’ouverture doit être strictement supérieure à la moitié de AB, sans sortir du plan. Trace un cercle depuis A, puis depuis B, avec le même rayon.':leo?'La médiatrice est perpendiculaire à [AB] et passe par son milieu. Les deux arcs de compas ont le même rayon.':m().hint+' Calcule la racine carrée du résultat.';update();};
 $('verify').onclick=()=>{
- if(done)return;const result=compass?{ok:compass.a&&compass.b&&!!compass.intersections&&compass.marked===2}:leo?lineCheck(m(),p,q):bridgeCheck(m(),value);
+ if(done||proof)return;const result=compass?{ok:compass.a&&compass.b&&!!compass.intersections&&compass.marked===2}:leo?lineCheck(m(),p,q):bridgeCheck(m(),value);
  if(!result.ok){$('feedback').className='';$('feedback').textContent=compass?'Trace deux cercles de même rayon qui se coupent en deux points sur le plan, puis marque les deux intersections.':leo?(!result.distinct?'P et Q doivent être distincts.':!result.perpendicular?'Ta droite doit être perpendiculaire à [AB].':'Ta droite doit passer par le milieu de [AB].'):(result.delta<0?'La poutre est trop courte.':'La poutre est trop longue.')+' Reprends le calcul avec Pythagore.';return;}
+ openProof();
+};
+function openProof(){
+ proof=leo?lineProof(!!compass):bridgeProof(m());drag=null;
+ for(const el of $('controls').querySelectorAll('button,input'))el.disabled=true;
+ $('hint').disabled=true;$('verify').hidden=true;$('feedback').className='good';$('feedback').textContent='La construction est correcte. Justifie-la pour terminer la mission.';
+ $('proof').hidden=false;$('proofIntro').textContent=proof.intro;$('proofTheorem').textContent=proof.theorem;$('proofFormula').textContent=proof.formula||'';$('proofFormula').hidden=!proof.formula;$('proofFields').replaceChildren();$('proofFeedback').textContent='';
+ for(const [i,f] of proof.fields.entries()){
+  const label=document.createElement('label');label.textContent=f.label;const input=document.createElement(f.choices?'select':'input');input.id='proofField'+i;input.required=true;
+  if(f.choices){const empty=document.createElement('option');empty.value='';empty.textContent='Choisir…';input.append(empty);for(const choice of f.choices){const option=document.createElement('option');option.value=choice;option.textContent=choice;input.append(option);}}
+  else{input.type='text';input.inputMode='numeric';input.autocomplete='off';input.maxLength=8;}
+  label.append(input);$('proofFields').append(label);
+ }update();$('proofField0').focus();
+}
+$('proofEdit').onclick=()=>{if(!proof||done)return;proof=null;$('proof').hidden=true;$('proofFeedback').textContent='';$('feedback').textContent='Tu peux ajuster la construction.';$('feedback').className='';$('verify').hidden=false;$('hint').disabled=false;for(const el of $('controls').querySelectorAll('button,input'))el.disabled=false;update();};
+$('proof').onsubmit=e=>{e.preventDefault();if(!proof||done)return;const values=proof.fields.map((f,i)=>$('proofField'+i).value),result=proofCheck(proof,values);
+ for(const [i,ok] of result.details.entries())$('proofField'+i).setAttribute('aria-invalid',String(!ok));
+ if(!result.ok){$('proofFeedback').textContent=proof.fields[result.details.indexOf(false)].hint;$('proofField'+result.details.indexOf(false)).focus();return;}
+ $('proofFeedback').textContent='Justification réussie.';$('proofConclusion').textContent=proof.conclusion;$('proofSubmit').disabled=true;$('proofEdit').hidden=true;for(const el of $('proofFields').querySelectorAll('input,select'))el.disabled=true;
  done=true;$('feedback').className='good';$('feedback').textContent=leo?'Exact ! Ta droite est perpendiculaire à [AB] et passe par son milieu.':'Exact ! '+m().hint+' La longueur cherchée vaut '+value+' m.';for(const b of $('controls').querySelectorAll('button,input'))b.disabled=true;$('hint').disabled=true;$('verify').hidden=true;if(zoom&&!leo){zoom=false;applyZoom();}$('next').textContent=index===missions.length-1?'Recommencer les missions':'Mission suivante';$('next').hidden=false;if(index===missions.length-1){$('review').hidden=false;$('review').textContent='Revenir à la révision';}$('next').focus();update();
 };
 $('next').onclick=()=>{if(done){index=(index+1)%missions.length;start();$('missionTitle').scrollIntoView({block:'nearest'});}};
 function coords(event){const svg=$('stage'),matrix=svg.getScreenCTM();if(!matrix)return null;const loc=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());if(loc.x<288||loc.x>672||loc.y<75||loc.y>459)return null;return clampPoint([(loc.x-288)/32,(459-loc.y)/32]);}
-$('stage').addEventListener('pointerdown',e=>{if(!leo||done||compass)return;const pt=coords(e);if(!pt)return;drag=e.pointerId;$('stage').setPointerCapture(e.pointerId);if(pt[0]===p[0]&&pt[1]===p[1])selected='p';else if(pt[0]===q[0]&&pt[1]===q[1])selected='q';if(selected==='p')p=pt;else q=pt;update();});
-$('stage').addEventListener('pointermove',e=>{if(drag!==e.pointerId||done||compass)return;const pt=coords(e);if(!pt)return;if(selected==='p')p=pt;else q=pt;update();});
+$('stage').addEventListener('pointerdown',e=>{if(!leo||done||compass||proof)return;const pt=coords(e);if(!pt)return;drag=e.pointerId;$('stage').setPointerCapture(e.pointerId);if(pt[0]===p[0]&&pt[1]===p[1])selected='p';else if(pt[0]===q[0]&&pt[1]===q[1])selected='q';if(selected==='p')p=pt;else q=pt;update();});
+$('stage').addEventListener('pointermove',e=>{if(drag!==e.pointerId||done||compass||proof)return;const pt=coords(e);if(!pt)return;if(selected==='p')p=pt;else q=pt;update();});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])$('stage').addEventListener(event,()=>drag=null);
 start();
