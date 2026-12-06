@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as F from '../arcades/space-flight.mjs';
+import {freshState,answerQuestion,questionRows} from '../arcades/question-bank-v53.mjs';
+import {scoreReport} from '../shared/bilan.mjs';
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++};let state=freshState(null);
+function route(a,b,stage){const step=20,rocks=F.sectors[stage].rocks,valid=(x,y)=>x>=30&&x<=930&&y>=60&&y<=450&&rocks.every(([X,Y,r])=>Math.hypot(x-X,y-Y)>r+F.SHIP_RADIUS+15);let nodes=[a],parents=[-1],seen=new Set([a.x+','+a.y]);const clear=(p,q)=>{let l=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y)/3);for(let i=0;i<=l;i++)if(!valid(p.x+(q.x-p.x)*i/Math.max(1,l),p.y+(q.y-p.y)*i/Math.max(1,l)))return false;return true};for(let i=0;i<nodes.length;i++){let p=nodes[i];if(clear(p,b)){let out=[b];for(let j=i;j>0;j=parents[j])out.push(nodes[j]);return out.reverse()}for(let [dx,dy] of [[step,0],[-step,0],[0,step],[0,-step]]){let q={x:p.x+dx,y:p.y+dy},key=q.x+','+q.y;if(!seen.has(key)&&clear(p,q)){seen.add(key);nodes.push(q);parents.push(i)}}}return []}
+for(let stage=0;stage<3;stage++){eq(F.firstSector(state),stage);let ship=F.createShip(stage,0);eq(F.nearDock(ship,state),false);let before=JSON.stringify(state);let [x,y]=F.sectors[stage].rocks[0];ship.x=x;ship.y=y;eq(F.tick(ship,{},1/120,0,0,true),'collision');eq({x:ship.x,y:ship.y},F.checkpoint(stage,0));eq(JSON.stringify(state),before);
+for(let i=0;i<5;i++){let b=F.beacon(stage,i),path=route({x:ship.x,y:ship.y},b,stage);assert.ok(path.length,'accessible beacon');n++;for(let p of path){F.setGoal(ship,p.x,p.y);let k=0;while(ship.goal&&k++<2000){eq(F.tick(ship,{},1/120,i,k*8,true),'flight');assert.ok(F.speed(ship)<=F.MAX_SPEED+1e-8)}assert.ok(k<2000,'goal reached');for(let j=0;j<90;j++)F.tick(ship,{brake:true},1/120,i,0,true)}
+eq(F.nearDock(ship,state),true);eq(answerQuestion(state,stage,i,false),true);eq(F.prefix(state,stage),i);eq(answerQuestion(state,stage,i,true),true);eq(F.prefix(state,stage),i+1);
+}eq(state.done.includes(stage),true)}
+eq(state.done.length,3);eq(scoreReport(questionRows('decimaux',state.first)),0);eq(F.nearDock(F.createShip(2,5),state),false);
+function fake(){let depth=0,ops=[];const g={addColorStop(){}};let c={save(){depth++},restore(){depth--;assert.ok(depth>=0)},createLinearGradient(){return g},createRadialGradient(){return g},fillText(s,...a){ops.push([s,...a])}};for(let k of ['beginPath','closePath','fill','stroke','ellipse','fillRect','moveTo','lineTo','translate','rotate'])c[k]=(...a)=>{assert.ok(a.every(Number.isFinite));ops.push([k,...a])};c.setLineDash=()=>{};return {c,ops,depth:()=>depth};}
+for(let i=0;i<3;i++){let m=fake();F.paintSpace(m.c,i);F.drawFlight(m.c,F.createShip(i,0),freshState(null),2000,true);eq(m.depth(),0);assert.ok(m.ops.length>200);n++}
+console.log(n+' contrôles : pilotage, collisions, 15 arrimages, trois secteurs et score indépendant');

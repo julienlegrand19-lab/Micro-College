@@ -55,6 +55,7 @@ jobs:
       - run: node --check dnb/mission-presentation.mjs && node tests/dnb-mission-presentation.mjs
       - run: node --check dnb/living-civilizations.mjs && node tests/living-civilizations.mjs
       - run: node tests/mini-identities.mjs
+      - run: node --check arcades/space-flight.mjs && node tests/space-flight.mjs
       - name: Démonstration DNB dans Chromium
         shell: bash
         run: |

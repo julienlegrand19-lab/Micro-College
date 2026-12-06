@@ -53,3 +53,6 @@ body[data-world] #rewardStatus{line-height:1.55}
 
 /* Formules lisibles sur téléphone, sans découpe arbitraire des égalités. */
 .formula-options{display:grid;grid-template-columns:1fr;gap:8px}.formula-options button{min-height:44px;font-size:clamp(16px,3vw,20px);white-space:normal;overflow-wrap:normal}
+
+/* Pilotage spatial — commandes tactiles séparées du tableau de bord. */
+#flightControls[hidden]{display:none!important}.flight-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#10263d;border-top:1px solid #8cc7e855;touch-action:none}.flight-directions{display:flex;gap:6px}.flight-controls button{min-width:52px;min-height:48px;touch-action:none;user-select:none;border:1px solid #8cc7e888;background:linear-gradient(145deg,#2c4a66,#1a2e45);color:#e0f5ff}.flight-controls button[data-flight=brake]{background:#e2c59c;color:#182a3c;min-width:90px}.flight-controls span{font-size:12px;color:#c4e1ee;text-align:center;flex:1}body[data-world=decimaux] #scene{touch-action:none;outline-offset:-3px}body[data-world=decimaux] .journal{cursor:default}@media(max-width:600px){.flight-controls{padding:8px;flex-wrap:wrap;gap:6px}.flight-directions{flex:1}.flight-controls button{min-width:44px;padding:8px}.flight-controls span{order:3;flex-basis:100%}.flight-controls button[data-flight=brake]{min-width:75px}}
