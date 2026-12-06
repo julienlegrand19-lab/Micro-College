@@ -58,6 +58,7 @@ jobs:
       - run: node --check dnb/temporal-core/acting-bridge.mjs && node tests/acting-bridge.mjs
       - run: node --check dnb/temporal-core/hand-bridge.mjs && node tests/hand-bridge.mjs
       - run: node --check dnb/temporal-core/body-bridge.mjs && node tests/body-bridge.mjs
+      - run: node --check dnb/temporal-core/object-bridge.mjs && node tests/object-bridge.mjs
       - run: node --check shared/village-life.mjs && node tests/village-life.mjs
       - run: node --check shared/scene-director.mjs && node tests/scene-director.mjs
       - run: node --check shared/world-ambience.mjs && node tests/world-ambience.mjs

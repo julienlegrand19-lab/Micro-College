@@ -1,0 +1,3 @@
+# V62.4 — interaction avec les objets
+Source vidéo : astreon-engine, codex/astreon-3d-parallele, 3051976d2fdb2b7f82383b2754e54d852cba7f82, character_3d/reach.py.
+Adaptation 2D de reach_arm/tablet_reach : poignet local résolu par IK, cristal flottant vers le point d'attache, fermeture des doigts, accompagnement vers la sacoche et retour au repos. Dans Valombre, la collecte originale et sa sauvegarde restent immédiates. L'animation est interrompue sans perte d'objet si le héros se déplace, ouvre un dialogue ou préfère le mouvement réduit. Le bouclier est temporairement masqué lors de la collecte. Pas de contact physique 3D, pas de collision volumique, pas de modifications des règles mathématiques ou du dépôt vidéo.

@@ -72,6 +72,7 @@ export function attachStation(root,id,input,n){const spec=stationKinds[id];root.
  else {const labels=spec.kind==='potion'?['−10 · Ombre','−5 · Ombre','−1 · Ombre','+1 · Lumière','+5 · Lumière','+10 · Lumière']:['−10','−5','−1','+1','+5','+10'];[-10,-5,-1,1,5,10].forEach((d,i)=>button(labels[i],()=>set(adjustValue(value(),d))));button('Réinitialiser',()=>{if(!locked){input.value='';draw()}});button('0',()=>set(0));input.oninput=draw}
  wrap.append(title,note,cv,controls,readout);root.append(wrap);draw();return {finish(){success=true;locked=true;n++;buttons.forEach(b=>b.disabled=true);draw();wrap.classList.add('alchemy-success')},dispose(){input.oninput=null}};
 }
+export function drawCollectedCrystal(c,frame){if(!frame||!Number.isFinite(frame.alpha)||frame.alpha<=0)return;c.save();try{c.globalAlpha=Math.max(0,Math.min(1,frame.alpha));halo(c,frame.x,frame.y,frame.size*2.5,frame.color);crystal(c,frame.x,frame.y,frame.size,frame.color);}finally{c.restore();}}
 export function drawAlchemyWorld(c,s,t,reduced=false){c.save();try{
  for(let q of pickups(s)){let u=reduced?0:Math.sin(t*.004+q.x)*3;halo(c,q.x,q.y-15,28,q.color);ellipse(c,q.x,q.y+2,13,5,'#162b3699');crystal(c,q.x,q.y-16+u,10,q.color);text(c,q.name,q.x,q.y+16,'#f7edce',11)}
  // Five forge flames, five restored lanterns, five seals around the golem.
