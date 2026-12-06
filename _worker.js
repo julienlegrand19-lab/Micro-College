@@ -262,8 +262,14 @@ async function fourthTicketValid(env,s,game,q,ticket){
 function fourthText(v){
  return v.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\^([23])/g,'$1').replace(/\s+/g,'').replace(/’/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(?:le|la|l')(?=theoreme|reciproque|contraposee)/,'');
 }
+function fourthNumeric(value){
+ if(typeof value!=='string'||value.length>80)return NaN;
+ const v=value.trim().replace(/−/g,'-').replace(/[\u00a0\u202f]/g,' ');
+ if(!/^[+-]?(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d+)?$/.test(v))return NaN;
+ const n=Number(v.replace(/ /g,'').replace(',','.'));return Number.isFinite(n)?n:NaN;
+}
 function fourthFieldCorrect(field,value){
- if(typeof field.answer==='number')return MINI.correct(field,value);
+ if(typeof field.answer==='number')return Math.abs(fourthNumeric(value)-field.answer)<1e-8;
  const actual=fourthText(value);
  return (Array.isArray(field.answer)?field.answer:[field.answer]).some(a=>fourthText(a)===actual);
 }
@@ -427,7 +433,7 @@ async function fourthRoute(req,env,path,b){
   if(!q|| (q.fields?(!Array.isArray(b.answer)||b.answer.length!==q.fields.length||!b.answer.every(valid)):!valid(b.answer)))fail(400,'Réponse invalide.');
   if(!await fourthTicketValid(env,s,game,q,b.ticket))fail(403,'Défi non délivré ou expiré. Recharge un défi.');
   const details=q.fields?q.fields.map((f,i)=>fourthFieldCorrect(f,b.answer[i])):null;
-  const good=details?details.every(Boolean):q.choices?b.answer===q.answer:MINI.correct(q,b.answer);
+  const good=details?details.every(Boolean):q.choices?b.answer===q.answer:fourthFieldCorrect(q,b.answer);
   const context=await fourthContext(env,s);
   const result=await env.DB.batch([fourthEvidence(env,s,game,q.id,q.skill,good,q.nature),...(context.steps&&details?[fourthStepWrite(env,s,game,q,details)]:[]),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
   if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');

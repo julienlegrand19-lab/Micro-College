@@ -209,8 +209,8 @@ export const topics=[
         180
       ],
       [
-        "Nombre de côtés d’un triangle",
-        3
+        "Un triangle qui possède un angle de 90° est-il rectangle ? (oui/non)",
+        "oui"
       ]
     ],
     "videoId": null,
@@ -263,7 +263,7 @@ export const topics=[
     ],
     "scenes": [
       "7² = 7 × 7 = 49 : pas 7 × 2.",
-      "√49 = 7 : chercher le nombre positif dont le carré vaut 49.",
+      "√49 = 7 : chercher le nombre positif ou nul dont le carré vaut 49.",
       "9² + 12² = 81 + 144 = 225 ; √225 = 15."
     ],
     "diagnostic": [
@@ -419,7 +419,7 @@ export const topics=[
         169
       ],
       [
-        "BC ?",
+        "ABC rectangle en A, AB = 5, AC = 12. Longueur BC ?",
         13
       ]
     ],
@@ -429,7 +429,7 @@ export const topics=[
         289
       ],
       [
-        "BC ?",
+        "ABC rectangle en A, AB = 8, AC = 15. Longueur BC ?",
         17
       ]
     ],
@@ -452,21 +452,21 @@ export const topics=[
     ],
     "diagnostic": [
       [
-        "AM=2, AB=6, AC=15, droites parallèles. AN ?",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). AM=2, AB=6, AC=15. AN ?",
         5
       ],
       [
-        "AM=3, AB=9, BC=21, droites parallèles. MN ?",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). AM=3, AB=9, BC=21. MN ?",
         7
       ]
     ],
     "check": [
       [
-        "AM=4, AB=12, AC=18, droites parallèles. AN ?",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). AM=4, AB=12, AC=18. AN ?",
         6
       ],
       [
-        "AM=5, AB=10, BC=14, droites parallèles. MN ?",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). AM=5, AB=10, BC=14. MN ?",
         7
       ]
     ],
@@ -1554,22 +1554,22 @@ export const topics=[
     ],
     "diagnostic": [
       [
-        "Carré du plus long côté du triangle de côtés 5, 12, 13",
+        "Triangle de côtés 5, 12, 13 : carré du plus grand côté",
         169
       ],
       [
-        "5² + 12²",
-        169
+        "5² + 12² = 13². Le triangle de côtés 5, 12, 13 est-il rectangle ? (oui/non)",
+        "oui"
       ]
     ],
     "check": [
       [
-        "Carré du plus long côté du triangle de côtés 8, 15, 17",
+        "Triangle de côtés 8, 15, 17 : carré du plus grand côté",
         289
       ],
       [
-        "8² + 15²",
-        289
+        "8² + 15² = 17². Quelle propriété prouve que le triangle est rectangle ? (réciproque/contraposée)",
+        "réciproque"
       ]
     ],
     "videoId": null,
@@ -1594,18 +1594,18 @@ export const topics=[
         81
       ],
       [
-        "6² + 7²",
-        85
+        "9² ≠ 6² + 7². Le triangle de côtés 6, 7, 9 est-il rectangle ? (oui/non)",
+        "non"
       ]
     ],
     "check": [
       [
-        "Triangle de côtés 7, 8, 10 : carré du plus grand côté",
-        100
+        "Triangle de côtés 7, 8, 10 : somme des carrés des deux plus petits côtés",
+        113
       ],
       [
-        "7² + 8²",
-        113
+        "10² ≠ 7² + 8². Quelle propriété prouve que le triangle n’est pas rectangle ? (réciproque/contraposée)",
+        "contraposée"
       ]
     ],
     "videoId": null,
@@ -1628,21 +1628,21 @@ export const topics=[
     ],
     "diagnostic": [
       [
-        "Côté de ABC correspondant à AM",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). Côté de ABC correspondant à AM",
         "AB"
       ],
       [
-        "Côté de ABC correspondant à MN",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). Côté de ABC correspondant à MN",
         "BC"
       ]
     ],
     "check": [
       [
-        "Côté de ABC correspondant à AN",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). Côté de ABC correspondant à AN",
         "AC"
       ],
       [
-        "Côté de AMN correspondant à BC",
+        "Dans ABC, M ∈ [AB], N ∈ [AC], (MN)//(BC). Côté de AMN correspondant à BC",
         "MN"
       ]
     ],
@@ -1659,27 +1659,27 @@ export const topics=[
       "produit-en-croix"
     ],
     "scenes": [
-      "Les points M, A, B et N, A, C sont alignés dans cet ordre.",
+      "M, A, B sont alignés dans cet ordre sur une droite ; N, A, C sont alignés dans cet ordre sur une autre droite.",
       "Si MN et BC sont parallèles, AM/AB = AN/AC = MN/BC.",
       "La position des triangles de part et d'autre de A ne change pas les rapports."
     ],
     "diagnostic": [
       [
-        "AM=3, AB=6, AC=10. Avec MN // BC, AN ?",
+        "M, A, B et N, A, C alignés dans cet ordre sur deux droites distinctes. AM=3, AB=6, AC=10. Avec MN // BC, AN ?",
         5
       ],
       [
-        "AM=4, AB=12, BC=15. Avec MN // BC, MN ?",
+        "M, A, B et N, A, C alignés dans cet ordre sur deux droites distinctes. AM=4, AB=12, BC=15. Avec MN // BC, MN ?",
         5
       ]
     ],
     "check": [
       [
-        "AM=2, AB=8, AC=20. Avec MN // BC, AN ?",
+        "M, A, B et N, A, C alignés dans cet ordre sur deux droites distinctes. AM=2, AB=8, AC=20. Avec MN // BC, AN ?",
         5
       ],
       [
-        "AM=6, AB=9, BC=12. Avec MN // BC, MN ?",
+        "M, A, B et N, A, C alignés dans cet ordre sur deux droites distinctes. AM=6, AB=9, BC=12. Avec MN // BC, MN ?",
         8
       ]
     ],
@@ -1698,7 +1698,7 @@ export const topics=[
     "scenes": [
       "Vérifie l'alignement et l'ordre des points sur les deux droites.",
       "Compare AM/AB et AN/AC, par exemple avec les produits en croix.",
-      "Si les rapports sont égaux et les conditions d'alignement satisfaites, MN et BC sont parallèles."
+      "Si les rapports sont égaux, avec A, M, B et A, N, C alignés dans le même ordre sur deux droites distinctes, alors (MN) et (BC) sont parallèles."
     ],
     "diagnostic": [
       [
@@ -1706,18 +1706,18 @@ export const topics=[
         18
       ],
       [
-        "AN × AB ?",
-        18
+        "Dans ABC, M ∈ [AB], N ∈ [AC]. AM × AC = AN × AB. Les droites (MN) et (BC) sont-elles parallèles ? (oui/non)",
+        "oui"
       ]
     ],
     "check": [
       [
-        "AM=4, AB=10, AN=6, AC=15. AM × AC ?",
+        "AM=4, AB=10, AN=6, AC=15. AN × AB ?",
         60
       ],
       [
-        "AN × AB ?",
-        60
+        "Dans ABC, M ∈ [AB], N ∈ [AC]. AM/AB = AN/AC. Quelle propriété justifie le parallélisme ? (réciproque/contraposée)",
+        "réciproque"
       ]
     ],
     "videoId": null,
@@ -1742,18 +1742,18 @@ export const topics=[
         36
       ],
       [
-        "AN × AB ?",
-        40
+        "Dans ABC, M ∈ [AB], N ∈ [AC]. AM/AB ≠ AN/AC. Les droites (MN) et (BC) sont-elles parallèles ? (oui/non)",
+        "non"
       ]
     ],
     "check": [
       [
-        "AM=4, AB=9, AN=6, AC=12. AM × AC ?",
-        48
+        "AM=4, AB=9, AN=6, AC=12. AN × AB ?",
+        54
       ],
       [
-        "AN × AB ?",
-        54
+        "Dans ABC, M ∈ [AB], N ∈ [AC]. AM/AB ≠ AN/AC. Quelle propriété justifie le non-parallélisme ? (réciproque/contraposée)",
+        "contraposée"
       ]
     ],
     "videoId": null,
@@ -2145,7 +2145,7 @@ export const topics=[
         "AC"
       ],
       [
-        "Côté adjacent à l’angle ABC",
+        "ABC rectangle en A. Côté adjacent à l’angle ABC",
         "AB"
       ]
     ],
@@ -2155,7 +2155,7 @@ export const topics=[
         "DE"
       ],
       [
-        "Côté adjacent à l’angle DFE",
+        "DEF rectangle en D. Côté adjacent à l’angle DFE",
         "DF"
       ]
     ],
@@ -2240,11 +2240,10 @@ export const topics=[
 export const topicMap=Object.fromEntries(topics.map(t=>[t.id,t]));
 export const gameTopic={pyramides:'volumes',alchimiste:'priorites',signes:'relatifs',pythagore:'pythagore',thales:'thales',decimaux:'decimaux',fractions:'fractions',scratch:'scratch-boucles',dnb:'pythagore'};
 export function correct(value,expected){
- const norm=x=>String(x).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',','.');
- const a=norm(value),b=norm(expected);
- if(!a)return false;
- if(/^-?\d+(?:\.\d+)?$/.test(a)&&/^-?\d+(?:\.\d+)?$/.test(b))return Math.abs(Number(a)-Number(b))<1e-8;
- return a.normalize('NFKC').toLowerCase()===b.normalize('NFKC').toLowerCase();
+ const num=x=>{const s=String(x).trim().replace(/−/g,'-').replace(/[\u00a0\u202f]/g,' ');if(!/^[+-]?(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d+)?$/.test(s))return NaN;return Number(s.replace(/ /g,'').replace(',','.'));};
+ if(typeof expected==='number')return Math.abs(num(value)-expected)<1e-8;
+ const norm=x=>String(x).trim().normalize('NFKC').toLowerCase().replace(/−/g,'-').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\/\s*/g,'/').replace(/\s+/g,' ');
+ return !!norm(value)&&norm(value)===norm(expected);
 }
 export function diagnosticOrder(id,known=new Set()){
  const result=[],seen=new Set();
