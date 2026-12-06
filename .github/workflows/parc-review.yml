@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs
+      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs && node tests/parc-audit.mjs && node tests/remediation-royaume.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
       - name: Rendus Chromium
         shell: bash
@@ -40,8 +40,11 @@ jobs:
             done
           done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/parc.png" http://127.0.0.1:8766/remediation/parc/
+          for original in campagne pyramides; do
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/reference-$original.png" "http://127.0.0.1:8766/remediation/royaume/$original.html"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V89_Rendus
+          name: Parc_V90_Audit_Rendus
           path: artifacts/parc/

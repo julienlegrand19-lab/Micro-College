@@ -13,7 +13,7 @@ export const bisectors=[
  {title:'La rosace oblique',a:[3,8],b:[9,4],p:[3,1],q:[9,11],story:'Construis la médiatrice oblique pour terminer le motif de la rosace.'}
 ];
 export function bridgeCheck(m,length){
- if(!Number.isFinite(length)||length<1||length>32)return {ok:false,delta:null};
+ if(!Number.isInteger(length)||length<1||length>32)return {ok:false,delta:null};
  const known=m.missing==='c'?m.a*m.a+m.b*m.b:m.c*m.c-(m.missing==='a'?m.b*m.b:m.a*m.a);
  return {ok:length*length===known,delta:length*length-known};
 }

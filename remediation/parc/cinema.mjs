@@ -13,8 +13,8 @@ export function shot(world,kind,progress,index=0){
 export function shotArt(world,kind,progress,index=0){
  const s=shot(world,kind,progress,index),{t,k,fade}=s;
  if(t<=0||t>=1)return '';
- const label='<g opacity="'+fade.toFixed(3)+'"><rect x="208" y="185" width="544" height="128" rx="14" fill="#13252c" fill-opacity=".92" stroke="#dac69a" stroke-width="1.5"/><path d="M238 210H722M238 286H722" stroke="#bca475" opacity=".7"/><text x="480" y="237" text-anchor="middle" fill="#e1c897" font-size="16" letter-spacing="3">'+escapeText(s.subtitle)+'</text><text x="480" y="271" text-anchor="middle" fill="#fff3d4" font-family="Georgia,serif" font-size="27">'+escapeText(s.title)+'</text></g>';
- if(kind==='intro')return '<g pointer-events="none"><rect width="960" height="540" fill="#121e28" opacity="'+(.25*fade).toFixed(3)+'"/>'+label+'</g>';
+ const label='<g opacity="'+fade.toFixed(3)+'"><rect x="240" y="5" width="480" height="31" rx="8" fill="#13252c" fill-opacity=".94" stroke="#dac69a" stroke-width="1"/><text x="480" y="26" text-anchor="middle" fill="#fff3d4" font-family="Georgia,serif" font-size="17">'+escapeText(s.title)+'</text></g>';
+ if(kind==='intro')return '<g pointer-events="none">'+label+'</g>';
  if(world==='bat'){
   let beams='';for(let i=0;i<6;i++){const x=210+90*i,local=ease(clamp((t-.05*i)/.36,0,1));beams+='<path d="M'+x+' 367L'+(x+45)+' 431L'+(x+90)+' 367" fill="none" stroke="#f8d59b" stroke-width="4" stroke-linejoin="round" opacity="'+(.8*local*fade).toFixed(3)+'"/>';}
   // A small original wagon travels on the already repaired bridge.

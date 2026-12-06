@@ -39,14 +39,16 @@ $('practice').onsubmit=e=>{e.preventDefault();if(!activePractice)return;if(check
 function button(text,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b;}
 function update(){
  $('mathLayer').innerHTML=leo?studioOverlay(m(),p,q,selected,done,help,compass,!!proof):bridgeOverlay(m(),value,done,help,!!proof);
- $('stage').setAttribute('aria-label',leo?'Segment AB et droite passant par P et Q sur une grille.':'Triangle ABC rectangle en A, poutre ajustable.');
+ $('stage').setAttribute('aria-label',$('given').textContent);
  if(compass){$('radiusValue').textContent=String(compass.radius).replace('.',',')+' unités';$('radius').value=compass.radius;$('arcA').setAttribute('aria-pressed',String(compass.a));$('arcB').setAttribute('aria-pressed',String(compass.b));$('markPoint').disabled=done||!compass.a||!compass.b||!compass.intersections||compass.marked===2;$('markPoint').textContent=compass.marked===0?'Marquer P':compass.marked===1?'Marquer Q':'Deux intersections marquées';$('coords').textContent=compass.a&&compass.b?(compass.intersections?'Deux intersections visibles · '+compass.marked+'/2 marquées':'Aucune paire d’intersections visible : ajuste le rayon.'):'Trace les deux cercles avec la même ouverture.';}else if(leo){$('coords').textContent='P ('+p.join(' ; ')+') · Q ('+q.join(' ; ')+')';$('handleP').setAttribute('aria-pressed',String(selected==='p'));$('handleQ').setAttribute('aria-pressed',String(selected==='q'));}else{$('length').value=value;$('value').textContent=value+' m';}
 }
 function move(dx,dy){if(done||compass||proof)return;const pos=selected==='p'?p:q;const next=clampPoint([pos[0]+dx,pos[1]+dy]);if(selected==='p')p=next;else q=next;update();}
 function setValue(n){if(done||proof)return;value=Math.min(32,Math.max(1,Math.round(n)));update();}
 function start(){
  cinema.stop();clearCoach();done=false;help=false;drag=null;proof=null;selected='p';$('proof').hidden=true;$('proofFields').replaceChildren();$('proofFeedback').textContent='';$('proofConclusion').textContent='';$('proofSubmit').disabled=false;$('proofEdit').hidden=false;const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null}:null;
- $('step').textContent='CHANTIER '+(index+1)+' / '+missions.length;$('mission').textContent=leo?'TABLE DE CONSTRUCTION':'PLAN DE CONSTRUCTION';$('missionTitle').textContent=mission.title;$('story').textContent=mission.story;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('review').hidden=true;$('verify').hidden=false;$('hint').disabled=false;
+ $('step').textContent='CHANTIER '+(index+1)+' / '+missions.length;$('mission').textContent=leo?'TABLE DE CONSTRUCTION':'PLAN DE CONSTRUCTION';$('missionTitle').textContent=mission.title;$('story').textContent=mission.story;
+ $('given').textContent=leo?'A ('+mission.a.join(' ; ')+') et B ('+mission.b.join(' ; ')+'). Construis la médiatrice de [AB].':'Triangle ABC rectangle en A. '+[['AB',mission.a,'a'],['AC',mission.b,'b'],['BC',mission.c,'c']].map(([name,length,key])=>name+' = '+(mission.missing===key?'?':length+' m')).join(' · ')+'.';
+ $('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('review').hidden=true;$('verify').hidden=false;$('hint').disabled=false;
  const c=$('controls');c.replaceChildren();
  if(compass){
   $('caption').textContent='Choisis une ouverture, trace les deux cercles et marque leurs intersections. Aucun arrondi ne modifie la construction.';
@@ -90,7 +92,7 @@ $('proof').onsubmit=e=>{e.preventDefault();if(!proof||done)return;const values=p
 $('next').onclick=()=>{if(done){sound.cue('turn');if(index===missions.length-1)renew();else{index++;start();}$('missionTitle').scrollIntoView({block:'nearest'});}};
 $('discovery').onclick=()=>{if(!training)return;missions=original;training=false;index=0;seriesLabel();start();};
 function coords(event){const svg=$('stage'),matrix=svg.getScreenCTM();if(!matrix)return null;const loc=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());if(loc.x<288||loc.x>672||loc.y<75||loc.y>459)return null;return clampPoint([(loc.x-288)/32,(459-loc.y)/32]);}
-$('stage').addEventListener('pointerdown',e=>{if(!leo||done||compass||proof)return;const pt=coords(e);if(!pt)return;drag=e.pointerId;$('stage').setPointerCapture(e.pointerId);if(pt[0]===p[0]&&pt[1]===p[1])selected='p';else if(pt[0]===q[0]&&pt[1]===q[1])selected='q';if(selected==='p')p=pt;else q=pt;update();});
+$('stage').addEventListener('pointerdown',e=>{if(!leo||done||compass||proof||drag!==null)return;const pt=coords(e);if(!pt)return;drag=e.pointerId;$('stage').setPointerCapture(e.pointerId);if(pt[0]===p[0]&&pt[1]===p[1])selected='p';else if(pt[0]===q[0]&&pt[1]===q[1])selected='q';if(selected==='p')p=pt;else q=pt;update();});
 $('stage').addEventListener('pointermove',e=>{if(drag!==e.pointerId||done||compass||proof)return;const pt=coords(e);if(!pt)return;if(selected==='p')p=pt;else q=pt;update();});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])$('stage').addEventListener(event,()=>drag=null);
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('stage').addEventListener(event,e=>{if(e.pointerId===drag)drag=null;});
 start();
