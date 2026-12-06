@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {ambienceThemes,ambienceFrame,paintAmbience,castAmbientShadow,progressRatio} from '../shared/world-ambience.mjs';
 let n=0;
-function fake(){let depth=0,ops=[];const gradient={addColorStop(...v){ops.push(v)}};const c={save(){depth++},restore(){depth--;assert.ok(depth>=0)},createRadialGradient(...a){assert.ok(a.every(Number.isFinite));return gradient}};for(const k of ['beginPath','fill','fillRect','ellipse'])c[k]=(...a)=>{assert.ok(a.every(Number.isFinite));ops.push([k,...a,c.globalAlpha,c.fillStyle])};return {c,ops,depth:()=>depth};}
+function fake(){let depth=0,ops=[];const gradient={addColorStop(...v){ops.push(v)}};const c={save(){depth++},restore(){depth--;assert.ok(depth>=0)},createRadialGradient(...a){assert.ok(a.every(Number.isFinite));ops.push(['gradient',...a]);return gradient}};for(const k of ['beginPath','fill','fillRect','ellipse'])c[k]=(...a)=>{assert.ok(a.every(Number.isFinite));ops.push([k,...a,c.globalAlpha,typeof c.fillStyle==='string'?c.fillStyle:'gradient'])};return {c,ops,depth:()=>depth};}
 assert.equal(progressRatio({done:[0],passed:['a','b','c','d','e','f']},3),.4);
 assert.equal(progressRatio({done:[0,0],passed:[]},3),1/3);
 assert.equal(progressRatio({done:[0],passed:['a','b','c','d','e','f']},3,{free:false}),1/3);
