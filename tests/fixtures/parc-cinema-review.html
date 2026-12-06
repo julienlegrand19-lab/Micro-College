@@ -1,0 +1,6 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Plans cinématiques</title><link rel="stylesheet" href="/remediation/parc/parc.css"><body><svg id="stage" viewBox="0 0 960 540" width="960" height="540"></svg><script type="module">
+import {valley,studio,bridgeOverlay,studioOverlay} from '/remediation/parc/art.mjs';import {bridges,bisectors} from '/remediation/parc/mecanique.mjs';import {shotArt,shot} from '/remediation/parc/cinema.mjs';
+const world=new URLSearchParams(location.search).get('jeu')==='leo'?'leo':'bat',kind=new URLSearchParams(location.search).get('plan')==='intro'?'intro':'success',t=.54,s=shot(world,kind,t,0),[scale,x,y]=s.camera;
+const background=world==='bat'?valley():studio();const math=kind==='intro'?'':world==='bat'?bridgeOverlay(bridges[0],10,true,false):studioOverlay(bisectors[0],[6,2],[6,9],'p',true,false);
+document.getElementById('stage').innerHTML='<g transform="translate('+x+' '+y+') scale('+scale+')">'+background+'</g>'+math+shotArt(world,kind,t,0);
+</script></body></html>

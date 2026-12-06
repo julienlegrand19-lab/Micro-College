@@ -2,16 +2,25 @@ import {bridges,bisectors,bridgeCheck,lineCheck,clampPoint,compassMissions,compa
 import {bridgeOverlay,studioOverlay,valley,studio} from './art.mjs';
 import {bridgeProof,lineProof,proofCheck} from './preuve.mjs';
 import {makeSound} from './son.mjs';
+import {makeCinema} from './cinema.mjs';
 const $=id=>document.getElementById(id);
 const leo=new URLSearchParams(location.search).get('jeu')==='leo',missions=leo?[...bisectors,...compassMissions()]:bridges;
 let index=0,done=false,help=false,value=1,p,q,selected='p',drag=null,compass=null,proof=null,zoom=matchMedia('(max-width:600px)').matches;
-const stage=$('stage');stage.innerHTML=(leo?studio():valley())+'<g id="mathLayer"></g>';
-function applyZoom(){stage.setAttribute('viewBox',zoom?(leo?'238 35 484 464':'228 66 510 405'):'0 0 960 540');stage.classList.toggle('zoom',zoom);$('zoom').setAttribute('aria-pressed',String(zoom));$('zoom').textContent=zoom?'Voir tout le décor':'Agrandir le plan';}
+const stage=$('stage');stage.innerHTML='<g id="scenery">'+(leo?studio():valley())+'</g><g id="mathLayer"></g><g id="cinemaLayer" aria-hidden="true" pointer-events="none"></g>';
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');let motion=!motionPreference.matches;
+const cinema=makeCinema({draw:(markup,s)=>{$('cinemaLayer').innerHTML=markup;if(!zoom){const [scale,x,y]=s.camera;$('scenery').setAttribute('transform','translate('+x+' '+y+') scale('+scale+')');}},clear:()=>{$('cinemaLayer').replaceChildren();$('scenery').removeAttribute('transform');},reduced:()=>!motion||motionPreference.matches||document.hidden||zoom});
+function motionUI(){$('motion').setAttribute('aria-pressed',String(motion&&!motionPreference.matches));$('motion').textContent=motion&&!motionPreference.matches?'Réduire les animations':'Activer les animations';document.body.classList.toggle('still',!motion||motionPreference.matches);}
+$('motion').onclick=()=>{motion=!motion;cinema.stop();motionUI();};motionPreference.addEventListener('change',()=>{cinema.stop();motionUI();});motionUI();
+function interrupt(){if(cinema.running())cinema.stop();}
+// All ordinary controls remain available during the decorative sequence.
+for(const type of ['pointerdown','keydown','input'])document.addEventListener(type,interrupt,true);
+$('skipScene').onclick=()=>cinema.stop();
+function applyZoom(){cinema.stop();stage.setAttribute('viewBox',zoom?(leo?'238 35 484 464':'228 66 510 405'):'0 0 960 540');stage.classList.toggle('zoom',zoom);$('zoom').setAttribute('aria-pressed',String(zoom));$('zoom').textContent=zoom?'Voir tout le décor':'Agrandir le plan';}
 $('zoom').onclick=()=>{zoom=!zoom;applyZoom();};applyZoom();
 const sound=makeSound(leo?'leo':'bat',{onState:on=>{$('sound').setAttribute('aria-pressed',String(on));$('sound').textContent=on?'Couper le son':'Activer le son';$('volume').disabled=!on;$('soundStatus').textContent=on?'Ambiance active.':'Ambiance coupée.';}});
 if(!sound.available){$('sound').disabled=true;$('soundStatus').textContent='Audio indisponible sur cet appareil.';}else{$('sound').onclick=async()=>{if(sound.enabled()){sound.stop();return;}$('sound').disabled=true;try{if(!await sound.start())$('soundStatus').textContent='Son indisponible. Le jeu reste accessible.';}finally{$('sound').disabled=false;}};}
 $('volume').oninput=()=>sound.setVolume(Number($('volume').value)/100);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.stop();});window.addEventListener('pagehide',()=>sound.stop());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){sound.stop();cinema.stop();}});window.addEventListener('pagehide',()=>{sound.stop();cinema.stop();});
 const title=leo?'L’Atelier de Léonard':'Les Bâtisseurs de l’impossible';
 $('gameTitle').textContent=title;document.title=title+' · Le Parc des savoirs';$('subtitle').textContent=leo?'Le dessin devient démonstration.':'La géométrie au service de la construction.';
 $('review').href='../?notion='+ (leo?'symetrie-axiale':'pythagore');
@@ -25,7 +34,7 @@ function update(){
 function move(dx,dy){if(done||compass||proof)return;const pos=selected==='p'?p:q;const next=clampPoint([pos[0]+dx,pos[1]+dy]);if(selected==='p')p=next;else q=next;update();}
 function setValue(n){if(done||proof)return;value=Math.min(32,Math.max(1,Math.round(n)));update();}
 function start(){
- done=false;help=false;drag=null;proof=null;selected='p';$('proof').hidden=true;$('proofFields').replaceChildren();$('proofFeedback').textContent='';$('proofConclusion').textContent='';$('proofSubmit').disabled=false;$('proofEdit').hidden=false;const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null}:null;
+ cinema.stop();done=false;help=false;drag=null;proof=null;selected='p';$('proof').hidden=true;$('proofFields').replaceChildren();$('proofFeedback').textContent='';$('proofConclusion').textContent='';$('proofSubmit').disabled=false;$('proofEdit').hidden=false;const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null}:null;
  $('step').textContent='CHANTIER '+(index+1)+' / '+missions.length;$('mission').textContent=leo?'TABLE DE CONSTRUCTION':'PLAN DE CONSTRUCTION';$('missionTitle').textContent=mission.title;$('story').textContent=mission.story;$('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('review').hidden=true;$('verify').hidden=false;$('hint').disabled=false;
  const c=$('controls');c.replaceChildren();
  if(compass){
@@ -39,6 +48,7 @@ function start(){
   $('caption').textContent='Plan à l’échelle : ajuste la longueur de la poutre. Les données connues sont indiquées sur la figure.';
   const label=document.createElement('label');label.htmlFor='length';label.textContent='Longueur du renfort '+(mission.missing==='c'?'[BC]':mission.missing==='b'?'[AC]':'[AB]');const out=document.createElement('output');out.id='value';out.className='value';out.htmlFor='length';const adjust=document.createElement('div');adjust.className='adjust';const slider=document.createElement('input');slider.id='length';slider.type='range';slider.min=1;slider.max=32;slider.step=1;slider.oninput=()=>setValue(Number(slider.value));adjust.append(button('−',()=>setValue(value-1),'Réduire la longueur'),slider,button('+',()=>setValue(value+1),'Augmenter la longueur'));c.append(label,out,adjust);
  }update();
+ cinema.play(leo?'leo':'bat','intro',index);
 }
 $('hint').onclick=()=>{if(proof)return;sound.cue('hint');help=true;$('feedback').className='';$('feedback').textContent=compass?'L’ouverture doit être strictement supérieure à la moitié de AB, sans sortir du plan. Trace un cercle depuis A, puis depuis B, avec le même rayon.':leo?'La médiatrice est perpendiculaire à [AB] et passe par son milieu. Les deux arcs de compas ont le même rayon.':m().hint+' Calcule la racine carrée du résultat.';update();};
 $('verify').onclick=()=>{
@@ -63,7 +73,7 @@ $('proof').onsubmit=e=>{e.preventDefault();if(!proof||done)return;const values=p
  for(const [i,ok] of result.details.entries())$('proofField'+i).setAttribute('aria-invalid',String(!ok));
  if(!result.ok){$('proofFeedback').textContent=proof.fields[result.details.indexOf(false)].hint;$('proofField'+result.details.indexOf(false)).focus();return;}
  $('proofFeedback').textContent='Justification réussie.';$('proofConclusion').textContent=proof.conclusion;$('proofSubmit').disabled=true;$('proofEdit').hidden=true;for(const el of $('proofFields').querySelectorAll('input,select'))el.disabled=true;
- done=true;sound.cue('success');$('feedback').className='good';$('feedback').textContent=leo?'Exact ! Ta droite est perpendiculaire à [AB] et passe par son milieu.':'Exact ! '+m().hint+' La longueur cherchée vaut '+value+' m.';for(const b of $('controls').querySelectorAll('button,input'))b.disabled=true;$('hint').disabled=true;$('verify').hidden=true;if(zoom&&!leo){zoom=false;applyZoom();}$('next').textContent=index===missions.length-1?'Recommencer les missions':'Mission suivante';$('next').hidden=false;if(index===missions.length-1){$('review').hidden=false;$('review').textContent='Revenir à la révision';}$('next').focus();update();
+ done=true;sound.cue('success');$('feedback').className='good';$('feedback').textContent=leo?'Exact ! Ta droite est perpendiculaire à [AB] et passe par son milieu.':'Exact ! '+m().hint+' La longueur cherchée vaut '+value+' m.';for(const b of $('controls').querySelectorAll('button,input'))b.disabled=true;$('hint').disabled=true;$('verify').hidden=true;if(zoom&&!leo){zoom=false;applyZoom();}$('next').textContent=index===missions.length-1?'Recommencer les missions':'Mission suivante';$('next').hidden=false;if(index===missions.length-1){$('review').hidden=false;$('review').textContent='Revenir à la révision';}$('next').focus();update();cinema.play(leo?'leo':'bat','success',index);
 };
 $('next').onclick=()=>{if(done){sound.cue('turn');index=(index+1)%missions.length;start();$('missionTitle').scrollIntoView({block:'nearest'});}};
 function coords(event){const svg=$('stage'),matrix=svg.getScreenCTM();if(!matrix)return null;const loc=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());if(loc.x<288||loc.x>672||loc.y<75||loc.y>459)return null;return clampPoint([(loc.x-288)/32,(459-loc.y)/32]);}
