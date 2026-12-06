@@ -189,6 +189,76 @@ function fourthReview(q,details,good){
  if(good)return [];
  return [...new Set(details?q.fields.filter((_,i)=>!details[i]).map(f=>f.notion):[q.notion])];
 }
+
+/* V66: bounded, deterministic variants. Numeric parameters stay immutable for an ID.
+ * Generated questions are constructed, never client-scored. Two stage pools,
+ * each of 32 distinct variants, for every existing game/skill combination. */
+const FOURTH_VARIANTS=64, FOURTH_NORMAL=32;
+function fourthGenerated(game,skill,n){
+ if(!Object.hasOwn(FOURTH_GAMES,game)||!FOURTH_GAMES[game].skills.includes(skill)||!Number.isInteger(n)||n<0||n>=FOURTH_VARIANTS)return null;
+ const k=3+n,j=2+n%5,odd=n%2===1, f=(label,answer,notion)=>({label,answer,notion});
+ const rel=game==='signes'||game==='alchimiste',pyr=game==='pyramides',pyt=game==='pythagore',tha=game==='thales';
+ let text,fields,notion;
+ if(skill==='CA'){
+  if(rel){notion='relatifs-mult';text=odd?'Calcule (−'+k+') × (−'+j+') puis retranche '+(k+1)+'.':'Calcule (−'+(k*j)+') ÷ '+j+' + (−'+(k+2)+').';fields=[f('Premier produit ou quotient',odd?k*j:-k,notion),f('Résultat',odd?k*j-k-1:-2*k-2,'relatifs-add')];}
+  else if(pyr){notion=odd?'pyramide-hauteur':'volumes';text=odd?'Une pyramide a un volume de '+(k*j)+' cm³ et une aire de base de '+(3*j)+' cm². Calcule sa hauteur.':'Une pyramide a une aire de base de '+(3*k)+' cm² et une hauteur de '+j+' cm. Calcule le volume.';fields=[f('Résultat',odd?k:k*j,notion),f('Unité',odd?'cm':['cm³','cm^3','cm3'],'conversion-volume')];}
+  else if(pyt){notion='pythagore';const a=(odd?5:3)*k,b=(odd?12:4)*k,c=(odd?13:5)*k;text=odd?'ABC rectangle en A : BC = '+c+' cm, AB = '+a+' cm. Calcule AC.':'ABC rectangle en A : AB = '+a+' cm, AC = '+b+' cm. Calcule BC.';fields=[f('Carré de la longueur cherchée',odd?b*b:c*c,'carres'),f('Longueur en cm',odd?b:c,'carres')];}
+  else if(tha){notion='thales';text=odd?'M ∈ [AB], N ∈ [AC], (MN)//(BC). AM = '+k+', AB = '+3*k+', BC = '+6*j+'. Calcule MN.':'M ∈ [AB], N ∈ [AC], (MN)//(BC). AM = '+k+', AB = '+2*k+', AC = '+4*j+'. Calcule AN.';fields=[f('AM/AB irréductible',odd?'1/3':'1/2','fraction-equivalente'),f('Longueur',2*j,'produit-en-croix')];}
+ }else if(skill==='RA'){
+  if(pyr){notion='volumes';const h=j*3; text=odd?'Deux pyramides ont des bases carrées de côtés '+k+' cm et '+(2*k)+' cm, et la même hauteur '+h+' cm. Compare leurs volumes.':'Deux pyramides ont la même aire de base '+(3*k)+' cm², et des hauteurs '+j+' cm et '+(3*j)+' cm. Compare leurs volumes.';fields=[f('Premier volume en cm³',odd?k*k*j:k*j,notion),f('Second volume en cm³',odd?4*k*k*j:3*k*j,notion),f('Rapport second / premier',odd?4:3,'proportions')];}
+  else if(pyt){notion=odd?'pythagore-reciproque':'pythagore-contraposee';const a=3*k,b=4*k,c=5*k+(odd?0:1);text='ABC a AB = '+a+', AC = '+b+', BC = '+c+' cm. Détermine si ABC est rectangle.';fields=[f('D’une part BC²',c*c,'carres'),f('D’autre part AB² + AC²',a*a+b*b,'carres'),f('Propriété utilisée',odd?['réciproque','réciproque de Pythagore','réciproque du théorème de Pythagore']:['contraposée','contraposée de Pythagore','contraposée du théorème de Pythagore'],notion),f('Triangle rectangle ? (oui/non)',odd?'oui':'non',notion)];}
+  else if(tha){notion=odd?'thales-reciproque':'thales-contraposee';const ac=6*k+(odd?0:1);text='M ∈ [AB], N ∈ [AC]. AM = '+k+', AB = '+3*k+', AN = '+2*k+', AC = '+ac+'. Étudie le parallélisme.';fields=[f('AM × AC',k*ac,'produit-en-croix'),f('AN × AB',6*k*k,'produit-en-croix'),f('Propriété utilisée',odd?['réciproque','réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée','contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Parallèles ? (oui/non)',odd?'oui':'non',notion)];}
+ }else if(skill==='MO'){
+  if(pyr){notion='pyramide-hauteur';const area=3*k,total=k*j;text='Une pyramide a une aire de base de '+area+' cm² et un volume de '+total+' cm³. On note h sa hauteur. Donne une équation simplifiée sous la forme ah=b, puis résous.';fields=[f('Équation',[k+'h='+total,k+'×h='+total,total+'='+k+'h',total+'='+k+'×h'],'equation'),f('Hauteur en cm',j,notion)];}
+  else if(tha){notion='proportions';text='Sur un plan, '+j+' cm représentent '+(j*k)+' m. On cherche la distance réelle y pour '+(j+2)+' cm. Modélise.';fields=[f('Coefficient en m par cm',k,notion),f('Équation non calculée pour y',['y='+k+'×'+(j+2),'y='+(j+2)+'×'+k,k+'×'+(j+2)+'=y',(j+2)+'×'+k+'=y'],'expression'),f('Distance réelle en m',k*(j+2),notion)];}
+  else if(rel){notion='equation';const total=j*k+5;text=j+' fioles identiques et un flacon à 5 € coûtent '+total+' €. Une fiole coûte x euros. Modélise et résous.';fields=[f('Équation',[j+'x+5='+total,j+'×x+5='+total,'x×'+j+'+5='+total,total+'='+j+'x+5',total+'='+j+'×x+5'],notion),f('Prix d’une fiole en euros',k,notion)];}
+ }else if(skill==='CH'){
+  if(pyr){notion='volumes';text='Fiche chantier : base '+k+' cm × 6 cm ; hauteur verticale '+j+' cm ; arête latérale 80 cm ; prix 12 €. Relève les données nécessaires au volume.';fields=[f('Aire de base en cm²',6*k,'aire-rectangle'),f('Hauteur verticale en cm',j,'pyramide-vocabulaire'),f('Volume en cm³',2*k*j,notion)];}
+  else if(pyt){notion='hypotenuse';text='Fiche : triangle rectangle en B, AB = '+3*k+' cm, BC = '+4*k+' cm, AC = '+5*k+' cm, périmètre '+12*k+' cm. Relève les données utiles pour calculer AC.';fields=[f('Nom de l’hypoténuse','AC',notion),f('Longueur AB en cm',3*k,notion),f('Longueur BC en cm',4*k,notion)];}
+  else if(tha){notion='thales';text='M ∈ [AB], N ∈ [AC], (MN)//(BC). Plan : AM = '+k+', MB = '+2*k+', AC = '+9*j+', BC = '+6*j+'. On cherche AN.';fields=[f('AB',3*k,'addition'),f('Côté de ABC correspondant à AN','AC','thales-correspondance'),f('AN',3*j,'produit-en-croix')];}
+  else if(rel){notion='relatifs-add';text='Registre : stock initial '+(k+12)+' ; livraison de '+(k+4)+' ; vente de 9 ; prix 3 € ; durée 2 h. Cherche les données utiles au stock final.';fields=[f('Stock initial',k+12,'entiers'),f('Variation livraison',k+4,notion),f('Variation vente',-9,notion),f('Stock final',2*k+7,notion)];}
+ }else if(skill==='RE'){
+  if(pyr){notion='pyramide-patron';text='On prépare le patron d’une pyramide à base carrée de côté '+k+' cm. Décris les éléments du patron.';fields=[f('Nombre de carrés',1,notion),f('Nombre de triangles',4,notion),f('Aire du carré en cm²',k*k,'aire-rectangle')];}
+  else if(pyt){notion='pythagore';text='Dans un repère orthonormé : A(−'+k+' ; 0), B('+2*k+' ; 0), C('+2*k+' ; '+4*k+'). Décris le trajet A→B→C.';fields=[f('Déplacement horizontal',3*k,'relatifs-add'),f('Déplacement vertical',4*k,'relatifs-add'),f('Distance AC',5*k,notion)];}
+  else if(tha){notion='proportions';text='Tableau proportionnel : première ligne 2 ; '+k+' ; '+(k+1)+'. Deuxième ligne '+(2*j)+' ; ? ; ?. Complète.';fields=[f('Valeur sous '+k,k*j,notion),f('Valeur sous '+(k+1),(k+1)*j,notion),f('Coefficient',j,notion)];}
+  else if(rel){notion='relatifs-mult';text='Tableau de produits : colonnes −'+k+' et '+(k+1)+' ; lignes −'+j+' et '+(j+1)+'. Complète dans l’ordre.';fields=[f('Première ligne, première colonne',k*j,notion),f('Première ligne, deuxième colonne',-(k+1)*j,notion),f('Deuxième ligne, première colonne',-k*(j+1),notion),f('Deuxième ligne, deuxième colonne',(k+1)*(j+1),notion)];}
+ }else if(skill==='CO'){
+  if(pyr){notion='conversion-volume';text='Le volume d’une pyramide est '+k+' dm³. Le compte rendu doit donner le volume en cm³.';fields=[f('Valeur numérique',1000*k,notion),f('Unité',['cm³','cm^3','cm3'],notion),f('Grandeur','volume','volumes')];}
+  else if(pyt){notion='pythagore';text='ABC est rectangle en A. Le calcul donne BC² = '+(25*k*k)+' cm². Écris les éléments de la conclusion.';fields=[f('Nom du segment','BC',notion),f('Longueur',5*k,'carres'),f('Unité','cm','conversion-longueur')];}
+  else if(tha){notion=odd?'thales-reciproque':'thales-contraposee';const ac=6*k+(odd?0:1);text='M ∈ [AB], N ∈ [AC]. AM = '+k+', AB = '+3*k+', AN = '+2*k+', AC = '+ac+'. Complète le compte rendu du test de parallélisme.';fields=[f('AM × AC',k*ac,'produit-en-croix'),f('AN × AB',6*k*k,'produit-en-croix'),f('Propriété',odd?['réciproque','réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée','contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Relation entre (MN) et (BC)',odd?['parallèles','paralleles','//']:['non parallèles','non paralleles','pas parallèles','pas paralleles'],notion)];}
+  else if(rel){notion='relatifs-add';text='Le solde d’un compte est −'+k+' €. Exprime le résultat dans le contexte.';fields=[f('Montant de la dette en euros',k,notion),f('Signe du solde',['négatif','negatif','-'],notion),f('Unité',['€','euro','euros'],notion)];}
+ }
+ if(!fields||!notion)throw Error('Missing generated template '+game+'/'+skill);
+ const confirmation=n>=FOURTH_NORMAL;
+ return {id:'v66'+(confirmation?'c':'n')+'-'+game+'-'+skill+'-'+n,skill,notion,text,fields,choices:null,nature:'constructed',confirmation};
+}
+function fourthGeneratedById(game,id){
+ if(typeof id!=='string')return null;const m=/^v66([cn])-([a-z]+)-([A-Z]{2})-(0|[1-9][0-9]?)$/.exec(id);
+ if(!m||m[2]!==game)return null;const q=fourthGenerated(game,m[3],Number(m[4]));return q?.id===id?q:null;
+}
+function fourthIsConfirmation(q){return q.confirmation===true||FOURTH_CONFIRMATIONS.has(q.id);}
+function fourthCandidates(game,levels,answered){
+ const fixed=FOURTH_BANK[game].filter(q=>!answered.has(game+':'+q.id)),renewed=[];
+ for(const skill of FOURTH_GAMES[game].skills){
+  const level=levels[skill]??0;if(level>=4)continue;const confirm=level===3;
+  if(fixed.some(q=>q.skill===skill&&fourthIsConfirmation(q)===confirm))continue;
+  const start=confirm?FOURTH_NORMAL:0,end=confirm?FOURTH_VARIANTS:FOURTH_NORMAL;
+  for(let n=start;n<end;n++){const q=fourthGenerated(game,skill,n);if(!answered.has(game+':'+q.id)){renewed.push(q);break;}}
+ }
+ return [...fixed,...renewed];
+}
+// Short-lived HMAC binds each generated prompt to the authenticated student,
+// session, game and exact question. No answer is in the token.
+async function fourthTicket(env,s,game,q,expiration=now()+1800){
+ const signature=hex(await mac(env.COLLEGE_PEPPER,'v66|'+s.eleve_id+'|'+s.token_hash+'|'+game+'|'+q.id+'|'+expiration));
+ return expiration+'.'+signature;
+}
+async function fourthTicketValid(env,s,game,q,ticket){
+ if(typeof ticket!=='string'||!/^\d{10,12}\.[a-f0-9]{64}$/.test(ticket))return false;
+ const expiration=Number(ticket.split('.')[0]);if(expiration<now()||expiration>now()+1800)return false;
+ return eq(ticket,await fourthTicket(env,s,game,q,expiration));
+}
+
 function fourthText(v){
  return v.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\^([23])/g,'$1').replace(/\s+/g,'').replace(/^(?:le|la|l')(?=th[ée]or[èe]me|r[ée]ciproque|contrapos[ée]e)/,'');
 }
@@ -198,7 +268,7 @@ function fourthFieldCorrect(field,value){
  return (Array.isArray(field.answer)?field.answer:[field.answer]).some(a=>fourthText(a)===actual);
 }
 function fourthPublic(q){
- return q?{id:q.id,skill:q.skill,text:q.text,notion:q.notion,choices:q.choices,fields:q.fields?.map(f=>({label:f.label,notion:f.notion})),confirmation:FOURTH_CONFIRMATIONS.has(q.id)}:null;
+ return q?{id:q.id,skill:q.skill,text:q.text,notion:q.notion,choices:q.choices,fields:q.fields?.map(f=>({label:f.label,notion:f.notion})),confirmation:fourthIsConfirmation(q)}:null;
 }
 // V63.1 — mastery based on the recent sequence. Only explicit, server-checked,
 // constructed confirmation challenges qualify for level 4. Legacy missions have
@@ -209,7 +279,7 @@ FOURTH_CONFIRMATIONS.add('v6342-pyr-ra3');FOURTH_CONFIRMATIONS.add('v6342-pyr-ra
 const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices)
  WITH ranked AS (
  SELECT ev.*,ROW_NUMBER() OVER(PARTITION BY competence_id ORDER BY rowid DESC) AS rang,
- CASE WHEN nature='constructed' AND question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) THEN 1 ELSE 0 END AS confirmation
+ CASE WHEN nature='constructed' AND (question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) OR question_code GLOB 'v66c-*') THEN 1 ELSE 0 END AS confirmation
  FROM rpm_competence_evidence ev WHERE eleve_id=? AND ${AUTH}
  ), stats AS (
  SELECT eleve_id,competence_id,COUNT(*) AS total,
@@ -244,11 +314,11 @@ async function fourthOverview(env,s){
  if(levels.length!==6)fail(503,'Référentiel de compétences incomplet.');
  const evidence=(await stmt(env,'SELECT ev.jeu,ev.question_code,c.code,ev.correcte FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=?',s.eleve_id).all()).results;
  const map=Object.fromEntries(levels.map(v=>[v.code,v.niveau])),answered=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
- const notions=new Map();for(const e of evidence){const id=FOURTH_NOTIONS[e.question_code]?.[0];if(!id)continue;const n=notions.get(id)||{id,observations:0,reussies:0};n.observations++;n.reussies+=Number(e.correcte===1);notions.set(id,n);}
+ const notions=new Map();for(const e of evidence){const id=FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion;if(!id)continue;const n=notions.get(id)||{id,observations:0,reussies:0};n.observations++;n.reussies+=Number(e.correcte===1);notions.set(id,n);}
  const done={pyramides:MINI.missions.every(m=>pd.data.done?.includes(m.id)),alchimiste:MINI.alchemyMissions.slice(0,5).every(m=>ad.data.done?.includes(m.id))};
  const jeux=Object.entries(FOURTH_GAMES).filter(([id])=>fourthEnabled(env,id)).map(([id,g])=>{
- const pending=FOURTH_BANK[id].filter(q=>!answered.has(id+':'+q.id)),remaining=g.skills.filter(k=>(map[k]??0)<4),useful=pending.filter(q=>remaining.includes(q.skill)&&((map[q.skill]??0)<3||FOURTH_CONFIRMATIONS.has(q.id)));
- return {id,...g,remaining,pending:pending.length,useful:useful.length,completed:!!done[id],priority:useful.reduce((sum,q)=>sum+4-(map[q.skill]??0),0)};
+ const pending=fourthCandidates(id,map,answered),remaining=g.skills.filter(k=>(map[k]??0)<4),useful=pending.filter(q=>remaining.includes(q.skill)&&((map[q.skill]??0)<3||fourthIsConfirmation(q)));
+ return {id,...g,remaining,pending:pending.length,renewable:pending.some(q=>q.id.startsWith('v66')),useful:useful.length,completed:!!done[id],priority:useful.reduce((sum,q)=>sum+4-(map[q.skill]??0),0)};
  }).sort((a,b)=>b.priority-a.priority||Number(a.completed)-Number(b.completed)||b.useful-a.useful||a.title.localeCompare(b.title,'fr'));
  return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length})),jeux,notions:[...notions.values()],answered:[...answered]};
 }
@@ -259,12 +329,14 @@ async function fourthRoute(req,env,path,b){
  if(!fourthEnabled(env,game))fail(400,'Aventure non disponible.');
  if(path==='competences/defi'&&req.method==='GET'){
   const view=await fourthOverview(env,s),answered=new Set(view.answered),levels=Object.fromEntries(view.competences.map(c=>[c.code,c.niveau]));
-  const q=FOURTH_BANK[game].filter(q=>!answered.has(game+':'+q.id)).sort((a,b)=>{const weight=q=>{const n=levels[q.skill]??0;return n===4?20:n===3?(FOURTH_CONFIRMATIONS.has(q.id)?0:12):4+n+(FOURTH_CONFIRMATIONS.has(q.id)?4:0);};return weight(a)-weight(b);})[0];
-  return json({question:fourthPublic(q)});
+  const q=fourthCandidates(game,levels,answered).sort((a,b)=>{const weight=q=>{const n=levels[q.skill]??0;return n===4?20:n===3?(fourthIsConfirmation(q)?0:12):4+n+(fourthIsConfirmation(q)?4:0);};return weight(a)-weight(b);})[0];
+  const question=fourthPublic(q);if(q&&q.id.startsWith('v66'))question.ticket=await fourthTicket(env,s,game,q);
+  return json({question});
  }
  if(path==='competences/reponse'&&req.method==='POST'){
   await limit(env,'competences:'+s.eleve_id,100,3600);
-  const q=FOURTH_BANK[game].find(q=>q.id===b.id);
+  const generated=fourthGeneratedById(game,b.id),q=FOURTH_BANK[game].find(q=>q.id===b.id)||generated;
+  if(generated&&!await fourthTicketValid(env,s,game,generated,b.ticket))fail(403,'Défi non délivré ou expiré. Recharge un défi.');
   const valid=v=>typeof v==='string'&&v.trim().length>0&&v.length<=180;
   if(!q|| (q.fields?(!Array.isArray(b.answer)||b.answer.length!==q.fields.length||!b.answer.every(valid)):!valid(b.answer)))fail(400,'Réponse invalide.');
   const details=q.fields?q.fields.map((f,i)=>fourthFieldCorrect(f,b.answer[i])):null;
