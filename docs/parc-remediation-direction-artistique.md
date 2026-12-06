@@ -28,3 +28,20 @@ Référence de qualité : les deux jeux originaux, inspectés à taille réelle 
 V80 : achever l'audit de la remédiation et de la sauvegarde V79.
 Première tranche : Bâtisseurs (priorité 4e, Pythagore), Cuisine (fractions transversales) et Usine (priorités, littéral). Procéder un jeu à la fois avec une mission terminée et testée avant de multiplier les univers. Conserver une voie de remédiation textuelle toujours accessible. Ensuite développer les cinq autres selon les difficultés observées.
 Pour chaque jeu : tester les réponses exactes et erronées, manipulation tactile/clavier, aide, nouvelle application, fin et retour au parcours ; vérifier l'absence d'effet sur les validations et sur les récompenses d'avatar ; produire des captures de rendus effectifs pour revue. Les vidéos V74–V77 restent suspendues.
+
+## Extension géométrie — directive du professeur
+Trois univers complémentaires pour que la géométrie ne se réduise pas à des calculs de longueurs. Les références graphiques sont des intentions ; aucun jeu livré par ce document.
+
+| Univers | Manipulation centrale | Notions et missions |
+|---|---|---|
+| L'Atelier de Léonard | Instruments virtuels : règle, compas, équerre, rapporteur ; pointage et construction avec tolérance annoncée et commandes accessibles | Milieu et médiatrice, cercle et disque, triangles constructibles, angles, parallèles et perpendiculaires. Construire plutôt que sélectionner une réponse. |
+| Le Palais des miroirs | Manipulation des sommets et des figures, axes et centres, superposition, pavages et vitraux | Symétries axiale et centrale, translations, rotations, homothéties, invariants et effets sur longueurs, aires, volumes. |
+| Architectura — La cité des solides | Rotation 3D, pliage et dépliage des patrons, observation de faces et sections, remplissage | Pavés, cubes, prismes, pyramides, cylindres, cônes, sphères et boules ; vocabulaire, patrons, surfaces, volumes et sections simples selon le niveau. |
+
+### Critères géométriques spécifiques
+- Le dessin est construit à partir de coordonnées et contraintes exactes, pas à partir d'une image décorative. Les codages de longueurs et d'angles sont cohérents avec les données. Ne pas utiliser une apparence pour conclure à une propriété.
+- Les constructions peuvent être vérifiées par contraintes (distance, alignement, perpendicularité, équidistance), avec une tolérance d'interface annoncée, sans exiger une trajectoire précise du doigt. Les mesures affichées sont arrondies uniquement pour la lecture, les calculs utilisent les valeurs non arrondies.
+- Instruments utilisables au toucher, à la souris et au clavier ; alternatives par saisie ou ajustement discret des coordonnées. Les figures et leurs consignes restent lisibles ; mode de réduction des animations.
+- Pour les patrons : vérifier la fermeture sans chevauchement ni confusion entre faces ; distinguer un patron et une simple collection de faces. Pour les sections et volumes : expliciter le plan de coupe et les hypothèses, respecter les unités.
+- Prévoir une justification en complément de la manipulation lorsque la notion l'exige, en particulier Pythagore et Thalès, sans transformer la remédiation en évaluation certifiante.
+- Aucun objet pour l'avatar, aucune économie ; aucune dépendance au moteur vidéo Astréon. Les campagnes originales sont conservées. Les onze univers sont des concepts ; démarrer par une mission complète des Bâtisseurs, puis une construction de médiatrice dans l'Atelier de Léonard. Ne pas déclarer la parité graphique avant comparaison de rendus réels.
