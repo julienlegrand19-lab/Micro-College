@@ -58,9 +58,16 @@ jobs:
         run: |
           mkdir -p artifacts/mission-review
           BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
-          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --dump-dom "file://$PWD/tests/fixtures/dnb-mission-review.html" > artifacts/mission-review/dom.html
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/mission-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/tests/fixtures/dnb-mission-review.html >/dev/null && break; sleep 1; done
+          URL=http://127.0.0.1:8765/tests/fixtures/dnb-mission-review.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=10000 --dump-dom "$URL" > artifacts/mission-review/dom.html
+          cat /tmp/mission-http.log
+          grep -o 'id="result">[^<]*' artifacts/mission-review/dom.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=10000 --hide-scrollbars --window-size=1220,860 --screenshot="$PWD/artifacts/mission-review/mission.png" "$URL"
           grep -o 'id="result">MISSION_BROWSER_OK[^<]*' artifacts/mission-review/dom.html
-          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1220,860 --screenshot="$PWD/artifacts/mission-review/mission.png" "file://$PWD/tests/fixtures/dnb-mission-review.html"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
