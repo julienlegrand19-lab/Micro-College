@@ -46,3 +46,21 @@ assert.throws(()=>validateVideos([sample,sample]));
 assert.equal(verifiedVideos.length,0);assert.equal(channelInventory.complete,false);assert.equal(videoCoverage().unlinked,117);
 for(const t of topics){assert.deepEqual(videosFor(t.id),[]);assert.equal(capsuleBrief(t.id).sourceVideo,null);}
 console.log('V72_VIDEO_REGISTRY_OK : validation des liens et associations, couverture des '+topics.length+' notions, aucun identifiant non vérifié publié');
+
+// V78 — whole-catalogue formative verification, no grade or persistence.
+const {transferBank,makeVerification}=await import('../remediation/transfert.mjs');let extra=0;
+assert.deepEqual(new Set(Object.keys(transferBank)),new Set(topics.map(t=>t.id)));
+for(const t of topics){
+ const rows=transferBank[t.id];assert.equal(rows.length,2);
+ assert.equal(new Set([...t.diagnostic,...t.check,...rows].map(q=>q[0])).size,6);
+ for(const [q,a] of rows){assert.ok(q);assert.ok(correct(String(a),a));assert.ok(!correct('incorrect',a));extra++;}
+ const v=makeVerification(t.id);assert.equal(v.stage(),'check');assert.deepEqual(v.questions(),t.check.map(q=>q[0]));assert.equal(v.passed(),false);
+ const first=v.submit([String(t.check[0][1]),'incorrect']);assert.deepEqual(first.details,[true,false]);assert.equal(first.status,'retry');assert.equal(v.stage(),'check');
+ assert.equal(v.submit(t.check.map(q=>String(q[1]))).status,'transfer');assert.equal(v.passed(),false);assert.deepEqual(v.questions(),rows.map(q=>q[0]));
+ assert.equal(v.submit(['incorrect','incorrect']).status,'retry');assert.equal(v.stage(),'transfer');assert.equal(v.passed(),false);
+ assert.equal(v.submit(rows.map(q=>String(q[1]))).status,'verified');assert.equal(v.passed(),true);assert.equal(v.attempts(),4);assert.deepEqual(v.questions(),[]);assert.throws(()=>v.submit(['1','2']));
+}
+assert.equal(extra,234);
+const v78=makeVerification('pythagore');assert.equal(v78.submit(['289','17']).status,'transfer');assert.deepEqual(v78.submit(['15','23']).details,[true,false]);assert.equal(v78.submit(['15','24']).status,'verified');
+const f78=makeVerification('fraction-div');assert.equal(f78.submit(['5/6','5/6']).status,'transfer');assert.equal(f78.submit(['6/7','5/12']).status,'verified');
+console.log('V78_TRANSFER_OK : '+extra+' nouveaux exercices, '+topics.length+' parcours avec erreurs et reprise, deux séries requises');

@@ -4,3 +4,5 @@
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.filters select{font:inherit;width:100%;min-height:44px;background:white;color:#17283a;border:1px solid #91a1ac;border-radius:8px;padding:8px}
 
 .videoLinks{margin:12px 0}.videoLinks a{display:block;min-height:44px;padding:8px 0;overflow-wrap:anywhere}
+
+#questionResults:empty{display:none}#questionResults{padding-left:1.5rem}#questionResults .correct{color:#a6e4da}#questionResults .review{color:#f5ce92}#transferNext{margin-right:8px}
