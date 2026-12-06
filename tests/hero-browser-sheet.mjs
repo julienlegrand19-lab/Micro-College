@@ -1,0 +1,15 @@
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+const old=await readFile('tests/fixtures/hero-flat-reference.js','utf8'),now=await readFile('dnb/hero-art-120.js','utf8');
+await mkdir('artifacts/hero-review',{recursive:true});
+const html=`<!doctype html><html lang="fr"><meta charset="utf-8"><title>Comparatif héros RPM</title><style>body{background:#121c2d;color:#eae5da;font:15px system-ui;margin:20px}h1{font-size:23px;margin:0 0 7px}p{margin:0 0 15px;color:#b9c9cc}canvas{display:block;width:1200px;height:660px;border:1px solid #576779;border-radius:12px}</style><h1>Héros RPM — comparaison du rendu</h1><p>Ancien / nouveau · 8 avatars · taille agrandie et taille réelle</p><canvas id="sheet" width="1200" height="660"></canvas><div id="result">PENDING</div><script>${old.replace(/<\/script/gi,'<\\/script')}\nconst previous=globalThis.AstreonHero120.hero;\n${now.replace(/<\/script/gi,'<\\/script')}\nconst current=globalThis.AstreonHero120.hero;\n</script><script>
+try {
+ const sheet=document.getElementById('sheet'),c=sheet.getContext('2d',{willReadFrequently:true});c.fillStyle='#19283b';c.fillRect(0,0,1200,660);
+ const characters=['knight','mage','ranger','scout','knight-f','mage-f','ranger-f','scout-f'];
+ let changed=0,poses=0;
+ function compare(character,pose,face){let opts={character,pose,face,time:1130,x:85,y:133,scale:1.1,personalPreview:true};const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=170;a.height=b.height=150;const ca=a.getContext('2d',{willReadFrequently:true}),cb=b.getContext('2d',{willReadFrequently:true});previous(ca,opts);current(cb,opts);let A=ca.getImageData(0,0,170,150).data,B=cb.getImageData(0,0,170,150).data,diff=0,visible=0;for(let i=0;i<A.length;i+=4){if(B[i+3]>100)visible++;if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])+Math.abs(A[i+3]-B[i+3])>30)diff++}if(diff<120||visible<600)throw Error(character+' '+pose+' '+face+': '+diff+'/'+visible);changed+=diff;poses++}
+ for(let character of characters)for(let pose of ['idle','run','jump','cast','hurt'])for(let face of [-1,1])compare(character,pose,face);
+ for(let i=0;i<characters.length;i++){let x=i%4*300,y=Math.floor(i/4)*330;const g=c.createLinearGradient(x,y,x,y+320);g.addColorStop(0,'#2b4054');g.addColorStop(1,'#172a38');c.fillStyle=g;c.fillRect(x+5,y+5,290,320);c.fillStyle='#d3c4a4';c.font='bold 14px system-ui';c.textAlign='center';c.fillText(characters[i],x+150,y+24);for(let [j,fn] of [previous,current].entries()){let X=x+80+j*140;c.fillStyle='#d4d7cf';c.font='12px system-ui';c.fillText(j?'NOUVEAU':'AVANT',X,y+45);fn(c,{character:characters[i],face:1,pose:'idle',time:1130,x:X,y:y+238,scale:1.85,personalPreview:true});fn(c,{character:characters[i],face:-1,pose:'run',time:1130,x:X,y:y+307,scale:.66,personalPreview:true})}}
+ document.getElementById('result').textContent='HERO_BROWSER_OK '+poses+' poses, '+changed+' pixels modifiés';
+}catch(e){document.getElementById('result').textContent='HERO_BROWSER_ERROR '+e.message;console.error(e)}
+</script></html>`;
+await writeFile('artifacts/hero-review/index.html',html);

@@ -1,0 +1,33 @@
+name: Rendu réel des héros RPM
+on:
+  push:
+    branches: [rpm-preview-site]
+    paths:
+      - 'dnb/hero-art-120.js'
+      - 'tests/hero-browser-sheet.mjs'
+      - 'tests/fixtures/hero-flat-reference.js'
+      - '.github/workflows/hero-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/hero-browser-sheet.mjs
+      - name: Real Chromium canvas
+        shell: bash
+        run: |
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/artifacts/hero-review/index.html" > artifacts/hero-review/dom.html
+          grep -o 'id="result">HERO_BROWSER_OK[^<]*' artifacts/hero-review/dom.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1240,780 --screenshot="$PWD/artifacts/hero-review/comparatif.png" "file://$PWD/artifacts/hero-review/index.html"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparatif-heros-rpm
+          path: artifacts/hero-review/
