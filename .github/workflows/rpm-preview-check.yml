@@ -52,3 +52,4 @@ jobs:
       - run: node tests/independent-questions.mjs
       - run: node tests/pedagogical-audit.mjs
       - run: node tests/hero-sculpted.mjs
+      - run: node --check dnb/mission-presentation.mjs && node tests/dnb-mission-presentation.mjs

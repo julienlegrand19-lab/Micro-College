@@ -16,4 +16,6 @@ async function inspect(url){
 for(const page of ['chronolithe','crotone-rpm','thales-rpm','alexandria-rpm','baghdad-rpm','pisa-rpm','euclid-rpm','vesper-rpm','thales-temple','alexandria-temple','baghdad-temple','pisa-temple','euclid-temple','temporal-practice','pythagore'])await inspect(origin+'/libre/dnb/'+page+'.html');
 for(const page of ['/libre/pyramides/','/libre/alchimiste/','/arcades/'])await inspect(origin+page);
 assert.ok(visited.has(origin+'/libre/shared/scene-light.mjs'),'import éclairage libre');
+await inspect(origin+'/shared/dnb-mission.css');
+assert.ok(visited.has(origin+'/libre/dnb/mission-presentation.mjs'),'interface mission DNB');
 console.log(checks+' pages et dépendances statiques vérifiées via le Worker isolé');
