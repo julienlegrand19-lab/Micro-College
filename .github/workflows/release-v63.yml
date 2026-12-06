@@ -1,0 +1,25 @@
+name: Paquet production V63.4.2 (sans déploiement)
+on:
+  push:
+    branches: [rpm-release-v63-4-2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check _worker.js && node --check college.js
+      - run: node tests/fourth-competencies.mjs
+      - run: node tests/remediation.mjs && node tests/remediation-royaume.mjs
+      - run: node tests/pedagogical-audit.mjs
+      - run: node scripts/build-production.mjs && node tests/production-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fabrique_Jeux_Maths_V63.4.2_Production
+          path: dist-production/
+          if-no-files-found: error

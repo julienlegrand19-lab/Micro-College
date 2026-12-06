@@ -1,0 +1,10 @@
+import {cp,mkdir,readFile,rm,writeFile,readdir,stat} from 'node:fs/promises';import {join} from 'node:path';import assert from 'node:assert/strict';
+const out='dist-production';
+await rm(out,{recursive:true,force:true});await mkdir(out);
+const entries=['index.html','accueil.css','college.html','college.css','college.js','_worker.js','catalogue','arcades','dnb','pyramides','alchimiste','shared','remediation'];
+for(const p of entries)await cp(p,join(out,p),{recursive:true});
+const home=await readFile(join(out,'index.html'),'utf8'),worker=await readFile(join(out,'_worker.js'),'utf8');
+assert.ok(home.includes('href="/college"'));assert.ok(!home.includes('Version de prévisualisation'));assert.ok(worker.includes('return await route(req,env,path.slice(PREFIX.length))'));assert.ok(!worker.includes('const originalWorker='));
+assert.ok((await readdir(out)).every(p=>entries.includes(p)));
+let count=0;async function scan(dir){for(const name of await readdir(dir)){const p=join(dir,name);if((await stat(p)).isDirectory())await scan(p);else{assert.ok(!/\.(sql|zip|env|md|py)$/i.test(name),p);count++;}}}await scan(out);
+console.log('PRODUCTION_BUILD_OK : '+count+' fichiers ; portail réel, aucun fichier de migration publié.');

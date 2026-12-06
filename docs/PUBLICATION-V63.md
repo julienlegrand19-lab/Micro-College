@@ -1,0 +1,6 @@
+# Publication manuelle V63.4.2
+Candidat issu du commit testé 51adb3dae955818243968fbf21bf2bd7144ad31a. Ne pas déployer dist-preview. Ce workflow crée uniquement un ZIP de production, sans opération Cloudflare. Le Worker de production expose les routes collège authentifiées ; correction supplémentaire : résolution des ressources /libre/shared/ limitées aux JS/MJS/CSS.
+1. Dans Cloudflare D1 college, vérifier les tables existantes (notamment classes, eleves, comptes, sessions, competences, validations) et les six codes CH MO RE RA CA CO. Le schéma de validations communiqué le 4 décembre correspond à migrations/004-competences-rpm.sql. Exécuter uniquement cette migration additive après vérification ; aucune suppression ni insertion de compte.
+2. Télécharger le ZIP artefact du workflow réussi « Fabrique_Jeux_Maths_V63.4.2_Production ». Ne pas utiliser l'archive source GitHub.
+3. Pages > fabrique-jeux-maths > Create deployment > Production > importer le ZIP. Conserver le binding DB vers college, COLLEGE_ADMIN_PASSWORD et COLLEGE_PEPPER déjà configurés (ne pas les copier dans GitHub).
+4. Tester avec un compte fictif et vérifier les validations, puis activer les vrais comptes. La base réelle n'a pas été vérifiée ni modifiée par ce workflow. Pas de nouvelles vidéos ; pas de transfert PRONOTE. Pour revenir en arrière, utiliser le déploiement Pages précédent.
