@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>HandRig 2D — comparatif</title><style>body{background:#152638;color:#f8e6c9;font:16px system-ui;margin:18px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}figure{margin:0}canvas{width:100%;height:auto;background:#273c48;border-radius:8px}figcaption{text-align:center}</style><h1>V62.2 — poses de la main</h1><main id="grid"></main><p id="result">Chargement</p><script src="../../dnb/hero-art-120.js"></script><script type="module">
+import {handPose} from '../../dnb/temporal-core/hand-bridge.mjs';
+import {presentationArms} from '../../dnb/temporal-core/upper-motion.mjs';
+for(const [title,closure,index] of [['Ouverte',0,0],['Repos',.45,0],['Prise',.95,0],['Index',.95,1]]){
+ let f=document.createElement('figure'),cap=document.createElement('figcaption'),cv=document.createElement('canvas');cv.width=240;cv.height=260;cap.textContent=title;f.append(cv,cap);grid.append(f);
+ const c=cv.getContext('2d');c.translate(120,105);c.scale(24,24);
+ const h=handPose(closure,index);for(let d of h.digits){for(let i=0;i<3;i++){let a=d.points[i],b=d.points[i+1];c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineCap='round';c.lineWidth=d.radius*2*[1,.88,.68][i];c.strokeStyle='#c89c80';c.stroke();}}c.beginPath();c.ellipse(0,-.55,2.65,2.85,0,0,Math.PI*2);c.fillStyle='#d9b093';c.fill();
+}
+for(const [title,gesture] of [['Mage : repos',0],['Mage : geste',.7],['Éclaireuse : repos',0],['Éclaireuse : geste',.7]]){
+ let f=document.createElement('figure'),cap=document.createElement('figcaption'),cv=document.createElement('canvas');cv.width=240;cv.height=280;cap.textContent=title;f.append(cv,cap);grid.append(f);
+ AstreonHero120.hero(cv.getContext('2d'),{character:title.startsWith('Mage')?'mage':'scout-f',personalPreview:true,x:110,y:253,scale:2.2,actorCue:{gesture,arms:presentationArms(gesture,0,.7),mouth:.2,blink:0},time:0});
+}
+document.getElementById('result').textContent='HAND_BROWSER_OK';
+</script></html>

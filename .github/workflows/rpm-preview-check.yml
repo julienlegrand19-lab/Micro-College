@@ -56,6 +56,7 @@ jobs:
       - run: node tests/hero-gait.mjs
       - run: node tests/articulation-v62.mjs
       - run: node --check dnb/temporal-core/acting-bridge.mjs && node tests/acting-bridge.mjs
+      - run: node --check dnb/temporal-core/hand-bridge.mjs && node tests/hand-bridge.mjs
       - run: node --check shared/village-life.mjs && node tests/village-life.mjs
       - run: node --check shared/scene-director.mjs && node tests/scene-director.mjs
       - run: node --check shared/world-ambience.mjs && node tests/world-ambience.mjs
@@ -90,6 +91,10 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=5000 --dump-dom "$AMBIENCE" > artifacts/mission-review/ambience.html
           grep -o 'id="result">AMBIENCE_BROWSER_OK' artifacts/mission-review/ambience.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=5000 --window-size=1280,920 --screenshot="$PWD/artifacts/mission-review/ambience.png" "$AMBIENCE"
+          HAND=http://127.0.0.1:8765/tests/fixtures/hand-bridge-review.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=5000 --dump-dom "$HAND" > artifacts/mission-review/hand.html
+          grep -o 'id="result">HAND_BROWSER_OK' artifacts/mission-review/hand.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=5000 --window-size=1280,920 --screenshot="$PWD/artifacts/mission-review/hand.png" "$HAND"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

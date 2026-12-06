@@ -93,7 +93,22 @@ function hero(c,o={}){
   limb(arm?.shoulder?.[0]??side*15,arm?.shoulder?.[1]??-48,el,ely,4.9,3.7,shade(col,.86));
   E(el,ely,3.9,3.7,R(el,ely,4.4,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
   limb(el,ely,ex,ey,4.1,3.1,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
-  E(ex,ey,3.6,4.1,R(ex,ey,4.8,shade(skin,1.35),skin,shade(skin,.68),shade(skin,.52)),'#43332d');if(arm){c.save();c.translate(ex,ey);c.rotate(arm.angle-Math.PI/2);for(let i=0;i<4;i++){let x=-2.4+i*1.35;line(x,1.3,x+.45*arm.grip,3.3-.85*arm.grip,shade(skin,.64),.5)}line(-2.8,-.4,-1.7,1.2,shade(skin,.7),.7);c.restore()}
+  const hand=arm&&(side===1||kind==='knight'&&o.magic!=='#3ae6a1'?arm.heldHand:arm.hand);
+  if(hand?.digits?.length===5){
+   c.save();c.translate(ex,ey);c.rotate(arm.angle-Math.PI/2);
+   // Three tapered phalanges per digit. The wrist origin is unchanged.
+   for(const digit of hand.digits){
+    for(let i=0;i<3;i++){let a=digit.points[i],b=digit.points[i+1],w=digit.radius*2*[1,.88,.68][i];
+     line(a[0],a[1],b[0],b[1],'#43332d',w+.34);
+     line(a[0],a[1],b[0],b[1],shade(skin,1.03-i*.10),w);
+    }
+   }
+   E(0,-.55,2.65,2.85,R(0,-.7,3.6,shade(skin,1.35),skin,shade(skin,.68),shade(skin,.52)),'#43332d');
+   line(-1.5,-.35,.8,.42,shade(skin,.80),.37);c.restore();
+  }else{
+   E(ex,ey,3.6,4.1,R(ex,ey,4.8,shade(skin,1.35),skin,shade(skin,.68),shade(skin,.52)),'#43332d');
+   if(arm){c.save();c.translate(ex,ey);c.rotate(arm.angle-Math.PI/2);for(let i=0;i<4;i++){let x=-2.4+i*1.35;line(x,1.3,x+.45*arm.grip,3.3-.85*arm.grip,shade(skin,.64),.5)}line(-2.8,-.4,-1.7,1.2,shade(skin,.7),.7);c.restore()}
+  }
  }
  // Class-specific silhouettes and equipment.
  if(o.magic==='#3ae6a1'){let sx=hx+6,sy=hy-35;line(hx-3,hy+25,sx,sy,'#2e2e32',4);line(hx-3,hy+25,sx,sy,'#c29d6c',2.5);P([['M',sx-6,sy+6],['Q',sx-10,sy-7,sx,sy-12],['Q',sx+10,sy-7,sx+6,sy+6]],null,'#e4c18a',1.5);gem(sx,sy-2,3.8);}

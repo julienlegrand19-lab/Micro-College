@@ -3,6 +3,7 @@
 import {speechCues,mouthAt} from '../dnb/temporal-core/face-director.mjs';
 import {presentationArms} from '../dnb/temporal-core/upper-motion.mjs';
 import {ActingBridge,gazeTarget} from '../dnb/temporal-core/acting-bridge.mjs';
+import {explanatoryBeat} from '../dnb/temporal-core/hand-bridge.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
 const moods=new Set(['success','retry','neutral']);
@@ -47,7 +48,8 @@ export class CharacterLife{
   const nodGoal=clamp((speaking?Math.sin(phase*2.6)*.20:0)+(mood==='success'?.55*gain:mood==='retry'?-.3*gain:0),-.9,.9);
   const ease=reduced?1:1-Math.exp(-dt/120);
   s.gesture+=((reduced?0:gestureGoal)-s.gesture)*ease;s.nod+=((reduced?0:nodGoal)-s.nod)*ease;
-  const gesture=s.gesture,nod=s.nod,arms=presentationArms(gesture,reduced?0:s.attention*(speaking?0:1));
+  const beat=!reduced&&dialog&&line?.id===String(speechId)?explanatoryBeat(t-line.start):0;
+  const gesture=s.gesture,nod=s.nod,arms=presentationArms(gesture,reduced?0:s.attention*(speaking?0:1),beat);
   const breath=reduced?0:Math.sin(phase*1.8)*.55;
   const acting=s.acting.sample(t,gazeTarget(x,y,hasTarget&&attention?hero:null,s.face),{reduced});
   return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,blink,mouth,mouthWidth,speaking,gesture,nod,breath,mood,arms,...acting};
