@@ -60,6 +60,8 @@ jobs:
       - run: node --check arcades/code-red.mjs && node tests/code-red.mjs
       - run: node --check arcades/thales-tower.mjs && node tests/thales-tower.mjs
       - run: node --check dnb/expedition-audio.mjs && node tests/expedition-audio.mjs
+      - run: node --check shared/celebration.mjs && node tests/celebration.mjs
+      - run: python -c "import xml.etree.ElementTree as ET; ET.parse('shared/victory-chest-v52.svg')"
       - name: Démonstration DNB dans Chromium
         shell: bash
         run: |
