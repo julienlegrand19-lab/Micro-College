@@ -55,14 +55,14 @@ export function fit(faces,{x=480,y=270,width=430,height=325,padding=14}={}){
 }
 const color=(hex,shade)=>'#'+hex.slice(1).match(/../g).map(s=>Math.round(parseInt(s,16)*shade).toString(16).padStart(2,'0')).join('');
 export function solidScene(w,d,h,azimuth=45,elevation=30,options={}){
- const {material='stone',light='day',effects=true,exploded=false,lift=0}=options;
+ const {material='stone',light='day',effects=true,exploded=false,lift=0,moving=false}=options;
  const mesh=stackMesh(w,d,h,{gap:exploded?.48:0,lift:exploded?0:lift}),c=camera(azimuth,elevation),scene=fit(visibleFaces(mesh,c,light));
  const fmt=n=>n.toFixed(2);
  const xs=scene.faces.flatMap(f=>f.points.map(p=>p[0])),width=Math.max(...xs)-Math.min(...xs);
  let svg='<g pointer-events="none" aria-hidden="true">'+(effects?floorShadow({width},light):'');
  for(const f of scene.faces){const points=f.points.map(p=>p.map(fmt).join(',')).join(' '),mat=faceMaterial(material,f.normal,f.center,f.shade);
   svg+='<polygon points="'+points+'" fill="'+mat.fill+'" stroke="'+mat.edge+'" stroke-width="1.25" stroke-linejoin="round"/>';
-  if(mat.details&&scene.scale>=14)svg+='<g transform="matrix('+faceMatrix(f.points)+')">'+mat.details+'</g>';
+  if(!moving&&mat.details&&scene.scale>=14)svg+='<g transform="matrix('+faceMatrix(f.points)+')">'+mat.details+'</g>';
  }
  return svg+'</g>';
 }

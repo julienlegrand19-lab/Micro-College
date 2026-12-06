@@ -4,3 +4,6 @@
 
 /* V105: direct orbit gesture on the solid only. */
 .scenePanel #stage.orbitable{touch-action:none;cursor:grab}.scenePanel #stage.orbitable:active{cursor:grabbing}
+
+/* V109 compact observation controls, with optional decoration settings. */
+.sceneTop progress{width:clamp(60px,16vw,135px);height:9px;accent-color:#e5c28b}.displaySettings{flex:1 1 100%;border:1px solid #718080;border-radius:9px;padding:8px;background:#1a2934}.displaySettings summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#e6d3aa;font-weight:650;font-size:.9rem}.displaySettings summary::before{content:'+';padding-right:8px}.displaySettings[open] summary::before{content:'−'}.displaySettings .activityControls{margin-top:0}.sceneTop{gap:7px;flex-wrap:wrap}

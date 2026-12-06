@@ -8,9 +8,9 @@ export function cameraController({draw,request=globalThis.requestAnimationFrame,
  let id=null,epoch=0,view=null;
  function stop(){epoch++;if(id!==null)cancel(id);id=null;}
  return {stop,reset(target){stop();view={...target};},move(target){
-  stop();const start=view?{...view}:{...target};if(reduced()){view={...target};draw(view);return;}
+  stop();const start=view?{...view}:{...target};if(reduced()){view={...target};draw(view,true);return;}
   const token=epoch;let t0=null;
-  function step(now){if(token!==epoch)return;if(t0===null)t0=now;const t=clamp((now-t0)/duration,0,1);view=interpolateView(start,target,t);draw(view);if(t<1)id=request(step);else{id=null;view={...target};}}
+  function step(now){if(token!==epoch)return;if(t0===null)t0=now;const t=clamp((now-t0)/duration,0,1);view=interpolateView(start,target,t);draw(view,t>=1);if(t<1)id=request(step);else{id=null;view={...target};}}
   id=request(step);
  }};
 }

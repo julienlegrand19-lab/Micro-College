@@ -14,7 +14,7 @@ export function shadeHex(hex,factor){
  if(!/^#[0-9a-f]{6}$/i.test(hex)||!Number.isFinite(factor))throw Error('Couleur invalide');
  return '#'+hex.slice(1).match(/../g).map(s=>Math.round(Math.max(0,Math.min(255,parseInt(s,16)*factor))).toString(16).padStart(2,'0')).join('');
 }
-export function faceMaterial(id,normal,center,shade){
+function generateFaceMaterial(id,normal,center,shade){
  if(!Object.hasOwn(materials,id)||!Array.isArray(center)||center.length!==3||!center.every(Number.isFinite)||!Number.isFinite(shade))throw Error('Matériau invalide');
  const m=materials[id],rnd=random(hash([...center,...normal])),variation=id==='plain'?1:.94+.12*rnd();
  const fill=shadeHex(m.base,shade*variation);
@@ -33,6 +33,18 @@ export function faceMaterial(id,normal,center,shade){
  details+=line('M.06 .94V.06H.94',m.highlight,.54,.025)+line('M.94 .06V.94H.06',m.edge,.42,.025);
  return {fill,edge:m.edge,details};
 }
+export function createMaterialCache(limit=512){
+ if(!Number.isInteger(limit)||limit<1||limit>4096)throw Error('Cache invalide');
+ const entries=new Map();let hits=0,misses=0;
+ return {get(id,normal,center,shade){
+  const key=JSON.stringify([id,normal,center,shade]);
+  if(entries.has(key)){hits++;const item=entries.get(key);entries.delete(key);entries.set(key,item);return item;}
+  misses++;const item=Object.freeze(generateFaceMaterial(id,normal,center,shade));entries.set(key,item);
+  if(entries.size>limit)entries.delete(entries.keys().next().value);return item;
+ },stats:()=>({size:entries.size,hits,misses})};
+}
+const cache=createMaterialCache();
+export const faceMaterial=(id,normal,center,shade)=>cache.get(id,normal,center,shade);
 export function faceMatrix(points){
  if(points.length!==4)throw Error('Face invalide');
  const [p,q,,s]=points;return [q[0]-p[0],q[1]-p[1],s[0]-p[0],s[1]-p[1],p[0],p[1]].map(f).join(' ');
