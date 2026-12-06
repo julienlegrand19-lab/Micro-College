@@ -13,3 +13,8 @@ case 'mirror':assert.deepEqual(expectedPoints(m),key);for(const [j,[x,y]] of key
 case 'solid':for(let j=1;j<key;j++)run({type:'layer',delta:1});break;}
 assert.ok(check(w,m,s).ok,w.id+' '+i);const art=activityArt(w,m,s,true);assert.ok(art.includes('MISSION ACCOMPLIE'));assert.ok(!/NaN|Infinity|<script/.test(art));assert.deepEqual(action(w,m,s,{type:'invalid'}),s);missions++;}}
 console.log('PARC_ATTRACTIONS_OK : '+missions+' missions, '+steps+' actions, neuf mécaniques distinctes');
+
+// V100 — all scientific settings and bounded direct input.
+const power100=attractions.find(w=>w.kind==='power');let powerCases100=0;
+for(const m of power100.missions){for(let c=10;c<=99;c++)for(let e=-6;e<=8;e++){let s=initial(power100,m);s=action(power100,m,s,{type:'setCoefficient',value:c});s=action(power100,m,s,{type:'setExponent',value:e});assert.equal(s.coefficient,c);assert.equal(s.exponent,e);const correct=Math.abs(c/10*10**e-m.target)<=Math.abs(m.target)*1e-12;assert.equal(check(power100,m,s).ok,correct);powerCases100++;}const s=initial(power100,m);for(const v of [NaN,Infinity,9,100,10.5,'72'])assert.deepEqual(action(power100,m,s,{type:'setCoefficient',value:v}),s);}
+console.log('PARC_V100_CONTROLS_OK : '+powerCases100+' configurations de notation scientifique');

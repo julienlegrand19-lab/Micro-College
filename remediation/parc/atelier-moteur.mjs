@@ -34,6 +34,8 @@ export function action(w,m,s,a,random=Math.random){
   if(a.type==='conclusion'&&['reciproque','contraposee'].includes(a.value))return {...s,conclusion:a.value};
   break;
  case 'power':
+  if(a.type==='setCoefficient'&&int(a.value,10,99))return {...s,coefficient:a.value};
+  if(a.type==='setExponent'&&int(a.value,-6,8))return {...s,exponent:a.value};
   if(a.type==='coefficient'&&int(a.delta,-1,1))return {...s,coefficient:within(s.coefficient+a.delta,10,99)};
   if(a.type==='exponent'&&[-1,1].includes(a.delta))return {...s,exponent:within(s.exponent+a.delta,-6,8)};
   break;
