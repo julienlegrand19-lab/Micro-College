@@ -1,6 +1,7 @@
 // Original SVG scenes. The decorative scenery and exact interactive model are separate.
 import {french} from './atelier-moteur.mjs';
 import {solidScene} from './scene3d.mjs';
+import {atmosphere} from './atmosphere3d.mjs';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rect=(x,y,w,h,fill,more='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" '+more+'/>';
 const path=(d,fill,more='')=>'<path d="'+d+'" fill="'+fill+'" '+more+'/>';
@@ -74,7 +75,8 @@ export function activityArt(w,m,s,done=false){
   out+=path(polygon(m.source),'#699aba','fill-opacity=".45" stroke="#a9d8f6" stroke-width="3"')+path(polygon(s.points),'#e2b074','fill-opacity=".4" stroke="#ffdc9d" stroke-width="3"');
   for(const [pts,prime] of [[m.source,false],[s.points,true]])for(const [i,[x,y]] of pts.entries())out+=circle(gx(x),gy(y),prime&&i===s.selected?8:5,prime?'#ffcd79':'#acd9f3')+text(gx(x)+12,gy(y)-9,'ABC'[i]+(prime?'′':''),13);
  }else if(w.kind==='solid'){
-  out+=solidScene(m.w,m.d,s.layers,s.azimuth??45,s.elevation??30);
+  out+=solidScene(m.w,m.d,s.layers,s.azimuth??45,s.elevation??30,{material:s.material??'stone',light:s.light??'day',effects:s.effects??true});
+  out+=atmosphere(s.light??'day',s.effects??true);
   out+=text(480,79,'BASE '+m.w+' × '+m.d,21,c[2])+text(480,458,s.layers+' couche(s) · '+m.w*m.d*s.layers+' cubes unités',22);
  }
  if(done)out+=rect(270,7,420,32,'#264e40','rx="10" stroke="#bce4b5"')+text(480,29,'MISSION ACCOMPLIE',17,'#d9f4d0');

@@ -1,5 +1,7 @@
 // V101: a small deterministic orthographic 3D geometry renderer.
 // World units are mathematical units. Camera, light and SVG output cannot change them.
+import {faceMaterial,faceMatrix,illumination} from './material3d.mjs';
+import {floorShadow} from './atmosphere3d.mjs';
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const norm=a=>{const n=Math.hypot(...a);return a.map(x=>x/n);};
 const finite=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
@@ -24,11 +26,10 @@ export function block(w,d,h){
  }
  return {faces,volume:w*d*h};
 }
-export function visibleFaces(mesh,c){
- const light=norm([.55,-.4,1]);
+export function visibleFaces(mesh,c,light='day'){
  return mesh.faces.filter(f=>dot(f.normal,c.front)>1e-9).map(f=>{
   const vertices=f.vertices.map(p=>project(p,c));
-  return {normal:f.normal,vertices,depth:vertices.reduce((s,p)=>s+p.depth,0)/4,shade:.58+.42*Math.max(0,dot(f.normal,light))};
+  return {normal:f.normal,vertices,center:f.vertices[0].map((_,i)=>f.vertices.reduce((s,p)=>s+p[i],0)/4),depth:vertices.reduce((s,p)=>s+p.depth,0)/4,shade:illumination(f.normal,light)};
  }).sort((a,b)=>a.depth-b.depth);
 }
 export function fit(faces,{x=480,y=270,width=430,height=325,padding=14}={}){
@@ -38,12 +39,15 @@ export function fit(faces,{x=480,y=270,width=430,height=325,padding=14}={}){
  return {scale,faces:faces.map(f=>({...f,points:f.vertices.map(p=>[x+(p.x-(minX+maxX)/2)*scale,y+(p.y-(minY+maxY)/2)*scale])}))};
 }
 const color=(hex,shade)=>'#'+hex.slice(1).match(/../g).map(s=>Math.round(parseInt(s,16)*shade).toString(16).padStart(2,'0')).join('');
-export function solidScene(w,d,h,azimuth=45,elevation=30){
- const mesh=block(w,d,h),c=camera(azimuth,elevation),scene=fit(visibleFaces(mesh,c));
+export function solidScene(w,d,h,azimuth=45,elevation=30,options={}){
+ const {material='stone',light='day',effects=true}=options;
+ const mesh=block(w,d,h),c=camera(azimuth,elevation),scene=fit(visibleFaces(mesh,c,light));
  const fmt=n=>n.toFixed(2);
- let svg='<g pointer-events="none" aria-hidden="true"><ellipse cx="480" cy="425" rx="155" ry="15" fill="#080f18" opacity=".45"/>';
- for(const f of scene.faces){const points=f.points.map(p=>p.map(fmt).join(',')).join(' '),base=f.normal[2]?'#e4c69c':f.normal[0]?'#8fbbb2':'#c6a37a';
-  svg+='<polygon points="'+points+'" fill="'+color(base,f.shade)+'" stroke="#30434a" stroke-width="1.25" stroke-linejoin="round"/>';
+ const xs=scene.faces.flatMap(f=>f.points.map(p=>p[0])),width=Math.max(...xs)-Math.min(...xs);
+ let svg='<g pointer-events="none" aria-hidden="true">'+(effects?floorShadow({width},light):'');
+ for(const f of scene.faces){const points=f.points.map(p=>p.map(fmt).join(',')).join(' '),mat=faceMaterial(material,f.normal,f.center,f.shade);
+  svg+='<polygon points="'+points+'" fill="'+mat.fill+'" stroke="'+mat.edge+'" stroke-width="1.25" stroke-linejoin="round"/>';
+  if(mat.details&&scene.scale>=14)svg+='<g transform="matrix('+faceMatrix(f.points)+')">'+mat.details+'</g>';
  }
  return svg+'</g>';
 }
