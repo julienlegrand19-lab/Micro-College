@@ -1,3 +1,4 @@
+import {livingScenery,planCitizens,citizenFrame,drawCitizen} from './living-civilizations.mjs';
 import {bakeCivilization,bakeArchitecture} from './civilizations-v54.mjs';
 import {trackAttempt} from './temporal-evidence.mjs';
 import {updateText,updateDisabled} from './temporal-interface.mjs';
@@ -26,9 +27,10 @@ function ellipse(x,y,a,b,color){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c
 function label(s,x,y,size=17){c.font='bold '+size+'px Georgia';c.textAlign='center';c.fillStyle='#322f29';c.fillText(s,x+1,y+1);c.fillStyle='#fff0ce';c.fillText(s,x,y)}
 const architecture=bakeArchitecture('pisa',facadeObstacles,()=>document.createElement('canvas'));
 function drawArchitecture(o){c.drawImage(o.sprite,o.drawX,o.drawY,o.drawW,o.drawH)}
-function draw(t){if(!backdrop)backdrop=bakeCivilization('pisa',()=>document.createElement('canvas'));c.drawImage(backdrop,0,0,960,540);
-let items=[...instruments.map(q=>({...q,instrument:true})),mentor,{...p,hero:true},...architecture];
-for(let a of depthOrder(items)){if(a.facade){drawArchitecture(a);continue}if(a.instrument){instrumentArt(c,a,S.done.includes(a.id),t,reduced);label(a.name,a.x,a.y+22,14);continue}if(a.hero){sceneShadow(c,'pisa',p.x,p.y,76);if(globalThis.AstreonHero120)AstreonHero120.hero(c,{x:p.x,y:p.y,scale:.9,face,character:'ranger',outfit:'#577151',time:reduced?0:t,pose:moving?'run':'idle'});continue}sceneShadow(c,'pisa',a.x,a.y,62);c.save();c.translate(a.x,a.y);let pr=profile({id:'fibonacci'});c.scale((p.x<a.x?-.85:.85)*pr.width,.85*pr.height);for(let x of [-7,7]){c.strokeStyle=pr.skin;c.lineWidth=7;c.beginPath();c.moveTo(x,-27);c.lineTo(x,-5);c.stroke();c.fillStyle='#594735';c.beginPath();c.ellipse(x+2,-3,6,3,0,0,Math.PI*2);c.fill()}residentUpper(c,pr,reduced?0:t,{gesture:Math.sin(t*.001)*.3,reduced});c.restore();label(a.name,a.x,a.y+15,14)}
+const ambientRoutes=planCitizens('pisa',pisaPassable,[...instruments,mentor]);
+function draw(t){if(!backdrop)backdrop=bakeCivilization('pisa',()=>document.createElement('canvas'));c.drawImage(backdrop,0,0,960,540);livingScenery(c,'pisa',t,reduced);
+let items=[...instruments.map(q=>({...q,instrument:true})),mentor,{...p,hero:true},...architecture,...citizenFrame(ambientRoutes,t,reduced)];
+for(let a of depthOrder(items)){if(a.ambientCitizen){drawCitizen(c,a);continue}if(a.facade){drawArchitecture(a);continue}if(a.instrument){instrumentArt(c,a,S.done.includes(a.id),t,reduced);label(a.name,a.x,a.y+22,14);continue}if(a.hero){sceneShadow(c,'pisa',p.x,p.y,76);if(globalThis.AstreonHero120)AstreonHero120.hero(c,{x:p.x,y:p.y,scale:.9,face,character:'ranger',outfit:'#577151',time:reduced?0:t,pose:moving?'run':'idle'});continue}sceneShadow(c,'pisa',a.x,a.y,62);c.save();c.translate(a.x,a.y);let pr=profile({id:'fibonacci'});c.scale((p.x<a.x?-.85:.85)*pr.width,.85*pr.height);for(let x of [-7,7]){c.strokeStyle=pr.skin;c.lineWidth=7;c.beginPath();c.moveTo(x,-27);c.lineTo(x,-5);c.stroke();c.fillStyle='#594735';c.beginPath();c.ellipse(x+2,-3,6,3,0,0,Math.PI*2);c.fill()}residentUpper(c,pr,reduced?0:t,{gesture:Math.sin(t*.001)*.3,reduced});c.restore();label(a.name,a.x,a.y+15,14)}
 fx=fx.filter(q=>t-q.birth<q.life);drawParticles(c,fx,t,reduced)}
 const shots=new ShotDirector();
 function render(t,dt){draw(t);sceneAtmosphere(c,'pisa',t,reduced);view=shots.sample(960,540,p,dt,{reduced,zoom:1.13,dialog:D.open,target:nearest(),moving,face,zone:'pisa'});if(canvas.dataset.shot!==view.mode)canvas.dataset.shot=view.mode;b.clearRect(0,0,960,540);b.drawImage(canvas,0,0);c.clearRect(0,0,960,540);c.drawImage(frame,view.x,view.y,view.w,view.h,0,0,960,540)}
