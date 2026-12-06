@@ -4,6 +4,7 @@ import {solveLeg} from './core.mjs';
 import {UpperMotion} from './upper-motion.mjs';
 import {TurnMotion} from './turn-motion.mjs';
 import {SecondaryMotion,capeOffsets} from './secondary-motion.mjs';
+import {BodyBridge,hipPosition,limitBody} from './body-bridge.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
 // Continuous support and swing cycle. Coordinates are local to the visual rig.
@@ -15,8 +16,8 @@ export function gaitFoot(phase,amplitude=1){
  return {offset:(-6+12*ease)*a,lift:4.8*Math.sin(Math.PI*u)**2*a,planted:false};
 }
 export class HeroMotion{
- constructor(){this.upper=new UpperMotion();this.turn=new TurnMotion();this.secondary=new SecondaryMotion();this.reset()}
- reset(){this.last=null;this.phase=0;this.blend=0;this.guard=0;this.cast=0;this.speed=0;this.upper.reset();this.turn.reset();this.secondary.reset()}
+ constructor(){this.upper=new UpperMotion();this.turn=new TurnMotion();this.secondary=new SecondaryMotion();this.body=new BodyBridge();this.reset()}
+ reset(){this.last=null;this.phase=0;this.blend=0;this.guard=0;this.cast=0;this.speed=0;this.upper.reset();this.turn.reset();this.secondary.reset();this.body.reset()}
  sample(s,{reduced=false}={}){
   if(!s||![s.t,s.x,s.y,s.face].every(finite))return null;
   let previous=this.last,dt=previous?clamp(s.t-previous.t,0,50):0,dist=previous?Math.hypot(s.x-previous.x,s.y-previous.y):0;
@@ -30,12 +31,15 @@ export class HeroMotion{
    else if(this.blend<.002){this.blend=0;this.speed=0;this.phase=0;}
    let a=1-Math.exp(-dt/55);this.guard+=((s.shield&&!s.dialog?1:0)-this.guard)*a;this.cast+=((s.attack&&!s.dialog&&!s.shield?1:0)-this.cast)*a;
   }
-  let orientation=this.turn.sample(s,dt,reduced);let phase=this.phase*Math.PI*2,amp=this.blend*(1-.5*orientation.turnAmount),bob=reduced?0:-Math.abs(Math.sin(phase))*amp*.8,legs=[-1,1].map(side=>{
-   let foot=gaitFoot(this.phase+(side===1?.5:0),amp),x=side*6,fx=x+foot.offset,fy=-foot.lift;
-   let k=solveLeg([[x,-34],[x+1,-18],[x,-6]], [fx,fy-7-bob],0);
+  let orientation=this.turn.sample(s,dt,reduced);let phase=this.phase*Math.PI*2,amp=this.blend*(1-.5*orientation.turnAmount),bob=reduced?0:-Math.abs(Math.sin(phase))*amp*.8;
+  const feet=[-1,1].map(side=>{const foot=gaitFoot(this.phase+(side===1?.5:0),amp);return {...foot,side,fx:side*6+foot.offset,fy:-foot.lift};});
+  const body=limitBody(this.body.sample(feet,amp,dt,{reduced}),feet,bob);
+  const legs=feet.map(foot=>{
+   const {side,fx,fy}=foot,[x,y]=hipPosition(side,body);
+   let k=solveLeg([[x,y],[x+1,y+16],[x,y+28]], [fx,fy-7-bob],0);
    return {side,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,groundY:k.ankle[1]+7+bob,error:k.error,planted:foot.planted||amp===0}
   });
-  let pose={legs,swing:Math.sin(phase)*8*amp,bob,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...orientation,secondary:capeOffsets(this.secondary.sample({...s,face:orientation.face},{reduced})),...this.upper.sample({...s,face:orientation.face},pose,dt,reduced)};
+  let pose={legs,body,swing:Math.sin(phase)*8*amp*.85+body.opposition*1.2,bob,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...orientation,secondary:capeOffsets(this.secondary.sample({...s,face:orientation.face},{reduced})),...this.upper.sample({...s,face:orientation.face},pose,dt,reduced)};
  }
 }
 export function attachHeroMotion(bridge,root=globalThis){

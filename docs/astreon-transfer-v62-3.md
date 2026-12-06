@@ -1,0 +1,3 @@
+# V62.3 — transfert Body Dynamics
+Source : astreon-engine, codex/astreon-3d-parallele, 1cf604aacfcfcbf03f14ce19f48442be26031050, character_3d/body_dynamics.py (weight_signals, coordinate, pose_frame).
+Le poids relatif de chaque appui est estimé par la hauteur du pied. La translation du bassin et l'inclinaison du buste sont amorties, limitées par la portée des jambes et appliquées au même pivot dans l'IK et dans le rendu. Le mouvement des bras est modulé par l'opposition des pas. Les cibles des pieds demeurent inchangées. Ce transfert est une approximation visuelle 2D : pas de calcul physique du centre de masse, de ZMP ni de verrouillage horizontal en coordonnées monde. Les branches vidéo et production RPM sont préservées.

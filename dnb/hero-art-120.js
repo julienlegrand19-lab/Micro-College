@@ -32,6 +32,9 @@ function hero(c,o={}){
  c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*((rig?.face??expressive?.face??o.face)===-1?-1:1)*(rig?.width??1),o.scale||1);
  if(!air){const shadow=c.createRadialGradient(0,-1,0,0,-1,23);shadow.addColorStop(0,'#060e1c99');shadow.addColorStop(.55,'#060e1c55');shadow.addColorStop(1,'#060e1c00');E(0,-1,23,5,shadow);for(let leg of rig?.legs??[{fx:-6,fy:0},{fx:6,fy:0}]){let a=1-Math.min(1,Math.abs(leg.groundY??leg.fy)/6);if(a>.1){const g=c.createRadialGradient(leg.fx+2,1,0,leg.fx+2,1,9);g.addColorStop(0,'#10172299');g.addColorStop(1,'#10172200');c.save();c.globalAlpha=a;E(leg.fx+2,1,9,2.7,g);c.restore()}}}c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:(expressive?.breath??Math.sin(t/460)*.4));c.rotate(hurt?-.12:rig?0:run?.045:0);
  const capeCol=o.capeColor?tint(valid(o.capeColor,col)):col;
+ // Shared pelvis transform: applied to cape and torso, but not to the solved legs.
+ const body=rig?.body;const bodyTransform=()=>{if(body){c.translate(body.shift,-34+body.lower);c.rotate(body.lean);c.translate(0,34)}};
+ c.save();bodyTransform();
  // Long, separately lit cloak, embroidered edges and wind-blown hem.
  let secondary=rig?.secondary,mid=secondary?.mid??0,tip=secondary?.tip??0,hairShift=secondary?.hair??0,hem=-25+(secondary?tip:-swing*.6);
  P([['M',-12,-62],['C',-26,-57,-19+mid,-36,hem,-8],['Q',-19+tip,-4,-12+tip,-11],['Q',-6+tip,-3,6+tip,-8],['Q',5+mid,-30,10,-58],['Z']],G(-27,-50,6,-14,shade(capeCol,.27),shade(capeCol,.77),shade(capeCol,1.32),shade(capeCol,.46)));
@@ -41,15 +44,17 @@ function hero(c,o={}){
  for(let j=0;j<7;j++){let q=j/6,x=hem+q*(30+tip-hem)*.55,y=-9+Math.sin(q*Math.PI*2)*2;P([['M',x,y-2.6],['L',x+1.5,y],['L',x,y+1.4],['L',x-1.5,y],['Z']],shade(capeCol,1.35),'#d7bd8577',.3)}
  // Deep cape folds with alternating lit ridges and occlusion troughs.
  for(let j=0;j<3;j++){let x=-13+j*6,end=hem+5+j*8;P([['M',x,-57],['C',x-5+mid,-41,end-4+mid,-20,end,-10],['Q',end+3,-8,end+5,-10],['C',end+1+mid,-25,x+3,-43,x,-57],['Z']],G(x-5,-45,x+5,-30,shade(capeCol,.36)+'99',shade(capeCol,1.18)+'88',shade(capeCol,.43)+'66'),null)}
+ c.restore();
  // Layered boots, greaves, straps and knee guards.
  for(let side of [-1,1]){
   let leg=rig?.legs.find(l=>l.side===side),x=side*6,fx=leg?leg.fx:x+side*swing,ky=leg?leg.knee[1]:-18-(air?3:0),kx=leg?leg.knee[0]:x+side*swing*.48,fy=leg?leg.fy:air?-5:0;
-  limb(x,-34,kx,ky,5.8,4.6,shade(col,.76));E(kx,ky,4.7,4.4,R(kx,ky,5.2,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
+  limb(leg?.hip?.[0]??x,leg?.hip?.[1]??-34,kx,ky,5.8,4.6,shade(col,.76));E(kx,ky,4.7,4.4,R(kx,ky,5.2,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
   limb(kx,ky+1,fx,fy-7,4.5,3.8,kind==='knight'?shade(metal,.8):'#8e7358','#302c2c',kind!=='knight');
   if(kind==='knight'){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
   else{for(let j=0;j<3;j++){line(kx-3,ky+5+j*3,kx+3,ky+6+j*3,'#bc9d76',.8)}}
   P([['M',fx-4,fy-9],['L',fx+4,fy-9],['L',fx+6,fy-4],['Q',fx+12,fy-3,fx+11,fy+1],['L',fx-6,fy+1],['Z']],G(fx-6,fy-9,fx+10,fy+1,'#b29573','#70543d','#493a31','#24282d'));line(fx-5,fy,fx+10,fy,'#bd9c6e',.75);line(fx-4,fy+1.5,fx+10,fy+1.5,'#182633',.8);for(let j=0;j<3;j++)line(fx-2+j*2,fy-5-j*.35,fx+j*2,fy-5-j*.35,'#c7ab8177',.55);
  }
+ c.save();bodyTransform();
  // Sculpted chest, rounded ribs and layered collar; these planes wrap under the belt.
  // Torso, leather undersuit, embroidered tabard and individual equipment.
  P([['M',-12,-59],['Q',0,-63,13,-58],['Q',19,-53,17,-46],['Q',14,-38,11,-33],['Q',0,-29,-10,-33],['Q',-16,-40,-17,-47],['Q',-19,-55,-12,-59],['Z']],R(-2,-49,19,shade(col,1.5),shade(col,1.03),shade(col,.66),shade(col,.33)));
@@ -204,6 +209,7 @@ function hero(c,o={}){
  c.restore();
  if(o.headItem==='amulette-valombre'){line(-5,-63,0,-55,'#eed5a0',1);line(0,-55,5,-63,'#eed5a0',1);gem(0,-55,2.4,'#75dfb1')}
  if(o.magic&&o.magic!=='#b3dcf0')gem(8,-49,2.4,magic);
+ c.restore(); // torso transform
  c.restore()
 }
 root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials'};
