@@ -4,8 +4,13 @@ import {bridgeProof,lineProof,proofCheck} from './preuve.mjs';
 import {makeSound} from './son.mjs';
 import {makeCinema} from './cinema.mjs';
 import {makeCoach,constructionAdvice,proofAdvice,checkPractice} from './coach.mjs';
+import {newSeries,seedFromQuery} from './variantes.mjs';
 const $=id=>document.getElementById(id);
-const leo=new URLSearchParams(location.search).get('jeu')==='leo',missions=leo?[...bisectors,...compassMissions()]:bridges;
+const params=new URLSearchParams(location.search),leo=params.get('jeu')==='leo',world=leo?'leo':'bat',original=leo?[...bisectors,...compassMissions()]:bridges;
+let training=params.get('mode')==='entrainement',seed=seedFromQuery(params.get('seed')),missions=training?newSeries(world,seed):original;
+function seriesLabel(){$('seriesMode').textContent=training?'ENTRAÎNEMENT RENOUVELÉ':'PARCOURS DÉCOUVERTE';$('discovery').hidden=!training;}
+function renew(){seed=(seed+1)>>>0;missions=newSeries(world,seed,missions);training=true;index=0;seriesLabel();start();}
+seriesLabel();
 let index=0,done=false,help=false,value=1,p,q,selected='p',drag=null,compass=null,proof=null,zoom=matchMedia('(max-width:600px)').matches;
 const stage=$('stage');stage.innerHTML='<g id="scenery">'+(leo?studio():valley())+'</g><g id="mathLayer"></g><g id="cinemaLayer" aria-hidden="true" pointer-events="none"></g>';
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');let motion=!motionPreference.matches;
@@ -79,9 +84,10 @@ $('proof').onsubmit=e=>{e.preventDefault();if(!proof||done)return;const values=p
  if(!result.ok){const advice=proofAdvice(m(),proof,values,result,leo?'line':'bridge');$('proofFeedback').textContent=advice.message;showCoach(advice);$('proofField'+result.details.indexOf(false)).focus();return;}
  clearCoach();
  $('proofFeedback').textContent='Justification réussie.';$('proofConclusion').textContent=proof.conclusion;$('proofSubmit').disabled=true;$('proofEdit').hidden=true;for(const el of $('proofFields').querySelectorAll('input,select'))el.disabled=true;
- done=true;sound.cue('success');$('feedback').className='good';$('feedback').textContent=leo?'Exact ! Ta droite est perpendiculaire à [AB] et passe par son milieu.':'Exact ! '+m().hint+' La longueur cherchée vaut '+value+' m.';for(const b of $('controls').querySelectorAll('button,input'))b.disabled=true;$('hint').disabled=true;$('verify').hidden=true;if(zoom&&!leo){zoom=false;applyZoom();}$('next').textContent=index===missions.length-1?'Recommencer les missions':'Mission suivante';$('next').hidden=false;if(index===missions.length-1){$('review').hidden=false;$('review').textContent='Revenir à la révision';}$('next').focus();update();cinema.play(leo?'leo':'bat','success',index);
+ done=true;sound.cue('success');$('feedback').className='good';$('feedback').textContent=leo?'Exact ! Ta droite est perpendiculaire à [AB] et passe par son milieu.':'Exact ! '+m().hint+' La longueur cherchée vaut '+value+' m.';for(const b of $('controls').querySelectorAll('button,input'))b.disabled=true;$('hint').disabled=true;$('verify').hidden=true;if(zoom&&!leo){zoom=false;applyZoom();}$('next').textContent=index===missions.length-1?'Jouer une nouvelle série':'Mission suivante';$('next').hidden=false;if(index===missions.length-1){$('review').hidden=false;$('review').textContent='Revenir à la révision';}$('next').focus();update();cinema.play(leo?'leo':'bat','success',index);
 };
-$('next').onclick=()=>{if(done){sound.cue('turn');index=(index+1)%missions.length;start();$('missionTitle').scrollIntoView({block:'nearest'});}};
+$('next').onclick=()=>{if(done){sound.cue('turn');if(index===missions.length-1)renew();else{index++;start();}$('missionTitle').scrollIntoView({block:'nearest'});}};
+$('discovery').onclick=()=>{if(!training)return;missions=original;training=false;index=0;seriesLabel();start();};
 function coords(event){const svg=$('stage'),matrix=svg.getScreenCTM();if(!matrix)return null;const loc=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());if(loc.x<288||loc.x>672||loc.y<75||loc.y>459)return null;return clampPoint([(loc.x-288)/32,(459-loc.y)/32]);}
 $('stage').addEventListener('pointerdown',e=>{if(!leo||done||compass||proof)return;const pt=coords(e);if(!pt)return;drag=e.pointerId;$('stage').setPointerCapture(e.pointerId);if(pt[0]===p[0]&&pt[1]===p[1])selected='p';else if(pt[0]===q[0]&&pt[1]===q[1])selected='q';if(selected==='p')p=pt;else q=pt;update();});
 $('stage').addEventListener('pointermove',e=>{if(drag!==e.pointerId||done||compass||proof)return;const pt=coords(e);if(!pt)return;if(selected==='p')p=pt;else q=pt;update();});

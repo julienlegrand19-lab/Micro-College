@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><p id="result">RUNNING</p><iframe id="game" src="/remediation/parc/jeu.html?jeu=bat&mode=entrainement&seed=42" width="1000" height="740"></iframe><script type="module">
+import {newSeries,lineSolutions} from '/remediation/parc/variantes.mjs';import {compassIntersections} from '/remediation/parc/mecanique.mjs';import {bridgeProof,lineProof} from '/remediation/parc/preuve.mjs';
+const frame=document.getElementById('game'),res=document.getElementById('result');let d;
+const check=(x,m)=>{if(!x)throw Error(m);};
+const load=()=>new Promise(r=>frame.addEventListener('load',r,{once:true}));
+const click=id=>d.getElementById(id).click(),set=(id,n)=>{const a=d.getElementById(id);a.value=n;a.dispatchEvent(new Event('input',{bubbles:true}));};
+function prove(p){for(const [i,f] of p.fields.entries())d.getElementById('proofField'+i).value=f.answer;d.getElementById('proof').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));check(!d.getElementById('next').hidden,'proof failed');}
+function pos(name,target){click('handle'+name);const match=Array.from(d.getElementById('coords').textContent.matchAll(/\((\d+) ; (\d+)\)/g))[name==='P'?0:1],ar=d.querySelectorAll('.axis button');let x=+match[1],y=+match[2];while(x<target[0]){ar[1].click();x++;}while(x>target[0]){ar[0].click();x--;}while(y<target[1]){ar[2].click();y++;}while(y>target[1]){ar[3].click();y--;}}
+try{if(frame.contentDocument?.readyState!=='complete'||!frame.contentDocument?.getElementById('length'))await load();d=frame.contentDocument;
+for(const [i,m] of newSeries('bat',42).entries()){if(i)click('next');set('length',m[m.missing]);click('verify');prove(bridgeProof(m));}
+let wait=load();frame.src='/remediation/parc/jeu.html?jeu=leo&mode=entrainement&seed=42';await wait;d=frame.contentDocument;
+for(const [i,m] of newSeries('leo',42).entries()){if(i)click('next');if(m.compass){let radius=1;while(!compassIntersections(m,radius)&&radius<12)radius+=.25;set('radius',radius);click('arcA');click('arcB');click('markPoint');click('markPoint');}else{const pts=lineSolutions(m);pos('P',pts[0]);pos('Q',pts.at(-1));}click('verify');prove(lineProof(!!m.compass));}res.textContent='PARC_VARIANTES_BROWSER_OK';
+}catch(e){res.textContent='FAIL '+e.message;}
+</script>

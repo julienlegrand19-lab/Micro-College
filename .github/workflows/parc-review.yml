@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs
+      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
       - name: Rendus Chromium
         shell: bash
@@ -27,6 +27,8 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8766/remediation/parc/ >/dev/null && break; sleep 1; done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-review.html > artifacts/parc/test.html
           grep 'id="result">PARC_BROWSER_OK' artifacts/parc/test.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-variantes-review.html > artifacts/parc/variantes-test.html
+          grep 'id="result">PARC_VARIANTES_BROWSER_OK' artifacts/parc/variantes-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --autoplay-policy=no-user-gesture-required --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-son-review.html > artifacts/parc/audio-test.html
           grep 'id="result">PARC_AUDIO_BROWSER_OK' artifacts/parc/audio-test.html
           for jeu in bat leo; do
@@ -41,5 +43,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V87_Rendus
+          name: Parc_V88_Rendus
           path: artifacts/parc/
