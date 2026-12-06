@@ -1,0 +1,3481 @@
+[
+  {
+    "id": "addition",
+    "title": "Addition et soustraction",
+    "repere": "CP",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "entiers",
+      "complements"
+    ],
+    "objectif": "Addition et soustraction",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Addition et soustraction.",
+        "visual": "Installer une situation-problème : Réunir puis retirer des cristaux ; boîte de dix, déplacement de deux jetons pour compléter 8."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "7 + 5 = 12 : réunir deux collections.",
+        "visual": "Réunir puis retirer des cristaux ; boîte de dix, déplacement de deux jetons pour compléter 8."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "12 − 5 = 7 : enlever une quantité.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Réunir puis retirer des cristaux ; boîte de dix, déplacement de deux jetons pour compléter 8."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "8 + 6 = 8 + 2 + 4 = 14 : compléter à dix.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Confondre ajouter et retirer.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "7 + 8. Mets la vidéo en pause et cherche. Réponse : 15.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "7 + 5 = 12 : réunir deux collections. 12 − 5 = 7 : enlever une quantité. 8 + 6 = 8 + 2 + 4 = 14 : compléter à dix. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "9 + 6",
+        "choices": [
+          "15",
+          "14",
+          "16",
+          "13"
+        ],
+        "answer": "15",
+        "correction": "Réponse : 15"
+      },
+      {
+        "question": "17 − 9",
+        "choices": [
+          "7",
+          "9",
+          "26",
+          "8"
+        ],
+        "answer": "8",
+        "correction": "Réponse : 8"
+      },
+      {
+        "question": "13 cristaux, on en retire 4. Combien restent-ils ?",
+        "choices": [
+          "17",
+          "4",
+          "9",
+          "8"
+        ],
+        "answer": "9",
+        "correction": "Réponse : 9"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "multiplication",
+    "title": "Multiplication et tables",
+    "repere": "CE1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "addition"
+    ],
+    "objectif": "Multiplication et tables",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Multiplication et tables.",
+        "visual": "Installer une situation-problème : Rangées de graines : grille 3 × 4, rotation, puis décomposition de 7 rangées en 5 et 2."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "3 × 4 = 4 + 4 + 4 = 12 : trois groupes de quatre.",
+        "visual": "Rangées de graines : grille 3 × 4, rotation, puis décomposition de 7 rangées en 5 et 2."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "3 × 4 = 4 × 3 : on peut échanger les facteurs.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Rangées de graines : grille 3 × 4, rotation, puis décomposition de 7 rangées en 5 et 2."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "7 × 6 = 5 × 6 + 2 × 6 = 42 : décomposer un produit.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "3 × 4 ne vaut pas 3 + 4.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "4 × 6. Mets la vidéo en pause et cherche. Réponse : 24.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "3 × 4 = 4 + 4 + 4 = 12 : trois groupes de quatre. 3 × 4 = 4 × 3 : on peut échanger les facteurs. 7 × 6 = 5 × 6 + 2 × 6 = 42 : décomposer un produit. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "6 × 8",
+        "choices": [
+          "42",
+          "46",
+          "54",
+          "48"
+        ],
+        "answer": "48",
+        "correction": "Réponse : 48"
+      },
+      {
+        "question": "9 × 4",
+        "choices": [
+          "13",
+          "45",
+          "36",
+          "32"
+        ],
+        "answer": "36",
+        "correction": "Réponse : 36"
+      },
+      {
+        "question": "5 sacs de 7 graines : combien de graines ?",
+        "choices": [
+          "40",
+          "35",
+          "12",
+          "30"
+        ],
+        "answer": "35",
+        "correction": "Réponse : 35"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "division",
+    "title": "Division et partage",
+    "repere": "CE2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "multiplication"
+    ],
+    "objectif": "Division et partage",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Division et partage.",
+        "visual": "Installer une situation-problème : Distribuer 12 pièces une par une dans 3 paniers ; vérifier avec 3 × 4."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "12 ÷ 3 = 4 : partager en trois parts égales.",
+        "visual": "Distribuer 12 pièces une par une dans 3 paniers ; vérifier avec 3 × 4."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "3 × 4 = 12 : la multiplication permet de vérifier.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Distribuer 12 pièces une par une dans 3 paniers ; vérifier avec 3 × 4."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "17 = 5 × 3 + 2 : le reste est inférieur au diviseur.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Distinguer nombre de parts et valeur d'une part.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "36 ÷ 6. Mets la vidéo en pause et cherche. Réponse : 6.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "12 ÷ 3 = 4 : partager en trois parts égales. 3 × 4 = 12 : la multiplication permet de vérifier. 17 = 5 × 3 + 2 : le reste est inférieur au diviseur. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "42 ÷ 7",
+        "choices": [
+          "7",
+          "8",
+          "6",
+          "5"
+        ],
+        "answer": "6",
+        "correction": "Réponse : 6"
+      },
+      {
+        "question": "63 ÷ 9",
+        "choices": [
+          "9",
+          "7",
+          "6",
+          "8"
+        ],
+        "answer": "7",
+        "correction": "Réponse : 7"
+      },
+      {
+        "question": "24 pièces partagées entre 4 voyageurs : combien chacun ?",
+        "choices": [
+          "6",
+          "4",
+          "20",
+          "28"
+        ],
+        "answer": "6",
+        "correction": "Réponse : 6"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "decimaux",
+    "title": "Numération décimale",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "decimal-position",
+      "calcul-pose"
+    ],
+    "objectif": "Numération décimale",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Numération décimale.",
+        "visual": "Installer une situation-problème : Bandes d'unités, dixièmes, centièmes ; aligner 1,25 et 0,70 sur un tableau."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "2,3 = 2 + 3/10 : unités et dixièmes.",
+        "visual": "Bandes d'unités, dixièmes, centièmes ; aligner 1,25 et 0,70 sur un tableau."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "2,30 = 2,3 mais 2,03 ≠ 2,3 : la position compte.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Bandes d'unités, dixièmes, centièmes ; aligner 1,25 et 0,70 sur un tableau."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "1,25 + 0,70 = 1,95 : additionner les chiffres de même rang.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "2,03 n'est pas 2,3.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Nombre de centièmes dans 0,07. Mets la vidéo en pause et cherche. Réponse : 7.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "2,3 = 2 + 3/10 : unités et dixièmes. 2,30 = 2,3 mais 2,03 ≠ 2,3 : la position compte. 1,25 + 0,70 = 1,95 : additionner les chiffres de même rang. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "3,4 + 0,25",
+        "choices": [
+          "3,7",
+          "3,65",
+          "3,29",
+          "3,425"
+        ],
+        "answer": "3,65",
+        "correction": "Réponse : 3,65"
+      },
+      {
+        "question": "Nombre de dixièmes dans 0,8",
+        "choices": [
+          "8",
+          "0,8",
+          "80",
+          "0"
+        ],
+        "answer": "8",
+        "correction": "Réponse : 8"
+      },
+      {
+        "question": "Calcule 1,4 + 0,25.",
+        "choices": [
+          "1,29",
+          "1,425",
+          "1,7",
+          "1,65"
+        ],
+        "answer": "1,65",
+        "correction": "Réponse : 1,65"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "fractions",
+    "title": "Fractions et partage",
+    "repere": "CM1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "division"
+    ],
+    "objectif": "Fractions et partage",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Fractions et partage.",
+        "visual": "Installer une situation-problème : Plaques de chocolat divisées en parts égales ; colorier trois quarts puis partager une collection."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "3/4 : quatre parts égales, trois prises.",
+        "visual": "Plaques de chocolat divisées en parts égales ; colorier trois quarts puis partager une collection."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "1/2 = 2/4 : une même quantité peut avoir plusieurs écritures.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Plaques de chocolat divisées en parts égales ; colorier trois quarts puis partager une collection."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "3/4 de 20 = 20 ÷ 4 × 3 = 15.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Le dénominateur compte les parts égales du tout.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "1/4 de 20. Mets la vidéo en pause et cherche. Réponse : 5.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "3/4 : quatre parts égales, trois prises. 1/2 = 2/4 : une même quantité peut avoir plusieurs écritures. 3/4 de 20 = 20 ÷ 4 × 3 = 15. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "2/3 de 18",
+        "choices": [
+          "12",
+          "6",
+          "9",
+          "27"
+        ],
+        "answer": "12",
+        "correction": "Réponse : 12"
+      },
+      {
+        "question": "5/6 de 24",
+        "choices": [
+          "4",
+          "18",
+          "30",
+          "20"
+        ],
+        "answer": "20",
+        "correction": "Réponse : 20"
+      },
+      {
+        "question": "Quel est le quart de 28 ?",
+        "choices": [
+          "14",
+          "24",
+          "7",
+          "4"
+        ],
+        "answer": "7",
+        "correction": "Réponse : 7"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "angle-droit",
+    "title": "Reconnaître un angle droit",
+    "repere": "CE1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "formes"
+    ],
+    "objectif": "Reconnaître un angle droit",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Reconnaître un angle droit.",
+        "visual": "Installer une situation-problème : Superposer une équerre au sommet d'une porte ; coder l'angle droit, montrer deux angles non droits."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Un angle droit mesure 90°.",
+        "visual": "Superposer une équerre au sommet d'une porte ; coder l'angle droit, montrer deux angles non droits."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Le petit carré au sommet indique un angle droit.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Superposer une équerre au sommet d'une porte ; coder l'angle droit, montrer deux angles non droits."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Un triangle rectangle possède un angle droit.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "La longueur des côtés ne détermine pas l'angle.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Mesure d’un angle droit en degrés. Mets la vidéo en pause et cherche. Réponse : 90.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Un angle droit mesure 90°. Le petit carré au sommet indique un angle droit. Un triangle rectangle possède un angle droit. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Mesure de deux angles droits en degrés",
+        "choices": [
+          "90",
+          "100",
+          "360",
+          "180"
+        ],
+        "answer": "180",
+        "correction": "Réponse : 180"
+      },
+      {
+        "question": "Un triangle qui possède un angle de 90° est-il rectangle ? (oui/non)",
+        "choices": [
+          "uniquement si les côtés sont égaux",
+          "seulement si les trois angles sont droits",
+          "oui",
+          "non"
+        ],
+        "answer": "oui",
+        "correction": "Réponse : oui"
+      },
+      {
+        "question": "Quelle mesure caractérise un angle droit ?",
+        "choices": [
+          "45°",
+          "90°",
+          "70°",
+          "180°"
+        ],
+        "answer": "90°",
+        "correction": "Réponse : 90°"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "aires",
+    "title": "Calculer une aire",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "aire-rectangle",
+      "aire-triangle"
+    ],
+    "objectif": "Calculer une aire",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Calculer une aire.",
+        "visual": "Installer une situation-problème : Recouvrir le sol d'un atelier de carrés unités, puis couper un rectangle en deux triangles."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Rectangle : aire = longueur × largeur.",
+        "visual": "Recouvrir le sol d'un atelier de carrés unités, puis couper un rectangle en deux triangles."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Carré de côté 5 cm : aire = 25 cm².",
+        "visual": "Décomposer la représentation précédente en étapes successives. Recouvrir le sol d'un atelier de carrés unités, puis couper un rectangle en deux triangles."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Triangle : aire = base × hauteur ÷ 2.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Ne pas confondre surface et contour ni oublier de diviser par deux.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Aire d’un rectangle de 6 cm sur 4 cm (en cm²). Mets la vidéo en pause et cherche. Réponse : 24.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Rectangle : aire = longueur × largeur. Carré de côté 5 cm : aire = 25 cm². Triangle : aire = base × hauteur ÷ 2. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Aire d’un carré de côté 7 cm (en cm²)",
+        "choices": [
+          "14",
+          "56",
+          "49",
+          "28"
+        ],
+        "answer": "49",
+        "correction": "Réponse : 49"
+      },
+      {
+        "question": "Aire d’un triangle de base 12 cm et hauteur 3 cm (en cm²)",
+        "choices": [
+          "30",
+          "18",
+          "36",
+          "15"
+        ],
+        "answer": "18",
+        "correction": "Réponse : 18"
+      },
+      {
+        "question": "Aire d'un rectangle de 8 cm sur 3 cm (cm²) ?",
+        "choices": [
+          "24",
+          "11",
+          "22",
+          "48"
+        ],
+        "answer": "24",
+        "correction": "Réponse : 24"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "entiers",
+    "title": "Lire et comparer les entiers",
+    "repere": "CP",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "dizaines"
+    ],
+    "objectif": "Lire et comparer les entiers",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Lire et comparer les entiers.",
+        "visual": "Installer une situation-problème : Former 407 avec plaques de cent, barres de dix et cubes ; comparer deux nombres chiffre par chiffre."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Dans 407, le 4 vaut 400 et le 7 vaut 7.",
+        "visual": "Former 407 avec plaques de cent, barres de dix et cubes ; comparer deux nombres chiffre par chiffre."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Comparer d'abord le nombre de chiffres, puis les chiffres de gauche à droite.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Former 407 avec plaques de cent, barres de dix et cubes ; comparer deux nombres chiffre par chiffre."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "507 < 570 car 0 dizaine est inférieur à 7 dizaines.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "8 dans 182 représente huit dizaines.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Valeur du chiffre 6 dans 632. Mets la vidéo en pause et cherche. Réponse : 600.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Dans 407, le 4 vaut 400 et le 7 vaut 7. Comparer d'abord le nombre de chiffres, puis les chiffres de gauche à droite. 507 < 570 car 0 dizaine est inférieur à 7 dizaines. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Valeur du chiffre 8 dans 182",
+        "choices": [
+          "18",
+          "80",
+          "8",
+          "800"
+        ],
+        "answer": "80",
+        "correction": "Réponse : 80"
+      },
+      {
+        "question": "Plus petit nombre : 906 ou 960 ?",
+        "choices": [
+          "906",
+          "960",
+          "969",
+          "966"
+        ],
+        "answer": "906",
+        "correction": "Réponse : 906"
+      },
+      {
+        "question": "Valeur du chiffre 3 dans 356 ?",
+        "choices": [
+          "3",
+          "30",
+          "356",
+          "300"
+        ],
+        "answer": "300",
+        "correction": "Réponse : 300"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "complements",
+    "title": "Compléments à 10 et à 100",
+    "repere": "CP",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "entiers"
+    ],
+    "objectif": "Compléments à 10 et à 100",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Compléments à 10 et à 100.",
+        "visual": "Installer une situation-problème : Compléter une boîte de 7 jetons avec 3 ; franchir 70 puis 100 sur une droite graduée."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "7 + 3 = 10 : 3 est le complément de 7 à 10.",
+        "visual": "Compléter une boîte de 7 jetons avec 3 ; franchir 70 puis 100 sur une droite graduée."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "64 + 36 = 100.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Compléter une boîte de 7 jetons avec 3 ; franchir 70 puis 100 sur une droite graduée."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Pour trouver le complément à 100, on peut calculer 100 − le nombre.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Le complément de 64 à 100 ne vaut pas 46.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Complément de 8 à 10. Mets la vidéo en pause et cherche. Réponse : 2.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "7 + 3 = 10 : 3 est le complément de 7 à 10. 64 + 36 = 100. Pour trouver le complément à 100, on peut calculer 100 − le nombre. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Complément de 6 à 10",
+        "choices": [
+          "4",
+          "6",
+          "16",
+          "60"
+        ],
+        "answer": "4",
+        "correction": "Réponse : 4"
+      },
+      {
+        "question": "Complément de 48 à 100",
+        "choices": [
+          "42",
+          "58",
+          "148",
+          "52"
+        ],
+        "answer": "52",
+        "correction": "Réponse : 52"
+      },
+      {
+        "question": "Complément de 85 à 100 ?",
+        "choices": [
+          "25",
+          "185",
+          "15",
+          "5"
+        ],
+        "answer": "15",
+        "correction": "Réponse : 15"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "calcul-pose",
+    "title": "Addition et soustraction posées",
+    "repere": "CE1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "entiers",
+      "addition"
+    ],
+    "objectif": "Addition et soustraction posées",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Addition et soustraction posées.",
+        "visual": "Installer une situation-problème : Colonnes U-D-C ; animer retenue dans 38 + 27 puis échange dans 52 − 18."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Aligne les unités sous les unités et les dizaines sous les dizaines.",
+        "visual": "Colonnes U-D-C ; animer retenue dans 38 + 27 puis échange dans 52 − 18."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Dans 38 + 27, les unités font 15 : écris 5 et reporte une dizaine.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Colonnes U-D-C ; animer retenue dans 38 + 27 puis échange dans 52 − 18."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Dans 52 − 18, échange une dizaine contre dix unités si nécessaire.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Ne pas soustraire systématiquement le plus petit chiffre du plus grand.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "48 + 37. Mets la vidéo en pause et cherche. Réponse : 85.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Aligne les unités sous les unités et les dizaines sous les dizaines. Dans 38 + 27, les unités font 15 : écris 5 et reporte une dizaine. Dans 52 − 18, échange une dizaine contre dix unités si nécessaire. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "156 + 278",
+        "choices": [
+          "424",
+          "334",
+          "4240",
+          "434"
+        ],
+        "answer": "434",
+        "correction": "Réponse : 434"
+      },
+      {
+        "question": "204 − 86",
+        "choices": [
+          "122",
+          "282",
+          "118",
+          "128"
+        ],
+        "answer": "118",
+        "correction": "Réponse : 118"
+      },
+      {
+        "question": "Calcule 63 − 27.",
+        "choices": [
+          "90",
+          "36",
+          "44",
+          "46"
+        ],
+        "answer": "36",
+        "correction": "Réponse : 36"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "produit-pose",
+    "title": "Multiplier par un nombre entier",
+    "repere": "CE2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "multiplication",
+      "entiers"
+    ],
+    "objectif": "Multiplier par un nombre entier",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Multiplier par un nombre entier.",
+        "visual": "Installer une situation-problème : Deux rectangles 23 × 10 et 23 × 4 ; recomposer 23 × 14."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "23 × 4 = 20 × 4 + 3 × 4.",
+        "visual": "Deux rectangles 23 × 10 et 23 × 4 ; recomposer 23 × 14."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "23 × 4 = 80 + 12 = 92.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Deux rectangles 23 × 10 et 23 × 4 ; recomposer 23 × 14."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "23 × 14 = 23 × 10 + 23 × 4 = 322.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Dans le produit posé, le rang des dizaines impose un décalage.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "24 × 3. Mets la vidéo en pause et cherche. Réponse : 72.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "23 × 4 = 20 × 4 + 3 × 4. 23 × 4 = 80 + 12 = 92. 23 × 14 = 23 × 10 + 23 × 4 = 322. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "46 × 5",
+        "choices": [
+          "236",
+          "205",
+          "230",
+          "200"
+        ],
+        "answer": "230",
+        "correction": "Réponse : 230"
+      },
+      {
+        "question": "24 × 13",
+        "choices": [
+          "342",
+          "312",
+          "72",
+          "288"
+        ],
+        "answer": "312",
+        "correction": "Réponse : 312"
+      },
+      {
+        "question": "Calcule 32 × 12.",
+        "choices": [
+          "384",
+          "64",
+          "364",
+          "420"
+        ],
+        "answer": "384",
+        "correction": "Réponse : 384"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "division-euclidienne",
+    "title": "Quotient et reste",
+    "repere": "CM1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "division",
+      "produit-pose"
+    ],
+    "objectif": "Quotient et reste",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Quotient et reste.",
+        "visual": "Installer une situation-problème : Former quatre groupes de six parmi 29 objets et isoler les cinq restants."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Dans 29 ÷ 6, le quotient entier est 4 et le reste est 5.",
+        "visual": "Former quatre groupes de six parmi 29 objets et isoler les cinq restants."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "29 = 6 × 4 + 5.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Former quatre groupes de six parmi 29 objets et isoler les cinq restants."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Le reste doit être positif ou nul et strictement inférieur au diviseur.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Un reste doit être inférieur au diviseur.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Quotient entier de 38 ÷ 7. Mets la vidéo en pause et cherche. Réponse : 5.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Dans 29 ÷ 6, le quotient entier est 4 et le reste est 5. 29 = 6 × 4 + 5. Le reste doit être positif ou nul et strictement inférieur au diviseur. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quotient entier de 53 ÷ 8",
+        "choices": [
+          "8",
+          "6",
+          "5",
+          "7"
+        ],
+        "answer": "6",
+        "correction": "Réponse : 6"
+      },
+      {
+        "question": "Reste de 53 ÷ 8",
+        "choices": [
+          "5",
+          "3",
+          "6",
+          "8"
+        ],
+        "answer": "5",
+        "correction": "Réponse : 5"
+      },
+      {
+        "question": "Reste de la division euclidienne de 37 par 5 ?",
+        "choices": [
+          "1",
+          "5",
+          "7",
+          "2"
+        ],
+        "answer": "2",
+        "correction": "Réponse : 2"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "decimal-position",
+    "title": "Dixièmes, centièmes, millièmes",
+    "repere": "CM1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "entiers",
+      "dizaines"
+    ],
+    "objectif": "Dixièmes, centièmes, millièmes",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Dixièmes, centièmes, millièmes.",
+        "visual": "Installer une situation-problème : Partager une unité en 10, 100 puis 1 000 ; placer 0,307 dans le tableau."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Un dixième vaut 0,1 ; un centième vaut 0,01.",
+        "visual": "Partager une unité en 10, 100 puis 1 000 ; placer 0,307 dans le tableau."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "0,307 = 3 dixièmes + 7 millièmes.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Partager une unité en 10, 100 puis 1 000 ; placer 0,307 dans le tableau."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Les zéros précisent la position de chaque chiffre.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Ne pas supprimer le zéro des centièmes de 0,307.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Chiffre des centièmes de 4,276. Mets la vidéo en pause et cherche. Réponse : 7.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Un dixième vaut 0,1 ; un centième vaut 0,01. 0,307 = 3 dixièmes + 7 millièmes. Les zéros précisent la position de chaque chiffre. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Chiffre des dixièmes de 8,524",
+        "choices": [
+          "5",
+          "2",
+          "4",
+          "8"
+        ],
+        "answer": "5",
+        "correction": "Réponse : 5"
+      },
+      {
+        "question": "Nombre de centièmes dans 0,38",
+        "choices": [
+          "3",
+          "8",
+          "380",
+          "38"
+        ],
+        "answer": "38",
+        "correction": "Réponse : 38"
+      },
+      {
+        "question": "Chiffre des millièmes de 2,416 ?",
+        "choices": [
+          "4",
+          "2",
+          "6",
+          "1"
+        ],
+        "answer": "6",
+        "correction": "Réponse : 6"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "decimal-comparer",
+    "title": "Comparer les décimaux",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "decimal-position"
+    ],
+    "objectif": "Comparer les décimaux",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Comparer les décimaux.",
+        "visual": "Installer une situation-problème : Aligner 3,40 et 3,09 ; placer 0,79 et 0,8 sur une droite graduée."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "On compare les parties entières avant les chiffres après la virgule.",
+        "visual": "Aligner 3,40 et 3,09 ; placer 0,79 et 0,8 sur une droite graduée."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "3,4 = 3,40 ; 3,40 > 3,09.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Aligner 3,40 et 3,09 ; placer 0,79 et 0,8 sur une droite graduée."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Avoir plus de chiffres après la virgule ne rend pas un nombre plus grand.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Ne pas comparer les parties décimales comme des entiers.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Plus grand : 2,7 ou 2,07 ?. Mets la vidéo en pause et cherche. Réponse : 2,7.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "On compare les parties entières avant les chiffres après la virgule. 3,4 = 3,40 ; 3,40 > 3,09. Avoir plus de chiffres après la virgule ne rend pas un nombre plus grand. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Plus grand : 0,8 ou 0,79 ?",
+        "choices": [
+          "0,79",
+          "0,08",
+          "0,799",
+          "0,8"
+        ],
+        "answer": "0,8",
+        "correction": "Réponse : 0,8"
+      },
+      {
+        "question": "Plus petit : 3,09 ou 3,9 ?",
+        "choices": [
+          "3,99",
+          "3,019",
+          "3,09",
+          "3,9"
+        ],
+        "answer": "3,09",
+        "correction": "Réponse : 3,09"
+      },
+      {
+        "question": "Plus grand : 4,08 ou 4,8 ?",
+        "choices": [
+          "4,018",
+          "4,8",
+          "4,08",
+          "4,008"
+        ],
+        "answer": "4,8",
+        "correction": "Réponse : 4,8"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "decimal-produit",
+    "title": "Multiplier des décimaux",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "decimaux",
+      "produit-pose"
+    ],
+    "objectif": "Multiplier des décimaux",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Multiplier des décimaux.",
+        "visual": "Installer une situation-problème : Grille de 100 cases : 0,4 × 0,5 correspond à l'intersection de 20 cases."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "1,2 × 3 = 3,6.",
+        "visual": "Grille de 100 cases : 0,4 × 0,5 correspond à l'intersection de 20 cases."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "1,2 × 0,3 = 12 × 3 ÷ 100 = 0,36.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Grille de 100 cases : 0,4 × 0,5 correspond à l'intersection de 20 cases."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Vérifie l'ordre de grandeur : multiplier un nombre positif par 0,3 le réduit.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Multiplier par un positif inférieur à 1 diminue un nombre positif.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "2,4 × 3. Mets la vidéo en pause et cherche. Réponse : 7,2.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "1,2 × 3 = 3,6. 1,2 × 0,3 = 12 × 3 ÷ 100 = 0,36. Vérifie l'ordre de grandeur : multiplier un nombre positif par 0,3 le réduit. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "1,6 × 4",
+        "choices": [
+          "64",
+          "5,4",
+          "6,4",
+          "4,6"
+        ],
+        "answer": "6,4",
+        "correction": "Réponse : 6,4"
+      },
+      {
+        "question": "0,7 × 0,2",
+        "choices": [
+          "0,014",
+          "0,14",
+          "1,4",
+          "0,9"
+        ],
+        "answer": "0,14",
+        "correction": "Réponse : 0,14"
+      },
+      {
+        "question": "Calcule 0,6 × 0,4.",
+        "choices": [
+          "0,24",
+          "2,4",
+          "0,024",
+          "24"
+        ],
+        "answer": "0,24",
+        "correction": "Réponse : 0,24"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "conversion-longueur",
+    "title": "Convertir les longueurs",
+    "repere": "CM1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "decimal-produit"
+    ],
+    "objectif": "Convertir les longueurs",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Convertir les longueurs.",
+        "visual": "Installer une situation-problème : Déplier le mètre ruban ; représenter 2,5 m comme 250 cm, puis 450 cm comme 4,5 m."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "1 m = 100 cm ; 1 km = 1 000 m.",
+        "visual": "Déplier le mètre ruban ; représenter 2,5 m comme 250 cm, puis 450 cm comme 4,5 m."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "2,5 m = 250 cm.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Déplier le mètre ruban ; représenter 2,5 m comme 250 cm, puis 450 cm comme 4,5 m."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "450 cm = 4,5 m.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Ne pas ajouter automatiquement des zéros.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "3,2 m en cm. Mets la vidéo en pause et cherche. Réponse : 320.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "1 m = 100 cm ; 1 km = 1 000 m. 2,5 m = 250 cm. 450 cm = 4,5 m. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "4,6 km en m",
+        "choices": [
+          "46000",
+          "4600",
+          "46",
+          "460"
+        ],
+        "answer": "4600",
+        "correction": "Réponse : 4600"
+      },
+      {
+        "question": "280 cm en m",
+        "choices": [
+          "2,8",
+          "28",
+          "0,28",
+          "28000"
+        ],
+        "answer": "2,8",
+        "correction": "Réponse : 2,8"
+      },
+      {
+        "question": "Convertis 3,2 m en cm.",
+        "choices": [
+          "32",
+          "3200",
+          "0,032",
+          "320"
+        ],
+        "answer": "320",
+        "correction": "Réponse : 320"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "perimetre",
+    "title": "Périmètres des figures",
+    "repere": "CE2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "addition",
+      "multiplication",
+      "conversion-longueur"
+    ],
+    "objectif": "Périmètres des figures",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Périmètres des figures.",
+        "visual": "Installer une situation-problème : Suivre le contour d'un jardin rectangulaire ; regrouper les côtés opposés."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Le périmètre mesure le contour.",
+        "visual": "Suivre le contour d'un jardin rectangulaire ; regrouper les côtés opposés."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Rectangle : P = 2 × (longueur + largeur).",
+        "visual": "Décomposer la représentation précédente en étapes successives. Suivre le contour d'un jardin rectangulaire ; regrouper les côtés opposés."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Carré : P = 4 × côté.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Longueur × largeur calcule l'aire.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Périmètre d’un rectangle de 8 cm sur 3 cm (cm). Mets la vidéo en pause et cherche. Réponse : 22.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Le périmètre mesure le contour. Rectangle : P = 2 × (longueur + largeur). Carré : P = 4 × côté. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Périmètre d’un triangle de côtés 5, 6, 8 cm (cm)",
+        "choices": [
+          "19",
+          "30",
+          "11",
+          "40"
+        ],
+        "answer": "19",
+        "correction": "Réponse : 19"
+      },
+      {
+        "question": "Périmètre d’un rectangle de 9 cm sur 4 cm (cm)",
+        "choices": [
+          "36",
+          "13",
+          "18",
+          "26"
+        ],
+        "answer": "26",
+        "correction": "Réponse : 26"
+      },
+      {
+        "question": "Périmètre d'un rectangle de 7 cm sur 4 cm (cm) ?",
+        "choices": [
+          "11",
+          "18",
+          "22",
+          "28"
+        ],
+        "answer": "22",
+        "correction": "Réponse : 22"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "aire-rectangle",
+    "title": "Aire d'un rectangle et d'un carré",
+    "repere": "CM1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "multiplication"
+    ],
+    "objectif": "Aire d'un rectangle et d'un carré",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Aire d'un rectangle et d'un carré.",
+        "visual": "Installer une situation-problème : Construire une grille 6 × 4 de carrés de 1 cm² ; relier comptage et multiplication."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Une aire mesure une surface, pas un contour.",
+        "visual": "Construire une grille 6 × 4 de carrés de 1 cm² ; relier comptage et multiplication."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Un rectangle de 6 cm sur 4 cm contient 24 carrés de 1 cm².",
+        "visual": "Décomposer la représentation précédente en étapes successives. Construire une grille 6 × 4 de carrés de 1 cm² ; relier comptage et multiplication."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Un carré de côté 7 cm a pour aire 7 × 7 = 49 cm².",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "L'unité d'aire est le cm², pas le cm.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Aire d’un rectangle de 9 cm sur 4 cm (cm²). Mets la vidéo en pause et cherche. Réponse : 36.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Une aire mesure une surface, pas un contour. Un rectangle de 6 cm sur 4 cm contient 24 carrés de 1 cm². Un carré de côté 7 cm a pour aire 7 × 7 = 49 cm². À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Aire d’un rectangle de 12 cm sur 5 cm (cm²)",
+        "choices": [
+          "34",
+          "17",
+          "120",
+          "60"
+        ],
+        "answer": "60",
+        "correction": "Réponse : 60"
+      },
+      {
+        "question": "Aire d’un carré de côté 6 cm (cm²)",
+        "choices": [
+          "12",
+          "30",
+          "36",
+          "24"
+        ],
+        "answer": "36",
+        "correction": "Réponse : 36"
+      },
+      {
+        "question": "Aire d'un carré de côté 9 cm (cm²) ?",
+        "choices": [
+          "72",
+          "81",
+          "36",
+          "18"
+        ],
+        "answer": "81",
+        "correction": "Réponse : 81"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "aire-triangle",
+    "title": "Aire d'un triangle",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "aire-rectangle",
+      "division",
+      "angle-droit"
+    ],
+    "objectif": "Aire d'un triangle",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Aire d'un triangle.",
+        "visual": "Installer une situation-problème : Assembler deux triangles identiques en parallélogramme ; tracer la hauteur perpendiculaire."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Choisis une base et sa hauteur perpendiculaire.",
+        "visual": "Assembler deux triangles identiques en parallélogramme ; tracer la hauteur perpendiculaire."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Aire = base × hauteur ÷ 2.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Assembler deux triangles identiques en parallélogramme ; tracer la hauteur perpendiculaire."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Base 9 cm, hauteur 4 cm : aire = 18 cm².",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "La hauteur n'est pas nécessairement un côté.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Aire : base 10 cm, hauteur 7 cm (cm²). Mets la vidéo en pause et cherche. Réponse : 35.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Choisis une base et sa hauteur perpendiculaire. Aire = base × hauteur ÷ 2. Base 9 cm, hauteur 4 cm : aire = 18 cm². À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Aire : base 8 cm, hauteur 9 cm (cm²)",
+        "choices": [
+          "17",
+          "34",
+          "36",
+          "72"
+        ],
+        "answer": "36",
+        "correction": "Réponse : 36"
+      },
+      {
+        "question": "Aire : base 6 cm, hauteur 11 cm (cm²)",
+        "choices": [
+          "30",
+          "33",
+          "66",
+          "17"
+        ],
+        "answer": "33",
+        "correction": "Réponse : 33"
+      },
+      {
+        "question": "Aire : base 14 cm et hauteur 5 cm (cm²) ?",
+        "choices": [
+          "35",
+          "70",
+          "19",
+          "45"
+        ],
+        "answer": "35",
+        "correction": "Réponse : 35"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "conversion-aire",
+    "title": "Convertir les aires",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "conversion-longueur",
+      "aire-rectangle"
+    ],
+    "objectif": "Convertir les aires",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Convertir les aires.",
+        "visual": "Installer une situation-problème : Représenter un carré de 1 m de côté, puis ses 10 000 carrés de 1 cm²."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "1 m² = 100 cm × 100 cm = 10 000 cm².",
+        "visual": "Représenter un carré de 1 m de côté, puis ses 10 000 carrés de 1 cm²."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "1 dm² = 100 cm².",
+        "visual": "Décomposer la représentation précédente en étapes successives. Représenter un carré de 1 m de côté, puis ses 10 000 carrés de 1 cm²."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Attention : le facteur de conversion d'une aire est le carré de celui des longueurs.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Le facteur de conversion d'une aire n'est pas celui d'une longueur.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "2 m² en cm². Mets la vidéo en pause et cherche. Réponse : 20000.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "1 m² = 100 cm × 100 cm = 10 000 cm². 1 dm² = 100 cm². Attention : le facteur de conversion d'une aire est le carré de celui des longueurs. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "0,5 m² en cm²",
+        "choices": [
+          "50000",
+          "5000",
+          "50",
+          "500"
+        ],
+        "answer": "5000",
+        "correction": "Réponse : 5000"
+      },
+      {
+        "question": "600 cm² en dm²",
+        "choices": [
+          "6",
+          "60",
+          "0,6",
+          "6000"
+        ],
+        "answer": "6",
+        "correction": "Réponse : 6"
+      },
+      {
+        "question": "Convertis 4 dm² en cm².",
+        "choices": [
+          "40",
+          "4000",
+          "0,04",
+          "400"
+        ],
+        "answer": "400",
+        "correction": "Réponse : 400"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "triangles",
+    "title": "Reconnaître les triangles",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "angle-droit",
+      "perimetre"
+    ],
+    "objectif": "Reconnaître les triangles",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Reconnaître les triangles.",
+        "visual": "Installer une situation-problème : Trier trois triangles, coder côtés égaux et angle droit ; tourner les figures."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Un triangle isocèle a au moins deux côtés égaux.",
+        "visual": "Trier trois triangles, coder côtés égaux et angle droit ; tourner les figures."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Un triangle équilatéral a trois côtés égaux.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Trier trois triangles, coder côtés égaux et angle droit ; tourner les figures."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Dans un triangle rectangle, les côtés de l'angle droit sont perpendiculaires.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Un triangle équilatéral est aussi isocèle.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Nombre de côtés d’un triangle équilatéral. Mets la vidéo en pause et cherche. Réponse : 3.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Un triangle isocèle a au moins deux côtés égaux. Un triangle équilatéral a trois côtés égaux. Dans un triangle rectangle, les côtés de l'angle droit sont perpendiculaires. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Somme des angles d’un triangle (degrés)",
+        "choices": [
+          "180",
+          "90",
+          "270",
+          "360"
+        ],
+        "answer": "180",
+        "correction": "Réponse : 180"
+      },
+      {
+        "question": "Un triangle rectangle a un angle aigu de 35°. Autre angle aigu ?",
+        "choices": [
+          "35",
+          "145",
+          "65",
+          "55"
+        ],
+        "answer": "55",
+        "correction": "Réponse : 55"
+      },
+      {
+        "question": "Quel triangle possède trois côtés égaux ?",
+        "choices": [
+          "quelconque sans côtés égaux",
+          "aucun triangle",
+          "équilatéral",
+          "rectangle non isocèle"
+        ],
+        "answer": "équilatéral",
+        "correction": "Réponse : équilatéral"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "paralleles",
+    "title": "Parallélisme et perpendicularité",
+    "repere": "CM1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "angle-droit"
+    ],
+    "objectif": "Parallélisme et perpendicularité",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Parallélisme et perpendicularité.",
+        "visual": "Installer une situation-problème : Tracer deux perpendiculaires à une même droite ; prolonger les rails et coder."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Deux droites perpendiculaires forment quatre angles droits.",
+        "visual": "Tracer deux perpendiculaires à une même droite ; prolonger les rails et coder."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Deux droites parallèles distinctes ne se coupent pas.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Tracer deux perpendiculaires à une même droite ; prolonger les rails et coder."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Deux droites perpendiculaires à une même droite sont parallèles.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Deux traits qui ne se touchent pas sur le dessin ne sont pas forcément parallèles.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Deux droites perpendiculaires forment un angle de combien de degrés ?. Mets la vidéo en pause et cherche. Réponse : 90.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Deux droites perpendiculaires forment quatre angles droits. Deux droites parallèles distinctes ne se coupent pas. Deux droites perpendiculaires à une même droite sont parallèles. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Deux droites sécantes perpendiculaires forment combien d’angles droits ?",
+        "choices": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": "4",
+        "correction": "Réponse : 4"
+      },
+      {
+        "question": "Une droite fait un angle de 90° avec une autre. Sont-elles perpendiculaires ? (oui/non)",
+        "choices": [
+          "seulement si elles sont horizontales",
+          "cela dépend de leur longueur",
+          "oui",
+          "non"
+        ],
+        "answer": "oui",
+        "correction": "Réponse : oui"
+      },
+      {
+        "question": "Deux droites perpendiculaires forment des angles de combien de degrés ?",
+        "choices": [
+          "180",
+          "90",
+          "45",
+          "60"
+        ],
+        "answer": "90",
+        "correction": "Réponse : 90"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "comptage",
+    "title": "Dénombrer et compléter une suite",
+    "repere": "CP",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [],
+    "objectif": "Dénombrer et compléter une suite",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Dénombrer et compléter une suite.",
+        "visual": "Installer une situation-problème : Déplacer chaque luciole comptée vers une zone distincte ; montrer une suite graduée."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Compter une collection : associe un nombre à chaque objet, une seule fois.",
+        "visual": "Déplacer chaque luciole comptée vers une zone distincte ; montrer une suite graduée."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Le dernier nombre prononcé indique la quantité totale.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Déplacer chaque luciole comptée vers une zone distincte ; montrer une suite graduée."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Dans 8, 9, 10, 11, on ajoute 1 pour avancer.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Compter deux fois le même objet fausse le résultat.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Nombre suivant 19. Mets la vidéo en pause et cherche. Réponse : 20.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Compter une collection : associe un nombre à chaque objet, une seule fois. Le dernier nombre prononcé indique la quantité totale. Dans 8, 9, 10, 11, on ajoute 1 pour avancer. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Nombre précédent 30",
+        "choices": [
+          "30",
+          "31",
+          "29",
+          "28"
+        ],
+        "answer": "29",
+        "correction": "Réponse : 29"
+      },
+      {
+        "question": "Nombre manquant : 24, 25, ?, 27",
+        "choices": [
+          "28",
+          "26",
+          "25",
+          "27"
+        ],
+        "answer": "26",
+        "correction": "Réponse : 26"
+      },
+      {
+        "question": "Nombre suivant 39 ?",
+        "choices": [
+          "40",
+          "38",
+          "41",
+          "49"
+        ],
+        "answer": "40",
+        "correction": "Réponse : 40"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "dizaines",
+    "title": "Construire les dizaines et unités",
+    "repere": "CP",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "comptage"
+    ],
+    "objectif": "Construire les dizaines et unités",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Construire les dizaines et unités.",
+        "visual": "Installer une situation-problème : Échanger dix cubes contre une barre ; former 34 avec trois barres et quatre cubes."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Dix unités forment une dizaine.",
+        "visual": "Échanger dix cubes contre une barre ; former 34 avec trois barres et quatre cubes."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "34, c'est 3 dizaines et 4 unités.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Échanger dix cubes contre une barre ; former 34 avec trois barres et quatre cubes."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "6 dizaines et 2 unités donnent 62.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Dans 34, 3 désigne les dizaines.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "4 dizaines et 7 unités. Mets la vidéo en pause et cherche. Réponse : 47.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Dix unités forment une dizaine. 34, c'est 3 dizaines et 4 unités. 6 dizaines et 2 unités donnent 62. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "7 dizaines et 3 unités",
+        "choices": [
+          "10",
+          "73",
+          "37",
+          "703"
+        ],
+        "answer": "73",
+        "correction": "Réponse : 73"
+      },
+      {
+        "question": "Nombre d'unités restantes dans 86 après 8 dizaines",
+        "choices": [
+          "6",
+          "8",
+          "86",
+          "80"
+        ],
+        "answer": "6",
+        "correction": "Réponse : 6"
+      },
+      {
+        "question": "5 dizaines et 6 unités ?",
+        "choices": [
+          "65",
+          "11",
+          "506",
+          "56"
+        ],
+        "answer": "56",
+        "correction": "Réponse : 56"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "double-moitie",
+    "title": "Doubles et moitiés",
+    "repere": "CP",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "addition"
+    ],
+    "objectif": "Doubles et moitiés",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Doubles et moitiés.",
+        "visual": "Installer une situation-problème : Dupliquer six objets puis partager douze en deux groupes identiques."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Le double de 6 est 6 + 6 = 12.",
+        "visual": "Dupliquer six objets puis partager douze en deux groupes identiques."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "La moitié de 12 est 6 : partage en deux parts égales.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Dupliquer six objets puis partager douze en deux groupes identiques."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Double et moitié sont des opérations inverses.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Prendre la moitié ne signifie pas retirer 2.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Double de 8. Mets la vidéo en pause et cherche. Réponse : 16.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Le double de 6 est 6 + 6 = 12. La moitié de 12 est 6 : partage en deux parts égales. Double et moitié sont des opérations inverses. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Double de 9",
+        "choices": [
+          "18",
+          "11",
+          "81",
+          "9"
+        ],
+        "answer": "18",
+        "correction": "Réponse : 18"
+      },
+      {
+        "question": "Moitié de 18",
+        "choices": [
+          "16",
+          "8",
+          "36",
+          "9"
+        ],
+        "answer": "9",
+        "correction": "Réponse : 9"
+      },
+      {
+        "question": "Moitié de 20 ?",
+        "choices": [
+          "18",
+          "40",
+          "10",
+          "2"
+        ],
+        "answer": "10",
+        "correction": "Réponse : 10"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "monnaie",
+    "title": "Calculer avec des euros et centimes",
+    "repere": "CE1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "addition"
+    ],
+    "objectif": "Calculer avec des euros et centimes",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Calculer avec des euros et centimes.",
+        "visual": "Installer une situation-problème : Échanger des pièces de centimes contre un euro ; simuler un achat et la monnaie rendue."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "1 € = 100 centimes.",
+        "visual": "Échanger des pièces de centimes contre un euro ; simuler un achat et la monnaie rendue."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "50 centimes + 50 centimes = 1 €.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Échanger des pièces de centimes contre un euro ; simuler un achat et la monnaie rendue."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Pour rendre la monnaie, soustrais le prix de la somme donnée.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Un euro contient 100 centimes, pas 10.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "3 € en centimes. Mets la vidéo en pause et cherche. Réponse : 300.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "1 € = 100 centimes. 50 centimes + 50 centimes = 1 €. Pour rendre la monnaie, soustrais le prix de la somme donnée. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "2 € et 40 centimes en centimes",
+        "choices": [
+          "42",
+          "204",
+          "2400",
+          "240"
+        ],
+        "answer": "240",
+        "correction": "Réponse : 240"
+      },
+      {
+        "question": "Prix 8 €, paiement 20 € : monnaie en euros",
+        "choices": [
+          "8",
+          "20",
+          "12",
+          "28"
+        ],
+        "answer": "12",
+        "correction": "Réponse : 12"
+      },
+      {
+        "question": "Convertis 1 € et 75 centimes en centimes.",
+        "choices": [
+          "1075",
+          "175",
+          "76",
+          "750"
+        ],
+        "answer": "175",
+        "correction": "Réponse : 175"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "temps",
+    "title": "Lire et calculer des durées simples",
+    "repere": "CE1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "addition"
+    ],
+    "objectif": "Lire et calculer des durées simples",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Lire et calculer des durées simples.",
+        "visual": "Installer une situation-problème : Animer une horloge et franchir une heure en deux étapes."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Une heure contient 60 minutes.",
+        "visual": "Animer une horloge et franchir une heure en deux étapes."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Une demi-heure contient 30 minutes.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Animer une horloge et franchir une heure en deux étapes."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Pour trouver une durée, compte les minutes entre le début et la fin.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Une heure contient 60 minutes, pas 100.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "2 heures en minutes. Mets la vidéo en pause et cherche. Réponse : 120.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Une heure contient 60 minutes. Une demi-heure contient 30 minutes. Pour trouver une durée, compte les minutes entre le début et la fin. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "1 heure et 15 minutes en minutes",
+        "choices": [
+          "65",
+          "90",
+          "75",
+          "115"
+        ],
+        "answer": "75",
+        "correction": "Réponse : 75"
+      },
+      {
+        "question": "De 9 h 50 à 10 h 20 : durée en minutes",
+        "choices": [
+          "40",
+          "30",
+          "20",
+          "70"
+        ],
+        "answer": "30",
+        "correction": "Réponse : 30"
+      },
+      {
+        "question": "Durée de 15 h 45 à 16 h 10 (minutes) ?",
+        "choices": [
+          "25",
+          "35",
+          "65",
+          "15"
+        ],
+        "answer": "25",
+        "correction": "Réponse : 25"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "formes",
+    "title": "Reconnaître les figures usuelles",
+    "repere": "CP",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [],
+    "objectif": "Reconnaître les figures usuelles",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Reconnaître les figures usuelles.",
+        "visual": "Installer une situation-problème : Faire tourner des pièces de mosaïque ; compter côtés et sommets."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Un triangle a trois côtés.",
+        "visual": "Faire tourner des pièces de mosaïque ; compter côtés et sommets."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Un carré a quatre côtés égaux et quatre angles droits.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Faire tourner des pièces de mosaïque ; compter côtés et sommets."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Un rectangle a quatre angles droits.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Un carré tourné reste un carré.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Nombre de côtés d'un triangle. Mets la vidéo en pause et cherche. Réponse : 3.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Un triangle a trois côtés. Un carré a quatre côtés égaux et quatre angles droits. Un rectangle a quatre angles droits. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Nombre de côtés d'un rectangle",
+        "choices": [
+          "6",
+          "4",
+          "3",
+          "5"
+        ],
+        "answer": "4",
+        "correction": "Réponse : 4"
+      },
+      {
+        "question": "Nombre de côtés d'un pentagone",
+        "choices": [
+          "5",
+          "4",
+          "6",
+          "8"
+        ],
+        "answer": "5",
+        "correction": "Réponse : 5"
+      },
+      {
+        "question": "Nombre de sommets d'un triangle ?",
+        "choices": [
+          "2",
+          "4",
+          "5",
+          "3"
+        ],
+        "answer": "3",
+        "correction": "Réponse : 3"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "quadrilateres",
+    "title": "Propriétés des quadrilatères",
+    "repere": "CE2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "formes",
+      "angle-droit"
+    ],
+    "objectif": "Propriétés des quadrilatères",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Propriétés des quadrilatères.",
+        "visual": "Installer une situation-problème : Coder les quatre angles droits du rectangle et les quatre côtés égaux du losange ; montrer le carré."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Un rectangle possède quatre angles droits.",
+        "visual": "Coder les quatre angles droits du rectangle et les quatre côtés égaux du losange ; montrer le carré."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Un losange possède quatre côtés de même longueur.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Coder les quatre angles droits du rectangle et les quatre côtés égaux du losange ; montrer le carré."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Un carré est à la fois un rectangle et un losange.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Un carré est à la fois rectangle et losange.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Un carré est-il un rectangle ? (oui/non). Mets la vidéo en pause et cherche. Réponse : oui.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Un rectangle possède quatre angles droits. Un losange possède quatre côtés de même longueur. Un carré est à la fois un rectangle et un losange. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Un losange a-t-il toujours quatre angles droits ? (oui/non)",
+        "choices": [
+          "non",
+          "oui",
+          "seulement s'il est penché",
+          "cela dépend de sa couleur"
+        ],
+        "answer": "non",
+        "correction": "Réponse : non"
+      },
+      {
+        "question": "Nombre de côtés égaux d'un losange",
+        "choices": [
+          "2",
+          "3",
+          "5",
+          "4"
+        ],
+        "answer": "4",
+        "correction": "Réponse : 4"
+      },
+      {
+        "question": "Quelle figure a quatre côtés égaux et quatre angles droits ?",
+        "choices": [
+          "rectangle non carré",
+          "losange non carré",
+          "carré",
+          "triangle"
+        ],
+        "answer": "carré",
+        "correction": "Réponse : carré"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "masse",
+    "title": "Convertir les masses",
+    "repere": "CE2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "entiers",
+      "multiplication"
+    ],
+    "objectif": "Convertir les masses",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Convertir les masses.",
+        "visual": "Installer une situation-problème : Afficher la balance 1 kg = 1 000 g ; décomposer les masses mixtes."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "1 kg = 1 000 g.",
+        "visual": "Afficher la balance 1 kg = 1 000 g ; décomposer les masses mixtes."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "2 kg et 300 g font 2 300 g.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Afficher la balance 1 kg = 1 000 g ; décomposer les masses mixtes."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Convertis dans la même unité avant de calculer.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Convertir dans une même unité avant de calculer.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "4 kg en g. Mets la vidéo en pause et cherche. Réponse : 4000.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "1 kg = 1 000 g. 2 kg et 300 g font 2 300 g. Convertis dans la même unité avant de calculer. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "5 kg en g",
+        "choices": [
+          "500",
+          "50",
+          "50000",
+          "5000"
+        ],
+        "answer": "5000",
+        "correction": "Réponse : 5000"
+      },
+      {
+        "question": "3 kg et 250 g en g",
+        "choices": [
+          "3025",
+          "300250",
+          "3250",
+          "325"
+        ],
+        "answer": "3250",
+        "correction": "Réponse : 3250"
+      },
+      {
+        "question": "Convertis 1 kg et 75 g en g.",
+        "choices": [
+          "10075",
+          "1075",
+          "175",
+          "1750"
+        ],
+        "answer": "1075",
+        "correction": "Réponse : 1075"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "contenance",
+    "title": "Convertir les contenances",
+    "repere": "CM1",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "entiers",
+      "multiplication"
+    ],
+    "objectif": "Convertir les contenances",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Convertir les contenances.",
+        "visual": "Installer une situation-problème : Verser dix fois 100 mL dans une bouteille d'un litre."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "1 L = 100 cL = 1 000 mL.",
+        "visual": "Verser dix fois 100 mL dans une bouteille d'un litre."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "Une demi-bouteille de 1 L contient 500 mL.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Verser dix fois 100 mL dans une bouteille d'un litre."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Pour comparer, exprime les contenances dans la même unité.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Ne pas confondre centilitres et millilitres.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "3 L en cL. Mets la vidéo en pause et cherche. Réponse : 300.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "1 L = 100 cL = 1 000 mL. Une demi-bouteille de 1 L contient 500 mL. Pour comparer, exprime les contenances dans la même unité. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "4 L et 20 cL en cL",
+        "choices": [
+          "402",
+          "4200",
+          "420",
+          "42"
+        ],
+        "answer": "420",
+        "correction": "Réponse : 420"
+      },
+      {
+        "question": "1 L et 250 mL en mL",
+        "choices": [
+          "12500",
+          "1250",
+          "125",
+          "1025"
+        ],
+        "answer": "1250",
+        "correction": "Réponse : 1250"
+      },
+      {
+        "question": "Convertis 2 L et 50 mL en mL.",
+        "choices": [
+          "2050",
+          "250",
+          "2500",
+          "20050"
+        ],
+        "answer": "2050",
+        "correction": "Réponse : 2050"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "arrondis",
+    "title": "Arrondir et estimer",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "decimal-comparer"
+    ],
+    "objectif": "Arrondir et estimer",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Arrondir et estimer.",
+        "visual": "Installer une situation-problème : Placer 7,8 entre 7 et 8 ; comparer les distances aux bornes."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Arrondir à l'unité : regarde le chiffre des dixièmes.",
+        "visual": "Placer 7,8 entre 7 et 8 ; comparer les distances aux bornes."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "À partir de 5, augmente d'une unité ; sinon garde l'unité.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Placer 7,8 entre 7 et 8 ; comparer les distances aux bornes."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "Un ordre de grandeur permet de vérifier un résultat.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "Tronquer n'est pas toujours arrondir.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Arrondi à l'unité de 7,8. Mets la vidéo en pause et cherche. Réponse : 8.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Arrondir à l'unité : regarde le chiffre des dixièmes. À partir de 5, augmente d'une unité ; sinon garde l'unité. Un ordre de grandeur permet de vérifier un résultat. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Arrondi au dixième de 4,27",
+        "choices": [
+          "5",
+          "4,3",
+          "4,2",
+          "4,27"
+        ],
+        "answer": "4,3",
+        "correction": "Réponse : 4,3"
+      },
+      {
+        "question": "Arrondi à la centaine de 752",
+        "choices": [
+          "800",
+          "700",
+          "750",
+          "900"
+        ],
+        "answer": "800",
+        "correction": "Réponse : 800"
+      },
+      {
+        "question": "Arrondi à l'unité de 12,7 ?",
+        "choices": [
+          "12",
+          "12,7",
+          "14",
+          "13"
+        ],
+        "answer": "13",
+        "correction": "Réponse : 13"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  },
+  {
+    "id": "fraction-decimale",
+    "title": "Fractions décimales et écritures à virgule",
+    "repere": "CM2",
+    "status": "brouillon_pedagogique_a_relire",
+    "videoId": null,
+    "productionBlocked": true,
+    "prerequis": [
+      "fractions",
+      "decimal-position"
+    ],
+    "objectif": "Fractions décimales et écritures à virgule",
+    "durationTargetSeconds": 300,
+    "format": "Une capsule guidée suivie d'un QCM de trois questions à quatre choix",
+    "scenes": [
+      {
+        "from": 0,
+        "to": 25,
+        "role": "accroche",
+        "narration": "Aujourd'hui, nous allons comprendre : Fractions décimales et écritures à virgule.",
+        "visual": "Installer une situation-problème : Superposer une grille de cent cases au tableau de numération ; associer 37/100 à 0,37."
+      },
+      {
+        "from": 25,
+        "to": 65,
+        "role": "observation",
+        "narration": "Une fraction décimale a pour dénominateur 10, 100, 1 000, etc.",
+        "visual": "Superposer une grille de cent cases au tableau de numération ; associer 37/100 à 0,37."
+      },
+      {
+        "from": 65,
+        "to": 125,
+        "role": "explication",
+        "narration": "7/10 = 0,7 et 37/100 = 0,37.",
+        "visual": "Décomposer la représentation précédente en étapes successives. Superposer une grille de cent cases au tableau de numération ; associer 37/100 à 0,37."
+      },
+      {
+        "from": 125,
+        "to": 180,
+        "role": "application",
+        "narration": "12,05 = 1 205/100.",
+        "visual": "Faire apparaître les écritures au rythme du raisonnement ; conserver les unités et les codages."
+      },
+      {
+        "from": 180,
+        "to": 220,
+        "role": "erreur_frequente",
+        "narration": "7/100 ne vaut pas 0,7.",
+        "visual": "Comparer côte à côte une démarche incorrecte et la démarche corrigée."
+      },
+      {
+        "from": 220,
+        "to": 270,
+        "role": "pause_active",
+        "narration": "Écriture décimale de 7/100. Mets la vidéo en pause et cherche. Réponse : 0,07.",
+        "visual": "Afficher la question seule, puis révéler le résultat avec la représentation."
+      },
+      {
+        "from": 270,
+        "to": 300,
+        "role": "recap",
+        "narration": "Une fraction décimale a pour dénominateur 10, 100, 1 000, etc. 7/10 = 0,7 et 37/100 = 0,37. 12,05 = 1 205/100. À toi de jouer avec les trois questions.",
+        "visual": "Récapitulatif des trois idées et transition vers le quiz ; emplacement QR à renseigner après publication."
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Écriture décimale de 84/1000",
+        "choices": [
+          "0,084",
+          "0,84",
+          "8,4",
+          "0,0084"
+        ],
+        "answer": "0,084",
+        "correction": "Réponse : 0,084"
+      },
+      {
+        "question": "Numérateur de ?/10 = 6,4",
+        "choices": [
+          "6,4",
+          "640",
+          "604",
+          "64"
+        ],
+        "answer": "64",
+        "correction": "Réponse : 64"
+      },
+      {
+        "question": "Écriture décimale de 23/100 ?",
+        "choices": [
+          "0,023",
+          "23",
+          "0,23",
+          "2,3"
+        ],
+        "answer": "0,23",
+        "correction": "Réponse : 0,23"
+      }
+    ],
+    "notes": [
+      "Storyboard préparatoire, pas un texte voix off complet de cinq minutes.",
+      "Durées cibles à ajuster après écriture du dialogue et chronométrage réel.",
+      "Réutilisation éventuelle d'une vidéo existante à vérifier avant production."
+    ]
+  }
+]

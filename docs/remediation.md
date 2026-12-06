@@ -35,3 +35,6 @@ Relecture des 244 questions formatives et constitution d'un jeu de corrigés ind
 
 ## V72 — réutilisation des vidéos
 Inventaire réel bloqué par l'inaccessibilité de la chaîne et l'absence de liens individuels confirmés. Le registre contrôlé des vidéos, les associations multiples, l'affichage contextuel dans les parcours et la couverture par niveau sont opérationnels. Les fixtures de tests sont fictives et ne sont jamais publiées. Aucun lien individuel ajouté. La vérification humaine est nécessaire ; les préparations de futures vidéos demeurent provisoires. Pas de vidéo produite, pas de déploiement, pas de modification de la base réelle.
+
+## V73 — préparation des capsules du primaire
+33 dossiers hors site public : 7 séquences cibles (5 min à chronométrer), démonstration visuelle, erreur fréquente, application et 3 QCM à quatre choix. Ce sont des storyboards préparatoires, non des scripts finalisés ni des vidéos. Les deux premiers QCM réemploient les questions de vérification relues et le troisième propose un transfert. Aucun lien ou QR code réel ajouté. Les repères scolaires restent indicatifs. Pas de modification des validations, du site officiel ou de la base réelle.
