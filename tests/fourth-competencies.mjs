@@ -35,6 +35,10 @@ for(const [id,answer] of [['sig-ca1','54'],['sig-ca2','-9'],['sig-ca3','-30'],['
 assert.equal(v.competences.find(c=>c.code==='CA').niveau,2);
 assert.equal((await api('competences/reponse',tokens[0],{jeu:'signes',id:'sig-ca1',answer:'54'})).status,409);
 v=await api('competences/reponse',tokens[0],{jeu:'pythagore',id:'pyt-ca1',answer:'17'});assert.equal(v.status,200);assert.equal(v.competences.find(c=>c.code==='CA').niveau,3);
+assert.ok(v.jeux.find(g=>g.id==='signes').priority>0);
+// Two distinct confirmation exercises following five qualifying observations.
+v=await api('competences/reponse',tokens[0],{jeu:'pythagore',id:'pyt-ca2',answer:'12'});assert.equal(v.competences.find(c=>c.code==='CA').niveau,3);
+v=await api('competences/reponse',tokens[0],{jeu:'pyramides',id:'pyr-ca2',answer:'9'});assert.equal(v.competences.find(c=>c.code==='CA').niveau,4);
 assert.equal(v.jeux.find(g=>g.id==='signes').priority,0);
 for(const [id,answer] of [['pyt-ra1','BC² = AB² + AC²'],['pyt-ra2','La contraposée'],['pyt-ra3','La réciproque']]){v=await api('competences/reponse',tokens[0],{jeu:'pythagore',id,answer});assert.equal(v.correct,true);}
 assert.equal(v.competences.find(c=>c.code==='RA').niveau,2);
@@ -46,5 +50,14 @@ const mid=db.prepare("SELECT m.id FROM missions m JOIN jeux j ON j.id=m.jeu_id W
 db.prepare('INSERT INTO progression(eleve_id,mission_id,statut,pourcentage,sauvegarde_json) VALUES(?,?,?,?,?)').run(2,mid,'en_cours',25,JSON.stringify({done:['atelier'],first:{atelier:true}}));
 v=await api('competences',tokens[1]);assert.equal(v.competences.find(c=>c.code==='CA').observees,1);
 v=await api('competences',tokens[1]);assert.equal(v.competences.find(c=>c.code==='CA').observees,1);
+// A student with early errors must be able to recover on recent evidence.
+for(const [game,id,answer] of [
+ ['signes','sig-ca1','0'],['signes','sig-ca2','0'],
+ ['signes','sig-ca3','-30'],['signes','sig-ca4','-12'],
+ ['pythagore','pyt-ca1','17'],['thales','tha-ca1','5']
+]){const u=await api('competences/reponse',tokens[1],{jeu:game,id,answer});assert.equal(u.status,200);}
+v=await api('competences',tokens[1]);assert.equal(v.competences.find(c=>c.code==='CA').niveau,3);
+v=await api('competences/reponse',tokens[1],{jeu:'pythagore',id:'pyt-ca2',answer:'12'});assert.equal(v.competences.find(c=>c.code==='CA').niveau,3);
+v=await api('competences/reponse',tokens[1],{jeu:'thales',id:'tha-ca2',answer:'10'});assert.equal(v.competences.find(c=>c.code==='CA').niveau,4);
 const teacher=await api('admin/competences?classe=1',admin,undefined,true);assert.equal(teacher.status,200);assert.equal(teacher.eleves.length,12);assert.equal((await api('admin/competences?classe=1',tokens[0])).status,401);
 console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur, isolation, non-double-comptage, niveaux, priorités et tableau professeur');

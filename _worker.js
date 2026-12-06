@@ -146,33 +146,55 @@ const FOURTH_BANK={
  pyramides:[
  fq('pyr-ca1','CA','Une pyramide a une aire de base de 45 m² et une hauteur de 8 m. Volume en m³ ?',120),
  fq('pyr-ca2','CA','Une pyramide a un volume de 84 m³ et une aire de base de 28 m². Hauteur en m ?',9),
+ fq('pyr-ca3','CA','Une pyramide de base carrée de côté 6 m et de hauteur 7,5 m est remplie aux deux tiers. Combien de litres contient-elle ?',60000),
  fq('pyr-mo1','MO','Pour une pyramide de base carrée de côté 7 m et de hauteur 9 m, quelle expression donne le volume ?','7 × 7 × 9 ÷ 3',['7 × 9','7 × 7 × 9 ÷ 3','7 × 7 × 9']),
  fq('pyr-mo2','MO','On connaît le volume V et la hauteur h. Quelle expression donne l’aire de base A ?','3 × V ÷ h',['V ÷ (3 × h)','3 × V ÷ h','V × h ÷ 3'])],
  alchimiste:[
  fq('alc-ca1','CA','Calcule −14 + 5 × 4 − 9.',-3),
  fq('alc-ca2','CA','Calcule (−4) × (3 − 8) + 24 ÷ (−6).',16),
+ fq('alc-ca3','CA','Calcule 5 − (−3) × (2 − 8) + 48 ÷ (−8).',-19),
  fq('alc-mo1','MO','Il fait −7 °C. La température monte de 4 °C chaque heure pendant 3 heures, puis baisse de 5 °C. Quelle expression traduit la situation ?','−7 + 3 × 4 − 5',['−7 + 3 + 4 − 5','−7 + 3 × 4 − 5','7 − 3 × 4 + 5']),
  fq('alc-mo2','MO','Un compte affiche une dette de 18 €. On rembourse 7 €, puis on emprunte encore 4 €. Quelle expression donne le solde ?','−18 + 7 − 4',['18 − 7 + 4','−18 − 7 + 4','−18 + 7 − 4'])],
- signes:[fq('sig-ca1','CA','Calcule (−9) × (−6).',54),fq('sig-ca2','CA','Calcule (−72) ÷ 8.',-9),fq('sig-ca3','CA','Calcule (−2) × (−3) × (−5).',-30),fq('sig-ca4','CA','Calcule 84 ÷ (−7).',-12)],
+ signes:[fq('sig-ca1','CA','Calcule (−9) × (−6).',54),fq('sig-ca2','CA','Calcule (−72) ÷ 8.',-9),fq('sig-ca3','CA','Calcule (−2) × (−3) × (−5).',-30),fq('sig-ca4','CA','Calcule 84 ÷ (−7).',-12),fq('sig-ca5','CA','Calcule (−3) × (−4) × (−5) ÷ (−6).',10)],
  pythagore:[
  fq('pyt-ca1','CA','ABC est rectangle en A, AB = 8 cm et AC = 15 cm. Calcule BC en cm.',17),
  fq('pyt-ca2','CA','DEF est rectangle en D, EF = 13 cm et DE = 5 cm. Calcule DF en cm.',12),
+ fq('pyt-ca3','CA','Un rectangle a une diagonale de 25 cm et une largeur de 7 cm. Calcule son périmètre en cm.',62),
  fq('pyt-ra1','RA','ABC est rectangle en A. Quelle égalité découle du théorème de Pythagore ?','BC² = AB² + AC²',['AB² = BC² + AC²','BC² = AB² + AC²','AC² = AB² + BC²']),
  fq('pyt-ra2','RA','Les côtés d’un triangle mesurent 6, 8 et 11 cm. On a 11² ≠ 6² + 8². Quelle propriété permet de conclure ?','La contraposée',['Le théorème direct','La réciproque','La contraposée']),
  fq('pyt-ra3','RA','Les côtés mesurent 7, 24 et 25 cm. On a 25² = 7² + 24². Quelle propriété permet de conclure ?','La réciproque',['La contraposée','La réciproque','Le théorème direct'])],
  thales:[
  fq('tha-ca1','CA','M ∈ [AB], N ∈ [AC], (MN) // (BC). AM = 4, AB = 12, AC = 15. Calcule AN.',5),
  fq('tha-ca2','CA','M ∈ [AB], N ∈ [AC], (MN) // (BC). AM = 5, AB = 8, BC = 16. Calcule MN.',10),
+ fq('tha-ca3','CA','M ∈ [AB], N ∈ [AC], (MN) // (BC). AM = 6, MB = 9, AN = 8. Calcule NC.',12),
  fq('tha-ra1','RA','M ∈ [AB], N ∈ [AC], AM/AB = AN/AC. Quelle propriété permet de conclure que (MN) et (BC) sont parallèles ?','La réciproque de Thalès',['La réciproque de Thalès','La contraposée de Thalès','Le théorème de Pythagore']),
  fq('tha-ra2','RA','M ∈ [AB], N ∈ [AC], AM/AB ≠ AN/AC. Quelle propriété permet de conclure que (MN) et (BC) ne sont pas parallèles ?','La contraposée de Thalès',['Le théorème direct','La contraposée de Thalès','La réciproque de Thalès']),
  fq('tha-mo1','MO','Une maquette de 4 cm représente une longueur réelle de 10 m. Quelle expression donne la longueur réelle en m correspondant à 7 cm ?','7 × 10 ÷ 4',['7 × 4 ÷ 10','7 × 10 ÷ 4','10 ÷ 7'])]};
+// V63.1 — mastery based on the recent sequence. Only explicit, server-checked,
+// constructed confirmation challenges qualify for level 4. Legacy missions have
+// unknown help usage and cannot serve as final confirmation.
+const FOURTH_CONFIRMATIONS=new Set(['pyr-ca2','pyr-ca3','alc-ca2','alc-ca3','sig-ca3','sig-ca5','pyt-ca2','pyt-ca3','tha-ca2','tha-ca3']);
 const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices)
+ WITH ranked AS (
+ SELECT ev.*,ROW_NUMBER() OVER(PARTITION BY competence_id ORDER BY rowid DESC) AS rang,
+ CASE WHEN nature='constructed' AND question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) THEN 1 ELSE 0 END AS confirmation
+ FROM rpm_competence_evidence ev WHERE eleve_id=? AND ${AUTH}
+ ), stats AS (
+ SELECT eleve_id,competence_id,COUNT(*) AS total,
+ SUM(CASE WHEN rang<=3 THEN correcte ELSE 0 END) AS recent3,
+ SUM(CASE WHEN rang<=5 THEN correcte ELSE 0 END) AS recent5,
+ SUM(CASE WHEN rang BETWEEN 3 AND 7 THEN correcte ELSE 0 END) AS prior5,
+ SUM(CASE WHEN rang<=2 AND confirmation=1 THEN correcte ELSE 0 END) AS final2,
+ SUM(CASE WHEN rang<=5 AND nature='constructed' THEN correcte ELSE 0 END) AS built5,
+ SUM(CASE WHEN rang BETWEEN 3 AND 7 AND nature='constructed' THEN correcte ELSE 0 END) AS priorBuilt
+ FROM ranked GROUP BY eleve_id,competence_id
+ )
  SELECT eleve_id,competence_id,CASE
- WHEN COUNT(*)>=5 AND SUM(correcte)*5>=COUNT(*)*4 AND COUNT(DISTINCT jeu)>=2 AND SUM(CASE WHEN nature='constructed' THEN correcte ELSE 0 END)>=4 THEN 3
- WHEN COUNT(*)>=3 AND SUM(correcte)*2>=COUNT(*) THEN 2 ELSE 1 END,COUNT(*)
- FROM rpm_competence_evidence WHERE eleve_id=? AND ${AUTH} GROUP BY eleve_id,competence_id
- ON CONFLICT(eleve_id,competence_id) DO UPDATE SET niveau=MAX(validations.niveau,excluded.niveau),nombre_exercices=MAX(COALESCE(validations.nombre_exercices,0),excluded.nombre_exercices),date_modification=CURRENT_TIMESTAMP
- WHERE excluded.niveau>validations.niveau OR excluded.nombre_exercices>COALESCE(validations.nombre_exercices,0)`;
+ WHEN total>=7 AND prior5>=4 AND priorBuilt>=2 AND final2=2 THEN 4
+ WHEN total>=5 AND recent5>=4 AND built5>=2 THEN 3
+ WHEN total>=3 AND recent3>=2 THEN 2 ELSE 1 END,total FROM stats WHERE 1
+ ON CONFLICT(eleve_id,competence_id) DO UPDATE SET niveau=MAX(COALESCE(validations.niveau,0),excluded.niveau),nombre_exercices=MAX(COALESCE(validations.nombre_exercices,0),excluded.nombre_exercices),date_modification=CURRENT_TIMESTAMP
+ WHERE excluded.niveau>COALESCE(validations.niveau,0) OR excluded.nombre_exercices>COALESCE(validations.nombre_exercices,0)`;
 function fourthEvidence(env,s,game,id,skill,good,nature){
  return stmt(env,`INSERT OR IGNORE INTO rpm_competence_evidence(eleve_id,jeu,question_code,competence_id,correcte,nature) SELECT ?,?,?,c.id,?,? FROM competences c WHERE c.code=? AND ${AUTH}`,s.eleve_id,game,id,good?1:0,nature,skill,...authArgs(s));
 }
@@ -192,8 +214,8 @@ async function fourthOverview(env,s){
  const map=Object.fromEntries(levels.map(v=>[v.code,v.niveau])),answered=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
  const done={pyramides:MINI.missions.every(m=>pd.data.done?.includes(m.id)),alchimiste:MINI.alchemyMissions.slice(0,5).every(m=>ad.data.done?.includes(m.id))};
  const jeux=Object.entries(FOURTH_GAMES).filter(([id])=>fourthEnabled(env,id)).map(([id,g])=>{
- const pending=FOURTH_BANK[id].filter(q=>!answered.has(id+':'+q.id)),remaining=g.skills.filter(k=>(map[k]??0)<3),useful=pending.filter(q=>remaining.includes(q.skill));
- return {id,...g,remaining,pending:pending.length,useful:useful.length,completed:!!done[id],priority:useful.length?remaining.reduce((sum,k)=>sum+3-(map[k]??0),0):0};
+ const pending=FOURTH_BANK[id].filter(q=>!answered.has(id+':'+q.id)),remaining=g.skills.filter(k=>(map[k]??0)<4),useful=pending.filter(q=>remaining.includes(q.skill)&&((map[q.skill]??0)<3||FOURTH_CONFIRMATIONS.has(q.id)));
+ return {id,...g,remaining,pending:pending.length,useful:useful.length,completed:!!done[id],priority:useful.reduce((sum,q)=>sum+4-(map[q.skill]??0),0)};
  }).sort((a,b)=>b.priority-a.priority||Number(a.completed)-Number(b.completed)||b.useful-a.useful||a.title.localeCompare(b.title,'fr'));
  return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length})),jeux,answered:[...answered]};
 }
@@ -204,13 +226,14 @@ async function fourthRoute(req,env,path,b){
  if(!fourthEnabled(env,game))fail(400,'Aventure non disponible.');
  if(path==='competences/defi'&&req.method==='GET'){
   const view=await fourthOverview(env,s),answered=new Set(view.answered),levels=Object.fromEntries(view.competences.map(c=>[c.code,c.niveau]));
-  const q=FOURTH_BANK[game].filter(q=>!answered.has(game+':'+q.id)).sort((a,b)=>(levels[a.skill]??0)-(levels[b.skill]??0))[0];
+  const q=FOURTH_BANK[game].filter(q=>!answered.has(game+':'+q.id)).sort((a,b)=>{const weight=q=>{const n=levels[q.skill]??0;return n===4?20:n===3?(FOURTH_CONFIRMATIONS.has(q.id)?0:12):4+n+(FOURTH_CONFIRMATIONS.has(q.id)?4:0);};return weight(a)-weight(b);})[0];
   return json({question:q?{id:q.id,skill:q.skill,text:q.text,choices:q.choices}:null});
  }
  if(path==='competences/reponse'&&req.method==='POST'){
   await limit(env,'competences:'+s.eleve_id,100,3600);
   const q=FOURTH_BANK[game].find(q=>q.id===b.id);if(!q||typeof b.answer!=='string'||!b.answer.trim()||b.answer.length>180)fail(400,'Réponse invalide.');
   const good=q.choices?b.answer===q.answer:MINI.correct(q,b.answer);
+  await fourthOverview(env,s);
   const result=await env.DB.batch([fourthEvidence(env,s,game,q.id,q.skill,good,q.nature),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
   if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');
   const {answered,...view}=await fourthOverview(env,s);return json({correct:good,skill:q.skill,...view});
