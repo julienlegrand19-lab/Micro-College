@@ -124,12 +124,104 @@ async function miniRead(env,s,kind){const id=await miniMission(env,kind);const r
 async function miniWrite(env,s,row,data,progress=0){const value=JSON.stringify(data);let r;if(row.raw===null)r=await stmt(env,`INSERT OR IGNORE INTO progression(eleve_id,mission_id,statut,pourcentage,sauvegarde_json) SELECT ?,?,?,?,? WHERE ${AUTH}`,s.eleve_id,row.id,progress===100?'terminee':'en_cours',progress,value,...authArgs(s)).run();else r=await stmt(env,`UPDATE progression SET sauvegarde_json=?,pourcentage=?,statut=?,date_modification=CURRENT_TIMESTAMP WHERE eleve_id=? AND mission_id=? AND sauvegarde_json=? AND ${AUTH}`,value,progress,progress===100?'terminee':'en_cours',s.eleve_id,row.id,row.raw,...authArgs(s)).run();if(r.meta.changes!==1)fail(409,'Modification concurrente ou session expirée. Actualise la page.');}
 async function miniState(env,s,kind='pyramides'){const a=await miniRead(env,s,'avatar'),g=await miniRead(env,s,'pyramides'),h=await miniRead(env,s,'alchimiste');const clean=(m,g)=>Array.isArray(g.data.done)?m.map(m=>m.id).filter(k=>g.data.done.includes(k)):[];const pd=clean(MINI.missions,g),ad=clean(MINI.alchemyMissions,h);let dnb=0;if(s.classe.startsWith('3 '))dnb=rpmSummary(await rpmRead(env,s)).fragments;const owned=MINI.rewards(pd,dnb,ad);const avatar=MINI.validateAvatar(a.data.avatar,owned)||{...MINI.defaultAvatar};const data=kind==='alchimiste'?h.data:g.data;return {classe:s.classe,done:kind==='alchimiste'?ad:pd,owned,avatar,customized:!!a.data.avatar,attempts:data.attempts||0,practice:data.practice||0,first:data.first||{}};}
 async function miniRoute(req,env,path,b){const game=path.startsWith('pyramides/'),s=await miniStudent(req,env,game);if(path==='avatar/state'&&req.method==='GET')return json(await miniState(env,s));if(path==='avatar/equip'&&req.method==='POST'){let state=await miniState(env,s),avatar=MINI.validateAvatar(b.avatar,state.owned);if(!avatar)fail(400,'Objet non acquis ou avatar invalide.');let row=await miniRead(env,s,'avatar');await miniWrite(env,s,row,{avatar});return json(await miniState(env,s));}
- if(game&&req.method==='POST'){await limit(env,'mini:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'pyramides'),g={done:[],attempts:0,practice:0,first:{},...row.data};if(path==='pyramides/practice'){g.practice++;await miniWrite(env,s,row,g,g.done.length*25);return json(await miniState(env,s));}if(path==='pyramides/answer'){const m=MINI.missions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,g.done.length*25);return json({...await miniState(env,s),correct});}}
+ if(game&&req.method==='POST'){await limit(env,'mini:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'pyramides'),g={done:[],attempts:0,practice:0,first:{},...row.data};if(path==='pyramides/practice'){g.practice++;await miniWrite(env,s,row,g,g.done.length*25);return json(await miniState(env,s));}if(path==='pyramides/answer'){const m=MINI.missions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,g.done.length*25);let competenceSaved=true;try{await fourthSync(env,s,'pyramides',g);}catch{competenceSaved=false;}return json({...await miniState(env,s),correct,competenceSaved});}}
  fail(404,'Route inconnue.');}
 async function alchemyStudent(req,env){const s=await miniStudent(req,env,false);if(!alchemyEnabled(env)||!s.classe.startsWith('4 '))fail(403,'Aventure non activée pour cette classe.');return s;}
-async function alchemyRoute(req,env,path,b){const s=await alchemyStudent(req,env);if(path==='alchimiste/state'&&req.method==='GET')return json(await miniState(env,s,'alchimiste'));if(req.method!=='POST'||!['alchimiste/practice','alchimiste/answer'].includes(path))fail(404,'Route inconnue.');await limit(env,'alchemy:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'alchimiste'),g={done:[],attempts:0,practice:0,first:{},...row.data};const progress=()=>Math.min(100,g.done.filter(k=>k!=='secret').length*20);if(path==='alchimiste/practice'){g.practice++;await miniWrite(env,s,row,g,progress());return json(await miniState(env,s,'alchimiste'));}const m=MINI.alchemyMissions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,progress());return json({...await miniState(env,s,'alchimiste'),correct});}
+async function alchemyRoute(req,env,path,b){const s=await alchemyStudent(req,env);if(path==='alchimiste/state'&&req.method==='GET')return json(await miniState(env,s,'alchimiste'));if(req.method!=='POST'||!['alchimiste/practice','alchimiste/answer'].includes(path))fail(404,'Route inconnue.');await limit(env,'alchemy:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'alchimiste'),g={done:[],attempts:0,practice:0,first:{},...row.data};const progress=()=>Math.min(100,g.done.filter(k=>k!=='secret').length*20);if(path==='alchimiste/practice'){g.practice++;await miniWrite(env,s,row,g,progress());return json(await miniState(env,s,'alchimiste'));}const m=MINI.alchemyMissions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,progress());let competenceSaved=true;try{await fourthSync(env,s,'alchimiste',g);}catch{competenceSaved=false;}return json({...await miniState(env,s,'alchimiste'),correct,competenceSaved});}
 async function miniPage(req,env,kind='pyramides'){try{let u=new URL(req.url);if(kind==='alchimiste')await alchemyStudent(req,env);else await miniStudent(req,env,u.searchParams.get('avatar')!=='1');u.pathname='/'+kind+'/';let res=await env.ASSETS.fetch(new Request(u,req));if(res.status===404){u.pathname='/'+kind+'/index.html';res=await env.ASSETS.fetch(new Request(u,req));}if(!res.ok)return res;let h=new Headers(res.headers);h.set('Cache-Control','no-store');h.set('Referrer-Policy','no-referrer');h.set('X-Content-Type-Options','nosniff');h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");return new Response(res.body,{status:res.status,headers:h});}catch(e){if(e instanceof HttpError&&[401,403].includes(e.status))return Response.redirect(new URL('/college?compte=1',req.url),303);return new Response('Aventure indisponible.',{status:503});}}
 async function miniTeacher(req,env,kind='pyramides'){const id=Number(new URL(req.url).searchParams.get('classe'));if(!Number.isSafeInteger(id)||id<1)fail(400,'Classe invalide.');const m=await miniMission(env,kind);const rows=(await stmt(env,'SELECT e.identifiant,e.actif,p.sauvegarde_json,p.date_modification FROM eleves e LEFT JOIN progression p ON p.eleve_id=e.id AND p.mission_id=? WHERE e.classe_id=? AND e.actif=1 ORDER BY e.identifiant',m,id).all()).results;return json({eleves:rows.map(e=>{const d=rpmParse(e.sauvegarde_json)||{};return {identifiant:e.identifiant,done:kind==='alchimiste'?(d.done||[]).filter(k=>k!=='secret').length:d.done?.length||0,secret:kind==='alchimiste'&&(d.done||[]).includes('secret'),score:kind==='alchimiste'?(MINI.alchemyMissions.slice(0,5).every(m=>(d.done||[]).includes(m.id)&&typeof d.first?.[m.id]==='boolean')?MINI.alchemyMissions.slice(0,5).filter(m=>d.first[m.id]===true).length*4:null):(MINI.missions.every(m=>(d.done||[]).includes(m.id)&&typeof d.first?.[m.id]==='boolean')?MINI.missions.filter(m=>d.first[m.id]===true).length*5:null),attempts:d.attempts||0,practice:d.practice||0,date_modification:e.date_modification};})});}
+
+
+// V63.0: fourth-grade evidence from server-checked answers only.
+const FOURTH_GAMES={
+ pyramides:{title:'Le Secret des pyramides',href:'/pyramides/index.html',skills:['CA','MO']},
+ alchimiste:{title:'L’Alchimiste des nombres',href:'/alchimiste/',skills:['CA','MO']},
+ signes:{title:'Les Royaumes de Logikron',href:'/arcades/index.html?jeu=signes',skills:['CA']},
+ pythagore:{title:'Le Temple de Pythagore',href:'/arcades/index.html?jeu=pythagore',skills:['CA','RA']},
+ thales:{title:'La Tour de Thalès',href:'/arcades/index.html?jeu=thales',skills:['CA','RA','MO']}
+};
+const FOURTH_SKILLS={CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'};
+const fq=(id,skill,text,answer,choices=null)=>({id,skill,text,answer,choices,nature:choices?'recognition':'constructed'});
+const FOURTH_BANK={
+ pyramides:[
+ fq('pyr-ca1','CA','Une pyramide a une aire de base de 45 m² et une hauteur de 8 m. Volume en m³ ?',120),
+ fq('pyr-ca2','CA','Une pyramide a un volume de 84 m³ et une aire de base de 28 m². Hauteur en m ?',9),
+ fq('pyr-mo1','MO','Pour une pyramide de base carrée de côté 7 m et de hauteur 9 m, quelle expression donne le volume ?','7 × 7 × 9 ÷ 3',['7 × 9','7 × 7 × 9 ÷ 3','7 × 7 × 9']),
+ fq('pyr-mo2','MO','On connaît le volume V et la hauteur h. Quelle expression donne l’aire de base A ?','3 × V ÷ h',['V ÷ (3 × h)','3 × V ÷ h','V × h ÷ 3'])],
+ alchimiste:[
+ fq('alc-ca1','CA','Calcule −14 + 5 × 4 − 9.',-3),
+ fq('alc-ca2','CA','Calcule (−4) × (3 − 8) + 24 ÷ (−6).',16),
+ fq('alc-mo1','MO','Il fait −7 °C. La température monte de 4 °C chaque heure pendant 3 heures, puis baisse de 5 °C. Quelle expression traduit la situation ?','−7 + 3 × 4 − 5',['−7 + 3 + 4 − 5','−7 + 3 × 4 − 5','7 − 3 × 4 + 5']),
+ fq('alc-mo2','MO','Un compte affiche une dette de 18 €. On rembourse 7 €, puis on emprunte encore 4 €. Quelle expression donne le solde ?','−18 + 7 − 4',['18 − 7 + 4','−18 − 7 + 4','−18 + 7 − 4'])],
+ signes:[fq('sig-ca1','CA','Calcule (−9) × (−6).',54),fq('sig-ca2','CA','Calcule (−72) ÷ 8.',-9),fq('sig-ca3','CA','Calcule (−2) × (−3) × (−5).',-30),fq('sig-ca4','CA','Calcule 84 ÷ (−7).',-12)],
+ pythagore:[
+ fq('pyt-ca1','CA','ABC est rectangle en A, AB = 8 cm et AC = 15 cm. Calcule BC en cm.',17),
+ fq('pyt-ca2','CA','DEF est rectangle en D, EF = 13 cm et DE = 5 cm. Calcule DF en cm.',12),
+ fq('pyt-ra1','RA','ABC est rectangle en A. Quelle égalité découle du théorème de Pythagore ?','BC² = AB² + AC²',['AB² = BC² + AC²','BC² = AB² + AC²','AC² = AB² + BC²']),
+ fq('pyt-ra2','RA','Les côtés d’un triangle mesurent 6, 8 et 11 cm. On a 11² ≠ 6² + 8². Quelle propriété permet de conclure ?','La contraposée',['Le théorème direct','La réciproque','La contraposée']),
+ fq('pyt-ra3','RA','Les côtés mesurent 7, 24 et 25 cm. On a 25² = 7² + 24². Quelle propriété permet de conclure ?','La réciproque',['La contraposée','La réciproque','Le théorème direct'])],
+ thales:[
+ fq('tha-ca1','CA','M ∈ [AB], N ∈ [AC], (MN) // (BC). AM = 4, AB = 12, AC = 15. Calcule AN.',5),
+ fq('tha-ca2','CA','M ∈ [AB], N ∈ [AC], (MN) // (BC). AM = 5, AB = 8, BC = 16. Calcule MN.',10),
+ fq('tha-ra1','RA','M ∈ [AB], N ∈ [AC], AM/AB = AN/AC. Quelle propriété permet de conclure que (MN) et (BC) sont parallèles ?','La réciproque de Thalès',['La réciproque de Thalès','La contraposée de Thalès','Le théorème de Pythagore']),
+ fq('tha-ra2','RA','M ∈ [AB], N ∈ [AC], AM/AB ≠ AN/AC. Quelle propriété permet de conclure que (MN) et (BC) ne sont pas parallèles ?','La contraposée de Thalès',['Le théorème direct','La contraposée de Thalès','La réciproque de Thalès']),
+ fq('tha-mo1','MO','Une maquette de 4 cm représente une longueur réelle de 10 m. Quelle expression donne la longueur réelle en m correspondant à 7 cm ?','7 × 10 ÷ 4',['7 × 4 ÷ 10','7 × 10 ÷ 4','10 ÷ 7'])]};
+const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices)
+ SELECT eleve_id,competence_id,CASE
+ WHEN COUNT(*)>=5 AND SUM(correcte)*5>=COUNT(*)*4 AND COUNT(DISTINCT jeu)>=2 AND SUM(CASE WHEN nature='constructed' THEN correcte ELSE 0 END)>=4 THEN 3
+ WHEN COUNT(*)>=3 AND SUM(correcte)*2>=COUNT(*) THEN 2 ELSE 1 END,COUNT(*)
+ FROM rpm_competence_evidence WHERE eleve_id=? AND ${AUTH} GROUP BY eleve_id,competence_id
+ ON CONFLICT(eleve_id,competence_id) DO UPDATE SET niveau=MAX(validations.niveau,excluded.niveau),nombre_exercices=MAX(COALESCE(validations.nombre_exercices,0),excluded.nombre_exercices),date_modification=CURRENT_TIMESTAMP
+ WHERE excluded.niveau>validations.niveau OR excluded.nombre_exercices>COALESCE(validations.nombre_exercices,0)`;
+function fourthEvidence(env,s,game,id,skill,good,nature){
+ return stmt(env,`INSERT OR IGNORE INTO rpm_competence_evidence(eleve_id,jeu,question_code,competence_id,correcte,nature) SELECT ?,?,?,c.id,?,? FROM competences c WHERE c.code=? AND ${AUTH}`,s.eleve_id,game,id,good?1:0,nature,skill,...authArgs(s));
+}
+async function fourthSync(env,s,kind,data){
+ const source=kind==='pyramides'?MINI.missions:MINI.alchemyMissions;
+ const evidence=source.filter(m=>typeof data.first?.[m.id]==='boolean').map(m=>fourthEvidence(env,s,kind,'mission:'+m.id,'CA',data.first[m.id],'constructed'));
+ if(evidence.length)await env.DB.batch([...evidence,stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+}
+async function fourthStudent(req,env){const s=await student(req,env);if(s.changement_obligatoire||!s.classe.startsWith('4 '))fail(403,'Espace compétences réservé aux élèves de quatrième.');return s;}
+function fourthEnabled(env,game){return Object.hasOwn(FOURTH_GAMES,game)&&(game!=='pyramides'||miniEnabled(env))&&(game!=='alchimiste'||alchemyEnabled(env));}
+async function fourthOverview(env,s){
+ const pd=await miniRead(env,s,'pyramides'),ad=await miniRead(env,s,'alchimiste');
+ await fourthSync(env,s,'pyramides',pd.data);await fourthSync(env,s,'alchimiste',ad.data);
+ const levels=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau,COALESCE(v.nombre_exercices,0) AS nombre FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;
+ if(levels.length!==6)fail(503,'Référentiel de compétences incomplet.');
+ const evidence=(await stmt(env,'SELECT ev.jeu,ev.question_code,c.code,ev.correcte FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=?',s.eleve_id).all()).results;
+ const map=Object.fromEntries(levels.map(v=>[v.code,v.niveau])),answered=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
+ const done={pyramides:MINI.missions.every(m=>pd.data.done?.includes(m.id)),alchimiste:MINI.alchemyMissions.slice(0,5).every(m=>ad.data.done?.includes(m.id))};
+ const jeux=Object.entries(FOURTH_GAMES).filter(([id])=>fourthEnabled(env,id)).map(([id,g])=>{
+ const pending=FOURTH_BANK[id].filter(q=>!answered.has(id+':'+q.id)),remaining=g.skills.filter(k=>(map[k]??0)<3),useful=pending.filter(q=>remaining.includes(q.skill));
+ return {id,...g,remaining,pending:pending.length,useful:useful.length,completed:!!done[id],priority:useful.length?remaining.reduce((sum,k)=>sum+3-(map[k]??0),0):0};
+ }).sort((a,b)=>b.priority-a.priority||Number(a.completed)-Number(b.completed)||b.useful-a.useful||a.title.localeCompare(b.title,'fr'));
+ return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length})),jeux,answered:[...answered]};
+}
+async function fourthRoute(req,env,path,b){
+ const s=await fourthStudent(req,env);
+ if(path==='competences'&&req.method==='GET'){const {answered,...view}=await fourthOverview(env,s);return json(view);}
+ const game=req.method==='GET'?new URL(req.url).searchParams.get('jeu'):b.jeu;
+ if(!fourthEnabled(env,game))fail(400,'Aventure non disponible.');
+ if(path==='competences/defi'&&req.method==='GET'){
+  const view=await fourthOverview(env,s),answered=new Set(view.answered),levels=Object.fromEntries(view.competences.map(c=>[c.code,c.niveau]));
+  const q=FOURTH_BANK[game].filter(q=>!answered.has(game+':'+q.id)).sort((a,b)=>(levels[a.skill]??0)-(levels[b.skill]??0))[0];
+  return json({question:q?{id:q.id,skill:q.skill,text:q.text,choices:q.choices}:null});
+ }
+ if(path==='competences/reponse'&&req.method==='POST'){
+  await limit(env,'competences:'+s.eleve_id,100,3600);
+  const q=FOURTH_BANK[game].find(q=>q.id===b.id);if(!q||typeof b.answer!=='string'||!b.answer.trim()||b.answer.length>180)fail(400,'Réponse invalide.');
+  const good=q.choices?b.answer===q.answer:MINI.correct(q,b.answer);
+  const result=await env.DB.batch([fourthEvidence(env,s,game,q.id,q.skill,good,q.nature),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+  if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');
+  const {answered,...view}=await fourthOverview(env,s);return json({correct:good,skill:q.skill,...view});
+ }
+ fail(404,'Route inconnue.');
+}
+async function fourthTeacher(req,env){
+ const id=Number(new URL(req.url).searchParams.get('classe'));if(!Number.isSafeInteger(id)||id<1)fail(400,'Classe invalide.');
+ const rows=(await stmt(env,`SELECT e.identifiant,c.code,COALESCE(v.niveau,0) niveau,COALESCE(v.nombre_exercices,0) nombre FROM eleves e JOIN classes cl ON cl.id=e.classe_id CROSS JOIN competences c LEFT JOIN validations v ON v.eleve_id=e.id AND v.competence_id=c.id WHERE e.classe_id=? AND e.actif=1 AND cl.nom LIKE '4 %' AND c.code IN ('CH','MO','RE','RA','CA','CO') ORDER BY e.identifiant,c.code`,id).all()).results;
+ return json({eleves:rows});
+}
 
 async function route(req,env,path){const method=req.method;
  if(path==='health'&&method==='GET'){try{const r=await env.DB.prepare('SELECT 1 AS ok').first();if(r?.ok!==1)throw Error();return json({ok:true,database:'connected'});}catch{return json({ok:false,database:'unavailable'},503);}}
@@ -140,6 +232,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='admin/login'&&method==='POST'){await limit(env,'admin',8,900);if(typeof b.password!=='string'||b.password.length>128||!eq(await digest(b.password),await digest(env.COLLEGE_ADMIN_PASSWORD)))fail(401,'Identifiants incorrects.');const t=rand();await env.DB.batch([stmt(env,'DELETE FROM admin_sessions WHERE expiration<=?',now()),stmt(env,'INSERT INTO admin_sessions(token_hash,expiration) VALUES(?,?)',await digest(t),now()+7200),stmt(env,'DELETE FROM auth_limits WHERE cle=? OR expiration<=?','admin',now())]);return json({ok:true},200,{'Set-Cookie':cookie('college_admin',t,7200)});}
  if(path==='admin/logout'&&method==='POST'){const t=token(req,'college_admin');if(t)await stmt(env,'DELETE FROM admin_sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_admin','',0)});}
  if(path.startsWith('admin/')){await admin(req,env);
+  if(path==='admin/competences'&&method==='GET')return fourthTeacher(req,env);
   if(path==='admin/pyramides'&&method==='GET')return miniTeacher(req,env);
   if(path==='admin/alchimiste'&&method==='GET')return miniTeacher(req,env,'alchimiste');
   if(path==='admin/rpm'&&method==='GET')return rpmTeacher(req,env);
@@ -153,6 +246,7 @@ async function route(req,env,path){const method=req.method;
   }fail(404,'Route inconnue.');}
  if(path==='login'&&method==='POST'){if(!Number.isSafeInteger(b.classe_id)||!/^E\d{2}$/.test(b.identifiant||'')||typeof b.password!=='string'||b.password.length>128)fail(400,'Identifiants invalides.');const ip=await mac(env.COLLEGE_PEPPER,'ip:'+ (req.headers.get('CF-Connecting-IP')||'unknown'));await limit(env,'ip:'+hex(ip),150,900);const e=await stmt(env,`SELECT c.id AS compte_id,c.mot_de_passe_hash,c.changement_obligatoire,e.id AS eleve_id,e.identifiant,cl.nom AS classe,cl.annee_scolaire FROM eleves e JOIN classes cl ON cl.id=e.classe_id JOIN comptes c ON c.eleve_id=e.id WHERE e.classe_id=? AND e.identifiant=? AND e.actif=1`,b.classe_id,b.identifiant).first();await limit(env,'eleve:'+b.classe_id+':'+b.identifiant,8,900);if(!await verify(env,b.password,e?.mot_de_passe_hash))fail(401,'Identifiants incorrects ou compte non activé.');const t=rand();const h=await digest(t);const result=await env.DB.batch([stmt(env,'DELETE FROM sessions WHERE expiration<=?',iso(now())),stmt(env,`INSERT INTO sessions(token_hash,compte_id,expiration) SELECT ?,c.id,? FROM comptes c JOIN eleves e ON e.id=c.eleve_id WHERE c.id=? AND c.mot_de_passe_hash=? AND e.actif=1`,h,iso(now()+14400),e.compte_id,e.mot_de_passe_hash),stmt(env,'UPDATE comptes SET derniere_connexion=CURRENT_TIMESTAMP WHERE id=? AND mot_de_passe_hash=?',e.compte_id,e.mot_de_passe_hash),stmt(env,'DELETE FROM auth_limits WHERE cle=? OR expiration<=?','eleve:'+b.classe_id+':'+b.identifiant,now())]);if(result[1].meta.changes!==1)fail(409,'Compte modifié, reconnecte-toi.');return json({ok:true,profil:profile(e,env)},200,{'Set-Cookie':cookie('college_eleve',t,14400)});}
  if(path==='logout'&&method==='POST'){const t=token(req,'college_eleve');if(t)await stmt(env,'DELETE FROM sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_eleve','',0)});}
+ if(path==='competences'||path.startsWith('competences/'))return fourthRoute(req,env,path,b);
  if(path.startsWith('alchimiste/'))return alchemyRoute(req,env,path,b);
  if(path.startsWith('avatar/')||path.startsWith('pyramides/'))return miniRoute(req,env,path,b);
  if(path==='rpm/save'&&method==='POST')return rpmSave(req,env,b);
