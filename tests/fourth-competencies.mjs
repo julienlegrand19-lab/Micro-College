@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 const source=await readFile('_worker.js','utf8');
-const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK};').toString('base64'));
 const db=new DatabaseSync(':memory:');
 db.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE classes(id INTEGER PRIMARY KEY,nom TEXT,annee_scolaire TEXT);
@@ -26,11 +26,13 @@ for(let i=0;i<3;i++)db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(await h
 db.prepare('INSERT INTO admin_sessions VALUES(?,?)').run(await hash(admin),9999999999);
 const wrap=(sql,args=[])=>({bind(...v){return wrap(sql,v)},async first(){return db.prepare(sql).get(...args)||null},async all(){return {results:db.prepare(sql).all(...args)}},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}},sql,args});
 const env={DB:{prepare:sql=>wrap(sql),async batch(stmts){db.exec('BEGIN');try{let out=stmts.map(s=>({meta:{changes:Number(db.prepare(s.sql).run(...s.args).changes)}}));db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}},COLLEGE_ADMIN_PASSWORD:'test-admin-password-123456789',COLLEGE_PEPPER:'test-pepper-123456789012345678901234567890'};
-async function api(path,token=tokens[0],body,teacher=false){const res=await worker.fetch(new Request('https://test.local/api/college/'+path,{method:body===undefined?'GET':'POST',headers:{Cookie:(teacher?'college_admin=':'college_eleve=')+token,Origin:'https://test.local','Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);return {status:res.status,...await res.json()};}
+async function api(path,token=tokens[0],body,teacher=false){if(path==='competences/reponse'&&body&&!Object.hasOwn(body,'ticket')&&!body.id.startsWith('v66')){const q=fixtureBank[body.jeu]?.find(q=>q.id===body.id);if(q)body={...body,ticket:await fixtureTicket(env,{eleve_id:tokens.indexOf(token)+1,token_hash:await hash(token)},body.jeu,q)};}const res=await worker.fetch(new Request('https://test.local/api/college/'+path,{method:body===undefined?'GET':'POST',headers:{Cookie:(teacher?'college_admin=':'college_eleve=')+token,Origin:'https://test.local','Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);return {status:res.status,...await res.json()};}
 let v=await api('competences');assert.equal(v.status,200);assert.equal(v.jeux.length,5);assert.ok(v.competences.every(c=>c.niveau===0));assert.equal((await api('competences',tokens[2])).status,403);
-let q=await api('competences/defi?jeu=signes');assert.equal(q.status,200);assert.ok(!Object.hasOwn(q.question,'answer'));
+let q=await api('competences/defi?jeu=signes');assert.equal(q.status,200);assert.ok(!Object.hasOwn(q.question,'answer'));assert.equal(q.question.id,'sig-ca1');assert.ok(q.question.ticket);assert.equal(q.question.confirmation,false);
+assert.equal((await api('competences/reponse',tokens[0],{jeu:'signes',id:'sig-ca1',answer:'54',ticket:null})).status,403);
+assert.equal((await api('competences/reponse',tokens[1],{jeu:'signes',id:'sig-ca1',answer:'54',ticket:q.question.ticket})).status,403);
 for(const [id,answer] of [['sig-ca1','54'],['sig-ca2','-9'],['sig-ca3','-30'],['sig-ca4','-12']]){
- v=await api('competences/reponse',tokens[0],{jeu:'signes',id,answer,eleve_id:2,niveau:4});assert.equal(v.status,200);assert.equal(v.correct,true);
+ v=await api('competences/reponse',tokens[0],{jeu:'signes',id,answer,eleve_id:2,niveau:4,...(id==='sig-ca1'?{ticket:q.question.ticket}:{})});assert.equal(v.status,200);assert.equal(v.correct,true);
 }
 assert.equal(v.competences.find(c=>c.code==='CA').niveau,2);
 assert.equal((await api('competences/reponse',tokens[0],{jeu:'signes',id:'sig-ca1',answer:'54'})).status,409);
@@ -45,7 +47,7 @@ assert.equal(v.competences.find(c=>c.code==='RA').niveau,2);
 assert.ok(v.competences.filter(c=>['CH','RE','CO'].includes(c.code)).every(c=>c.niveau===0));
 db.prepare('UPDATE validations SET niveau=4 WHERE eleve_id=1 AND competence_id=5').run();
 v=await api('competences/reponse',tokens[0],{jeu:'pyramides',id:'pyr-ca1',answer:'0'});assert.equal(v.competences.find(c=>c.code==='CA').niveau,4);
-const other=await api('competences',tokens[1]);assert.ok(other.competences.every(c=>c.niveau===0));
+const other=await api('competences',tokens[1]);assert.ok(other.competences.every(c=>c.niveau===0));assert.ok(other.competences.every(c=>c.recentes===0&&c.confirmations===0));
 const mid=db.prepare("SELECT m.id FROM missions m JOIN jeux j ON j.id=m.jeu_id WHERE j.code='rpm-pyramides'").get().id;
 db.prepare('INSERT INTO progression(eleve_id,mission_id,statut,pourcentage,sauvegarde_json) VALUES(?,?,?,?,?)').run(2,mid,'en_cours',25,JSON.stringify({done:['atelier'],first:{atelier:true}}));
 v=await api('competences',tokens[1]);assert.equal(v.competences.find(c=>c.code==='CA').observees,1);
@@ -85,7 +87,7 @@ console.log('V632_STRUCTURED_OK : 40 exercices, 5 familles, chaque famille peut 
 
 for(const q of [{"jeu":"pyramides","id":"v6342-pyr-ra1","answer":["60","120","2"]},{"jeu":"pyramides","id":"v6342-pyr-ra2","answer":["36","108","324","3"]},{"jeu":"pyramides","id":"v6342-pyr-ra3","answer":["432","3","144"]},{"jeu":"pyramides","id":"v6342-pyr-ra4","answer":["16","64","4"]}]){const v=await api('competences/reponse',tokens[0],q);assert.equal(v.status,200);assert.equal(v.correct,true);assert.equal(v.skill,'RA');assert.ok(v.jeux.find(g=>g.id==='pyramides').skills.includes('RA'));}
 // V65 : every bank item is mapped, and no answer key leaks through the public object.
-const audit=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {FOURTH_BANK,FOURTH_NOTIONS,fourthPublic,fourthReview,FOURTH_GAMES,fourthGenerated,fourthGeneratedById,fourthCandidates,fourthIsConfirmation,fourthTicket,fourthTicketValid};').toString('base64'));
+const audit=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {FOURTH_BANK,FOURTH_NOTIONS,fourthPublic,fourthReview,FOURTH_GAMES,fourthGenerated,fourthGeneratedById,fourthCandidates,fourthIsConfirmation,fourthTicket,fourthTicketValid,fourthRecent,fourthFieldCorrect};').toString('base64'));
 const {topicMap}=await import('../remediation/catalogue.mjs');let mapped=0,steps=0;
 for(const bank of Object.values(audit.FOURTH_BANK))for(const item of bank){mapped++;assert.ok(topicMap[item.notion]);const pub=audit.fourthPublic(item);assert.ok(!JSON.stringify(pub).includes('"answer"'));assert.equal(pub.notion,item.notion);if(item.fields){for(const [i,f] of item.fields.entries()){steps++;assert.ok(topicMap[f.notion]);const detail=item.fields.map((_,j)=>i!==j);assert.deepEqual(audit.fourthReview(item,detail,false),[f.notion]);}}else assert.deepEqual(audit.fourthReview(item,null,false),[item.notion]);assert.deepEqual(audit.fourthReview(item,null,true),[]);}
 assert.equal(mapped,71);assert.equal(mapped,Object.keys(audit.FOURTH_NOTIONS).length);
@@ -140,6 +142,34 @@ assert.equal((await api('competences/reponse',tokens[1],{jeu:game,id:gen.id,answ
 gen=(await api('competences/defi?jeu=pyramides',tokens[1])).question;assert.equal(gen.id,'v66c-pyramides-RA-33');key=audit.fourthGeneratedById(game,gen.id);answers=key.fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer));
 res=await api('competences/reponse',tokens[1],{jeu:game,id:gen.id,answer:answers,ticket:gen.ticket});assert.equal(res.status,200);assert.equal(res.correct,true);assert.equal(res.competences.find(c=>c.code==='RA').niveau,4);assert.ok(res.notions.some(n=>n.id==='volumes'));assert.equal((await api('competences/defi?jeu=pyramides',tokens[1])).question,null);
 console.log('V66_VARIANTS_OK : '+variants+' variantes, calculs indépendants, tickets, anti-rejeu et niveau 4 après épuisement');
+
+
+const allLevels=Object.fromEntries(['CA','CH','MO','RE','RA','CO'].map(s=>[s,0]));
+for(const game of Object.keys(audit.FOURTH_GAMES))for(const level of [0,1,2,3,4]){
+ const state=Object.fromEntries(Object.keys(allLevels).map(s=>[s,level]));
+ const choices=audit.fourthCandidates(game,state,new Set());
+ assert.ok(choices.every(q=>audit.fourthIsConfirmation(q)===(level===3)));
+ if(level===4)assert.equal(choices.length,0);else assert.ok(choices.length);
+}
+assert.ok(audit.fourthFieldCorrect({answer:'réciproque de Thalès'},'La reciproque de Thales'));
+assert.ok(!audit.fourthFieldCorrect({answer:'1/3'},'2/6')); // explicit irreducible fraction
+// New fictional sequence: already acquired 3, then five errors, then two confirmations.
+// Neither historical mastery nor a failed confirmation can be erased or counted twice.
+db.prepare('DELETE FROM rpm_competence_evidence WHERE eleve_id=2 AND competence_id=4').run();
+db.prepare('UPDATE validations SET niveau=3 WHERE eleve_id=2 AND competence_id=4').run();
+for(let n=0;n<10;n++)db.prepare('INSERT INTO rpm_competence_evidence(eleve_id,jeu,question_code,competence_id,correcte,nature) VALUES(?,?,?,?,?,?)').run(2,'pyramides','v66n-pyramides-RA-'+n,4,n<5?1:0,'constructed');
+// Consume the fixed confirmations as unsuccessful, guaranteeing generated ones next.
+for(const id of ['v6342-pyr-ra3','v6342-pyr-ra4'])db.prepare('INSERT INTO rpm_competence_evidence(eleve_id,jeu,question_code,competence_id,correcte,nature) VALUES(?,?,?,?,0,?)').run(2,'pyramides',id,4,'constructed');
+let v67=await api('competences',tokens[1]);let level67=v67.competences.find(c=>c.code==='RA');assert.equal(level67.niveau,3);assert.equal(level67.recentes_reussies,0);assert.equal(level67.consolider,true);assert.equal(level67.confirmations,0);
+for(let attempt=0;attempt<2;attempt++){
+ const q=(await api('competences/defi?jeu=pyramides',tokens[1])).question;assert.equal(q.skill,'RA');assert.equal(q.confirmation,true);
+ const key=audit.fourthGeneratedById('pyramides',q.id);const answers=key.fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer));
+ const result=await api('competences/reponse',tokens[1],{jeu:'pyramides',id:q.id,answer:answers,ticket:q.ticket});assert.equal(result.status,200);assert.equal(result.correct,true);const s=result.competences.find(c=>c.code==='RA');assert.equal(s.niveau,attempt===0?3:4);assert.equal(s.confirmations,attempt+1);
+}
+assert.equal((await api('competences/defi?jeu=pyramides',tokens[1])).question,null);
+const expired=await audit.fourthTicket(env,{eleve_id:2,token_hash:await hash(tokens[1])},'pyramides',audit.FOURTH_BANK.pyramides[0],Math.floor(Date.now()/1000)-10);
+assert.equal((await api('competences/reponse',tokens[1],{jeu:'pyramides',id:audit.FOURTH_BANK.pyramides[0].id,answer:'120',ticket:expired})).status,403);
+console.log('V67_MASTERY_OK : paliers stricts, tous défis signés, indicateurs récents, récupération après 7 erreurs, ticket expiré');
 
 const teacher=await api('admin/competences?classe=1',admin,undefined,true);assert.equal(teacher.status,200);assert.equal(teacher.eleves.length,12);assert.equal((await api('admin/competences?classe=1',tokens[0])).status,401);
 console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur, isolation, non-double-comptage, niveaux, priorités et tableau professeur');

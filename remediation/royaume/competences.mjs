@@ -19,9 +19,9 @@ export function attachSkillPanel(game,doc=document,fetcher=globalThis.fetch){
  let q=null,epoch=0,busy=false,controls=[];
  function updateLevels(v){
   levels.replaceChildren();const g=v.jeux.find(x=>x.id===game);if(!g)return;
-  for(const s of v.competences.filter(c=>g.skills.includes(c.code))){const p=el('p',s.nom+' : '+s.niveau+'/4');levels.append(p);}
+  for(const s of v.competences.filter(c=>g.skills.includes(c.code))){const p=el('p',s.nom+' : '+s.niveau+'/4'+(s.recentes?' · Récent : '+s.recentes_reussies+'/'+s.recentes:'')+(s.niveau===3?' · Confirmations : '+s.confirmations+'/2':'')+(s.consolider?' · À consolider':''));levels.append(p);}
  }
- function unavailable(e){status.textContent=e.message;form.hidden=true;login.hidden=e.code!==401;next.hidden=e.code!==409;}
+ function unavailable(e){status.textContent=e.message;form.hidden=true;login.hidden=e.code!==401;next.hidden=![403,409].includes(e.code);}
  function draw(q0){
   q=q0;fields.replaceChildren();controls=[];review.hidden=true;next.hidden=true;
   if(!q){status.textContent='Aucun défi inédit disponible pour cette aventure.';form.hidden=true;return;}

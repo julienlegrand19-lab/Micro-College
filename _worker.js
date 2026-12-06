@@ -238,7 +238,7 @@ function fourthGeneratedById(game,id){
 }
 function fourthIsConfirmation(q){return q.confirmation===true||FOURTH_CONFIRMATIONS.has(q.id);}
 function fourthCandidates(game,levels,answered){
- const fixed=FOURTH_BANK[game].filter(q=>!answered.has(game+':'+q.id)),renewed=[];
+ const fixed=FOURTH_BANK[game].filter(q=>{const level=levels[q.skill]??0;return level<4&&fourthIsConfirmation(q)===(level===3)&&!answered.has(game+':'+q.id);}),renewed=[];
  for(const skill of FOURTH_GAMES[game].skills){
   const level=levels[skill]??0;if(level>=4)continue;const confirm=level===3;
   if(fixed.some(q=>q.skill===skill&&fourthIsConfirmation(q)===confirm))continue;
@@ -250,7 +250,7 @@ function fourthCandidates(game,levels,answered){
 // Short-lived HMAC binds each generated prompt to the authenticated student,
 // session, game and exact question. No answer is in the token.
 async function fourthTicket(env,s,game,q,expiration=now()+1800){
- const signature=hex(await mac(env.COLLEGE_PEPPER,'v66|'+s.eleve_id+'|'+s.token_hash+'|'+game+'|'+q.id+'|'+expiration));
+ const signature=hex(await mac(env.COLLEGE_PEPPER,'v67|'+s.eleve_id+'|'+s.token_hash+'|'+game+'|'+q.id+'|'+expiration));
  return expiration+'.'+signature;
 }
 async function fourthTicketValid(env,s,game,q,ticket){
@@ -260,7 +260,7 @@ async function fourthTicketValid(env,s,game,q,ticket){
 }
 
 function fourthText(v){
- return v.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\^([23])/g,'$1').replace(/\s+/g,'').replace(/^(?:le|la|l')(?=th[ée]or[èe]me|r[ée]ciproque|contrapos[ée]e)/,'');
+ return v.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\^([23])/g,'$1').replace(/\s+/g,'').replace(/’/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^(?:le|la|l')(?=theoreme|reciproque|contraposee)/,'');
 }
 function fourthFieldCorrect(field,value){
  if(typeof field.answer==='number')return MINI.correct(field,value);
@@ -292,7 +292,7 @@ const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombr
  FROM ranked GROUP BY eleve_id,competence_id
  )
  SELECT eleve_id,competence_id,CASE
- WHEN total>=7 AND prior5>=4 AND priorBuilt>=2 AND final2=2 THEN 4
+ WHEN total>=7 AND final2=2 AND ((prior5>=4 AND priorBuilt>=2) OR EXISTS(SELECT 1 FROM validations v WHERE v.eleve_id=stats.eleve_id AND v.competence_id=stats.competence_id AND v.niveau>=3)) THEN 4
  WHEN total>=5 AND recent5>=4 AND built5>=2 THEN 3
  WHEN total>=3 AND recent3>=2 THEN 2 ELSE 1 END,total FROM stats WHERE 1
  ON CONFLICT(eleve_id,competence_id) DO UPDATE SET niveau=MAX(COALESCE(validations.niveau,0),excluded.niveau),nombre_exercices=MAX(COALESCE(validations.nombre_exercices,0),excluded.nombre_exercices),date_modification=CURRENT_TIMESTAMP
@@ -300,19 +300,33 @@ const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombr
 function fourthEvidence(env,s,game,id,skill,good,nature){
  return stmt(env,`INSERT OR IGNORE INTO rpm_competence_evidence(eleve_id,jeu,question_code,competence_id,correcte,nature) SELECT ?,?,?,c.id,?,? FROM competences c WHERE c.code=? AND ${AUTH}`,s.eleve_id,game,id,good?1:0,nature,skill,...authArgs(s));
 }
-async function fourthSync(env,s,kind,data){
+async function fourthSync(env,s,kind,data,observed=null){
  const source=kind==='pyramides'?MINI.missions:MINI.alchemyMissions;
- const evidence=source.filter(m=>typeof data.first?.[m.id]==='boolean').map(m=>fourthEvidence(env,s,kind,'mission:'+m.id,'CA',data.first[m.id],'constructed'));
- if(evidence.length)await env.DB.batch([...evidence,stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+ const evidence=source.filter(m=>typeof data.first?.[m.id]==='boolean'&&(!observed||!observed.has(kind+':mission:'+m.id))).map(m=>fourthEvidence(env,s,kind,'mission:'+m.id,'CA',data.first[m.id],'constructed'));
+ if(evidence.length)await env.DB.batch([...evidence,stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);return evidence.length;
 }
 async function fourthStudent(req,env){const s=await student(req,env);if(s.changement_obligatoire||!s.classe.startsWith('4 '))fail(403,'Espace compétences réservé aux élèves de quatrième.');return s;}
 function fourthEnabled(env,game){return Object.hasOwn(FOURTH_GAMES,game)&&(game!=='pyramides'||miniEnabled(env))&&(game!=='alchimiste'||alchemyEnabled(env));}
-async function fourthOverview(env,s){
- const pd=await miniRead(env,s,'pyramides'),ad=await miniRead(env,s,'alchimiste');
- await fourthSync(env,s,'pyramides',pd.data);await fourthSync(env,s,'alchimiste',ad.data);
+async function fourthReadEvidence(env,s){
+ return (await stmt(env,'SELECT ev.jeu,ev.question_code,c.code,ev.correcte,ev.nature FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=? ORDER BY ev.rowid DESC',s.eleve_id).all()).results;
+}
+async function fourthContext(env,s){
+ const pd=await miniRead(env,s,'pyramides'),ad=await miniRead(env,s,'alchimiste');let evidence=await fourthReadEvidence(env,s);
+ const observed=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
+ const p=await fourthSync(env,s,'pyramides',pd.data,observed),a=await fourthSync(env,s,'alchimiste',ad.data,observed);
+ if(p||a)evidence=await fourthReadEvidence(env,s);
+ return {pd,ad,evidence};
+}
+function fourthRecent(rows,level){
+ const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation);
+ let streak=0;for(const e of rows.slice(0,2)){if(!confirm(e))break;streak++;}
+ return {recentes:last.length,recentes_reussies:last.filter(e=>e.correcte===1).length,confirmations:level>=3?streak:0,consolider:level>=3&&last.length===5&&last.filter(e=>e.correcte===1).length<4};
+}
+async function fourthOverview(env,s,context=null){
+ const {pd,ad,evidence}=context?{...context,evidence:await fourthReadEvidence(env,s)}:await fourthContext(env,s);
  const levels=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau,COALESCE(v.nombre_exercices,0) AS nombre FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;
  if(levels.length!==6)fail(503,'Référentiel de compétences incomplet.');
- const evidence=(await stmt(env,'SELECT ev.jeu,ev.question_code,c.code,ev.correcte FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=?',s.eleve_id).all()).results;
+
  const map=Object.fromEntries(levels.map(v=>[v.code,v.niveau])),answered=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
  const notions=new Map();for(const e of evidence){const id=FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion;if(!id)continue;const n=notions.get(id)||{id,observations:0,reussies:0};n.observations++;n.reussies+=Number(e.correcte===1);notions.set(id,n);}
  const done={pyramides:MINI.missions.every(m=>pd.data.done?.includes(m.id)),alchimiste:MINI.alchemyMissions.slice(0,5).every(m=>ad.data.done?.includes(m.id))};
@@ -320,7 +334,7 @@ async function fourthOverview(env,s){
  const pending=fourthCandidates(id,map,answered),remaining=g.skills.filter(k=>(map[k]??0)<4),useful=pending.filter(q=>remaining.includes(q.skill)&&((map[q.skill]??0)<3||fourthIsConfirmation(q)));
  return {id,...g,remaining,pending:pending.length,renewable:pending.some(q=>q.id.startsWith('v66')),useful:useful.length,completed:!!done[id],priority:useful.reduce((sum,q)=>sum+4-(map[q.skill]??0),0)};
  }).sort((a,b)=>b.priority-a.priority||Number(a.completed)-Number(b.completed)||b.useful-a.useful||a.title.localeCompare(b.title,'fr'));
- return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length})),jeux,notions:[...notions.values()],answered:[...answered]};
+ return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length,...fourthRecent(evidence.filter(e=>e.code===code),map[code]??0)})),jeux,notions:[...notions.values()],answered:[...answered]};
 }
 async function fourthRoute(req,env,path,b){
  const s=await fourthStudent(req,env);
@@ -330,21 +344,22 @@ async function fourthRoute(req,env,path,b){
  if(path==='competences/defi'&&req.method==='GET'){
   const view=await fourthOverview(env,s),answered=new Set(view.answered),levels=Object.fromEntries(view.competences.map(c=>[c.code,c.niveau]));
   const q=fourthCandidates(game,levels,answered).sort((a,b)=>{const weight=q=>{const n=levels[q.skill]??0;return n===4?20:n===3?(fourthIsConfirmation(q)?0:12):4+n+(fourthIsConfirmation(q)?4:0);};return weight(a)-weight(b);})[0];
-  const question=fourthPublic(q);if(q&&q.id.startsWith('v66'))question.ticket=await fourthTicket(env,s,game,q);
+  const question=fourthPublic(q);if(q)question.ticket=await fourthTicket(env,s,game,q);
   return json({question});
  }
  if(path==='competences/reponse'&&req.method==='POST'){
   await limit(env,'competences:'+s.eleve_id,100,3600);
   const generated=fourthGeneratedById(game,b.id),q=FOURTH_BANK[game].find(q=>q.id===b.id)||generated;
-  if(generated&&!await fourthTicketValid(env,s,game,generated,b.ticket))fail(403,'Défi non délivré ou expiré. Recharge un défi.');
+  
   const valid=v=>typeof v==='string'&&v.trim().length>0&&v.length<=180;
   if(!q|| (q.fields?(!Array.isArray(b.answer)||b.answer.length!==q.fields.length||!b.answer.every(valid)):!valid(b.answer)))fail(400,'Réponse invalide.');
+  if(!await fourthTicketValid(env,s,game,q,b.ticket))fail(403,'Défi non délivré ou expiré. Recharge un défi.');
   const details=q.fields?q.fields.map((f,i)=>fourthFieldCorrect(f,b.answer[i])):null;
   const good=details?details.every(Boolean):q.choices?b.answer===q.answer:MINI.correct(q,b.answer);
-  await fourthOverview(env,s);
+  const context=await fourthContext(env,s);
   const result=await env.DB.batch([fourthEvidence(env,s,game,q.id,q.skill,good,q.nature),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
   if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');
-  const {answered,...view}=await fourthOverview(env,s);return json({correct:good,skill:q.skill,notion:q.notion,details,remediation:fourthReview(q,details,good),...view});
+  const {answered,...view}=await fourthOverview(env,s,context);return json({correct:good,skill:q.skill,notion:q.notion,details,remediation:fourthReview(q,details,good),...view});
  }
  fail(404,'Route inconnue.');
 }
