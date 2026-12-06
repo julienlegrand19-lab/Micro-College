@@ -18,18 +18,18 @@ export function renderAmbience(world,rate=22050){
   let birds=0;if(p.bird){for(const at of [3.1,11.8,19.5]){const u=t-at;if(u>=0&&u<.21)birds+=.019*Math.sin(Math.PI*u/.21)**2*Math.sin(TAU*(1100*u+1400*u*u));}}
   const hearth=world==='leo'?.024*Math.max(0,fast-.22):0;
   out[i]=(wind+water+hum+music+birds+hearth)*fade;
- }out[n-1]=0;return out;
+ }out[0]=out[n-1]=0;return out;
 }
 export function renderCue(kind,rate=22050){
  const tones={place:[392,523.251],success:[392,493.883,587.33,783.991],turn:[293.665,392],hint:[440]};
  const fs=tones[kind];if(!fs)throw Error('Signal inconnu');const length=.19*fs.length+.22,n=Math.ceil(length*rate),out=new Float32Array(n);
- for(let i=0;i<n;i++){const t=i/rate;let sum=0;for(const [j,f] of fs.entries()){const u=t-j*.19;if(u>=0&&u<.37){const env=Math.min(1,u/.018)*Math.exp(-u*12)*Math.min(1,(.37-u)/.04);sum+=.085*env*(Math.sin(TAU*f*u)+.22*Math.sin(TAU*2*f*u));}}out[i]=sum;}return out;
+ for(let i=0;i<n;i++){const t=i/rate;let sum=0;for(const [j,f] of fs.entries()){const u=t-j*.19;if(u>=0&&u<.37){const env=Math.min(1,u/.018)*Math.exp(-u*12)*Math.min(1,(.37-u)/.04);sum+=.085*env*(Math.sin(TAU*f*u)+.22*Math.sin(TAU*2*f*u));}}out[i]=sum;}out[0]=out[n-1]=0;return out;
 }
 export function makeSound(world,{Context=globalThis.AudioContext||globalThis.webkitAudioContext,onState=()=>{}}={}){
  let ctx=null,master=null,loop=null,enabled=false,volume=.35,epoch=0,closed=false,cache=null;const cues=new Set();
  const emit=()=>onState(enabled);
  function stop(){
-  epoch++;enabled=false;if(loop){try{loop.stop();}catch{}loop=null;}for(const s of cues){try{s.stop();}catch{}}cues.clear();
+  epoch++;enabled=false;if(loop){try{loop.stop();loop.disconnect();}catch{}loop=null;}for(const s of cues){try{s.stop();s.disconnect();}catch{}}cues.clear();
   if(master&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);}emit();
  }
  function buffer(samples){const b=ctx.createBuffer(1,samples.length,22050);b.copyToChannel(samples,0);return b;}
