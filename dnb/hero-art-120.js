@@ -7,8 +7,9 @@ function shade(s,f){let n=parseInt(s.slice(1),16);return '#'+[16,8,0].map(k=>Mat
 function hero(c,o={}){
  if(!o.personalPreview && globalThis.__RPM_AVATAR__)o={...o,...globalThis.__RPM_AVATAR__};
  const expressive=o.actorCue||null;
+ const light=o.localLighting;const tint=hex=>{if(!light||!Number.isFinite(light.amount)||!/^#[0-9a-f]{6}$/i.test(light.color)||!/^#[0-9a-f]{6}$/i.test(hex))return hex;const k=Math.max(0,Math.min(.42,light.amount))*.55;return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(light.color.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')};
  const feminine=['ranger-f','knight-f','mage-f','scout-f'].includes(o.character);const role=feminine?o.character.slice(0,-2):o.character;
- let kind=Object.hasOwn(defaults,role)?role:'knight',[base,sk,ha]=defaults[kind],col=valid(o.outfit,base),skin=valid(o.skin,sk),hair=valid(o.hair,ha),metal=valid(o.armor?.color,'#a9b5c5'),magic=valid(o.magic,'#b3dcf0'),t=o.time||0,run=o.pose==='run',air=o.pose==='jump',cast=o.pose==='cast',hurt=o.pose==='hurt',rig=o.rigPose,swing=rig?rig.swing:run?Math.sin(t/85)*11:air?5:0;
+ let kind=Object.hasOwn(defaults,role)?role:'knight',[base,sk,ha]=defaults[kind],col=tint(valid(o.outfit,base)),skin=tint(valid(o.skin,sk)),hair=tint(valid(o.hair,ha)),metal=tint(valid(o.armor?.color,'#a9b5c5')),magic=valid(o.magic,'#b3dcf0'),t=o.time||0,run=o.pose==='run',air=o.pose==='jump',cast=o.pose==='cast',hurt=o.pose==='hurt',rig=o.rigPose,swing=rig?rig.swing:run?Math.sin(t/85)*11:air?5:0;
  const G=(x,y,X,Y,...stops)=>{let g=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g};
  const P=(d,fill,stroke='#182633',w=.55)=>{c.beginPath();for(let [op,...a] of d){if(op==='M')c.moveTo(...a);else if(op==='L')c.lineTo(...a);else if(op==='Q')c.quadraticCurveTo(...a);else if(op==='C')c.bezierCurveTo(...a);else c.closePath()}if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()}};
  const line=(x,y,X,Y,s,w=.65)=>P([['M',x,y],['L',X,Y]],null,s,w);
@@ -30,7 +31,7 @@ function hero(c,o={}){
  function stud(x,y){E(x,y,.8,.8,'#d7bd85','#6a563e')}
  c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*((rig?.face??expressive?.face??o.face)===-1?-1:1)*(rig?.width??1),o.scale||1);
  if(!air){const shadow=c.createRadialGradient(0,-1,0,0,-1,23);shadow.addColorStop(0,'#060e1c99');shadow.addColorStop(.55,'#060e1c55');shadow.addColorStop(1,'#060e1c00');E(0,-1,23,5,shadow);for(let leg of rig?.legs??[{fx:-6,fy:0},{fx:6,fy:0}]){let a=1-Math.min(1,Math.abs(leg.fy)/6);if(a>.1){const g=c.createRadialGradient(leg.fx+2,1,0,leg.fx+2,1,9);g.addColorStop(0,'#10172299');g.addColorStop(1,'#10172200');c.save();c.globalAlpha=a;E(leg.fx+2,1,9,2.7,g);c.restore()}}}c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:(expressive?.breath??Math.sin(t/460)*.4));c.rotate(hurt?-.12:rig?0:run?.045:0);
- const capeCol=valid(o.capeColor,col);
+ const capeCol=o.capeColor?tint(valid(o.capeColor,col)):col;
  // Long, separately lit cloak, embroidered edges and wind-blown hem.
  let secondary=rig?.secondary,mid=secondary?.mid??0,tip=secondary?.tip??0,hairShift=secondary?.hair??0,hem=-25+(secondary?tip:-swing*.6);
  P([['M',-12,-62],['C',-26,-57,-19+mid,-36,hem,-8],['Q',-19+tip,-4,-12+tip,-11],['Q',-6+tip,-3,6+tip,-8],['Q',5+mid,-30,10,-58],['Z']],G(-27,-50,6,-14,shade(capeCol,.27),shade(capeCol,.77),shade(capeCol,1.32),shade(capeCol,.46)));

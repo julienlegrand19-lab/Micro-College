@@ -57,6 +57,7 @@ jobs:
       - run: node --check shared/village-life.mjs && node tests/village-life.mjs
       - run: node --check shared/scene-director.mjs && node tests/scene-director.mjs
       - run: node --check shared/world-ambience.mjs && node tests/world-ambience.mjs
+      - run: node --check shared/local-light.mjs && node tests/local-light.mjs
       - run: node --check dnb/mission-presentation.mjs && node tests/dnb-mission-presentation.mjs
       - run: node --check dnb/living-civilizations.mjs && node tests/living-civilizations.mjs
       - run: node tests/mini-identities.mjs
