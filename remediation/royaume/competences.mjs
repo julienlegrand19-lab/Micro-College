@@ -37,7 +37,7 @@ export function attachSkillPanel(game,doc=document,fetcher=globalThis.fetch){
  form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!q)return;const mine=epoch,item=q,answer=item.fields?controls.map(i=>i.value):item.choices?controls.find(i=>i.checked)?.value:controls[0]?.value;
  if(answer===undefined||Array.isArray(answer)&&answer.some(v=>!v.trim())||typeof answer==='string'&&!answer.trim())return;
  busy=true;submit.disabled=true;
- try{const v=await api.answer(item.id,answer);if(epoch!==mine)return;q=null;form.hidden=true;updateLevels(v);status.textContent=v.correct?'Défi réussi et compétence enregistrée.':'Défi non réussi. Revois la notion avant un nouvel essai.';if(v.details)status.textContent+=' '+v.details.filter(Boolean).length+'/'+v.details.length+' étapes correctes.';review.hidden=v.correct;next.hidden=false;}
+ try{const v=await api.answer(item.id,answer);if(epoch!==mine)return;q=null;form.hidden=true;updateLevels(v);status.textContent=v.correct?'Défi réussi et compétence enregistrée.':'Défi non réussi. Revois la notion avant un nouvel essai.';if(v.details)status.textContent+=' '+v.details.filter(Boolean).length+'/'+v.details.length+' étapes correctes.';review.hidden=v.correct;if(!v.correct){const target=v.remediation?.[0]||v.notion;review.href=target?'/remediation/?notion='+encodeURIComponent(target):'/remediation/?jeu='+encodeURIComponent(game);review.textContent='Revoir : '+(target?target.replaceAll('-',' '):'la notion');}next.hidden=false;}
  catch(e){if(epoch===mine){unavailable(e);if(![401,403,409].includes(e.code)){next.hidden=false;next.textContent='Recharger les défis';}}}
  finally{if(epoch===mine){busy=false;submit.disabled=false;}}
  });

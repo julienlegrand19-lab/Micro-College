@@ -84,5 +84,15 @@ for(const skill of ['RA','MO','CH','RE','CO']){
 console.log('V632_STRUCTURED_OK : 40 exercices, 5 familles, chaque famille peut atteindre 4/4 après erreur initiale.');
 
 for(const q of [{"jeu":"pyramides","id":"v6342-pyr-ra1","answer":["60","120","2"]},{"jeu":"pyramides","id":"v6342-pyr-ra2","answer":["36","108","324","3"]},{"jeu":"pyramides","id":"v6342-pyr-ra3","answer":["432","3","144"]},{"jeu":"pyramides","id":"v6342-pyr-ra4","answer":["16","64","4"]}]){const v=await api('competences/reponse',tokens[0],q);assert.equal(v.status,200);assert.equal(v.correct,true);assert.equal(v.skill,'RA');assert.ok(v.jeux.find(g=>g.id==='pyramides').skills.includes('RA'));}
+// V65 : every bank item is mapped, and no answer key leaks through the public object.
+const audit=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {FOURTH_BANK,FOURTH_NOTIONS,fourthPublic,fourthReview};').toString('base64'));
+const {topicMap}=await import('../remediation/catalogue.mjs');let mapped=0,steps=0;
+for(const bank of Object.values(audit.FOURTH_BANK))for(const item of bank){mapped++;assert.ok(topicMap[item.notion]);const pub=audit.fourthPublic(item);assert.ok(!JSON.stringify(pub).includes('"answer"'));assert.equal(pub.notion,item.notion);if(item.fields){for(const [i,f] of item.fields.entries()){steps++;assert.ok(topicMap[f.notion]);const detail=item.fields.map((_,j)=>i!==j);assert.deepEqual(audit.fourthReview(item,detail,false),[f.notion]);}}else assert.deepEqual(audit.fourthReview(item,null,false),[item.notion]);assert.deepEqual(audit.fourthReview(item,null,true),[]);}
+assert.equal(mapped,71);assert.equal(mapped,Object.keys(audit.FOURTH_NOTIONS).length);
+// Fresh observation on fictional pupil: wrong square with otherwise correct proof.
+db.prepare("DELETE FROM rpm_competence_evidence WHERE eleve_id=2 AND question_code='v632-ra-1'").run();
+const v65=await api('competences/reponse',tokens[1],{jeu:'pythagore',id:'v632-ra-1',answer:['A','BC^2=AB^2+AC^2','224','15']});
+assert.equal(v65.status,200);assert.deepEqual(v65.details,[true,true,false,true]);assert.deepEqual(v65.remediation,['carres']);assert.ok(v65.notions.some(n=>n.id==='pythagore'&&n.observations>0));assert.ok(v65.notions.every(n=>n.reussies<=n.observations));
+console.log('V65_NOTIONS_OK : '+mapped+' défis, '+steps+' étapes, liens ciblés et notation ^2 acceptée');
 const teacher=await api('admin/competences?classe=1',admin,undefined,true);assert.equal(teacher.status,200);assert.equal(teacher.eleves.length,12);assert.equal((await api('admin/competences?classe=1',tokens[0])).status,401);
 console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur, isolation, non-double-comptage, niveaux, priorités et tableau professeur');

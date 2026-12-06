@@ -178,8 +178,19 @@ for(const q of FOURTH_STRUCTURED){
 }
 FOURTH_GAMES.pyramides.skills.push('RA');
 for(const q of [{"id":"v6342-pyr-ra1","skill":"RA","text":"Deux pyramides ont la même aire de base de 30 m². A a une hauteur de 6 m, B une hauteur de 12 m. Compare leurs volumes.","fields":[{"label":"Volume A en m³","answer":60},{"label":"Volume B en m³","answer":120},{"label":"Rapport volume B / volume A","answer":2}]},{"id":"v6342-pyr-ra2","skill":"RA","text":"Une pyramide de base carrée a un côté de 6 cm et une hauteur de 9 cm. Une deuxième a le même côté et une hauteur trois fois plus grande. Justifie la variation du volume.","fields":[{"label":"Aire de base en cm²","answer":36},{"label":"Volume de la première en cm³","answer":108},{"label":"Volume de la seconde en cm³","answer":324},{"label":"Coefficient de multiplication du volume","answer":3}]},{"id":"v6342-pyr-ra3","skill":"RA","text":"Une pyramide a une aire de base de 48 m² et une hauteur de 9 m. Un élève annonce 432 m³. Vérifie sa méthode.","fields":[{"label":"Produit aire de base × hauteur","answer":432},{"label":"Diviseur oublié","answer":3},{"label":"Volume correct en m³","answer":144}]},{"id":"v6342-pyr-ra4","skill":"RA","text":"On double le côté de la base carrée d'une pyramide sans changer sa hauteur. Le côté passe de 4 à 8 cm. Détermine le coefficient de variation du volume.","fields":[{"label":"Aire initiale en cm²","answer":16},{"label":"Nouvelle aire en cm²","answer":64},{"label":"Coefficient multiplicateur du volume","answer":4}]}])FOURTH_BANK.pyramides.push({...q,nature:'constructed',choices:null});
+// V65 — explicit instructional targets. Error targets suggest review, not a diagnosis.
+const FOURTH_NOTIONS={"pyr-ca1":["volumes"],"pyr-ca2":["pyramide-hauteur"],"pyr-ca3":["conversion-volume"],"pyr-mo1":["volumes"],"pyr-mo2":["volumes"],"alc-ca1":["priorites"],"alc-ca2":["priorites"],"alc-ca3":["priorites"],"alc-mo1":["priorites"],"alc-mo2":["relatifs-add"],"sig-ca1":["relatifs-mult"],"sig-ca2":["relatifs-mult"],"sig-ca3":["relatifs-mult"],"sig-ca4":["relatifs-mult"],"sig-ca5":["relatifs-mult"],"pyt-ca1":["pythagore"],"pyt-ca2":["pythagore"],"pyt-ca3":["pythagore"],"pyt-ra1":["pythagore"],"pyt-ra2":["pythagore-contraposee"],"pyt-ra3":["pythagore-reciproque"],"tha-ca1":["thales"],"tha-ca2":["thales"],"tha-ca3":["thales"],"tha-ra1":["thales-reciproque"],"tha-ra2":["thales-contraposee"],"tha-mo1":["proportions"],"v632-ra-1":["pythagore","angle-droit","pythagore","carres","carres"],"v632-ra-2":["pythagore-reciproque","carres","carres","pythagore-reciproque","hypotenuse"],"v632-ra-3":["thales-reciproque","fraction-equivalente","fraction-equivalente","thales-reciproque","thales-reciproque"],"v632-ra-4":["thales-contraposee","produit-en-croix","produit-en-croix","thales-contraposee","thales-contraposee"],"v632-ra-5":["pythagore","pythagore","pythagore","carres"],"v632-ra-6":["thales","addition","fraction-equivalente","thales-correspondance","produit-en-croix"],"v632-ra-7":["pythagore-contraposee","triangles","carres","carres","pythagore-contraposee","pythagore-contraposee"],"v632-ra-8":["thales-papillon","fraction-equivalente","fraction-equivalente","thales-reciproque","thales-reciproque"],"v632-mo-1":["priorites","priorites","relatifs-add"],"v632-mo-2":["expression","expression","relatifs-mult"],"v632-mo-3":["volumes","volumes","priorites"],"v632-mo-4":["proportions","proportions","multiplication","conversion-longueur"],"v632-mo-5":["equation","equation","equation"],"v632-mo-6":["expression","volumes","expression"],"v632-mo-7":["pyramide-hauteur","equation","equation"],"v632-mo-8":["equation","equation","equation"],"v632-ch-1":["volumes","aire-rectangle","pyramide-vocabulaire"],"v632-ch-2":["relatifs-add","entiers","relatifs-add","relatifs-add"],"v632-ch-3":["thales","addition","thales-correspondance","thales-correspondance"],"v632-ch-4":["hypotenuse","hypotenuse","hypotenuse","multiplication"],"v632-ch-5":["relatifs-add","relatifs-add","addition"],"v632-ch-6":["volumes","volumes","volumes"],"v632-ch-7":["thales-reciproque","addition","addition","fraction-equivalente","fraction-equivalente"],"v632-ch-8":["volumes","volumes","entiers","division-euclidienne"],"v632-re-1":["droite-graduee","droite-graduee","droite-graduee"],"v632-re-2":["relatifs-mult","relatifs-mult","relatifs-mult","relatifs-mult","relatifs-mult"],"v632-re-3":["pyramide-patron","pyramide-patron","pyramide-patron","pyramide-vocabulaire"],"v632-re-4":["pythagore","relatifs-add","relatifs-add","pythagore"],"v632-re-5":["proportions","proportions","proportions","proportions"],"v632-re-6":["volume-prisme","volume-prisme","volume-prisme","volume-prisme","aire-rectangle"],"v632-re-7":["pythagore","relatifs-add","relatifs-add","addition","pythagore"],"v632-re-8":["proportions","proportions","proportions","proportions"],"v632-co-1":["pythagore","carres","conversion-longueur","pythagore"],"v632-co-2":["conversion-volume","volumes","conversion-volume","volumes"],"v632-co-3":["relatifs-add","relatifs-add","relatifs-add","relatifs-add"],"v632-co-4":["thales-reciproque","thales-reciproque","thales-reciproque"],"v632-co-5":["relatifs-mult","relatifs-mult","relatifs-mult"],"v632-co-6":["conversion-volume","conversion-volume","conversion-volume","volumes"],"v632-co-7":["thales-contraposee","multiplication","multiplication","entiers","thales-contraposee","thales-contraposee"],"v632-co-8":["pythagore-reciproque","pythagore-reciproque","carres","conversion-aire","pythagore-reciproque","hypotenuse"],"v6342-pyr-ra1":["volumes","volumes","volumes","proportions"],"v6342-pyr-ra2":["volumes","aire-rectangle","volumes","volumes","proportions"],"v6342-pyr-ra3":["volumes","multiplication","volumes","division"],"v6342-pyr-ra4":["volumes","aire-rectangle","aire-rectangle","proportions"]};
+for(const bank of Object.values(FOURTH_BANK))for(const q of bank){
+ const target=FOURTH_NOTIONS[q.id];
+ if(!target||target.length!==1+(q.fields?.length||0))throw Error('Missing notion mapping: '+q.id);
+ q.notion=target[0];if(q.fields)q.fields.forEach((f,i)=>f.notion=target[i+1]);
+}
+function fourthReview(q,details,good){
+ if(good)return [];
+ return [...new Set(details?q.fields.filter((_,i)=>!details[i]).map(f=>f.notion):[q.notion])];
+}
 function fourthText(v){
- return v.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\s+/g,'').replace(/^(?:le|la|l')(?=th[ée]or[èe]me|r[ée]ciproque|contrapos[ée]e)/,'');
+ return v.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\^([23])/g,'$1').replace(/\s+/g,'').replace(/^(?:le|la|l')(?=th[ée]or[èe]me|r[ée]ciproque|contrapos[ée]e)/,'');
 }
 function fourthFieldCorrect(field,value){
  if(typeof field.answer==='number')return MINI.correct(field,value);
@@ -187,7 +198,7 @@ function fourthFieldCorrect(field,value){
  return (Array.isArray(field.answer)?field.answer:[field.answer]).some(a=>fourthText(a)===actual);
 }
 function fourthPublic(q){
- return q?{id:q.id,skill:q.skill,text:q.text,choices:q.choices,fields:q.fields?.map(f=>({label:f.label})),confirmation:FOURTH_CONFIRMATIONS.has(q.id)}:null;
+ return q?{id:q.id,skill:q.skill,text:q.text,notion:q.notion,choices:q.choices,fields:q.fields?.map(f=>({label:f.label,notion:f.notion})),confirmation:FOURTH_CONFIRMATIONS.has(q.id)}:null;
 }
 // V63.1 — mastery based on the recent sequence. Only explicit, server-checked,
 // constructed confirmation challenges qualify for level 4. Legacy missions have
@@ -233,12 +244,13 @@ async function fourthOverview(env,s){
  if(levels.length!==6)fail(503,'Référentiel de compétences incomplet.');
  const evidence=(await stmt(env,'SELECT ev.jeu,ev.question_code,c.code,ev.correcte FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=?',s.eleve_id).all()).results;
  const map=Object.fromEntries(levels.map(v=>[v.code,v.niveau])),answered=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
+ const notions=new Map();for(const e of evidence){const id=FOURTH_NOTIONS[e.question_code]?.[0];if(!id)continue;const n=notions.get(id)||{id,observations:0,reussies:0};n.observations++;n.reussies+=Number(e.correcte===1);notions.set(id,n);}
  const done={pyramides:MINI.missions.every(m=>pd.data.done?.includes(m.id)),alchimiste:MINI.alchemyMissions.slice(0,5).every(m=>ad.data.done?.includes(m.id))};
  const jeux=Object.entries(FOURTH_GAMES).filter(([id])=>fourthEnabled(env,id)).map(([id,g])=>{
  const pending=FOURTH_BANK[id].filter(q=>!answered.has(id+':'+q.id)),remaining=g.skills.filter(k=>(map[k]??0)<4),useful=pending.filter(q=>remaining.includes(q.skill)&&((map[q.skill]??0)<3||FOURTH_CONFIRMATIONS.has(q.id)));
  return {id,...g,remaining,pending:pending.length,useful:useful.length,completed:!!done[id],priority:useful.reduce((sum,q)=>sum+4-(map[q.skill]??0),0)};
  }).sort((a,b)=>b.priority-a.priority||Number(a.completed)-Number(b.completed)||b.useful-a.useful||a.title.localeCompare(b.title,'fr'));
- return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length})),jeux,answered:[...answered]};
+ return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length})),jeux,notions:[...notions.values()],answered:[...answered]};
 }
 async function fourthRoute(req,env,path,b){
  const s=await fourthStudent(req,env);
@@ -260,7 +272,7 @@ async function fourthRoute(req,env,path,b){
   await fourthOverview(env,s);
   const result=await env.DB.batch([fourthEvidence(env,s,game,q.id,q.skill,good,q.nature),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
   if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');
-  const {answered,...view}=await fourthOverview(env,s);return json({correct:good,skill:q.skill,details,...view});
+  const {answered,...view}=await fourthOverview(env,s);return json({correct:good,skill:q.skill,notion:q.notion,details,remediation:fourthReview(q,details,good),...view});
  }
  fail(404,'Route inconnue.');
 }
