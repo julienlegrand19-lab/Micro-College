@@ -44,7 +44,7 @@ function showFourthSkills(v){
   const card=document.createElement('section'),h=document.createElement('h4'),p=document.createElement('p'),a=document.createElement('a'),b=document.createElement('button');
   h.textContent=(g.priority?'À privilégier · ':'')+g.title;p.textContent=(g.remaining.length?'Compétences à renforcer : '+g.remaining.join(', '):'Compétences ciblées déjà au niveau 4')+' · '+g.pending+' défi(s) de validation disponible(s).';
   a.href=g.href;a.textContent='Jouer à l’aventure';b.type='button';b.textContent='Défi de validation';b.disabled=!g.pending;b.onclick=()=>run(()=>openFourthChallenge(g.id));
-  card.append(h,p,a,document.createTextNode(' '),b);games.append(card);
+  card.append(h,p,a,document.createTextNode(' '),b);if(g.id==='pyramides'||g.id==='signes'){const original=document.createElement('a');original.href='/remediation/royaume/'+(g.id==='pyramides'?'pyramides.html':'campagne.html');original.textContent=' · Campagne de Delta';card.append(original);}games.append(card);
  }
 }
 async function loadFourthSkills(){const epoch=skillEpoch;try{const v=await api('competences');if(epoch===skillEpoch&&currentStudent)showFourthSkills(v);}catch{if(epoch===skillEpoch&&currentStudent){$('fourthSkills').hidden=false;$('skillSummary').textContent='Le suivi des compétences est momentanément indisponible. Tu peux toujours jouer.';}}}

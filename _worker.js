@@ -176,6 +176,8 @@ for(const q of FOURTH_STRUCTURED){
  FOURTH_BANK[q.game].push({id:q.id,skill:q.skill,text:q.prompt,fields:q.fields,nature:'constructed',choices:null});
  const skills=FOURTH_GAMES[q.game].skills;if(!skills.includes(q.skill))skills.push(q.skill);
 }
+FOURTH_GAMES.pyramides.skills.push('RA');
+for(const q of [{"id":"v6342-pyr-ra1","skill":"RA","text":"Deux pyramides ont la même aire de base de 30 m². A a une hauteur de 6 m, B une hauteur de 12 m. Compare leurs volumes.","fields":[{"label":"Volume A en m³","answer":60},{"label":"Volume B en m³","answer":120},{"label":"Rapport volume B / volume A","answer":2}]},{"id":"v6342-pyr-ra2","skill":"RA","text":"Une pyramide de base carrée a un côté de 6 cm et une hauteur de 9 cm. Une deuxième a le même côté et une hauteur trois fois plus grande. Justifie la variation du volume.","fields":[{"label":"Aire de base en cm²","answer":36},{"label":"Volume de la première en cm³","answer":108},{"label":"Volume de la seconde en cm³","answer":324},{"label":"Coefficient de multiplication du volume","answer":3}]},{"id":"v6342-pyr-ra3","skill":"RA","text":"Une pyramide a une aire de base de 48 m² et une hauteur de 9 m. Un élève annonce 432 m³. Vérifie sa méthode.","fields":[{"label":"Produit aire de base × hauteur","answer":432},{"label":"Diviseur oublié","answer":3},{"label":"Volume correct en m³","answer":144}]},{"id":"v6342-pyr-ra4","skill":"RA","text":"On double le côté de la base carrée d'une pyramide sans changer sa hauteur. Le côté passe de 4 à 8 cm. Détermine le coefficient de variation du volume.","fields":[{"label":"Aire initiale en cm²","answer":16},{"label":"Nouvelle aire en cm²","answer":64},{"label":"Coefficient multiplicateur du volume","answer":4}]}])FOURTH_BANK.pyramides.push({...q,nature:'constructed',choices:null});
 function fourthText(v){
  return v.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/÷/g,'/').replace(/×/g,'*').replace(/\s+/g,'').replace(/^(?:le|la|l')(?=th[ée]or[èe]me|r[ée]ciproque|contrapos[ée]e)/,'');
 }
@@ -192,6 +194,7 @@ function fourthPublic(q){
 // unknown help usage and cannot serve as final confirmation.
 const FOURTH_CONFIRMATIONS=new Set(['pyr-ca2','pyr-ca3','alc-ca2','alc-ca3','sig-ca3','sig-ca5','pyt-ca2','pyt-ca3','tha-ca2','tha-ca3']);
 for(const q of FOURTH_STRUCTURED)if(q.confirmation)FOURTH_CONFIRMATIONS.add(q.id);
+FOURTH_CONFIRMATIONS.add('v6342-pyr-ra3');FOURTH_CONFIRMATIONS.add('v6342-pyr-ra4');
 const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices)
  WITH ranked AS (
  SELECT ev.*,ROW_NUMBER() OVER(PARTITION BY competence_id ORDER BY rowid DESC) AS rang,
