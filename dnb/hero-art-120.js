@@ -178,13 +178,13 @@ function hero(c,o={}){
  const mouthLevel=Number.isFinite(o.mouth)?o.mouth:Math.max(0,Math.min(1,expressive?.mouth||0));
  const smile=Math.max(-1,Math.min(1,expressive?.expression||0));
  const aperture=Math.max(0,Math.min(1,mouthLevel)),half=2.3*Math.max(.45,Math.min(1,expressive?.mouthWidth??.8));
- const cx=6,cy=-64,corner=cy-smile*.45,mid=cy+smile*.55,gap=2.5*aperture,up=mid-.22*gap,low=mid+.78*gap;
+ const cx=6,cy=-64,corner=cy-smile*.45,lipMid=cy+smile*.55,gap=2.5*aperture,up=lipMid-.22*gap,low=lipMid+.78*gap;
  if(gap>0.001){
   P([['M',cx-half,corner],['Q',cx,2*up-corner,cx+half,corner],['Q',cx,2*low-corner,cx-half,corner],['Z']],G(cx,up,cx,low,'#4e2d2b','#875349','#5d3430'),shade(skin,.67),.36);
   const teeth=Math.min(.48,gap*.30)*Math.max(0,Math.min(1,expressive?.teeth??0));
   if(teeth>.025)P([['M',cx-half*.52,up+.12],['Q',cx,up-.12,cx+half*.52,up+.12],['Q',cx,up+teeth*1.5,cx-half*.52,up+.12],['Z']],'#e1c4ab',null);
- }else P([['M',cx-half,corner],['Q',cx,2*mid-corner,cx+half,corner]],null,shade(skin,.62),.55);
- P([['M',cx-half*.58,mid+.48+gap*.6],['Q',cx,mid+.8+gap*.85,cx+half*.58,mid+.48+gap*.6]],null,shade(skin,1.10),.35);
+ }else P([['M',cx-half,corner],['Q',cx,2*lipMid-corner,cx+half,corner]],null,shade(skin,.62),.55);
+ P([['M',cx-half*.58,lipMid+.48+gap*.6],['Q',cx,lipMid+.8+gap*.85,cx+half*.58,lipMid+.48+gap*.6]],null,shade(skin,1.10),.35);
 
  if(kind==='knight'){
   P([['M',-13,-65],['L',-14,-78],['Q',-9,-90,2,-89],['Q',14,-86,14,-77],['L',12,-74],['L',-3,-75],['L',-4,-65],['Z']],G(-14,-87,14,-66,'#3b4e62','#dbe4e9','#8195a8','#354957'),'#223647',.7);
