@@ -1,4 +1,5 @@
 /* V0.12 Original motifs composed for Astréon RPM; synthesized locally. */
+import {surfaces} from './spatial-audio.mjs';
 export const themes={
  market:{bpm:92,notes:[62,65,69,67,65,62,60,62,57,60,62,65,64,62,60,57],bass:[50,48,53,45],wave:'triangle'},
  house:{bpm:72,notes:[60,64,67,64,62,65,69,65,60,64,67,72,69,67,64,62],bass:[48,50,48,45],wave:'sine'},
@@ -29,18 +30,33 @@ export const hz=n=>440*Math.pow(2,(n-69)/12);
 export function score(zone){return themes[zone]||themes.market}
 export function eventAt(zone,index){const a=score(zone);let step=((index%a.notes.length)+a.notes.length)%a.notes.length;return {note:a.notes[step],bass:step%4===0?a.bass[Math.floor(step/4)%a.bass.length]:null,interval:60/a.bpm/2,wave:a.wave}}
 export class Music{
- constructor(){this.ctx=null;this.master=null;this.musicBus=null;this.fxBus=null;this.wet=null;this.ambience=null;this.active=false;this.zone='market';this.timer=null;this.step=0;this.next=0;this.volume=.22;this.ducked=false;this.voices=new Set();this.generation=0}
+ constructor(){this.ctx=null;this.master=null;this.musicBus=null;this.fxBus=null;this.wet=null;this.ambience=null;this.active=false;this.zone='market';this.timer=null;this.step=0;this.next=0;this.volume=.22;this.ducked=false;this.voices=new Set();this.steps=new Set();this.stepSeed=843;this.generation=0}
  async start(zone){let token=++this.generation;this.active=true;try{const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC){this.active=false;return false}if(!this.ctx){this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=0;this.master.connect(this.ctx.destination);this.musicBus=this.ctx.createGain();this.fxBus=this.ctx.createGain();this.musicBus.connect(this.master);this.fxBus.connect(this.master);let c=this.ctx,imp=c.createBuffer(1,Math.floor(c.sampleRate*.65),c.sampleRate),d=imp.getChannelData(0),seed=91;for(let i=0;i<d.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;d[i]=(seed/4294967296*2-1)*Math.pow(1-i/d.length,3)*.35}let reverb=c.createConvolver();reverb.buffer=imp;this.wet=c.createGain();this.wet.gain.value=0;this.musicBus.connect(reverb);this.fxBus.connect(reverb);reverb.connect(this.wet).connect(this.master)}await this.ctx.resume();if(!this.active||token!==this.generation)return false;this.setZone(zone,true);this.applyVolume();return true}catch{this.stop();return false}}
  setVolume(v){this.volume=Math.max(0,Math.min(1,Number(v)||0));this.applyVolume()}
  duck(on){this.ducked=!!on;this.applyVolume()}
  applyVolume(){if(this.master){let t=this.ctx.currentTime;this.master.gain.setTargetAtTime(this.active?this.volume:0,t,.04);this.musicBus.gain.setTargetAtTime(this.ducked?.24:1,t,.08);this.fxBus.gain.setTargetAtTime(this.ducked?.65:1,t,.08);if(this.ambience)this.ambience.g.gain.setTargetAtTime(this.ambience.level*(this.ducked?.24:1),t,.08)}}
- note(n,time,duration,amp,wave='triangle',fx=false){if(!this.ctx||!this.active)return;let c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=wave;o.frequency.value=hz(n);g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(amp,time+.025);g.gain.exponentialRampToValueAtTime(.0001,time+duration);o.connect(g).connect(fx?this.fxBus:this.musicBus);let voice={o,g};this.voices.add(voice);o.onended=()=>{this.voices.delete(voice);try{o.disconnect();g.disconnect()}catch{}};o.start(time);o.stop(time+duration+.01)}
- clearVoices(){for(let v of this.voices){try{v.o.stop();v.o.disconnect();v.g.disconnect()}catch{}}this.voices.clear()}
- setZone(zone,force=false){if(!this.active||!this.ctx)return;if(!force&&zone===this.zone)return;this.zone=zone;this.step=0;this.clearVoices();this.setAmbience(zone);this.next=this.ctx.currentTime+.06;if(this.timer!==null)clearInterval(this.timer);this.timer=setInterval(()=>this.schedule(),70);this.schedule()}
+ note(n,time,duration,amp,wave='triangle',fx=false,pan=0){if(!this.ctx||!this.active)return;let c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=wave;o.frequency.value=hz(n);g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(amp,time+.025);g.gain.exponentialRampToValueAtTime(.0001,time+duration);let p=null;o.connect(g);if(fx&&typeof c.createStereoPanner==='function'){p=c.createStereoPanner();p.pan.value=Math.max(-.85,Math.min(.85,pan));g.connect(p).connect(this.fxBus)}else g.connect(fx?this.fxBus:this.musicBus);let voice={o,g,p};this.voices.add(voice);o.onended=()=>{this.voices.delete(voice);try{o.disconnect();g.disconnect();p?.disconnect()}catch{}};o.start(time);o.stop(time+duration+.01)}
+ clearVoices(){for(let v of this.voices){try{v.o.stop();v.o.disconnect();v.g.disconnect();v.p?.disconnect()}catch{}}this.voices.clear()}
+ setZone(zone,force=false){if(!this.active||!this.ctx)return;if(!force&&zone===this.zone)return;this.zone=zone;this.step=0;this.clearVoices();this.clearSteps();this.setAmbience(zone);this.next=this.ctx.currentTime+.06;if(this.timer!==null)clearInterval(this.timer);this.timer=setInterval(()=>this.schedule(),70);this.schedule()}
  schedule(){if(!this.active||!this.ctx)return;if(this.ctx.state!=='running')return;let now=this.ctx.currentTime;if(this.next<now-.2)this.next=now+.04;while(this.next<now+.17){let a=eventAt(this.zone,this.step++);this.note(a.note,this.next,a.interval*.86,.10,a.wave);if(a.bass!==null)this.note(a.bass,this.next,a.interval*3.1,.08,'sine');this.next+=a.interval}}
- fx(name){if(!this.active||!this.ctx)return;let list=effects[name]||effects.success,now=this.ctx.currentTime+.015;list.forEach((n,i)=>this.note(n,now+i*.09,.16,name==='step'?.025:.18,name==='step'?'triangle':'sine',true))}
+ fx(name,options={}){if(!this.active||!this.ctx||this.ctx.state!=='running')return;let list=effects[name]||effects.success,now=this.ctx.currentTime+.015,pan=Number.isFinite(options.pan)?options.pan:0,gain=Number.isFinite(options.gain)?Math.max(0,Math.min(1,options.gain)):1;list.forEach((n,i)=>this.note(n,now+i*.09,.16,(name==='step'?.025:.18)*Math.max(.001,gain),name==='step'?'triangle':'sine',true,pan))}
+ footstep(surface='stone',pan=0,gain=1){
+  const c=this.ctx;if(!this.active||!c||c.state!=='running'||this.ducked||!this.volume||this.steps.size>=4)return;
+  const spec=surfaces[surface]||surfaces.stone,duration=spec.duration,now=c.currentTime+.01;
+  const b=c.createBuffer(1,Math.ceil(c.sampleRate*duration),c.sampleRate),d=b.getChannelData(0);
+  let seed=this.stepSeed,last=0;
+  for(let i=0;i<d.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;last=last*.33+(seed/4294967296*2-1)*.67;d[i]=last*(1-i/d.length)**1.5;}
+  this.stepSeed=seed;const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=typeof c.createStereoPanner==='function'?c.createStereoPanner():null;
+  src.buffer=b;f.type=spec.filter;f.frequency.value=spec.frequency;f.Q.value=.7;
+  g.gain.value=spec.level*(Number.isFinite(gain)?Math.max(0,Math.min(1,gain)):0);
+  src.connect(f).connect(g);
+  if(p){p.pan.value=Number.isFinite(pan)?Math.max(-.85,Math.min(.85,pan)):0;g.connect(p).connect(this.fxBus)}else g.connect(this.fxBus);
+  const v={src,f,g,p};this.steps.add(v);src.onended=()=>{this.steps.delete(v);try{src.disconnect();f.disconnect();g.disconnect();p?.disconnect()}catch{}};
+  src.start(now);src.stop(now+duration+.01);
+ }
+ clearSteps(){for(const v of this.steps){try{v.src.stop();v.src.disconnect();v.f.disconnect();v.g.disconnect();v.p?.disconnect()}catch{}}this.steps.clear();}
  setAmbience(zone){this.clearAmbience();let c=this.ctx,[frequency,level,wet]=soundscapes[zone]||soundscapes.market;this.wet.gain.setTargetAtTime(wet,c.currentTime,.12);let b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0),seed=1831,last=0;for(let i=0;i<d.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;last=last*.94+(seed/4294967296*2-1)*.06;d[i]=last*Math.sin(Math.PI*i/(d.length-1))**.3}let src=c.createBufferSource(),filter=c.createBiquadFilter(),g=c.createGain();src.buffer=b;src.loop=true;filter.type='lowpass';filter.frequency.value=frequency;g.gain.value=level*(this.ducked?.24:1);src.connect(filter).connect(g).connect(this.master);src.start();this.ambience={src,filter,g,level}}
  clearAmbience(){if(this.ambience){let {src,filter,g}=this.ambience;try{src.stop();src.disconnect();filter.disconnect();g.disconnect()}catch{}this.ambience=null}}
- stop(){this.active=false;this.generation++;if(this.timer!==null)clearInterval(this.timer);this.timer=null;this.clearVoices();this.clearAmbience();this.applyVolume()}
+ stop(){this.active=false;this.generation++;if(this.timer!==null)clearInterval(this.timer);this.timer=null;this.clearVoices();this.clearSteps();this.clearAmbience();this.applyVolume()}
  destroy(){this.stop();if(this.ctx){this.ctx.close().catch(()=>{});this.ctx=null;this.master=this.musicBus=this.fxBus=this.wet=null}}
 }

@@ -1,19 +1,21 @@
 /* Explicit opt-in, local volume, no network or scoring effects. */
 import {Music} from './temporal-music.mjs';
+import {Footfalls,spatialCue} from './spatial-audio.mjs';
 export const adventureZones=Object.freeze({signes:'rpm-signs',pythagore:'rpm-pythagore',thales:'rpm-thales',decimaux:'rpm-space',fractions:'rpm-sea',scratch:'rpm-code',pyramides:'rpm-nil',alchimiste:'rpm-alchemy'});
 export const volumeKey='rpm-libre-v1:audio-volume';
 export const clampVolume=v=>Math.max(0,Math.min(45,Number.isFinite(Number(v))?Number(v):22));
 export function readVolume(storage){try{let v=storage?.getItem(volumeKey);return v===null||v===undefined?22:clampVolume(v)}catch{return 22}}
 export function saveVolume(storage,v){try{storage?.setItem(volumeKey,String(clampVolume(v)))}catch{}}
 export class AdventureAudio{
- constructor(zone,engine=new Music(),volume=22){this.zone=zone;this.engine=engine;this.volume=clampVolume(volume);this.enabled=false;this.hidden=false;this.inDialog=false;this.ticket=0;this.engine.setVolume(this.volume/100)}
+ constructor(zone,engine=new Music(),volume=22){this.zone=zone;this.engine=engine;this.volume=clampVolume(volume);this.enabled=false;this.hidden=false;this.inDialog=false;this.ticket=0;this.footfalls=new Footfalls();this.engine.setVolume(this.volume/100)}
  setVolume(v){this.volume=clampVolume(v);this.engine.setVolume(this.volume/100)}
  async enable(){this.enabled=true;let token=++this.ticket;if(this.hidden)return true;let ok=await this.engine.start(this.zone);if(token!==this.ticket)return false;if(!ok){this.enabled=false;return false}this.engine.setZone(this.zone);this.engine.duck(this.inDialog);return true}
- disable(){this.enabled=false;this.ticket++;this.engine.stop()}
- setZone(zone){if(zone===this.zone)return;this.zone=zone;if(this.enabled&&!this.hidden)this.engine.setZone(zone)}
+ disable(){this.enabled=false;this.ticket++;this.footfalls.reset();this.engine.stop()}
+ setZone(zone){if(zone===this.zone)return;this.zone=zone;this.footfalls.reset();if(this.enabled&&!this.hidden)this.engine.setZone(zone)}
  duck(on){this.inDialog=!!on;if(this.enabled&&!this.hidden)this.engine.duck(this.inDialog)}
- async setHidden(on){let next=!!on;if(this.hidden===next)return true;this.hidden=next;if(next){this.ticket++;this.engine.stop();return true}return this.enabled?this.enable():true}
- fx(name){if(!this.enabled||this.hidden||!this.volume)return;this.engine.fx(name==='success'?this.zone+'-success':name)}
+ async setHidden(on){let next=!!on;if(this.hidden===next)return true;this.hidden=next;if(next){this.ticket++;this.footfalls.reset();this.engine.stop();return true}return this.enabled?this.enable():true}
+ fx(name,position=null){if(!this.enabled||this.hidden||!this.volume)return;const id=name==='success'?this.zone+'-success':name;if(position)this.engine.fx(id,spatialCue(position.x,position.listenerX??480,position.distance??0));else this.engine.fx(id)}
+ walk(frame){if(!this.enabled||this.hidden||!this.volume||this.inDialog){this.footfalls.reset();return;}const f=this.footfalls.update(frame);if(f)this.engine.footstep?.(f.surface,f.pan,f.gain);}
  destroy(){this.disable();this.engine.destroy()}
 }
 export function attachAdventureAudio({zone,button,dialog,host=button?.parentElement,status=()=>{},doc=document,win=window}){
