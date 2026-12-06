@@ -79,6 +79,12 @@ export function residentUpper(c,a,t,{gesture=0,nod=0,cape=0,talking=false,reduce
  for(let i=0;i<5;i++){let x=-7+i*3;line(c,x,-11,x+2,-7,a.style==='elder'?'#f8e8cd90':'#cfa77945',.75)}const blink=faceCue?faceCue.blink:(!reduced&&((t+phase*350)%4700<110)?1:0),expression=faceCue?.expression??0;line(c,3,-2-expression*.8,9,-2+expression*.45,'#634934',1.1);
  if(blink<.9){ellipse(c,6,1,2.6,Math.max(.15,1.7*(1-blink)),'#f7e9d2');const pupil=6.6+Math.max(-1,Math.min(1,look));ellipse(c,pupil,1,1.25,Math.max(.1,1.5*(1-blink)),'#564638');ellipse(c,pupil,1,.65,Math.max(.1,1.05*(1-blink)),'#302b28');if(blink<.5)ellipse(c,pupil-.35,.55,.36,.36,'#fff2dc')}else line(c,3,1,9,1,'#49362d');
  line(c,8,2,10,6,'#a87555',1.2);line(c,8.5,3,9.5,5,'#f4d0a66b',.65);line(c,10,6,7,6,'#986e54',.8);line(c,5,-3,9,-3,'#49372c',.85);
- if(faceCue){if(faceCue.mouth>.12){ellipse(c,6,8,Math.max(.6,2.8*faceCue.mouthWidth),.5+faceCue.mouth*2,'#70443a');if(faceCue.mouth>.55)line(c,4.7,7.3,7.3,7.3,'#f4e3d3',.65)}else{c.beginPath();c.moveTo(3,8-expression*.7);c.quadraticCurveTo(6,8+expression*1.6,9,8-expression*.7);c.strokeStyle='#895a45';c.lineWidth=.9;c.stroke()}}else if(talking&&!reduced)ellipse(c,6,8,2.4,1+Math.abs(Math.sin(t/90))*1.6,'#70443a');else line(c,3,8,8,8,'#895a45',.9);
+ if(faceCue){
+  const gap=3.5*Math.max(0,Math.min(1,faceCue.mouth)),half=3*Math.max(.45,Math.min(1,faceCue.mouthWidth??.8)),corner=8-expression*.65,mid=8+expression*.55;
+  c.beginPath();c.moveTo(6-half,corner);c.quadraticCurveTo(6,2*(mid-.22*gap)-corner,6+half,corner);
+  if(gap>.001){c.quadraticCurveTo(6,2*(mid+.78*gap)-corner,6-half,corner);c.closePath();c.fillStyle='#70443a';c.fill();
+   let teeth=Math.min(.65,gap*.3)*Math.max(0,Math.min(1,faceCue.teeth??0));if(teeth>.025)line(c,6-half*.48,mid-.22*gap+teeth*.5,6+half*.48,mid-.22*gap+teeth*.5,'#dfc4ad',teeth);
+  }else{c.strokeStyle='#895a45';c.lineWidth=.9;c.stroke()}
+ }else if(talking&&!reduced)ellipse(c,6,8,2.4,1+Math.abs(Math.sin(t/90))*1.6,'#70443a');else line(c,3,8,8,8,'#895a45',.9);
  c.restore();
 }

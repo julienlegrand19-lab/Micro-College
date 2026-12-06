@@ -1,0 +1,3 @@
+# V62.5 — FaceRig
+Source : astreon-engine, codex/studio-core-v1, 7674d3d767162513aba2d770ec8aa6ed9c535b11, facial/mouth_v94.py, facial/face_v991.py.
+Adaptation 2D : transition continue entre formes de bouche avec fermeture exacte pendant les silences et les consonnes bilabiales du texte, courbe de lèvres unique, petite zone de dents, clignement asymétrique et canaux expressifs indépendants. Intégration dans CharacterLife et FaceDirector, rendu des héros et des résidents DNB. Il s'agit de repères textuels approximatifs, pas d'un alignement acoustique ni du remappage natif des sprites vidéo. Le dépôt vidéo et la production restent intacts.

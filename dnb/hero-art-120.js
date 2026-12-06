@@ -161,8 +161,8 @@ function hero(c,o={}){
  // V44: expressive profile, deterministic blink and pose-aware brow.
  const blinkPhase=((t+(feminine?730:0))%3900+3900)%3900;
  const blink=expressive?Math.max(.12,1-Math.max(0,Math.min(1,expressive.blink||0))*.88):(blinkPhase>3740?Math.max(.12,Math.abs(blinkPhase-3820)/80):1);
- const brow=(hurt?1.1:cast?-.7:0)-Math.max(-1,Math.min(1,expressive?.expression||0))*.7;
- P([['M',2,-75+brow],['Q',5,-76.2,9,-74.7+brow]],null,shade(hair,.72),.8);
+ const brow=(hurt?1.1:cast?-.7:0)-(expressive?.browLift??Math.max(-1,Math.min(1,expressive?.expression||0))*.7);
+ P([['M',2,-75+brow],['Q',5,-76.2-(expressive?.browLift??0),9,-74.7+brow-(expressive?.browPinch??0)]],null,shade(hair,.72),.8);
  E(6.7,-72.6,1.8,.85*blink,'#e8e2d6');
  if(blink>.25){const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0));const gy=Math.max(-.20,Math.min(.20,Number(rig?.gazeY??expressive?.gazeY)||0))*blink;E(7.0+gx,-72.6+gy,.9,.77*blink,'#354e50');E(7.0+gx,-72.6+gy,.55,.57*blink,'#688b80');E(7.15+gx,-72.7+gy,.38,.48*blink,'#19282c');E(6.85+gx,-72.9+gy,.25,.25,'#fff7e5');}
  P([['M',4.8,-72.8],['Q',6.8,-73.8*blink-72.8*(1-blink),8.8,-72.7]],null,shade(skin,.48),.48);
@@ -177,10 +177,14 @@ function hero(c,o={}){
  P([['M',-7,-72],['Q',-5,-74,-5,-70],['L',-6,-69]],null,shade(skin,.66),.48);
  const mouthLevel=Number.isFinite(o.mouth)?o.mouth:Math.max(0,Math.min(1,expressive?.mouth||0));
  const smile=Math.max(-1,Math.min(1,expressive?.expression||0));
- if(mouthLevel>0.08)E(6,-64,1.8*Math.max(.45,Math.min(1,expressive?.mouthWidth??1)),.35+Math.min(1,mouthLevel)*1.25,'#704638');
- else P([['M',3.8,-64-smile*.45],['Q',6,-63.5+(hurt?-.8:.2)+smile*1.1,8.4,-64.2-smile*.45]],null,shade(skin,.62),.55);
- // Lower lip light and cheek contour retain the existing mouth animation.
- if(!(mouthLevel>0.08))P([['M',4.5,-63.3],['Q',6,-62.9,7.4,-63.4]],null,shade(skin,1.14),.38);
+ const aperture=Math.max(0,Math.min(1,mouthLevel)),half=2.3*Math.max(.45,Math.min(1,expressive?.mouthWidth??.8));
+ const cx=6,cy=-64,corner=cy-smile*.45,mid=cy+smile*.55,gap=2.5*aperture,up=mid-.22*gap,low=mid+.78*gap;
+ if(gap>0.001){
+  P([['M',cx-half,corner],['Q',cx,2*up-corner,cx+half,corner],['Q',cx,2*low-corner,cx-half,corner],['Z']],G(cx,up,cx,low,'#4e2d2b','#875349','#5d3430'),shade(skin,.67),.36);
+  const teeth=Math.min(.48,gap*.30)*Math.max(0,Math.min(1,expressive?.teeth??0));
+  if(teeth>.025)P([['M',cx-half*.52,up+.12],['Q',cx,up-.12,cx+half*.52,up+.12],['Q',cx,up+teeth*1.5,cx-half*.52,up+.12],['Z']],'#e1c4ab',null);
+ }else P([['M',cx-half,corner],['Q',cx,2*mid-corner,cx+half,corner]],null,shade(skin,.62),.55);
+ P([['M',cx-half*.58,mid+.48+gap*.6],['Q',cx,mid+.8+gap*.85,cx+half*.58,mid+.48+gap*.6]],null,shade(skin,1.10),.35);
 
  if(kind==='knight'){
   P([['M',-13,-65],['L',-14,-78],['Q',-9,-90,2,-89],['Q',14,-86,14,-77],['L',12,-74],['L',-3,-75],['L',-4,-65],['Z']],G(-14,-87,14,-66,'#3b4e62','#dbe4e9','#8195a8','#354957'),'#223647',.7);
