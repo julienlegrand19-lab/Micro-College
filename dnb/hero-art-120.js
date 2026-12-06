@@ -109,6 +109,13 @@ function hero(c,o={}){
   c.save();c.translate(hx,hy);c.rotate(cast?.8:.1);P([['M',-1,1],['L',4,-17],['L',13,-25],['L',9,-8],['L',3,2],['Z']],G(0,-18,13,-9,'#eef5f7','#7592a6','#32495c'));line(-3,1,7,5,'#dcb87d',2);c.restore();
   P([['M',-18,-35],['L',-8,-38],['L',-4,-29],['L',-15,-25],['Z']],G(-18,-35,-4,-25,'#d4c3a0','#77634d'));line(-14,-31,-7,-33,'#594e41',.6)
  }
+ // Torso embroidery must stay in the torso coordinate system.
+ for(let j=0;j<5;j++){const y=-30+j*2;line(-5-j*.35,y,-4-j*.35,y+.7,'#e3c18a',.42);line(5+j*.35,y,4+j*.35,y+.7,'#e3c18a',.42);}
+ if(kind==='knight'){P([['M',0,-29],['L',2.4,-26],['L',0,-23],['L',-2.4,-26],['Z']],gold,null);}
+ else if(kind==='scout'){P([['M',-3,-26],['L',0,-29],['L',3,-26],['M',-3,-23],['L',0,-26],['L',3,-23]],null,'#e3c18a',.65);}
+ // The neck base is the fixed rotation anchor. The 3D yaw is approximated by a small 2D tilt.
+ const pitch=Number(rig?.headPitch??expressive?.headPitch)||0,yaw=Number(rig?.headYaw??expressive?.headYaw)||0;
+ c.save();c.translate(0,-62);c.rotate(Math.max(-.11,Math.min(.11,Math.max(-1,Math.min(1,expressive?.nod||0))*.05+pitch*Math.PI/180*.55+yaw*Math.PI/180*.20)));c.translate(0,62);
  // V41 — four equally equipped heroines. Hair layers follow the secondary-motion rig.
  const hairLight=shade(hair,1.35),hairDark=shade(hair,.54),hs=hairShift*.7;
  if(feminine){
@@ -125,7 +132,7 @@ function hero(c,o={}){
   }
  }
  // Cou et tête restent dans le même calque articulé.
- c.save();c.translate(0,-62);c.rotate(Math.max(-1,Math.min(1,expressive?.nod||0))*.07);c.translate(0,62);
+
  // Face with natural proportions, hair strands, sculpted headgear.
  P([['M',-5,-59],['L',-5,-66],['L',5,-66],['L',6,-59],['Z']],G(-5,-66,6,-59,shade(skin,.72),skin));
  P([['M',-9,-72],['Q',-10,-82,0,-84],['Q',10,-82,10,-73],['L',13,-69],['L',10,-67],['Q',10,-62,4,-60],['L',-2,-60],['Q',-8,-64,-9,-72],['Z']],R(2,-74,15,shade(skin,1.38),shade(skin,1.12),shade(skin,.84),shade(skin,.58)),'#453a35',.45);
@@ -137,7 +144,7 @@ function hero(c,o={}){
  const brow=(hurt?1.1:cast?-.7:0)-Math.max(-1,Math.min(1,expressive?.expression||0))*.7;
  P([['M',2,-75+brow],['Q',5,-76.2,9,-74.7+brow]],null,shade(hair,.72),.8);
  E(6.7,-72.6,1.8,.85*blink,'#e8e2d6');
- if(blink>.25){const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0));E(7.0+gx,-72.6,.9,.77*blink,'#354e50');E(7.0+gx,-72.6,.55,.57*blink,'#688b80');E(7.15+gx,-72.7,.38,.48*blink,'#19282c');E(6.85+gx,-72.9,.25,.25,'#fff7e5');}
+ if(blink>.25){const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0));const gy=Math.max(-.20,Math.min(.20,Number(rig?.gazeY??expressive?.gazeY)||0))*blink;E(7.0+gx,-72.6+gy,.9,.77*blink,'#354e50');E(7.0+gx,-72.6+gy,.55,.57*blink,'#688b80');E(7.15+gx,-72.7+gy,.38,.48*blink,'#19282c');E(6.85+gx,-72.9+gy,.25,.25,'#fff7e5');}
  P([['M',4.8,-72.8],['Q',6.8,-73.8*blink-72.8*(1-blink),8.8,-72.7]],null,shade(skin,.48),.48);
  P([['M',9,-71],['Q',10,-69,11.4,-68],['L',9.4,-67.6]],null,shade(skin,.74),.48);
  // Rounded cheekbone, jaw plane and reflected light (no flat circular highlights).
@@ -154,10 +161,6 @@ function hero(c,o={}){
  else P([['M',3.8,-64-smile*.45],['Q',6,-63.5+(hurt?-.8:.2)+smile*1.1,8.4,-64.2-smile*.45]],null,shade(skin,.62),.55);
  // Lower lip light and cheek contour retain the existing mouth animation.
  if(!(mouthLevel>0.08))P([['M',4.5,-63.3],['Q',6,-62.9,7.4,-63.4]],null,shade(skin,1.14),.38);
- // fine stitching and role-specific heraldry on the visible tabard
- for(let j=0;j<5;j++){const y=-30+j*2;line(-5-j*.35,y,-4-j*.35,y+.7,'#e3c18a',.42);line(5+j*.35,y,4+j*.35,y+.7,'#e3c18a',.42);}
- if(kind==='knight'){P([['M',0,-29],['L',2.4,-26],['L',0,-23],['L',-2.4,-26],['Z']],gold,null);}
- else if(kind==='scout'){P([['M',-3,-26],['L',0,-29],['L',3,-26],['M',-3,-23],['L',0,-26],['L',3,-23]],null,'#e3c18a',.65);}
 
  if(kind==='knight'){
   P([['M',-13,-65],['L',-14,-78],['Q',-9,-90,2,-89],['Q',14,-86,14,-77],['L',12,-74],['L',-3,-75],['L',-4,-65],['Z']],G(-14,-87,14,-66,'#3b4e62','#dbe4e9','#8195a8','#354957'),'#223647',.7);
@@ -176,7 +179,7 @@ function hero(c,o={}){
   else{P([['M',-4,-74],['Q',-6,-69,-3,-64],['L',0,-65],['Q',-2,-70,0,-74],['Z']],hair);}
  }
  if(o.headItem==='diademe-or'){P([['M',-12,-77],['L',-13,-85],['L',-5,-81],['L',0,-88],['L',5,-81],['L',13,-85],['L',12,-77],['Z']],gold,'#f8e0a1',.8);gem(0,-81,1.8,'#39b7b3')}
- if(o.headItem==='amulette-valombre'){line(-5,-63,0,-55,'#eed5a0',1);line(0,-55,5,-63,'#eed5a0',1);gem(0,-55,2.4,'#75dfb1')}
+
  if(o.headItem==='diademe-batisseur'){P([['M',-12,-77],['L',-12,-83],['L',-4,-83],['L',-4,-86],['L',4,-86],['L',4,-83],['L',12,-83],['L',12,-77],['Z']],gold,'#f8e0a1',.8);gem(0,-82,2,'#f1c57b')}
  if(o.headItem==='diademe-cyber'){P([['M',-13,-78],['L',-9,-84],['L',9,-84],['L',13,-78],['L',7,-76],['L',-7,-76],['Z']],steel,'#e3b5ff',.8);line(-7,-80,7,-80,'#c095ef',1.8);gem(0,-80,2,'#c095ef')}
  // Final material accents on the visible headgear, without changing silhouette.
@@ -184,6 +187,7 @@ function hero(c,o={}){
  else if(kind==='mage'){for(let j=0;j<3;j++){let x=-9+j*5,y=-80-Math.abs(j-1)*2;P([['M',x,y-1.6],['L',x+1.3,y],['L',x,y+1.6],['L',x-1.3,y],['Z']],null,'#e1cc91',.45)}}
  else{P([['M',-12,-79],['Q',-8,-85,-3,-86]],null,shade(col,1.45),.65);for(let j=0;j<3;j++)line(-10,-73+j*3,-9,-72+j*3,'#e2cb9188',.5)}
  c.restore();
+ if(o.headItem==='amulette-valombre'){line(-5,-63,0,-55,'#eed5a0',1);line(0,-55,5,-63,'#eed5a0',1);gem(0,-55,2.4,'#75dfb1')}
  if(o.magic&&o.magic!=='#b3dcf0')gem(8,-49,2.4,magic);
  c.restore()
 }

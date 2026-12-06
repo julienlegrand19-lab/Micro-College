@@ -2,6 +2,7 @@
  * Effets visuels uniquement, sans accès au score ni au réseau. */
 import {speechCues,mouthAt} from '../dnb/temporal-core/face-director.mjs';
 import {presentationArms} from '../dnb/temporal-core/upper-motion.mjs';
+import {ActingBridge,gazeTarget} from '../dnb/temporal-core/acting-bridge.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
 const moods=new Set(['success','retry','neutral']);
@@ -22,7 +23,7 @@ export class CharacterLife{
   if(!finite(t)||t<0||![x,y].every(finite)||hero&&![hero.x,hero.y].every(finite))throw new TypeError('Position ou temps invalide');
   const key=String(id),h=hash(key),hasTarget=hero!==null;
   let s=this.states.get(key);
-  if(!s||t<s.t||t-s.t>2000)s={t,face:face<0?-1:1,near:false,attention:0,expression:0,gesture:0,nod:0};
+  if(!s||t<s.t||t-s.t>2000)s={t,face:face<0?-1:1,near:false,attention:0,expression:0,gesture:0,nod:0,acting:new ActingBridge()};
   const dt=clamp(t-s.t,0,50),dx=hasTarget?hero.x-x:0,dy=hasTarget?hero.y-y:0;
   const distance=hasTarget?Math.hypot(dx,dy):Infinity;
   s.near=hasTarget&&distance<(s.near?138:105);
@@ -48,7 +49,7 @@ export class CharacterLife{
   s.gesture+=((reduced?0:gestureGoal)-s.gesture)*ease;s.nod+=((reduced?0:nodGoal)-s.nod)*ease;
   const gesture=s.gesture,nod=s.nod,arms=presentationArms(gesture,reduced?0:s.attention*(speaking?0:1));
   const breath=reduced?0:Math.sin(phase*1.8)*.55;
-  const gaze=hasTarget&&attention?clamp(dx*(s.face<0?-1:1)/Math.max(35,distance),-.4,.4):0;
-  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,blink,mouth,mouthWidth,speaking,gesture,nod,breath,gaze,mood,arms};
+  const acting=s.acting.sample(t,gazeTarget(x,y,hasTarget&&attention?hero:null,s.face),{reduced});
+  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,blink,mouth,mouthWidth,speaking,gesture,nod,breath,mood,arms,...acting};
  }
 }
