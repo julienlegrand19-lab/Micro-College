@@ -1,11 +1,13 @@
 import {topics,topicMap,gameTopic,correct,diagnosticOrder} from './catalogue.mjs';
+import {gameNotions} from './referentiel.mjs';
 const $=id=>document.getElementById(id);
 let queue=[],current=null,index=0,mode='diagnostic',timer=null,voiced=false,playing=false,known=new Set(),goal=null;
 function stop(){if(timer!==null)clearTimeout(timer);timer=null;playing=false;$('play').textContent='Lecture';globalThis.speechSynthesis?.cancel();}
 function showList(){stop();$('lesson').hidden=true;$('catalogue').hidden=false;}
-function drawList(){const term=$('search').value.toLowerCase();$('topics').replaceChildren();for(const t of topics.filter(t=>(t.title+' '+t.domain).toLowerCase().includes(term))){
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function drawList(){const term=norm($('search').value),game=$('gameFilter').value,domain=$('domainFilter').value;const filtered=topics.filter(t=>(!game||gameNotions[game].includes(t.id))&&(!domain||t.domain===domain)&&norm(t.title+' '+t.domain).includes(term));$('resultCount').textContent=filtered.length+' notion(s) disponible(s)';$('topics').replaceChildren();for(const t of filtered){
  const a=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button'),c=document.createElement('button');
- h.textContent=t.title;p.textContent=t.domain;b.textContent='Réviser';b.onclick=()=>begin(t.id,false);c.textContent='Parcours guidé';c.className='secondary';c.onclick=()=>begin(t.id,true);a.append(h,p,b,document.createTextNode(' '),c);$('topics').append(a);
+ h.textContent=t.title;p.textContent=t.domain+' · '+t.prereqs.length+' prérequis direct(s)';b.textContent='Réviser';b.onclick=()=>begin(t.id,false);c.textContent='Parcours guidé';c.className='secondary';c.onclick=()=>begin(t.id,true);a.append(h,p,b,document.createTextNode(' '),c);$('topics').append(a);
 }}
 function begin(id,guided){if(!topicMap[id])return;stop();known=new Set();goal=id;queue=guided?diagnosticOrder(id):[id];$('catalogue').hidden=true;$('lesson').hidden=false;advance(guided);}
 function advance(diagnostic=true){stop();const id=queue.shift();if(!id){$('phase').textContent='PARCOURS TERMINÉ';$('title').textContent='Bravo, tu as terminé ce parcours.';$('route').textContent='Tu peux revenir aux jeux et essayer une nouvelle situation en autonomie.';$('player').hidden=true;$('quiz').hidden=true;$('continue').hidden=true;$('retry').hidden=true;$('feedback').textContent='';return;}
@@ -19,5 +21,5 @@ function tick(){if(index>=current.scenes.length-1){stop();return;}index++;frame(
 $('play').onclick=()=>{if(playing){stop();return;}playing=true;$('play').textContent='Pause';speak();timer=setTimeout(tick,12000);};
 $('prev').onclick=()=>{stop();index=Math.max(0,index-1);frame();};$('next').onclick=()=>{stop();index=Math.min(current.scenes.length-1,index+1);frame();};
 $('voice').onclick=()=>{voiced=!voiced;$('voice').textContent='Voix : '+(voiced?'oui':'non');$('voice').setAttribute('aria-pressed',String(voiced));if(!voiced)globalThis.speechSynthesis?.cancel();else speak();};
-$('verify').onclick=()=>quiz('check');$('retry').onclick=lesson;$('continue').onclick=()=>advance(true);$('back').onclick=showList;$('search').oninput=drawList;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-drawList();const params=new URLSearchParams(location.search),topic=params.get('notion')||gameTopic[params.get('jeu')];if(topicMap[topic])begin(topic,true);
+$('verify').onclick=()=>quiz('check');$('retry').onclick=lesson;$('continue').onclick=()=>advance(true);$('back').onclick=showList;$('search').oninput=drawList;$('gameFilter').onchange=drawList;$('domainFilter').onchange=drawList;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+const params=new URLSearchParams(location.search);const requestedGame=params.get('jeu');if(Object.hasOwn(gameNotions,requestedGame))$('gameFilter').value=requestedGame;drawList();const topic=params.get('notion');if(Object.hasOwn(topicMap,topic))begin(topic,true);
