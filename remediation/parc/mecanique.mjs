@@ -39,14 +39,15 @@ export function clampPoint(p){return p.map(n=>Math.max(0,Math.min(12,Math.round(
 export const parks=[
  {id:'bat',title:'Les Bâtisseurs de l’impossible',subtitle:'Chantier de ponts · trois côtés à retrouver',notions:['pythagore','carres','hypotenuse'],ready:true},
  {id:'leo',title:'L’Atelier de Léonard',subtitle:'Construction de médiatrices · compas interactif',notions:['paralleles','triangles','symetrie-axiale'],ready:true},
- {id:'cuisine',title:'La Cuisine des fractions',subtitle:'Fractions et proportions',ready:false},
- {id:'robots',title:'L’Usine à robots',subtitle:'Calcul et programmation',ready:false},
- {id:'abyssia',title:'Abyssia',subtitle:'Nombres relatifs et repérage',ready:false},
- {id:'enquetes',title:'Le Bureau des énigmes',subtitle:'Justification et raisonnement',ready:false},
- {id:'andromede',title:'Mission Andromède',subtitle:'Puissances et mesures',ready:false},
- {id:'city',title:'Maths City',subtitle:'Aires et gestion',ready:false},
- {id:'hasards',title:'La Fête des hasards',subtitle:'Probabilités',ready:false},
- {id:'miroirs',title:'Le Palais des miroirs',subtitle:'Transformations géométriques',ready:false},
- {id:'solides',title:'Architectura',subtitle:'Solides et patrons',ready:false}
+ {"id":"cuisine","title":"La Cuisine des fractions","subtitle":"Composer des parts égales","notions":["fractions","fraction-equivalente","fraction-add","proportions"],"ready":true,"extended":true},
+ {"id":"robots","title":"L’Usine à robots","subtitle":"Programmer des instructions","notions":["scratch-sequence","scratch-boucles","priorites","expression"],"ready":true,"extended":true},
+ {"id":"abyssia","title":"Abyssia — Les profondeurs perdues","subtitle":"Piloter avec les nombres relatifs","notions":["relatifs","relatifs-add","relatifs-comparer","droite-graduee"],"ready":true,"extended":true},
+ {"id":"enquetes","title":"Le Bureau des énigmes","subtitle":"Assembler une preuve géométrique","notions":["pythagore-reciproque","pythagore-contraposee","carres"],"ready":true,"extended":true},
+ {"id":"andromede","title":"Mission Andromède","subtitle":"Régler la notation scientifique","notions":["puissances","notation-scientifique","puissances-negatives"],"ready":true,"extended":true},
+ {"id":"city","title":"Maths City","subtitle":"Aménager les terrains sur une grille","notions":["aire-rectangle","perimetre","aires"],"ready":true,"extended":true},
+ {"id":"hasards","title":"La Fête des hasards","subtitle":"Composer une roue et expérimenter","notions":["probabilites","evenement-contraire","statistiques-effectif","diagrammes"],"ready":true,"extended":true},
+ {"id":"miroirs","title":"Le Palais des miroirs","subtitle":"Transformer les sommets d’une figure","notions":["symetrie-axiale","symetrie-centrale","translations","rotations","reperage-plan"],"ready":true,"extended":true},
+ {"id":"solides","title":"Architectura — La cité des solides","subtitle":"Construire un volume par couches","notions":["volume-prisme","conversion-volume","volumes","pyramide-vocabulaire"],"ready":true,"extended":true}
 ];
+export function parkHref(w){return '/remediation/parc/'+(w.extended?'atelier.html':'jeu.html')+'?jeu='+w.id;}
 export function parkFor(notion){return parks.filter(p=>p.ready&&p.notions.includes(notion));}

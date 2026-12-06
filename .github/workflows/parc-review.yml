@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs && node tests/parc-audit.mjs && node tests/remediation-royaume.mjs
+      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs && node tests/parc-audit.mjs && node tests/remediation-royaume.mjs && node tests/parc-attractions.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
       - name: Rendus Chromium
         shell: bash
@@ -29,6 +29,8 @@ jobs:
           grep 'id="result">PARC_BROWSER_OK' artifacts/parc/test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-variantes-review.html > artifacts/parc/variantes-test.html
           grep 'id="result">PARC_VARIANTES_BROWSER_OK' artifacts/parc/variantes-test.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=25000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-attractions-review.html > artifacts/parc/attractions-test.html
+          grep 'id="result">PARC_ATTRACTIONS_BROWSER_OK' artifacts/parc/attractions-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --autoplay-policy=no-user-gesture-required --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-son-review.html > artifacts/parc/audio-test.html
           grep 'id="result">PARC_AUDIO_BROWSER_OK' artifacts/parc/audio-test.html
           for jeu in bat leo; do
@@ -40,11 +42,16 @@ jobs:
             done
           done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/parc.png" http://127.0.0.1:8766/remediation/parc/
+          for jeu in cuisine robots abyssia enquetes andromede city hasards miroirs solides; do
+            for size in 1366,900 820,1180; do
+              "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=1500 --window-size="$size" --screenshot="$PWD/artifacts/parc/$jeu-${size/,/x}.png" "http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=$jeu"
+            done
+          done
           for original in campagne pyramides; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/reference-$original.png" "http://127.0.0.1:8766/remediation/royaume/$original.html"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V90_Audit_Rendus
+          name: Parc_V99alpha_Rendus
           path: artifacts/parc/
