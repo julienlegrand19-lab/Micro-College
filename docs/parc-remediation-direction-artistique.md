@@ -1,0 +1,30 @@
+# Le Parc des savoirs — direction créative de la remédiation
+Directive professeur du 6 décembre 2026 : inventer des jeux de remédiation de qualité graphique au moins comparable aux deux campagnes originales de Delta et des pyramides ; les mécaniques peuvent être autres que RPM ; carte blanche créative ; aucune récompense d'objet pour l'avatar.
+Ce document est un cahier de conception, pas une livraison de jeux ni une preuve de qualité graphique.
+## Règles non négociables
+- Préserver les campagnes originales `remediation/royaume/campagne.html` et `remediation/royaume/pyramides.html`, ainsi que l'exploration. Ne pas les remplacer.
+- Nouveau jeu : une action ludique intrinsèquement mathématique, et non un QCM habillé. Une situation observable, une manipulation, une conséquence compréhensible, une explication en cas d'erreur, puis une application différente.
+- Entrée depuis le catalogue de notions ou le parcours personnalisé ; toutes les activités restent accessibles librement. Le diagnostic peut orienter vers une activité ciblée ; l'élève peut quitter et revenir.
+- Aucun objet pour l'avatar, aucune monnaie, aucun inventaire, aucun achat, aucune connexion à l'économie des campagnes. La satisfaction vient de la résolution, de la transformation du décor et du progrès pédagogique. Pas de score compétitif, de pénalité temporelle ou de classement.
+- La réussite du jeu de remédiation ne valide pas directement une compétence. Conserver les deux séries formatives V78 et la distinction avec les défis autonomes certifiants. Les activités librement accessibles ne transmettent rien ; sauvegarde formative par compte uniquement si activée et consentement explicite à l'ouverture du parcours, conformément à V79.
+- Tablettes : grands contrôles tactiles, souris/clavier, mode sans son, pas d'obligation de gestes précis ou de chronomètre, texte lisible, contrastes et réduction des animations possibles. Les jeux ne dépendent pas de la finalisation d'Astréon.
+- Aucun déploiement avant la validation explicite du professeur. Ne pas appliquer de migration à D1 réel.
+## Univers proposés et mécaniques
+| Univers | Mécanique | Première mission jouable | Notions prioritaires |
+|---|---|---|---|
+| Les Bâtisseurs de l'impossible | Construction avec pièces ajustables et géométrie observable | Mesurer, choisir et installer les renforts d'un pont rectangle ; contrôler la longueur par Pythagore ; nouvelle mission avec l'hypoténuse connue. | pythagore, carres, hypotenuse, thales, aire-triangle, conversion-longueur |
+| La Cuisine des fractions | Simulation d'atelier, parts et recettes manipulables | Composer trois quarts d'une plaque à partir de parts égales puis adapter une recette pour six convives. | fractions, fraction-equivalente, fraction-add, fraction-mult, proportions, decimal-produit |
+| L'Usine à robots | Programmation et circuits | Assembler une chaîne d'instructions, exécuter pas à pas, diagnostiquer et réparer le calcul erroné. | priorites, expression, equation, scratch-sequence, scratch-boucles, scratch-variables |
+| Abyssia | Pilotage et carte bathymétrique | Déplacer un sous-marin de -6 m à -15 m avec une commande signée, puis calculer une remontée. Pas de danger ni course imposée. | relatifs-add, relatifs-comparer, droite-graduee, reperage-plan |
+| Le Bureau des énigmes | Enquête, indices et chaînes de preuves | Comparer les carrés de trois longueurs et assembler la conclusion avec la propriété adaptée. | pythagore-reciproque, pythagore-contraposee, thales-reciproque, thales-contraposee |
+| Mission Andromède | Navigation et mesures | Régler une trajectoire et interpréter l'ordre de grandeur d'une distance. | puissances, notation-scientifique, vitesse, trigo-longueurs |
+| Maths City | Construction et gestion | Affecter des terrains sur une grille, vérifier aires, périmètres et volumes, traiter un changement en pourcentage. | aires, perimetre, volumes, pourcentages-evolution, statistiques-effectif, fonctions |
+| La Fête des hasards | Expérimentation sans enjeu financier | Composer une roue à secteurs égaux, prévoir une fréquence, simuler des tirages puis comparer. | probabilites, evenement-contraire, statistiques-effectif, diagrammes |
+Les associations sont des objectifs de conception et non des activités déjà jouables. Chaque univers doit commencer par une petite mission complète, pas un grand menu vide.
+## Direction artistique
+Réaliser un univers autonome avec une palette, une silhouette d'objets, un décor en profondeur, une ambiance et une interface cohérents. Privilégier des ressources illustrées originales ou autorisées, des animations utiles à la compréhension et une composition où l'objet mathématique reste parfaitement lisible. Effets de réussite diégétiques : pont construit, recette terminée, usine qui fonctionne, paysage éclairé, enquête résolue. Aucun coffre ni loot.
+Référence de qualité : les deux jeux originaux, inspectés à taille réelle sur les mêmes tailles d'écran. Comparer les rendus côte à côte (écran d'accueil, activité en cours, erreur, réussite) ; vérifier l'absence de débordements, de visuels pixelisés non intentionnels, de texte illisible et de mouvement saccadé. Les contrôles automatisés ne suffisent pas à établir une qualité artistique équivalente. Ne déclarer le niveau atteint qu'après inspection de vrais rendus et validation du professeur.
+## Priorités
+V80 : achever l'audit de la remédiation et de la sauvegarde V79.
+Première tranche : Bâtisseurs (priorité 4e, Pythagore), Cuisine (fractions transversales) et Usine (priorités, littéral). Procéder un jeu à la fois avec une mission terminée et testée avant de multiplier les univers. Conserver une voie de remédiation textuelle toujours accessible. Ensuite développer les cinq autres selon les difficultés observées.
+Pour chaque jeu : tester les réponses exactes et erronées, manipulation tactile/clavier, aide, nouvelle application, fin et retour au parcours ; vérifier l'absence d'effet sur les validations et sur les récompenses d'avatar ; produire des captures de rendus effectifs pour revue. Les vidéos V74–V77 restent suspendues.
