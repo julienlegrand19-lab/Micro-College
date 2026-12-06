@@ -59,6 +59,7 @@ jobs:
       - run: node --check arcades/island-voyage.mjs && node tests/island-voyage.mjs
       - run: node --check arcades/code-red.mjs && node tests/code-red.mjs
       - run: node --check arcades/thales-tower.mjs && node tests/thales-tower.mjs
+      - run: node --check dnb/expedition-audio.mjs && node tests/expedition-audio.mjs
       - name: Démonstration DNB dans Chromium
         shell: bash
         run: |
