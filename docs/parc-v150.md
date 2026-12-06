@@ -38,3 +38,6 @@ Après justification, les Bâtisseurs peuvent assembler trois travées de mêmes
 
 ## V113–114 alpha — recettes et boucles
 Deux commandes de cuisine supplémentaires avec trois balances par recette ; les quantités sont vérifiées par égalité exacte des produits en croix. Deux missions de programmation avec bloc ordonné et compteur de répétitions, trace de chaque exécution et valeurs aux limites des tours. Les six missions initiales sont préservées, portant le total fixe à 43. Pas de simulation culinaire physique, de clients animés ni d'éditeur Scratch général ; extensions pédagogiques d'abord, finition artistique à poursuivre. Aucun déploiement.
+
+## V115–116 alpha — balises et dossiers de preuve
+Abyssia : deux parcours supplémentaires, trois relevés à effectuer dans l'ordre exact ; le déplacement seul ne valide pas les balises. Dossiers d'enquête : deux nouveaux triangles avec identification du plus grand côté, expressions en lettres avant les deux calculs et choix de réciproque/contraposée. Total fixe 47 missions. Le pilotage reste vertical, l'enquête guidée et sans personnages ; pas encore une exploration libre ni une histoire policière complète. Pas de publication.

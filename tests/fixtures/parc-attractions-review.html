@@ -8,8 +8,8 @@ switch(w.kind){
 case 'parts':if(m.mode==='recipe'){for(const [j,[,base]] of m.ingredients.entries())fill('ingredient'+j,base*m.guests/m.base);break;}
 case 'chance':for(let j=0;j<m.n*m.num/m.den;j++)click({type:'toggle',i:j});if(w.kind==='chance')for(let j=0;j<20;j++)click({type:'draw'});break;
 case 'program':click({type:'append',i:0});click({type:'append',i:1});if(m.mode==='loop'){click({type:'repeat',value:2});click({type:'repeat',value:3});}click({type:'run'});break;
-case 'depth':{let p=m.start;while(p!==m.target){const delta=Math.sign(m.target-p)*Math.min(1,Math.abs(m.target-p));click({type:'move',delta});p+=delta;}}break;
-case 'proof':{const left=m.a*m.a+m.b*m.b,right=m.c*m.c;fill('left',left);fill('right',right);click({type:'conclusion',value:left===right?'reciproque':'contraposee'});}break;
+case 'depth':{let p=m.start;for(const target of m.mode==='route'?m.route:[m.target]){while(p!==target){const delta=Math.sign(target-p);click({type:'move',delta});p+=delta;}if(m.mode==='route')click({type:'collect'});}}break;
+case 'proof':{const left=m.a*m.a+m.b*m.b,right=m.c*m.c;if(m.mode==='dossier'){click({type:'longest',value:'BC'});click({type:'expression',value:'AB² + AC² / BC²'});}fill('left',left);fill('right',right);click({type:'conclusion',value:left===right?'reciproque':'contraposee'});}break;
 case 'power':{const exp=Math.floor(Math.log10(m.target)),coef=Math.round(m.target/10**exp*10);for(let j=10;j<coef;j++)click({type:'coefficient',delta:1});for(let j=0;j<Math.abs(exp);j++)click({type:'exponent',delta:Math.sign(exp)});}break;
 case 'city':{let a=1,b=1;for(let x=1;x<=8;x++)for(let y=1;y<=8;y++)if(x*y===m.area&&2*(x+y)===m.perimeter){a=x;b=y;}for(let j=1;j<a;j++)click({type:'size',key:'w',delta:1});for(let j=1;j<b;j++)click({type:'size',key:'h',delta:1});}break;
 case 'mirror':for(const [j,[x,y]] of expectedPoints(m).entries()){click({type:'select',i:j});for(let k=0;k<x;k++)click({type:'move',dx:1,dy:0});for(let k=0;k<y;k++)click({type:'move',dx:0,dy:1});}break;

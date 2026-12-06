@@ -7,8 +7,8 @@ export function initial(w,m){
  case 'parts':if(m.mode==='recipe')return {grams:m.ingredients.map(()=>0)};
  case 'chance':return {chosen:Array(m.n).fill(false),trials:[]};
  case 'program':return {steps:[],trace:[],repeat:1};
- case 'depth':return {position:m.start,moves:[]};
- case 'proof':return {left:'',right:'',conclusion:''};
+ case 'depth':return {position:m.start,moves:[],visited:0};
+ case 'proof':return {left:'',right:'',conclusion:'',longest:'',expression:''};
  case 'power':return {coefficient:10,exponent:0};
  case 'city':return {w:1,h:1};
  case 'mirror':return {points:[[0,0],[0,0],[0,0]],selected:0};
@@ -32,8 +32,11 @@ export function action(w,m,s,a,random=Math.random){
   break;
  case 'depth':
   if(a.type==='move'&&[-5,-1,1,5].includes(a.delta)){const p=s.position+a.delta;if(int(p,-25,0))return {...s,position:p,moves:[...s.moves,a.delta].slice(-30)};}
+  if(a.type==='collect'&&m.mode==='route'&&s.visited<m.route.length&&s.position===m.route[s.visited])return {...s,visited:s.visited+1};
   break;
  case 'proof':
+  if(m.mode==='dossier'&&a.type==='longest'&&['AB','AC','BC'].includes(a.value))return {...s,longest:a.value,expression:'',left:'',right:'',conclusion:''};
+  if(m.mode==='dossier'&&a.type==='expression'&&['AB² + AC² / BC²','AB² + BC² / AC²','AC² + BC² / AB²'].includes(a.value))return {...s,expression:a.value,left:'',right:'',conclusion:''};
   if(a.type==='field'&&['left','right'].includes(a.key)&&typeof a.value==='string'&&/^\d{0,5}$/.test(a.value))return {...s,[a.key]:a.value,conclusion:''};
   if(a.type==='conclusion'&&['reciproque','contraposee'].includes(a.value))return {...s,conclusion:a.value};
   break;
@@ -69,8 +72,8 @@ export function check(w,m,s){
  case 'parts':if(m.mode==='recipe'){const ok=s.grams.every((g,i)=>g*m.base===m.ingredients[i][1]*m.guests);return {ok,message:ok?'Les trois quantités sont proportionnelles : la recette est prête.':'Ajuste chaque balance en conservant les proportions de la recette.'};}return n*m.den===m.n*m.num?{ok:true,message:'La portion est exacte.'}:{ok:false,message:'Le nombre de parts ne correspond pas à la fraction demandée.'};
  case 'chance':if(n*m.den!==m.n*m.num)return {ok:false,message:'Ajuste les secteurs favorables.'};return s.trials.length===20?{ok:true,message:'Roue correcte. La fréquence observée peut différer de la probabilité théorique.'}:{ok:false,message:'La roue est correcte : effectue les vingt tirages.'};
  case 'program':return s.steps.length===m.ops.length&&s.trace.length===m.ops.length*(m.mode==='loop'?s.repeat:1)+1&&s.trace.at(-1)===m.target?{ok:true,message:'Le robot atteint la valeur prévue.'}:{ok:false,message:'Utilise chaque instruction une fois, lance le programme et observe le résultat.'};
- case 'depth':return s.position===m.target?{ok:true,message:'Le sous-marin a atteint la balise.'}:{ok:false,message:'Compare la profondeur actuelle à la cible.'};
- case 'proof':{const left=m.a*m.a+m.b*m.b,right=m.c*m.c;if(s.left===''||Number(s.left)!==left||s.right===''||Number(s.right)!==right)return {ok:false,message:'Vérifie les deux calculs séparément.'};return s.conclusion===(left===right?'reciproque':'contraposee')?{ok:true,message:left===right?'Par la réciproque de Pythagore, le triangle est rectangle.':'Par la contraposée de Pythagore, le triangle n’est pas rectangle.'}:{ok:false,message:'Choisis la propriété correspondant à l’égalité ou à l’inégalité obtenue.'};}
+ case 'depth':if(m.mode==='route'&&s.visited!==m.route.length)return {ok:false,message:'Relève les balises dans l’ordre demandé.'};return s.position===m.target?{ok:true,message:'Le sous-marin a atteint la balise.'}:{ok:false,message:'Compare la profondeur actuelle à la cible.'};
+ case 'proof':{if(m.mode==='dossier'&&(s.longest!=='BC'||s.expression!=='AB² + AC² / BC²'))return {ok:false,message:'Identifie le plus grand côté et les deux expressions en lettres.'};const left=m.a*m.a+m.b*m.b,right=m.c*m.c;if(s.left===''||Number(s.left)!==left||s.right===''||Number(s.right)!==right)return {ok:false,message:'Vérifie les deux calculs séparément.'};return s.conclusion===(left===right?'reciproque':'contraposee')?{ok:true,message:left===right?'Par la réciproque de Pythagore, le triangle est rectangle.':'Par la contraposée de Pythagore, le triangle n’est pas rectangle.'}:{ok:false,message:'Choisis la propriété correspondant à l’égalité ou à l’inégalité obtenue.'};}
  case 'power':return Math.abs(s.coefficient/10*10**s.exponent-m.target)<=Math.abs(m.target)*1e-12?{ok:true,message:'Le signal est réglé à la bonne valeur.'}:{ok:false,message:'Le coefficient et l’exposant doivent restituer exactement la valeur demandée.'};
  case 'city':return s.w*s.h===m.area&&2*(s.w+s.h)===m.perimeter?{ok:true,message:'Le terrain respecte les deux contraintes.'}:{ok:false,message:'Vérifie simultanément l’aire et le périmètre.'};
  case 'mirror':return s.points.every((p,i)=>p.every((v,j)=>v===expectedPoints(m)[i][j]))?{ok:true,message:'Les trois sommets sont correctement transformés.'}:{ok:false,message:'Vérifie chaque sommet en appliquant la transformation.'};

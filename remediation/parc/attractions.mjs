@@ -232,6 +232,32 @@ export const attractions=[
         "start": -3,
         "target": -20,
         "hint": "Compare la position de départ et celle d’arrivée."
+      },
+      {
+        "title": "Les trois balises",
+        "mode": "route",
+        "story": "Depuis −4 m, relève les balises à −12 m puis −20 m, et retourne à −7 m pour transmettre tes mesures. Active chaque balise à sa profondeur exacte.",
+        "start": -4,
+        "target": -7,
+        "route": [
+          -12,
+          -20,
+          -7
+        ],
+        "hint": "Descends pour diminuer la profondeur signée, remonte pour l’augmenter."
+      },
+      {
+        "title": "Le canyon des courants",
+        "mode": "route",
+        "story": "Depuis −22 m, relève les balises à −9 m puis −16 m puis −3 m, dans cet ordre.",
+        "start": -22,
+        "target": -3,
+        "route": [
+          -9,
+          -16,
+          -3
+        ],
+        "hint": "Calcule la différence entre chaque nouvelle profondeur et ta position actuelle."
       }
     ]
   },
@@ -275,6 +301,24 @@ export const attractions=[
         "b": 15,
         "c": 17,
         "hint": "Une égalité des carrés permet d’utiliser la réciproque."
+      },
+      {
+        "title": "Le dossier du pont ancien",
+        "mode": "dossier",
+        "story": "ABC est un triangle tel que AB = 24 cm, AC = 7 cm et BC = 25 cm. Identifie le plus grand côté, choisis les expressions en lettres, calcule et conclus.",
+        "a": 7,
+        "b": 24,
+        "c": 25,
+        "hint": "D’une part AB² + AC² ; d’autre part BC². Compare les résultats."
+      },
+      {
+        "title": "La charpente falsifiée",
+        "mode": "dossier",
+        "story": "ABC est un triangle tel que AB = 10 cm, AC = 6 cm et BC = 13 cm. Rédige les deux calculs avant de déterminer si le triangle est rectangle.",
+        "a": 6,
+        "b": 10,
+        "c": 13,
+        "hint": "Le carré de 13 est différent de la somme des carrés de 10 et 6."
       }
     ]
   },
