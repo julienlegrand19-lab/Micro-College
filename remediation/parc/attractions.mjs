@@ -40,6 +40,50 @@ export const attractions=[
         "num": 5,
         "den": 6,
         "hint": "Un sixième de douze parts représente deux parts."
+      },
+      {
+        "title": "Le banquet du château",
+        "mode": "recipe",
+        "story": "La recette pour 4 personnes contient 200 g de farine, 100 g de sucre et 80 g de beurre. Prépare-la pour 6 personnes en réglant chaque balance.",
+        "base": 4,
+        "guests": 6,
+        "ingredients": [
+          [
+            "Farine",
+            200
+          ],
+          [
+            "Sucre",
+            100
+          ],
+          [
+            "Beurre",
+            80
+          ]
+        ],
+        "hint": "Multiplie chaque quantité par 6/4, soit 1,5."
+      },
+      {
+        "title": "Le goûter des apprentis",
+        "mode": "recipe",
+        "story": "La recette pour 8 personnes contient 320 g de farine, 160 g de sucre et 120 g de beurre. Prépare-la pour 3 personnes.",
+        "base": 8,
+        "guests": 3,
+        "ingredients": [
+          [
+            "Farine",
+            320
+          ],
+          [
+            "Sucre",
+            160
+          ],
+          [
+            "Beurre",
+            120
+          ]
+        ],
+        "hint": "Calcule la quantité pour une personne, puis multiplie par 3."
       }
     ]
   },
@@ -111,6 +155,42 @@ export const attractions=[
           ]
         ],
         "hint": "Exécute le programme étape par étape."
+      },
+      {
+        "title": "Le lot de pièces",
+        "mode": "loop",
+        "story": "Le robot part de 2. Répète le bloc constitué de +3 puis ×2 pour atteindre 58. Chaque instruction doit apparaître une seule fois dans le bloc.",
+        "start": 2,
+        "target": 58,
+        "ops": [
+          [
+            "+3",
+            3
+          ],
+          [
+            "×2",
+            2
+          ]
+        ],
+        "hint": "Exécute le même bloc plusieurs fois : le résultat d’un tour devient le départ du suivant."
+      },
+      {
+        "title": "Le calibrage automatique",
+        "mode": "loop",
+        "story": "Le robot part de 1. Utilise chacune des instructions −1 et ×3 une fois dans un bloc, puis répète-le pour atteindre 14.",
+        "start": 1,
+        "target": 14,
+        "ops": [
+          [
+            "×3",
+            3
+          ],
+          [
+            "−1",
+            -1
+          ]
+        ],
+        "hint": "Teste l’ordre des opérations et le nombre de répétitions. Le premier tour donne 2 si tu multiplies avant de soustraire."
       }
     ]
   },

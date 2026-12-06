@@ -5,8 +5,9 @@ function click(a){const b=[...d.querySelectorAll('[data-action]')].find(x=>x.dat
 function fill(id,v){const el=d.getElementById(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}
 try{for(const w of attractions){const wait=new Promise(r=>frame.addEventListener('load',r,{once:true}));frame.src='/remediation/parc/atelier.html?jeu='+w.id;await wait;d=frame.contentDocument;for(const [i,m] of w.missions.entries()){if(i)d.getElementById('next').click();d.getElementById('verify').click();check(d.getElementById('next').hidden,w.id+' initial');
 switch(w.kind){
-case 'parts':case 'chance':for(let j=0;j<m.n*m.num/m.den;j++)click({type:'toggle',i:j});if(w.kind==='chance')for(let j=0;j<20;j++)click({type:'draw'});break;
-case 'program':click({type:'append',i:0});click({type:'append',i:1});click({type:'run'});break;
+case 'parts':if(m.mode==='recipe'){for(const [j,[,base]] of m.ingredients.entries())fill('ingredient'+j,base*m.guests/m.base);break;}
+case 'chance':for(let j=0;j<m.n*m.num/m.den;j++)click({type:'toggle',i:j});if(w.kind==='chance')for(let j=0;j<20;j++)click({type:'draw'});break;
+case 'program':click({type:'append',i:0});click({type:'append',i:1});if(m.mode==='loop'){click({type:'repeat',value:2});click({type:'repeat',value:3});}click({type:'run'});break;
 case 'depth':{let p=m.start;while(p!==m.target){const delta=Math.sign(m.target-p)*Math.min(1,Math.abs(m.target-p));click({type:'move',delta});p+=delta;}}break;
 case 'proof':{const left=m.a*m.a+m.b*m.b,right=m.c*m.c;fill('left',left);fill('right',right);click({type:'conclusion',value:left===right?'reciproque':'contraposee'});}break;
 case 'power':{const exp=Math.floor(Math.log10(m.target)),coef=Math.round(m.target/10**exp*10);for(let j=10;j<coef;j++)click({type:'coefficient',delta:1});for(let j=0;j<Math.abs(exp);j++)click({type:'exponent',delta:Math.sign(exp)});}break;
