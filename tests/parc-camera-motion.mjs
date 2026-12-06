@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {interpolateView,dragCamera,cameraController} from '../remediation/parc/camera-motion.mjs';
+let n=0;for(let a=0;a<360;a+=15)for(let b=0;b<360;b+=15){const start={azimuth:a,elevation:15},end={azimuth:b,elevation:75};assert.deepEqual(interpolateView(start,end,0),start);assert.deepEqual(interpolateView(start,end,1),end);for(let t=0;t<=1;t+=.1){const v=interpolateView(start,end,t);assert.ok(v.azimuth>=0&&v.azimuth<360&&v.elevation>=15&&v.elevation<=75);n++;}}
+assert.equal(interpolateView({azimuth:350,elevation:30},{azimuth:10,elevation:30},.5).azimuth,0);
+assert.deepEqual(dragCamera({azimuth:350,elevation:30},50,100),{azimuth:20,elevation:15});let queue=new Map(),seq=0,draws=[],reduced=false;
+const c=cameraController({draw:v=>draws.push(v),request:fn=>{queue.set(++seq,fn);return seq;},cancel:id=>queue.delete(id),reduced:()=>reduced,duration:180});const frame=t=>{const f=[...queue.values()];queue.clear();f.forEach(fn=>fn(t));};
+c.reset({azimuth:350,elevation:30});c.move({azimuth:10,elevation:45});frame(0);frame(90);assert.equal(draws.at(-1).azimuth,0);frame(180);assert.deepEqual(draws.at(-1),{azimuth:10,elevation:45});assert.equal(queue.size,0);c.move({azimuth:30,elevation:60});c.stop();assert.equal(queue.size,0);reduced=true;c.move({azimuth:40,elevation:30});assert.deepEqual(draws.at(-1),{azimuth:40,elevation:30});assert.equal(queue.size,0);
+console.log('PARC_CAMERA_OK : '+n+' positions interpolées, annulation et mouvement réduit');

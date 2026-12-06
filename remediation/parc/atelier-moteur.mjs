@@ -50,6 +50,7 @@ export function action(w,m,s,a,random=Math.random){
  case 'solid':
   if(a.type==='layer'&&[-1,1].includes(a.delta))return {...s,layers:within(s.layers+a.delta,1,8)};
   if(a.type==='orbit'&&[-15,15].includes(a.delta))return {...s,azimuth:((s.azimuth+a.delta)%360+360)%360};
+  if(a.type==='view'&&Number.isInteger(a.azimuth)&&a.azimuth>=0&&a.azimuth<360&&Number.isInteger(a.elevation)&&a.elevation>=15&&a.elevation<=75)return {...s,azimuth:a.azimuth,elevation:a.elevation};
   if(a.type==='elevate'&&[-15,15].includes(a.delta))return {...s,elevation:within(s.elevation+a.delta,15,75)};
   if(a.type==='material'&&['stone','jade','copper','plain'].includes(a.value))return {...s,material:a.value};
   if(a.type==='light'&&['day','amber','cool'].includes(a.value))return {...s,light:a.value};
