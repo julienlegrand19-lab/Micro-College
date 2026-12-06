@@ -13,3 +13,7 @@ Adresse historique conservée : https://www.youtube.com/@julienlegrand8847/video
 5. Exécuter node tests/remediation.mjs. Les liens externes apparaissent uniquement pour les associations approuvées, sans chargement automatique de YouTube.
 
 Ne pas produire de vidéos avant validation d'Astréon. L'inventaire de production reste provisoire tant que la liste existante n'a pas été récupérée. Les 117 notions restent accessibles sous forme de révision guidée, sans note ni transmission.
+
+## Point de reprise déclaré par le professeur — 6 décembre 2026
+
+Le document `progression6èmeavecAutomatismes.pdf` (édition du 27 juin 2025) situe le dernier objectif déclaré réalisé dans « Les fractions 2 », objectif 10 (p. 4). Le prochain chapitre dans l'ordre du PDF est « Les solides et volume » (p. 5, chapitre replié). Les chapitres précédents sont à inventorier, non à reproduire automatiquement. Les automatismes et objectifs individuels antérieurs restent à vérifier. Les liens ne sont pas connus. Le fichier `docs/suivi-capsules-6e.json` conserve le point de reprise et les 21 chapitres dans l'ordre du document. Ne pas déduire une liste de vidéos de ce PDF seul.

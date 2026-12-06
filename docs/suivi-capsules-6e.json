@@ -1,0 +1,108 @@
+{
+  "source": "progression6èmeavecAutomatismes.pdf",
+  "sourceDate": "2025-06-27",
+  "reportedAt": "2026-12-06",
+  "level": "6e",
+  "checkpoint": {
+    "chapter": "Les fractions 2",
+    "objective": 10,
+    "title": "Ordonner des fractions et des nombres mixtes",
+    "sourcePage": 4,
+    "status": "realisee_declaree",
+    "videoUrl": null
+  },
+  "chapters": [
+    {
+      "title": "Les nombres 1",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Distance et cercle",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Les fractions 1",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Organisation et gestion de données",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Les nombres 2",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Périmètres",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Médiatrice et triangles 1",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Probabilité",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Les nombres 3",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Angles",
+      "status": "anterieur_a_verifier"
+    },
+    {
+      "title": "Les fractions 2",
+      "status": "point_de_reprise_declare"
+    },
+    {
+      "title": "Les solides et volume",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Symétrie axiale",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Les nombres 4",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Les fractions 3",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Proportionnalité",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Algorithmique",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Les aires",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Pourcentage",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Médiatrice et triangles 2",
+      "status": "a_preparer_sous_reserve"
+    },
+    {
+      "title": "Temps",
+      "status": "a_preparer_sous_reserve"
+    }
+  ],
+  "nextChapter": "Les solides et volume",
+  "nextChapterPage": 5,
+  "notes": [
+    "Le professeur déclare avoir réalisé les capsules jusqu'à cet objectif inclus. Le détail des vidéos précédentes et des automatismes n'est pas confirmé individuellement.",
+    "Les chapitres repliés et les objectifs tronqués dans le PDF ne sont pas reconstitués.",
+    "Aucune URL individuelle n'est confirmée. Ne pas ajouter de lien ni lancer de production vidéo.",
+    "L'ordre du PDF est celui de la progression fournie, sans prétendre qu'il s'agit d'un inventaire des vidéos effectivement publiées."
+  ]
+}
