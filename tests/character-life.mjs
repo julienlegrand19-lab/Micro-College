@@ -21,4 +21,23 @@ assert.equal(a.sample('mentor',500,{x:0,y:0}).mood,'neutral');
 assert.throws(()=>a.sample('mentor',NaN),TypeError);
 assert.throws(()=>a.react('mentor','anger',500),TypeError);
 for(const path of ['dnb/hero-art-120.js','arcades/expedition.mjs','pyramides/mini.mjs','alchimiste/mini.mjs'])assert.ok((await readFile(path,'utf8')).includes('actorCue'),path);
+// A closed mouth stays closed once the finite utterance finishes, even if the dialog remains open.
+const talk=new CharacterLife();
+talk.setDialogue('guide','Papa, bravo !',1000);
+let opened=0,closed=0;
+for(let t=1000;t<=2300;t+=13){
+ talk.setDialogue('guide','Papa, bravo !',t);
+ const f=talk.sample('portrait-guide',t,{dialog:true,speechId:'guide'});
+ if(f.mouth>0)opened++;else closed++;
+}
+assert.ok(opened>0&&closed>0);
+assert.equal(talk.sample('portrait-guide',5000,{dialog:true,speechId:'guide'}).mouth,0);
+talk.react('guide','success',5050);
+assert.equal(talk.sample('portrait-guide',5070,{dialog:true,speechId:'guide'}).mood,'success');
+talk.setDialogue(null,'',5100);
+assert.equal(talk.sample('guide',5110,{dialog:true}).mouth,0);
+talk.setDialogue('guide','aaa',5200);
+assert.equal(talk.sample('guide',5220,{dialog:true,reduced:true}).mouth,0);
+assert.equal(talk.sample('other',5220,{dialog:true}).mouth,0);
+assert.ok(talk.sample('guide',5220,{dialog:true}).mouth>0);
 console.log('PERSONNAGES_VIVANTS_OK');

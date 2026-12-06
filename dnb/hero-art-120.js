@@ -28,7 +28,7 @@ function hero(c,o={}){
  const gold=G(-10,-50,15,-26,'#7f5732','#f1d8a1','#b4894d','#614527'),steel=G(-17,-56,17,-35,'#405365',shade(metal,1.3),'#e2e8eb',shade(metal,.55)),cloth=G(-20,-55,19,-20,shade(col,.45),shade(col,1.35),col,shade(col,.45));
  function gem(x,y,r,color=magic){let g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,color+'bb');g.addColorStop(1,color+'00');E(x,y,r*3,r*3,g);P([['M',x,y-r],['L',x+r,y],['L',x,y+r],['L',x-r,y],['Z']],G(x-r,y-r,x+r,y+r,'#f3f9ff',color,shade(color,.45)),'#e1c892',.6)}
  function stud(x,y){E(x,y,.8,.8,'#d7bd85','#6a563e')}
- c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*(o.face===-1?-1:1)*(rig?.width??1),o.scale||1);
+ c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*((rig?.face??expressive?.face??o.face)===-1?-1:1)*(rig?.width??1),o.scale||1);
  if(!air){const shadow=c.createRadialGradient(0,-1,0,0,-1,23);shadow.addColorStop(0,'#060e1c99');shadow.addColorStop(.55,'#060e1c55');shadow.addColorStop(1,'#060e1c00');E(0,-1,23,5,shadow);for(let leg of rig?.legs??[{fx:-6,fy:0},{fx:6,fy:0}]){let a=1-Math.min(1,Math.abs(leg.fy)/6);if(a>.1){const g=c.createRadialGradient(leg.fx+2,1,0,leg.fx+2,1,9);g.addColorStop(0,'#10172299');g.addColorStop(1,'#10172200');c.save();c.globalAlpha=a;E(leg.fx+2,1,9,2.7,g);c.restore()}}}c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:(expressive?.breath??Math.sin(t/460)*.4));c.rotate(hurt?-.12:rig?0:run?.045:0);
  const capeCol=valid(o.capeColor,col);
  // Long, separately lit cloak, embroidered edges and wind-blown hem.
@@ -135,7 +135,7 @@ function hero(c,o={}){
  const brow=(hurt?1.1:cast?-.7:0)-Math.max(-1,Math.min(1,expressive?.expression||0))*.7;
  P([['M',2,-75+brow],['Q',5,-76.2,9,-74.7+brow]],null,shade(hair,.72),.8);
  E(6.7,-72.6,1.8,.85*blink,'#e8e2d6');
- if(blink>.25){const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze)||0));E(7.0+gx,-72.6,.9,.77*blink,'#354e50');E(7.0+gx,-72.6,.55,.57*blink,'#688b80');E(7.15+gx,-72.7,.38,.48*blink,'#19282c');E(6.85+gx,-72.9,.25,.25,'#fff7e5');}
+ if(blink>.25){const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0));E(7.0+gx,-72.6,.9,.77*blink,'#354e50');E(7.0+gx,-72.6,.55,.57*blink,'#688b80');E(7.15+gx,-72.7,.38,.48*blink,'#19282c');E(6.85+gx,-72.9,.25,.25,'#fff7e5');}
  P([['M',4.8,-72.8],['Q',6.8,-73.8*blink-72.8*(1-blink),8.8,-72.7]],null,shade(skin,.48),.48);
  P([['M',9,-71],['Q',10,-69,11.4,-68],['L',9.4,-67.6]],null,shade(skin,.74),.48);
  // Rounded cheekbone, jaw plane and reflected light (no flat circular highlights).
@@ -147,8 +147,9 @@ function hero(c,o={}){
  line(9.4,-70,10.8,-68.7,shade(skin,1.15),.45);
  P([['M',-7,-72],['Q',-5,-74,-5,-70],['L',-6,-69]],null,shade(skin,.66),.48);
  const mouthLevel=Number.isFinite(o.mouth)?o.mouth:Math.max(0,Math.min(1,expressive?.mouth||0));
- if(mouthLevel>0.08)E(6,-64,1.8,.35+Math.min(1,mouthLevel)*1.25,'#704638');
- else P([['M',3.8,-64],['Q',6,-63.5+(hurt?-.8:.2),8.4,-64.2]],null,shade(skin,.62),.55);
+ const smile=Math.max(-1,Math.min(1,expressive?.expression||0));
+ if(mouthLevel>0.08)E(6,-64,1.8*Math.max(.45,Math.min(1,expressive?.mouthWidth??1)),.35+Math.min(1,mouthLevel)*1.25,'#704638');
+ else P([['M',3.8,-64-smile*.45],['Q',6,-63.5+(hurt?-.8:.2)+smile*1.1,8.4,-64.2-smile*.45]],null,shade(skin,.62),.55);
  // Lower lip light and cheek contour retain the existing mouth animation.
  if(!(mouthLevel>0.08))P([['M',4.5,-63.3],['Q',6,-62.9,7.4,-63.4]],null,shade(skin,1.14),.38);
  // fine stitching and role-specific heraldry on the visible tabard

@@ -6,6 +6,14 @@ import {TurnMotion} from './turn-motion.mjs';
 import {SecondaryMotion,capeOffsets} from './secondary-motion.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
+// Continuous support and swing cycle. Coordinates are local to the visual rig.
+// This does not claim exact world-space foot locking.
+export function gaitFoot(phase,amplitude=1){
+ const p=((phase%1)+1)%1,a=clamp(amplitude,0,1),duty=.62;
+ if(p<duty)return {offset:(6-12*p/duty)*a,lift:0,planted:true};
+ const u=(p-duty)/(1-duty),ease=u*u*(3-2*u);
+ return {offset:(-6+12*ease)*a,lift:4.8*Math.sin(Math.PI*u)**2*a,planted:false};
+}
 export class HeroMotion{
  constructor(){this.upper=new UpperMotion();this.turn=new TurnMotion();this.secondary=new SecondaryMotion();this.reset()}
  reset(){this.last=null;this.phase=0;this.blend=0;this.guard=0;this.cast=0;this.speed=0;this.upper.reset();this.turn.reset();this.secondary.reset()}
@@ -16,15 +24,16 @@ export class HeroMotion{
   this.last={...s};
   if(reduced){this.phase=0;this.blend=0;this.guard=s.shield&&!s.dialog?1:0;this.cast=s.attack&&!s.dialog?1:0}
   else{
-   let active=!!s.moving&&!s.dialog,desired=active?clamp(dist/Math.max(1,dt)*4,0,1):0,alpha=1-Math.exp(-dt/85);
-   this.speed+=(desired-this.speed)*alpha;this.blend+=((active?Math.max(.35,this.speed):0)-this.blend)*alpha;
+   let active=!!s.moving&&!s.dialog,desired=active?clamp(dist/Math.max(1,dt)*4,0,1):0,alpha=1-Math.exp(-dt/(active?100:75));
+   this.speed+=(desired-this.speed)*alpha;this.blend+=((active?Math.max(.25,this.speed):0)-this.blend)*alpha;
    if(active)this.phase=(this.phase+dist/42)%1;
+   else if(this.blend<.002){this.blend=0;this.speed=0;this.phase=0;}
    let a=1-Math.exp(-dt/55);this.guard+=((s.shield&&!s.dialog?1:0)-this.guard)*a;this.cast+=((s.attack&&!s.dialog&&!s.shield?1:0)-this.cast)*a;
   }
   let orientation=this.turn.sample(s,dt,reduced);let phase=this.phase*Math.PI*2,amp=this.blend*(1-.5*orientation.turnAmount),legs=[-1,1].map(side=>{
-   let q=phase+(side===1?Math.PI:0),x=side*6,fx=x+Math.sin(q)*6*amp,fy=-Math.max(0,Math.cos(q))*4*amp;
+   let foot=gaitFoot(this.phase+(side===1?.5:0),amp),x=side*6,fx=x+foot.offset,fy=-foot.lift;
    let k=solveLeg([[x,-34],[x+1,-18],[x,-6]], [fx,fy-7],0);
-   return {side,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,error:k.error}
+   return {side,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,error:k.error,planted:foot.planted||amp===0}
   });
   let pose={legs,swing:Math.sin(phase)*8*amp,bob:reduced?0:-Math.abs(Math.sin(phase))*amp*.8,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...orientation,secondary:capeOffsets(this.secondary.sample({...s,face:orientation.face},{reduced})),...this.upper.sample({...s,face:orientation.face},pose,dt,reduced)};
  }

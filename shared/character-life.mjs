@@ -1,14 +1,23 @@
 /* RPM — expressions et gestes locaux des personnages.
  * Effets visuels uniquement, sans accès au score ni au réseau. */
+import {speechCues,mouthAt} from '../dnb/temporal-core/face-director.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
 const moods=new Set(['success','retry','neutral']);
 function hash(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h;}
 export class CharacterLife{
- constructor(){this.states=new Map();this.reactions=new Map();}
- reset(){this.states.clear();this.reactions.clear();}
+ constructor(){this.states=new Map();this.reactions=new Map();this.line=null;}
+ reset(){this.states.clear();this.reactions.clear();this.line=null;}
+ // One finite text-driven performance shared by the world actor and portrait.
+ setDialogue(id,text,t){
+  if(id==null){this.line=null;return;}
+  if(!finite(t)||t<0)throw new TypeError('Temps de dialogue invalide');
+  const key=String(id),line=String(text??'').trim().slice(0,1200);
+  if(this.line?.id===key&&this.line.text===line)return;
+  this.line={id:key,text:line,start:t,track:speechCues(line)};
+ }
  react(id,mood,t){if(!moods.has(mood)||!finite(t)||t<0)throw new TypeError('Réaction invalide');this.reactions.set(String(id),{mood,t});}
- sample(id,t,{x=0,y=0,hero=null,face=1,active=false,done=false,dialog=false,reduced=false}={}){
+ sample(id,t,{x=0,y=0,hero=null,face=1,active=false,done=false,dialog=false,reduced=false,speechId=id}={}){
   if(!finite(t)||t<0||![x,y].every(finite)||hero&&![hero.x,hero.y].every(finite))throw new TypeError('Position ou temps invalide');
   const key=String(id),h=hash(key),hasTarget=hero!==null;
   let s=this.states.get(key);
@@ -21,7 +30,7 @@ export class CharacterLife{
   else if(!attention)s.face=face<0?-1:1;
   const alpha=reduced?1:1-Math.exp(-dt/155);
   s.attention+=(Number(attention)-s.attention)*alpha;
-  const ev=this.reactions.get(key),age=ev?t-ev.t:Infinity,mood=age>=0&&age<2600?ev.mood:'neutral',gain=mood==='neutral'?0:clamp(1-age/2600,0,1);
+  const ev=this.reactions.get(String(speechId))??this.reactions.get(key),age=ev?t-ev.t:Infinity,mood=age>=0&&age<2600?ev.mood:'neutral',gain=mood==='neutral'?0:clamp(1-age/2600,0,1);
   const goal=mood==='success'?.95*gain:mood==='retry'?-.72*gain:done?.53:active?.21:attention?.10:0;
   s.expression+=(goal-s.expression)*alpha;
   s.t=t;this.states.set(key,s);
@@ -29,10 +38,12 @@ export class CharacterLife{
   const blink=reduced?0:blinkAt<125?Math.sin(Math.PI*blinkAt/125):0;
   const gesture=reduced?0:clamp((.15+.30*(1+Math.sin(phase*2.15))*.5)*s.attention+(active?.11*Math.sin(phase*1.6)**2:0)+(mood==='success'?.40*gain:mood==='retry'?.12*gain:0),0,.88);
   const nod=reduced?0:clamp(Math.sin(phase*2.6)*.27*s.attention+(mood==='success'?.64*gain:mood==='retry'?-.35*gain:0),-.9,.9);
-  // Mouvement labial de dialogue, non synchronisé avec les phonèmes.
-  const mouth=reduced||!dialog?0:.18+.45*Math.sin(phase*10.4)**2;
+  // Text-driven visual cues, not alignment to recorded audio. Close at punctuation, pauses and end.
+  const line=this.line,utterance=dialog&&line?.id===String(speechId)?mouthAt(line.track,t-line.start):{open:0,width:.8,shape:'closed'};
+  const mouth=reduced?0:utterance.open,mouthWidth=reduced?.8:Math.max(.4,utterance.width);
+  const speaking=!reduced&&mouth>0;
   const breath=reduced?0:Math.sin(phase*1.8)*.55;
   const gaze=hasTarget&&attention?clamp(dx*(s.face<0?-1:1)/Math.max(35,distance),-.4,.4):0;
-  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,blink,mouth,gesture,nod,breath,gaze,mood};
+  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,blink,mouth,mouthWidth,speaking,gesture,nod,breath,gaze,mood};
  }
 }
