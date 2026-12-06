@@ -6,3 +6,5 @@
 .videoLinks{margin:12px 0}.videoLinks a{display:block;min-height:44px;padding:8px 0;overflow-wrap:anywhere}
 
 #questionResults:empty{display:none}#questionResults{padding-left:1.5rem}#questionResults .correct{color:#a6e4da}#questionResults .review{color:#f5ce92}#transferNext{margin-right:8px}
+
+#savedPaths{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#savedPaths button{text-align:left;overflow-wrap:anywhere;max-width:100%}

@@ -1172,9 +1172,10 @@ export const transferBank={
     ]
   ]
 };
-export function makeVerification(id){
+export function makeVerification(id,initialStage='check'){
  if(!Object.hasOwn(topicMap,id)||!Object.hasOwn(transferBank,id))throw Error('Notion inconnue');
- let stage='check',attempt=0,passed=false;
+ if(!['check','transfer'].includes(initialStage))throw Error('Étape inconnue');
+ let stage=initialStage,attempt=0,passed=false;
  const questionRows=()=>stage==='check'?topicMap[id].check:transferBank[id];
  return {
   stage:()=>stage,attempts:()=>attempt,passed:()=>passed,

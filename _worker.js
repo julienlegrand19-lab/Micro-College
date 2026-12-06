@@ -414,6 +414,37 @@ async function fourthOverview(env,s,context=null){
  const jeux=fourthRankGames(games,competences),parcours=fourthPlan(competences,jeux,evidence);
  return {competences,jeux,parcours,suiviEtapes:steps,notions:[...notions.values()],answered:[...answered]};
 }
+
+// V79: student-owned formative checkpoints. No raw answers, no grade.
+const REMEDIATION_IDS=new Set(["addition","multiplication","division","decimaux","fractions","angle-droit","aires","carres","relatifs","priorites","proportions","pythagore","thales","volumes","litteral","trigo","entiers","complements","calcul-pose","produit-pose","division-euclidienne","decimal-position","decimal-comparer","decimal-produit","fraction-equivalente","fraction-add","fraction-mult","fraction-div","droite-graduee","relatifs-add","relatifs-mult","puissances","conversion-longueur","perimetre","aire-rectangle","aire-triangle","conversion-aire","triangles","paralleles","produit-en-croix","pourcentages","hypotenuse","pythagore-reciproque","pythagore-contraposee","thales-correspondance","thales-papillon","thales-reciproque","thales-contraposee","pyramide-vocabulaire","pyramide-patron","volume-prisme","conversion-volume","pyramide-hauteur","expression","distributivite","equation","double-distributivite","identites","trigo-cotes","scratch-sequence","scratch-boucles","comptage","dizaines","double-moitie","monnaie","temps","formes","quadrilateres","masse","contenance","arrondis","decimal-division","fraction-decimale","fraction-comparer","divisibilite","premiers","facteurs-premiers","pgcd","puissances-negatives","notation-scientifique","relatifs-comparer","angles","angles-triangle","inegalite-triangulaire","cercle","disque","symetrie-axiale","symetrie-centrale","reperage-plan","parallelogramme","cylindre","cone","sphere-boule","translations","rotations","homothetie","agrandissement-aires-volumes","vitesse","echelles","pourcentages-evolution","statistiques-effectif","moyenne","mediane","diagrammes","probabilites","evenement-contraire","probabilites-arbre","reduire","factoriser","produit-nul","fonctions","fonction-lineaire","fonction-affine","trigo-longueurs","trigo-angles","scratch-variables","tableur"]);
+function remediationState(goal,state){
+ if(!REMEDIATION_IDS.has(goal)||!state||typeof state!=='object'||Array.isArray(state)||state.version!==1||typeof state.guided!=='boolean'||!Array.isArray(state.events)||state.events.length>234||!state.events.every(x=>typeof x==='boolean')||!['start','transfer'].includes(state.stage)||Object.keys(state).sort().join(',')!=='events,guided,stage,version')return null;
+ return {version:1,guided:state.guided,events:state.events,stage:state.stage};
+}
+async function remediationRoute(req,env,path,b){
+ const s=await student(req,env);
+ if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
+ const enabled=!!await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_remediation_paths'").first();
+ if(!enabled)return json({enabled:false});
+ const scope=hex(await mac(env.COLLEGE_PEPPER,'remediation-v79|'+s.eleve_id+'|'+s.token_hash));
+ if(path==='remediation'&&req.method==='GET'){
+  const rows=(await stmt(env,`SELECT notion,etat_json,revision,date_modification FROM rpm_remediation_paths WHERE eleve_id=? AND ${AUTH} ORDER BY date_modification DESC,notion`,s.eleve_id,...authArgs(s)).all()).results;
+  return json({enabled:true,scope,paths:rows.flatMap(row=>{const state=remediationState(row.notion,rpmParse(row.etat_json));return state?[{notion:row.notion,state,revision:row.revision}]:[];})});
+ }
+ if(path==='remediation/save'&&req.method==='POST'){
+  if(typeof b.scope!=='string'||!eq(scope,b.scope))fail(403,'Session de sauvegarde expirée. Rouvre ton espace.');
+  const state=remediationState(b.notion,b.state);
+  if(!state||!Number.isSafeInteger(b.revision)||b.revision<0||b.revision>=2147483647)fail(400,'Parcours invalide.');
+  await limit(env,'remediation:'+s.eleve_id,240,3600);
+  let result;
+  if(b.revision===0)result=await stmt(env,`INSERT OR IGNORE INTO rpm_remediation_paths(eleve_id,notion,etat_json,revision,date_modification) SELECT ?,?,?,1,CURRENT_TIMESTAMP WHERE ${AUTH}`,s.eleve_id,b.notion,JSON.stringify(state),...authArgs(s)).run();
+  else result=await stmt(env,`UPDATE rpm_remediation_paths SET etat_json=?,revision=revision+1,date_modification=CURRENT_TIMESTAMP WHERE eleve_id=? AND notion=? AND revision=? AND ${AUTH}`,JSON.stringify(state),s.eleve_id,b.notion,b.revision,...authArgs(s)).run();
+  if(result.meta.changes!==1)fail(409,'Parcours modifié ailleurs. Rouvre tes parcours.');
+  return json({enabled:true,revision:b.revision+1});
+ }
+ fail(404,'Route inconnue.');
+}
+
 async function fourthRoute(req,env,path,b){
  const s=await fourthStudent(req,env);
  if(path==='competences'&&req.method==='GET'){const {answered,...view}=await fourthOverview(env,s);return json(view);}
@@ -470,6 +501,7 @@ async function route(req,env,path){const method=req.method;
   }fail(404,'Route inconnue.');}
  if(path==='login'&&method==='POST'){if(!Number.isSafeInteger(b.classe_id)||!/^E\d{2}$/.test(b.identifiant||'')||typeof b.password!=='string'||b.password.length>128)fail(400,'Identifiants invalides.');const ip=await mac(env.COLLEGE_PEPPER,'ip:'+ (req.headers.get('CF-Connecting-IP')||'unknown'));await limit(env,'ip:'+hex(ip),150,900);const e=await stmt(env,`SELECT c.id AS compte_id,c.mot_de_passe_hash,c.changement_obligatoire,e.id AS eleve_id,e.identifiant,cl.nom AS classe,cl.annee_scolaire FROM eleves e JOIN classes cl ON cl.id=e.classe_id JOIN comptes c ON c.eleve_id=e.id WHERE e.classe_id=? AND e.identifiant=? AND e.actif=1`,b.classe_id,b.identifiant).first();await limit(env,'eleve:'+b.classe_id+':'+b.identifiant,8,900);if(!await verify(env,b.password,e?.mot_de_passe_hash))fail(401,'Identifiants incorrects ou compte non activé.');const t=rand();const h=await digest(t);const result=await env.DB.batch([stmt(env,'DELETE FROM sessions WHERE expiration<=?',iso(now())),stmt(env,`INSERT INTO sessions(token_hash,compte_id,expiration) SELECT ?,c.id,? FROM comptes c JOIN eleves e ON e.id=c.eleve_id WHERE c.id=? AND c.mot_de_passe_hash=? AND e.actif=1`,h,iso(now()+14400),e.compte_id,e.mot_de_passe_hash),stmt(env,'UPDATE comptes SET derniere_connexion=CURRENT_TIMESTAMP WHERE id=? AND mot_de_passe_hash=?',e.compte_id,e.mot_de_passe_hash),stmt(env,'DELETE FROM auth_limits WHERE cle=? OR expiration<=?','eleve:'+b.classe_id+':'+b.identifiant,now())]);if(result[1].meta.changes!==1)fail(409,'Compte modifié, reconnecte-toi.');return json({ok:true,profil:profile(e,env)},200,{'Set-Cookie':cookie('college_eleve',t,14400)});}
  if(path==='logout'&&method==='POST'){const t=token(req,'college_eleve');if(t)await stmt(env,'DELETE FROM sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_eleve','',0)});}
+ if(path==='remediation'||path==='remediation/save')return remediationRoute(req,env,path,b);
  if(path==='competences'||path.startsWith('competences/'))return fourthRoute(req,env,path,b);
  if(path.startsWith('alchimiste/'))return alchemyRoute(req,env,path,b);
  if(path.startsWith('avatar/')||path.startsWith('pyramides/'))return miniRoute(req,env,path,b);

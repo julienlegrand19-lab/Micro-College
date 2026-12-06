@@ -64,3 +64,29 @@ assert.equal(extra,234);
 const v78=makeVerification('pythagore');assert.equal(v78.submit(['289','17']).status,'transfer');assert.deepEqual(v78.submit(['15','23']).details,[true,false]);assert.equal(v78.submit(['15','24']).status,'verified');
 const f78=makeVerification('fraction-div');assert.equal(f78.submit(['5/6','5/6']).status,'transfer');assert.equal(f78.submit(['6/7','5/12']).status,'verified');
 console.log('V78_TRANSFER_OK : '+extra+' nouveaux exercices, '+topics.length+' parcours avec erreurs et reprise, deux séries requises');
+
+// V79: reconstruct every path from accepted transitions; no raw answers.
+const {makePath,makePathStore}=await import('../remediation/parcours.mjs');let checkpoints79=0;
+for(const t of topics){
+ let route=makePath(t.id),guard=0;
+ while(route.current()){
+  assert.ok(++guard<=234);
+  const task=route.current();
+  if(task.type==='diagnostic')route.submitDiagnostic(false);
+  else{
+   assert.throws(()=>route.finishLesson());
+   const v=route.verification();assert.equal(v.stage(),'check');assert.equal(v.submit(topicMap[task.id].check.map(q=>String(q[1]))).status,'transfer');route.firstPassed();
+   const saved=JSON.parse(JSON.stringify(route.checkpoint()));route=makePath(t.id,true,saved);checkpoints79++;assert.deepEqual(route.current(),task);assert.equal(route.verification().stage(),'transfer');
+   const resume=route.verification();assert.equal(resume.submit(transferBank[task.id].map(q=>String(q[1]))).status,'verified');route.finishLesson();
+  }
+  const state=route.checkpoint(),expected=route.current();route=makePath(t.id,true,state);checkpoints79++;assert.deepEqual(route.current(),expected);assert.deepEqual(route.checkpoint(),state);
+ }
+ assert.equal(route.progress().verified.length,diagnosticOrder(t.id).length);
+}
+assert.throws(()=>makePath('pythagore',true,{version:1,guided:true,events:[],stage:'transfer'}));
+assert.throws(()=>makePath('pythagore',true,{version:1,guided:false,events:[false],stage:'start'}));
+let serverScope='test-session-a',rev=0,serverPaths=[],conflict=false;
+const fakeFetch=async(url,opt)=>{if(opt.method==='GET')return {ok:true,json:async()=>({enabled:true,scope:serverScope,paths:serverPaths})};const b=JSON.parse(opt.body);assert.equal(b.scope,serverScope);if(conflict||b.revision!==rev)return {ok:false,status:409};rev++;serverPaths=[{notion:b.notion,state:b.state,revision:rev}];return {ok:true,json:async()=>({enabled:true,revision:rev})};};
+const store79=makePathStore(fakeFetch),state79=makePath('pythagore').checkpoint();assert.equal(await store79.save('pythagore',state79),false);assert.equal(await store79.connect(),true);await Promise.all([store79.save('pythagore',state79),store79.save('pythagore',state79)]);assert.equal(rev,2);assert.equal(store79.list()[0].revision,2);conflict=true;await assert.rejects(store79.save('pythagore',state79));assert.equal(store79.active(),false);assert.deepEqual(store79.list(),[]);
+conflict=false;assert.equal(await store79.connect(),true);store79.clear();assert.deepEqual(store79.list(),[]);
+console.log('V79_PATH_RESUME_OK : '+checkpoints79+' reprises contrôlées, deux séries préservées, conflits et effacement en mémoire');

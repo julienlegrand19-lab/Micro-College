@@ -261,5 +261,27 @@ for(const game of Object.keys(audit.FOURTH_GAMES))assert.equal((await api('compe
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence WHERE eleve_id=?').get(fresh).n,turns);
 console.log('V70_END_TO_END_OK : '+turns+' vrais échanges GET/POST, six premières observations distinctes, six niveaux 4, conservation après relecture, isolation');
 
+
+const migration79=await readFile('migrations/006-rpm-parcours.sql','utf8');
+assert.equal((await api('remediation',tokens[0])).enabled,false);db.exec(migration79);db.exec(migration79);
+const p79=await api('remediation',tokens[0]),other79=await api('remediation',tokens[1]),third79=await api('remediation',tokens[2]);
+assert.equal(p79.enabled,true);assert.equal(third79.enabled,true);assert.notEqual(p79.scope,other79.scope);assert.deepEqual(p79.paths,[]);
+const {topics:topics79}=await import('../remediation/catalogue.mjs');const allow=JSON.parse(/const REMEDIATION_IDS=new Set\((\[[^\n]+\])\);/.exec(source)[1]);assert.deepEqual(allow,topics79.map(t=>t.id));
+const state79={version:1,guided:true,events:[false,true],stage:'start'},payload79={scope:p79.scope,notion:'pythagore',revision:0,state:state79};
+const before79=JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),evidence79=db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n;
+assert.equal((await api('remediation/save',tokens[1],payload79)).status,403);
+assert.equal((await api('remediation/save',tokens[0],{...payload79,notion:'inconnue'})).status,400);
+assert.equal((await api('remediation/save',tokens[0],{...payload79,state:{...state79,answer:'texte'}})).status,400);
+assert.equal((await api('remediation/save',tokens[0],{...payload79,state:{...state79,events:Array(235).fill(true)}})).status,400);
+assert.equal((await api('remediation/save',tokens[0],payload79)).revision,1);
+assert.deepEqual((await api('remediation',tokens[0])).paths[0].state,state79);assert.deepEqual((await api('remediation',tokens[1])).paths,[]);
+assert.equal((await api('remediation/save',tokens[0],payload79)).status,409);
+assert.equal((await api('remediation/save',tokens[0],{...payload79,revision:1,eleve_id:2})).revision,2);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_remediation_paths WHERE eleve_id=2').get().n,0);
+assert.equal((await api('remediation/save',tokens[2],{...payload79,scope:third79.scope})).revision,1);
+assert.equal((await api('remediation',admin,undefined,true)).status,401);
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),before79);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence79);
+console.log('V79_API_OK : migration additive, troisième et quatrième, isolation, refus des conflits et absence d’impact sur les compétences');
+
 const teacher=await api('admin/competences?classe=1',admin,undefined,true);assert.equal(teacher.status,200);assert.equal(teacher.eleves.length,12);assert.equal((await api('admin/competences?classe=1',tokens[0])).status,401);
 console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur, isolation, non-double-comptage, niveaux, priorités et tableau professeur');
