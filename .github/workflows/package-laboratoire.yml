@@ -1,0 +1,32 @@
+name: ZIP laboratoire — publication manuelle
+on:
+  push:
+    branches: [rpm-preview-site]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-preview.mjs
+      - run: node tests/preview-isolation.mjs && node tests/remediation.mjs
+      - name: Identifier la version du laboratoire
+        shell: bash
+        run: |
+          printf 'V69 — laboratoire isolé\nCommit %s\n' "$GITHUB_SHA" > dist-preview/version.txt
+          test ! -f dist-preview/college.html
+          test ! -d dist-preview/migrations
+          test -f dist-preview/remediation/diagnostic.mjs
+          test -f dist-preview/_worker.js
+          find dist-preview -name '.env*' -print | grep . && exit 1 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fabrique_Jeux_Maths_V69_LABORATOIRE
+          path: dist-preview/
+          if-no-files-found: error
+          retention-days: 30
