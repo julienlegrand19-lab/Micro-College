@@ -322,19 +322,71 @@ function fourthRecent(rows,level){
  let streak=0;for(const e of rows.slice(0,2)){if(!confirm(e))break;streak++;}
  return {recentes:last.length,recentes_reussies:last.filter(e=>e.correcte===1).length,confirmations:level>=3?streak:0,consolider:level>=3&&last.length===5&&last.filter(e=>e.correcte===1).length<4};
 }
+
+// V68 — first coverage, then consolidate. Score distinct skills, not bank size.
+function fourthUnseen(c){return c.niveau===0&&c.observees===0;}
+function fourthPriority(c){
+ if(fourthUnseen(c))return 1000;
+ if(c.niveau>=4)return 0;
+ return (4-c.niveau)*100+(c.consolider?30:0)+(c.recentes-c.recentes_reussies)*5;
+}
+function fourthRankGames(games,competences){
+ const lookup=Object.fromEntries(competences.map(c=>[c.code,c]));
+ const discovery=competences.some(fourthUnseen);
+ return games.map(g=>{
+  const targets=[...new Set(g.availableSkills)].filter(k=>lookup[k]&&(!discovery||fourthUnseen(lookup[k]))).sort((a,b)=>fourthPriority(lookup[b])-fourthPriority(lookup[a])||lookup[a].observees-lookup[b].observees);
+  const score=targets.length?Math.max(...targets.map(k=>fourthPriority(lookup[k])))*10+targets.length:0;
+  return {...g,prioritaires:targets,priority:score};
+ }).sort((a,b)=>b.priority-a.priority||Number(a.completed)-Number(b.completed)||a.title.localeCompare(b.title,'fr'));
+}
+function fourthPick(game,competences,answered){
+ const by=Object.fromEntries(competences.map(c=>[c.code,c])),levels=Object.fromEntries(competences.map(c=>[c.code,c.niveau]));
+ return fourthCandidates(game,levels,answered).sort((a,b)=>fourthPriority(by[b.skill])-fourthPriority(by[a.skill])||by[a.skill].observees-by[b.skill].observees)[0];
+}
+function fourthNotionFor(e){return FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
+function fourthPlan(competences,games,evidence){
+ const observed=competences.filter(c=>!fourthUnseen(c)).length,total=competences.length;
+ const next=games.find(g=>g.priority>0),allMastered=competences.every(c=>c.niveau===4);
+ const phase=observed<total?'decouverte':allMastered?'entretien':'consolidation';
+ const latest=new Map();for(const e of evidence){const id=fourthNotionFor(e);if(id&&!latest.has(id))latest.set(id,{...e,notion:id});}
+ const enabled=new Set(games.map(g=>g.id));
+ const failed=[...latest.values()].filter(e=>e.correcte===0&&enabled.has(e.jeu)).sort((a,b)=>{
+  const ca=competences.find(c=>c.code===a.code),cb=competences.find(c=>c.code===b.code);
+  return fourthPriority(cb)-fourthPriority(ca);
+ });
+ let action=null;
+ if(phase==='decouverte'){
+  if(next)action={type:'validation',game:next.id,skill:next.prioritaires[0],reason:'Première observation d’une compétence.'};
+  else action={type:'revision',game:null,notion:null,reason:'Aucun défi adapté disponible pour les compétences non observées.'};
+ }else if(failed.length){
+  const e=failed[0];action={type:'revision',game:e.jeu,skill:e.code,notion:e.notion,reason:'Dernière observation de cette notion non réussie. Révise avant un nouveau défi.'};
+ }else if(next){
+  action={type:'validation',game:next.id,skill:next.prioritaires[0],reason:'Renforcer la maîtrise ou confirmer les acquis.'};
+ }else{
+  const oldest=[...latest.values()].reverse().find(e=>enabled.has(e.jeu));
+  action={type:'entretien',game:oldest?.jeu??null,notion:oldest?.notion??null,reason:allMastered?'Toutes les compétences sont au niveau 4 : entretiens tes connaissances.':'Continue à t’entraîner librement.'};
+ }
+ return {phase,observed,total,action};
+}
+
 async function fourthOverview(env,s,context=null){
  const {pd,ad,evidence}=context?{...context,evidence:await fourthReadEvidence(env,s)}:await fourthContext(env,s);
  const levels=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau,COALESCE(v.nombre_exercices,0) AS nombre FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;
  if(levels.length!==6)fail(503,'Référentiel de compétences incomplet.');
 
  const map=Object.fromEntries(levels.map(v=>[v.code,v.niveau])),answered=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
- const notions=new Map();for(const e of evidence){const id=FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion;if(!id)continue;const n=notions.get(id)||{id,observations:0,reussies:0};n.observations++;n.reussies+=Number(e.correcte===1);notions.set(id,n);}
+ const notions=new Map();for(const e of evidence){const id=fourthNotionFor(e);if(!id)continue;const n=notions.get(id)||{id,observations:0,reussies:0};n.observations++;n.reussies+=Number(e.correcte===1);notions.set(id,n);}
  const done={pyramides:MINI.missions.every(m=>pd.data.done?.includes(m.id)),alchimiste:MINI.alchemyMissions.slice(0,5).every(m=>ad.data.done?.includes(m.id))};
- const jeux=Object.entries(FOURTH_GAMES).filter(([id])=>fourthEnabled(env,id)).map(([id,g])=>{
- const pending=fourthCandidates(id,map,answered),remaining=g.skills.filter(k=>(map[k]??0)<4),useful=pending.filter(q=>remaining.includes(q.skill)&&((map[q.skill]??0)<3||fourthIsConfirmation(q)));
- return {id,...g,remaining,pending:pending.length,renewable:pending.some(q=>q.id.startsWith('v66')),useful:useful.length,completed:!!done[id],priority:useful.reduce((sum,q)=>sum+4-(map[q.skill]??0),0)};
- }).sort((a,b)=>b.priority-a.priority||Number(a.completed)-Number(b.completed)||b.useful-a.useful||a.title.localeCompare(b.title,'fr'));
- return {competences:Object.entries(FOURTH_SKILLS).map(([code,nom])=>({code,nom,niveau:map[code]??0,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:evidence.filter(e=>e.code===code).length,reussies:evidence.filter(e=>e.code===code&&e.correcte===1).length,...fourthRecent(evidence.filter(e=>e.code===code),map[code]??0)})),jeux,notions:[...notions.values()],answered:[...answered]};
+ const competences=Object.entries(FOURTH_SKILLS).map(([code,nom])=>{
+  const rows=evidence.filter(e=>e.code===code),niveau=map[code]??0;
+  return {code,nom,niveau,nombre:levels.find(x=>x.code===code)?.nombre??0,observees:rows.length,reussies:rows.filter(e=>e.correcte===1).length,...fourthRecent(rows,niveau)};
+ });
+ const games=Object.entries(FOURTH_GAMES).filter(([id])=>fourthEnabled(env,id)).map(([id,g])=>{
+  const pending=fourthCandidates(id,map,answered),remaining=g.skills.filter(k=>(map[k]??0)<4);
+  return {id,...g,remaining,pending:pending.length,renewable:pending.some(q=>q.id.startsWith('v66')),useful:pending.length,availableSkills:[...new Set(pending.map(q=>q.skill))],completed:!!done[id]};
+ });
+ const jeux=fourthRankGames(games,competences),parcours=fourthPlan(competences,jeux,evidence);
+ return {competences,jeux,parcours,notions:[...notions.values()],answered:[...answered]};
 }
 async function fourthRoute(req,env,path,b){
  const s=await fourthStudent(req,env);
@@ -342,8 +394,8 @@ async function fourthRoute(req,env,path,b){
  const game=req.method==='GET'?new URL(req.url).searchParams.get('jeu'):b.jeu;
  if(!fourthEnabled(env,game))fail(400,'Aventure non disponible.');
  if(path==='competences/defi'&&req.method==='GET'){
-  const view=await fourthOverview(env,s),answered=new Set(view.answered),levels=Object.fromEntries(view.competences.map(c=>[c.code,c.niveau]));
-  const q=fourthCandidates(game,levels,answered).sort((a,b)=>{const weight=q=>{const n=levels[q.skill]??0;return n===4?20:n===3?(fourthIsConfirmation(q)?0:12):4+n+(fourthIsConfirmation(q)?4:0);};return weight(a)-weight(b);})[0];
+  const view=await fourthOverview(env,s),answered=new Set(view.answered);
+  const q=fourthPick(game,view.competences,answered);
   const question=fourthPublic(q);if(q)question.ticket=await fourthTicket(env,s,game,q);
   return json({question});
  }

@@ -27,7 +27,7 @@ db.prepare('INSERT INTO admin_sessions VALUES(?,?)').run(await hash(admin),99999
 const wrap=(sql,args=[])=>({bind(...v){return wrap(sql,v)},async first(){return db.prepare(sql).get(...args)||null},async all(){return {results:db.prepare(sql).all(...args)}},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}},sql,args});
 const env={DB:{prepare:sql=>wrap(sql),async batch(stmts){db.exec('BEGIN');try{let out=stmts.map(s=>({meta:{changes:Number(db.prepare(s.sql).run(...s.args).changes)}}));db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}},COLLEGE_ADMIN_PASSWORD:'test-admin-password-123456789',COLLEGE_PEPPER:'test-pepper-123456789012345678901234567890'};
 async function api(path,token=tokens[0],body,teacher=false){if(path==='competences/reponse'&&body&&!Object.hasOwn(body,'ticket')&&!body.id.startsWith('v66')){const q=fixtureBank[body.jeu]?.find(q=>q.id===body.id);if(q)body={...body,ticket:await fixtureTicket(env,{eleve_id:tokens.indexOf(token)+1,token_hash:await hash(token)},body.jeu,q)};}const res=await worker.fetch(new Request('https://test.local/api/college/'+path,{method:body===undefined?'GET':'POST',headers:{Cookie:(teacher?'college_admin=':'college_eleve=')+token,Origin:'https://test.local','Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);return {status:res.status,...await res.json()};}
-let v=await api('competences');assert.equal(v.status,200);assert.equal(v.jeux.length,5);assert.ok(v.competences.every(c=>c.niveau===0));assert.equal((await api('competences',tokens[2])).status,403);
+let v=await api('competences');assert.equal(v.status,200);assert.equal(v.jeux.length,5);assert.ok(v.competences.every(c=>c.niveau===0));assert.equal(v.parcours.phase,'decouverte');assert.equal(v.parcours.observed,0);assert.equal(v.parcours.action.type,'validation');assert.equal((await api('competences',tokens[2])).status,403);
 let q=await api('competences/defi?jeu=signes');assert.equal(q.status,200);assert.ok(!Object.hasOwn(q.question,'answer'));assert.equal(q.question.id,'sig-ca1');assert.ok(q.question.ticket);assert.equal(q.question.confirmation,false);
 assert.equal((await api('competences/reponse',tokens[0],{jeu:'signes',id:'sig-ca1',answer:'54',ticket:null})).status,403);
 assert.equal((await api('competences/reponse',tokens[1],{jeu:'signes',id:'sig-ca1',answer:'54',ticket:q.question.ticket})).status,403);
@@ -87,7 +87,7 @@ console.log('V632_STRUCTURED_OK : 40 exercices, 5 familles, chaque famille peut 
 
 for(const q of [{"jeu":"pyramides","id":"v6342-pyr-ra1","answer":["60","120","2"]},{"jeu":"pyramides","id":"v6342-pyr-ra2","answer":["36","108","324","3"]},{"jeu":"pyramides","id":"v6342-pyr-ra3","answer":["432","3","144"]},{"jeu":"pyramides","id":"v6342-pyr-ra4","answer":["16","64","4"]}]){const v=await api('competences/reponse',tokens[0],q);assert.equal(v.status,200);assert.equal(v.correct,true);assert.equal(v.skill,'RA');assert.ok(v.jeux.find(g=>g.id==='pyramides').skills.includes('RA'));}
 // V65 : every bank item is mapped, and no answer key leaks through the public object.
-const audit=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {FOURTH_BANK,FOURTH_NOTIONS,fourthPublic,fourthReview,FOURTH_GAMES,fourthGenerated,fourthGeneratedById,fourthCandidates,fourthIsConfirmation,fourthTicket,fourthTicketValid,fourthRecent,fourthFieldCorrect};').toString('base64'));
+const audit=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {FOURTH_BANK,FOURTH_NOTIONS,fourthPublic,fourthReview,FOURTH_GAMES,fourthGenerated,fourthGeneratedById,fourthCandidates,fourthIsConfirmation,fourthTicket,fourthTicketValid,fourthRecent,fourthFieldCorrect,fourthRankGames,fourthPick,fourthPlan};').toString('base64'));
 const {topicMap}=await import('../remediation/catalogue.mjs');let mapped=0,steps=0;
 for(const bank of Object.values(audit.FOURTH_BANK))for(const item of bank){mapped++;assert.ok(topicMap[item.notion]);const pub=audit.fourthPublic(item);assert.ok(!JSON.stringify(pub).includes('"answer"'));assert.equal(pub.notion,item.notion);if(item.fields){for(const [i,f] of item.fields.entries()){steps++;assert.ok(topicMap[f.notion]);const detail=item.fields.map((_,j)=>i!==j);assert.deepEqual(audit.fourthReview(item,detail,false),[f.notion]);}}else assert.deepEqual(audit.fourthReview(item,null,false),[item.notion]);assert.deepEqual(audit.fourthReview(item,null,true),[]);}
 assert.equal(mapped,71);assert.equal(mapped,Object.keys(audit.FOURTH_NOTIONS).length);
@@ -170,6 +170,33 @@ assert.equal((await api('competences/defi?jeu=pyramides',tokens[1])).question,nu
 const expired=await audit.fourthTicket(env,{eleve_id:2,token_hash:await hash(tokens[1])},'pyramides',audit.FOURTH_BANK.pyramides[0],Math.floor(Date.now()/1000)-10);
 assert.equal((await api('competences/reponse',tokens[1],{jeu:'pyramides',id:audit.FOURTH_BANK.pyramides[0].id,answer:'120',ticket:expired})).status,403);
 console.log('V67_MASTERY_OK : paliers stricts, tous défis signés, indicateurs récents, récupération après 7 erreurs, ticket expiré');
+
+
+const sk=['CH','MO','RE','RA','CA','CO'];
+const makeLevels=(levels)=>sk.map((code,i)=>({code,niveau:levels[i],observees:levels[i]===0?0:5,recentes:levels[i]===0?0:5,recentes_reussies:levels[i]===0?0:4,consolider:false}));
+const makeGames=(cs)=>Object.entries(audit.FOURTH_GAMES).map(([id,g])=>({id,title:g.title,completed:false,availableSkills:[...new Set(audit.fourthCandidates(id,Object.fromEntries(cs.map(c=>[c.code,c.niveau])),new Set()).map(q=>q.skill))]}));
+let checked=0;
+// Exhaustive coverage states: 0/1/3/4 across all six skills.
+for(let mask=0;mask<4096;mask++){
+ const cs=makeLevels(sk.map((_,i)=>[0,1,3,4][(mask>>(i*2))&3])),gs=audit.fourthRankGames(makeGames(cs),cs);
+ const plan=audit.fourthPlan(cs,gs,[]),unseen=cs.filter(c=>c.niveau===0);
+ assert.equal(plan.observed,6-unseen.length);
+ if(unseen.length){assert.equal(plan.phase,'decouverte');assert.equal(plan.action.type,'validation');assert.ok(unseen.some(c=>c.code===plan.action.skill));assert.ok(gs.filter(g=>g.priority>0).every(g=>g.prioritaires.every(k=>unseen.some(c=>c.code===k))));}
+ else if(cs.every(c=>c.niveau===4)){assert.equal(plan.phase,'entretien');assert.equal(plan.action.type,'entretien');assert.ok(gs.every(g=>g.priority===0));}
+ else {assert.equal(plan.phase,'consolidation');assert.equal(plan.action.type,'validation');assert.ok(cs.find(c=>c.code===plan.action.skill).niveau<4);}
+ for(const g of gs){const q=audit.fourthPick(g.id,cs,new Set());if(g.availableSkills.some(k=>unseen.some(c=>c.code===k)))assert.ok(unseen.some(c=>c.code===q.skill));}
+ checked++;
+}
+const cs=makeLevels([1,2,3,4,4,1]),gs=audit.fourthRankGames(makeGames(cs),cs);
+const failures=[{jeu:'pythagore',question_code:'v632-ra-1',code:'RA',correcte:0},{jeu:'pyramides',question_code:'pyr-ca1',code:'CA',correcte:1}];
+assert.equal(audit.fourthPlan(cs,gs,failures).action.notion,'pythagore');
+assert.equal(audit.fourthPlan(cs,gs,[{...failures[0],correcte:1},...failures]).action.type,'validation');
+const g1={id:'a',title:'A',availableSkills:['CH'],completed:false},g2={id:'b',title:'B',availableSkills:['CH','CH','CH'],completed:false};
+assert.equal(audit.fourthRankGames([g1,g2],cs)[0].priority,audit.fourthRankGames([g1,g2],cs)[1].priority);
+const maintenance=makeLevels([4,4,4,4,4,4]);assert.equal(audit.fourthPlan(maintenance,audit.fourthRankGames(makeGames(maintenance),maintenance),[]).action.type,'entretien');
+// The real API should offer a still-unseen skill before repeating CA.
+const real68=await api('competences',tokens[0]);assert.equal(real68.parcours.phase,'decouverte');assert.equal(real68.parcours.action.type,'validation');assert.ok(real68.competences.some(c=>c.code===real68.parcours.action.skill&&c.niveau===0));const recommended=await api('competences/defi?jeu='+real68.parcours.action.game,tokens[0]);assert.equal(recommended.status,200);assert.ok(real68.competences.some(c=>c.code===recommended.question.skill&&c.niveau===0));
+console.log('V68_PRIORITY_OK : '+checked+' profils de niveaux, priorité aux compétences non observées, remédiation ciblée et entretien');
 
 const teacher=await api('admin/competences?classe=1',admin,undefined,true);assert.equal(teacher.status,200);assert.equal(teacher.eleves.length,12);assert.equal((await api('admin/competences?classe=1',tokens[0])).status,401);
 console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur, isolation, non-double-comptage, niveaux, priorités et tableau professeur');
