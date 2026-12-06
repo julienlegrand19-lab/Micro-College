@@ -1,0 +1,5 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Audit audio</title><p id="result">RUNNING</p><script type="module">
+import {makeSound} from '/remediation/parc/son.mjs';
+const result=document.getElementById('result');
+try{const s=makeSound('leo');if(!s.available)throw Error('AudioContext indisponible');if(s.enabled())throw Error('autoplay');if(!await s.start())throw Error('démarrage');s.setVolume(.2);if(!s.cue('success'))throw Error('cue');s.stop();if(s.enabled()||s.cue('hint'))throw Error('stop');await s.close();result.textContent='PARC_AUDIO_BROWSER_OK';}catch(e){result.textContent='FAIL '+e.message;}
+</script></html>

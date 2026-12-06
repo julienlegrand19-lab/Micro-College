@@ -1,0 +1,48 @@
+// V85 — original, deterministic procedural sound. No recordings or remote dependencies.
+const TAU=2*Math.PI;
+const profiles={
+ bat:{seed:715,wind:.046,water:.083,hum:.012,notes:[[1,196],[4,293.665],[8,246.942],[13,220],[17,293.665],[21,196]],bird:true},
+ leo:{seed:182,wind:.018,water:.012,hum:.021,notes:[[2,261.626],[6,329.628],[10,392],[14,293.665],[19,349.228],[22,261.626]],bird:false}
+};
+export function renderAmbience(world,rate=22050){
+ const p=profiles[world];if(!p||!Number.isInteger(rate)||rate<8000||rate>48000)throw Error('Profil sonore invalide');
+ const duration=24,n=rate*duration,out=new Float32Array(n);let seed=p.seed,slow=0,fast=0;
+ const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
+ for(let i=0;i<n;i++){
+  const t=i/rate,x=noise();slow+=.008*(x-slow);fast+=.12*(x-fast);
+  const edge=Math.min(1,t/.35,(duration-t)/.35),fade=Math.sin(Math.PI/2*edge)**2;
+  const wind=p.wind*slow*3*(.65+.35*Math.sin(TAU*t/8));
+  const water=p.water*(fast-slow)*1.25*(.72+.28*Math.sin(TAU*t/6));
+  const hum=p.hum*Math.sin(TAU*(world==='bat'?98:130.5)*t)*(.6+.4*Math.sin(TAU*t/12));
+  let music=0;for(const [at,f] of p.notes){const u=t-at;if(u>=0&&u<1.6){const env=Math.min(1,u/.035)*Math.exp(-u*(world==='bat'?3.8:3.1))*Math.min(1,(1.6-u)/.2);music+=.032*env*(Math.sin(TAU*f*u)+.18*Math.sin(TAU*f*2*u)+.07*Math.sin(TAU*f*3*u));}}
+  let birds=0;if(p.bird){for(const at of [3.1,11.8,19.5]){const u=t-at;if(u>=0&&u<.21)birds+=.019*Math.sin(Math.PI*u/.21)**2*Math.sin(TAU*(1100*u+1400*u*u));}}
+  const hearth=world==='leo'?.024*Math.max(0,fast-.22):0;
+  out[i]=(wind+water+hum+music+birds+hearth)*fade;
+ }out[n-1]=0;return out;
+}
+export function renderCue(kind,rate=22050){
+ const tones={place:[392,523.251],success:[392,493.883,587.33,783.991],turn:[293.665,392],hint:[440]};
+ const fs=tones[kind];if(!fs)throw Error('Signal inconnu');const length=.19*fs.length+.22,n=Math.ceil(length*rate),out=new Float32Array(n);
+ for(let i=0;i<n;i++){const t=i/rate;let sum=0;for(const [j,f] of fs.entries()){const u=t-j*.19;if(u>=0&&u<.37){const env=Math.min(1,u/.018)*Math.exp(-u*12)*Math.min(1,(.37-u)/.04);sum+=.085*env*(Math.sin(TAU*f*u)+.22*Math.sin(TAU*2*f*u));}}out[i]=sum;}return out;
+}
+export function makeSound(world,{Context=globalThis.AudioContext||globalThis.webkitAudioContext,onState=()=>{}}={}){
+ let ctx=null,master=null,loop=null,enabled=false,volume=.35,epoch=0,closed=false,cache=null;const cues=new Set();
+ const emit=()=>onState(enabled);
+ function stop(){
+  epoch++;enabled=false;if(loop){try{loop.stop();}catch{}loop=null;}for(const s of cues){try{s.stop();}catch{}}cues.clear();
+  if(master&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);}emit();
+ }
+ function buffer(samples){const b=ctx.createBuffer(1,samples.length,22050);b.copyToChannel(samples,0);return b;}
+ async function start(){
+  if(!Context||closed)return false;const ticket=++epoch;
+  try{
+   if(!ctx){ctx=new Context();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);}
+   await ctx.resume();if(ticket!==epoch||closed)return false;if(ctx.state!=='running')throw Error('Son indisponible');
+   if(!cache)cache=buffer(renderAmbience(world));if(loop){try{loop.stop();}catch{}}
+   loop=ctx.createBufferSource();loop.buffer=cache;loop.loop=true;loop.connect(master);
+   master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(volume,ctx.currentTime+.18);loop.start();enabled=true;emit();return true;
+  }catch{if(ticket===epoch)stop();return false;}
+ }
+ function cue(kind){if(!enabled||!ctx||ctx.state!=='running'||cues.size>=3)return false;try{const s=ctx.createBufferSource();s.buffer=buffer(renderCue(kind));s.connect(master);cues.add(s);s.onended=()=>{cues.delete(s);s.disconnect();};s.start();return true;}catch{return false;}}
+ return {start,stop,cue,enabled:()=>enabled,available:!!Context,setVolume(v){if(!Number.isFinite(v))return;volume=Math.min(.65,Math.max(0,v));if(enabled&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(volume,ctx.currentTime,.04);}},async close(){stop();closed=true;if(ctx){try{await ctx.close();}catch{}}}};
+}
