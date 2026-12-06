@@ -18,7 +18,7 @@ jobs:
       - name: Identifier la version du laboratoire
         shell: bash
         run: |
-          printf 'V71 — laboratoire isolé\nCommit %s\n' "$GITHUB_SHA" > dist-preview/version.txt
+          printf 'V72 — laboratoire isolé\nCommit %s\n' "$GITHUB_SHA" > dist-preview/version.txt
           test ! -f dist-preview/college.html
           test ! -d dist-preview/migrations
           test -f dist-preview/remediation/diagnostic.mjs
@@ -26,7 +26,7 @@ jobs:
           find dist-preview -name '.env*' -print | grep . && exit 1 || true
       - uses: actions/upload-artifact@v4
         with:
-          name: Fabrique_Jeux_Maths_V71_LABORATOIRE
+          name: Fabrique_Jeux_Maths_V72_LABORATOIRE
           path: dist-preview/
           if-no-files-found: error
           retention-days: 30

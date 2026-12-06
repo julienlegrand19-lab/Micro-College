@@ -31,3 +31,18 @@ for(const id of ['premiers','facteurs-premiers','notation-scientifique','mediane
 assert.ok(diagnosticOrder('pgcd').includes('divisibilite'));assert.ok(diagnosticOrder('fonction-affine').includes('expression'));assert.ok(diagnosticOrder('probabilites-arbre').includes('fraction-mult'));
 assert.ok(gameNotions.dnb.includes('fonction-affine'));assert.ok(gameNotions.fractions.includes('fraction-comparer'));
 console.log('V71_CATALOGUE_OK : '+topics.length+' notions, '+graph.edges+' relations, '+topics.length*4+' questions, 9 niveaux et 6 domaines');
+
+// V72 — test links and coverage with synthetic fixtures only (never published).
+const {youtubeId,validateVideos,videosFor,videoCoverage,verifiedVideos,channelInventory}=await import('../remediation/videos.mjs');
+const fictitious='TESTvideo01';
+assert.equal(youtubeId(fictitious),fictitious);
+for(const url of ['https://youtu.be/'+fictitious,'https://www.youtube.com/watch?v='+fictitious,'https://m.youtube.com/shorts/'+fictitious])assert.equal(youtubeId(url),fictitious);
+for(const url of ['javascript:alert(1)','https://youtube.com.example.org/watch?v='+fictitious,'https://www.youtube.com@evil.example/watch?v='+fictitious,'http://youtu.be/'+fictitious,'https://www.youtube.com/watch?v=short','https://www.youtube.com/watch?v='+fictitious+'&v='+fictitious])assert.equal(youtubeId(url),null);
+const sample={id:fictitious,title:'TEST UNIQUEMENT',notions:['fractions','fraction-add'],checkedAt:'2026-12-06',source:'youtube-watch',approved:true};
+assert.equal(videosFor('fractions',[sample]).length,1);assert.equal(videosFor('thales',[sample]).length,0);
+assert.equal(videoCoverage([sample]).covered,2);
+for(const entry of [{...sample,approved:false},{...sample,notions:['inconnue']},{...sample,checkedAt:'2026-02-31'},{...sample,notions:['fractions','fractions']},{...sample,source:'inventee'}])assert.throws(()=>validateVideos([entry]));
+assert.throws(()=>validateVideos([sample,sample]));
+assert.equal(verifiedVideos.length,0);assert.equal(channelInventory.complete,false);assert.equal(videoCoverage().unlinked,117);
+for(const t of topics){assert.deepEqual(videosFor(t.id),[]);assert.equal(capsuleBrief(t.id).sourceVideo,null);}
+console.log('V72_VIDEO_REGISTRY_OK : validation des liens et associations, couverture des '+topics.length+' notions, aucun identifiant non vérifié publié');

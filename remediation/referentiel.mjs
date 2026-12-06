@@ -1,4 +1,5 @@
 import {topics,topicMap} from './catalogue.mjs';
+import {videosFor} from './videos.mjs';
 export const gameNotions={
   "pyramides": [
     "pyramide-vocabulaire",
@@ -137,5 +138,5 @@ export function validateGraph(){
 }
 export function capsuleBrief(id){
  const t=topicMap[id];if(!t)return null;
- return {id:t.id,title:t.title,repere:t.repere,status:t.videoStatus,sourceVideo:t.videoId,objectif:'Comprendre et appliquer : '+t.title,prerequis:t.prereqs,plan:t.scenes.map((text,i)=>({scene:i+1,narration:text,visual:'Illustrer le raisonnement par des objets, figures ou écritures mathématiques exactes.',durationHint:20})),verification:t.check,requirements:['Une notion par capsule','Voix française naturelle','Sous-titres lisibles','Écritures mathématiques exactes','Contrôle visuel avant diffusion']};
+ const reuse=videosFor(id);return {id:t.id,title:t.title,repere:t.repere,status:reuse.length?'video_existante':t.videoStatus,sourceVideo:reuse[0]?.id??null,reuse,objectif:'Comprendre et appliquer : '+t.title,prerequis:t.prereqs,plan:t.scenes.map((text,i)=>({scene:i+1,narration:text,visual:'Illustrer le raisonnement par des objets, figures ou écritures mathématiques exactes.',durationHint:20})),verification:t.check,requirements:['Une notion par capsule','Voix française naturelle','Sous-titres lisibles','Écritures mathématiques exactes','Contrôle visuel avant diffusion']};
 }

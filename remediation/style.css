@@ -2,3 +2,5 @@
 .platformLink{display:block;margin-top:8px;background:#a6e4da}#course{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;background:#172b3b}#commands button{touch-action:none} .platformPanel{padding:12px;background:#1c2e40;border-radius:16px}#challenge,#victory{border:1px solid #6f879c;padding:16px;margin-top:12px;border-radius:12px}#help{background:#263e51;padding:12px;border-radius:8px}progress{width:100%;accent-color:#e9cd85}
 
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.filters select{font:inherit;width:100%;min-height:44px;background:white;color:#17283a;border:1px solid #91a1ac;border-radius:8px;padding:8px}
+
+.videoLinks{margin:12px 0}.videoLinks a{display:block;min-height:44px;padding:8px 0;overflow-wrap:anywhere}
