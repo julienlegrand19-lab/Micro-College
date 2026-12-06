@@ -53,3 +53,16 @@ jobs:
       - run: node tests/pedagogical-audit.mjs
       - run: node tests/hero-sculpted.mjs
       - run: node --check dnb/mission-presentation.mjs && node tests/dnb-mission-presentation.mjs
+      - name: Démonstration DNB dans Chromium
+        shell: bash
+        run: |
+          mkdir -p artifacts/mission-review
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --dump-dom "file://$PWD/tests/fixtures/dnb-mission-review.html" > artifacts/mission-review/dom.html
+          grep -o 'id="result">MISSION_BROWSER_OK[^<]*' artifacts/mission-review/dom.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1220,860 --screenshot="$PWD/artifacts/mission-review/mission.png" "file://$PWD/tests/fixtures/dnb-mission-review.html"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mission-dnb-ordinateur-mobile
+          path: artifacts/mission-review/
