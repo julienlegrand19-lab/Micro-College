@@ -1,0 +1,39 @@
+name: Parc — rendu et essais des jeux
+on:
+  push:
+    branches: [rpm-preview-site]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs
+      - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
+      - name: Rendus Chromium
+        shell: bash
+        run: |
+          mkdir -p artifacts/parc
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/parc.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/remediation/parc/ >/dev/null && break; sleep 1; done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-review.html > artifacts/parc/test.html
+          grep 'id="result">PARC_BROWSER_OK' artifacts/parc/test.html
+          for jeu in bat leo; do
+            for size in 1366,900 820,1180 390,844; do
+              "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size="$size" --screenshot="$PWD/artifacts/parc/$jeu-${size/,/x}.png" "http://127.0.0.1:8766/remediation/parc/jeu.html?jeu=$jeu"
+            done
+          done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/parc.png" http://127.0.0.1:8766/remediation/parc/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Parc_Deux_Ateliers_Rendus
+          path: artifacts/parc/

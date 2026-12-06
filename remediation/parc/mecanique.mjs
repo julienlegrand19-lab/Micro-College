@@ -1,0 +1,40 @@
+// Exact mathematics in grid coordinates. Decorative art is independent.
+export const bridges=[
+ {title:'Le pont de la vallée',a:6,b:8,c:10,missing:'c',story:'La crue a emporté le renfort diagonal. Ajuste une poutre pour relier B et C.',hint:'ABC est rectangle en A. BC² = AB² + AC².'},
+ {title:'L’échafaudage du moulin',a:9,b:12,c:15,missing:'b',story:'Le renfort diagonal est déjà fixé. Il manque la traverse horizontale AC.',hint:'ABC est rectangle en A. AC² = BC² − AB².'},
+ {title:'Le grand viaduc',a:8,b:15,c:17,missing:'c',story:'Le dernier renfort doit soutenir la grande traversée.',hint:'ABC est rectangle en A. BC² = AB² + AC².'}
+];
+export const bisectors=[
+ {title:'Le sceau du cartographe',a:[3,5],b:[9,5],p:[4,2],q:[8,9],story:'Trace la médiatrice du segment [AB] pour placer le sceau à égale distance des deux tours.'},
+ {title:'Les deux jardins',a:[3,3],b:[9,9],p:[3,2],q:[9,8],story:'Les deux jardins doivent être séparés par une ligne à égale distance de leurs centres.'},
+ {title:'La rosace oblique',a:[3,8],b:[9,4],p:[3,1],q:[9,11],story:'Construis la médiatrice oblique pour terminer le motif de la rosace.'}
+];
+export function bridgeCheck(m,length){
+ if(!Number.isFinite(length)||length<1||length>32)return {ok:false,delta:null};
+ const known=m.missing==='c'?m.a*m.a+m.b*m.b:m.c*m.c-m.a*m.a;
+ return {ok:length*length===known,delta:length*length-known};
+}
+export function lineCheck(m,p,q){
+ const valid=x=>Array.isArray(x)&&x.length===2&&x.every(v=>Number.isInteger(v)&&v>=0&&v<=12);
+ if(!valid(p)||!valid(q))return {ok:false,distinct:false,perpendicular:false,midpoint:false};
+ const dx=q[0]-p[0],dy=q[1]-p[1],abx=m.b[0]-m.a[0],aby=m.b[1]-m.a[1];
+ const distinct=dx!==0||dy!==0,perpendicular=distinct&&dx*abx+dy*aby===0;
+ // doubled midpoint avoids rounding; cross product zero iff the midpoint lies on the line
+ const midpoint=distinct&&dx*(m.a[1]+m.b[1]-2*p[1])-dy*(m.a[0]+m.b[0]-2*p[0])===0;
+ return {ok:distinct&&perpendicular&&midpoint,distinct,perpendicular,midpoint};
+}
+export function clampPoint(p){return p.map(n=>Math.max(0,Math.min(12,Math.round(n))));}
+export const parks=[
+ {id:'bat',title:'Les Bâtisseurs de l’impossible',subtitle:'Chantier de ponts · Pythagore',notions:['pythagore','carres','hypotenuse'],ready:true},
+ {id:'leo',title:'L’Atelier de Léonard',subtitle:'Construction de médiatrices',notions:['paralleles','triangles','symetrie-axiale'],ready:true},
+ {id:'cuisine',title:'La Cuisine des fractions',subtitle:'Fractions et proportions',ready:false},
+ {id:'robots',title:'L’Usine à robots',subtitle:'Calcul et programmation',ready:false},
+ {id:'abyssia',title:'Abyssia',subtitle:'Nombres relatifs et repérage',ready:false},
+ {id:'enquetes',title:'Le Bureau des énigmes',subtitle:'Justification et raisonnement',ready:false},
+ {id:'andromede',title:'Mission Andromède',subtitle:'Puissances et mesures',ready:false},
+ {id:'city',title:'Maths City',subtitle:'Aires et gestion',ready:false},
+ {id:'hasards',title:'La Fête des hasards',subtitle:'Probabilités',ready:false},
+ {id:'miroirs',title:'Le Palais des miroirs',subtitle:'Transformations géométriques',ready:false},
+ {id:'solides',title:'Architectura',subtitle:'Solides et patrons',ready:false}
+];
+export function parkFor(notion){return parks.filter(p=>p.ready&&p.notions.includes(notion));}

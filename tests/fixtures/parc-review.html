@@ -1,0 +1,8 @@
+<!doctype html><html><meta charset="utf-8"><title>Audit du parc</title><body><p id="result">RUNNING</p><iframe id="game" style="width:1000px;height:740px" src="/remediation/parc/jeu.html?jeu=bat"></iframe><script type="module">
+const frame=document.getElementById('game'),res=document.getElementById('result');
+function check(x,m){if(!x)throw Error(m);}
+function load(){return new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));}
+try{if(frame.contentDocument?.readyState!=='complete'||!frame.contentDocument?.getElementById('length'))await load();let d=frame.contentDocument;
+const set=n=>{const el=d.getElementById('length');el.value=n;el.dispatchEvent(new Event('input',{bubbles:true}));};const click=id=>d.getElementById(id).click();set(9);click('verify');check(d.getElementById('feedback').textContent.includes('courte'),'wrong bridge');set(10);click('verify');check(!d.getElementById('next').hidden,'bridge 1');click('next');set(12);click('verify');check(!d.getElementById('next').hidden,'bridge 2');click('next');set(17);click('verify');check(!d.getElementById('review').hidden,'bridge final');
+let waiting=load();frame.src='/remediation/parc/jeu.html?jeu=leo';await waiting;d=frame.contentDocument;const arrows=d.querySelectorAll('.axis button');click('verify');check(d.getElementById('feedback').textContent.includes('perpendiculaire'),'wrong line');click('handleP');arrows[1].click();arrows[1].click();click('handleQ');arrows[0].click();arrows[0].click();click('verify');check(!d.getElementById('next').hidden,'bisector solved');res.textContent='PARC_BROWSER_OK';}catch(e){res.textContent='FAIL '+e.message;}
+</script></body></html>
