@@ -28,3 +28,7 @@
 
 /* Victory art has a hinged reveal; no waiting to read or close the report. */
 @media(prefers-reduced-motion:no-preference){.rpm-finish[open] .rpm-score-face{animation:rpm-medal-light 1.1s ease-out both}@keyframes rpm-medal-light{from{box-shadow:inset 0 0 35px #d5b87944}to{box-shadow:inset 0 0 0 transparent}}}
+
+/* Optional personalized hero: the report and treasure remain immediately available. */
+.rpm-victory-hero{position:absolute;left:8%;bottom:4%;width:clamp(72px,24%,132px);height:auto;pointer-events:none;filter:drop-shadow(0 5px 8px #0008)}
+@media(prefers-reduced-motion:no-preference){.rpm-finish[open] .rpm-victory-hero{animation:rpm-hero-reveal .65s ease-out both}@keyframes rpm-hero-reveal{from{transform:translateX(-12px);opacity:0}to{transform:translateX(0);opacity:1}}}
