@@ -162,31 +162,41 @@ function hero(c,o={}){
  // Cou et tête restent dans le même calque articulé.
 
  // Face with natural proportions, hair strands, sculpted headgear.
+ const front=Math.max(0,Math.min(1,Number(rig?.front??expressive?.front)||0)),sideView=1-front;
+ // A single continuous face geometry replaces the old extreme horizontal squeeze.
  P([['M',-5,-59],['L',-5,-66],['L',5,-66],['L',6,-59],['Z']],G(-5,-66,6,-59,shade(skin,.72),skin));
- P([['M',-9,-72],['Q',-10,-82,0,-84],['Q',10,-82,10,-73],['L',13,-69],['L',10,-67],['Q',10,-62,4,-60],['L',-2,-60],['Q',-8,-64,-9,-72],['Z']],R(2,-74,15,shade(skin,1.38),shade(skin,1.12),shade(skin,.84),shade(skin,.58)),'#453a35',.45);
- E(-6,-71,2,2.8,shade(skin,.85),'#6b5344');P([['M',-10,-70],['Q',-16,-84,-1,-87],['Q',10,-87,11,-79],['Q',5,-81,1,-77],['L',-4,-79],['L',-6,-70],['Z']],G(-12,-86,10,-69,shade(hair,1.35),hair,shade(hair,.58)));
+ P([['M',-9,-72],['Q',-10,-82,0,-84],['Q',10,-82,10,-73],['L',13-3*front,-69],['L',10,-67],['Q',10,-62,4,-60],['L',-2-2*front,-60],['Q',-8-2*front,-64,-9,-72],['Z']],R(2,-74,15,shade(skin,1.38),shade(skin,1.12),shade(skin,.84),shade(skin,.58)),'#453a35',.45);
+ E(-6-3*front,-71,2,2.8,shade(skin,.85),'#6b5344');if(front>.01){c.save();c.globalAlpha=front;E(9,-71,2,2.8,shade(skin,.85),'#6b5344');c.restore();}P([['M',-10,-70],['Q',-16,-84,-1,-87],['Q',10,-87,11,-79],['Q',5,-81,1,-77],['L',-4,-79],['L',-6,-70],['Z']],G(-12,-86,10,-69,shade(hair,1.35),hair,shade(hair,.58)));
  for(let j=0;j<5;j++)P([['M',-10+j*3,-82],['Q',-6+j*3+hairShift,-88,0+j*2+hairShift,-80]],null,shade(hair,1.5),.48);
  // V44: expressive profile, deterministic blink and pose-aware brow.
  const blinkPhase=((t+(feminine?730:0))%3900+3900)%3900;
  const blink=expressive?Math.max(.12,1-Math.max(0,Math.min(1,expressive.blink||0))*.88):(blinkPhase>3740?Math.max(.12,Math.abs(blinkPhase-3820)/80):1);
  const brow=(hurt?1.1:cast?-.7:0)-(expressive?.browLift??Math.max(-1,Math.min(1,expressive?.expression||0))*.7);
- P([['M',2,-75+brow],['Q',5,-76.2-(expressive?.browLift??0),9,-74.7+brow-(expressive?.browPinch??0)]],null,shade(hair,.72),.8);
- E(6.7,-72.6,1.8,.85*blink,'#e8e2d6');
- if(blink>.25){const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0));const gy=Math.max(-.20,Math.min(.20,Number(rig?.gazeY??expressive?.gazeY)||0))*blink;E(7.0+gx,-72.6+gy,.9,.77*blink,'#354e50');E(7.0+gx,-72.6+gy,.55,.57*blink,'#688b80');E(7.15+gx,-72.7+gy,.38,.48*blink,'#19282c');E(6.85+gx,-72.9+gy,.25,.25,'#fff7e5');}
- P([['M',4.8,-72.8],['Q',6.8,-73.8*blink-72.8*(1-blink),8.8,-72.7]],null,shade(skin,.48),.48);
- P([['M',9,-71],['Q',10,-69,11.4,-68],['L',9.4,-67.6]],null,shade(skin,.74),.48);
+ const eyeCenter=6.7-2.6*front;
+ const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0))*sideView;
+ const gy=Math.max(-.20,Math.min(.20,Number(rig?.gazeY??expressive?.gazeY)||0))*blink;
+ function drawEye(ex,opacity,profile){
+  if(opacity<=.005)return;c.save();c.globalAlpha=opacity;
+  const w=1.8+.28*front;
+  P([['M',ex-2.8,-75+brow],['Q',ex,-76.2-(expressive?.browLift??0),ex+2.8,-74.7+brow-(expressive?.browPinch??0)]],null,shade(hair,.72),.8);
+  E(ex,-72.6,w,.85*blink,'#e8e2d6');
+  if(blink>.25){E(ex+.3*profile+gx,-72.6+gy,.9,.77*blink,'#354e50');E(ex+.3*profile+gx,-72.6+gy,.55,.57*blink,'#688b80');E(ex+.3*profile+gx,-72.7,.38,.48*blink,'#19282c');E(ex-.1+gx,-72.9,.25,.25,'#fff7e5');}
+  P([['M',ex-w,-72.8],['Q',ex,-72.8-blink,ex+w,-72.8]],null,shade(skin,.48),.48);c.restore();
+ }
+ drawEye(-4.1,front,0);drawEye(eyeCenter,1,sideView);
+ P([['M',9*sideView,-71],['Q',10*sideView-.7*front,-69,11.4*sideView+1.4*front,-68],['L',9.4*sideView,-67.6]],null,shade(skin,.74),.48);
  // Rounded cheekbone, jaw plane and reflected light (no flat circular highlights).
  P([['M',-5,-72],['Q',0,-75,4,-72],['Q',1,-68,4,-66],['Q',0,-64,-3,-67],['Z']],G(-6,-73,5,-65,shade(skin,.64)+'88',shade(skin,1.11)+'55',shade(skin,.8)+'00'),null);
  P([['M',-4,-65],['Q',0,-61,5,-61],['L',8,-64],['Q',1,-63,-4,-65],['Z']],G(0,-66,0,-60,shade(skin,.72)+'00',shade(skin,.62)+'aa'),null);
  // Subtle cheek plane and reflected light, rather than a hard spot.
  E(3.9,-68.5,2.3,1.4,G(2,-70,6,-67,shade(skin,1.16),skin));
  P([['M',-3,-65],['Q',0,-61.5,4,-61.7]],null,shade(skin,.84),.5);
- line(9.4,-70,10.8,-68.7,shade(skin,1.15),.45);
+ line(9.4*sideView,-70,10.8*sideView+1.1*front,-68.7,shade(skin,1.15),.45);
  P([['M',-7,-72],['Q',-5,-74,-5,-70],['L',-6,-69]],null,shade(skin,.66),.48);
  const mouthLevel=Number.isFinite(o.mouth)?o.mouth:Math.max(0,Math.min(1,expressive?.mouth||0));
  const smile=Math.max(-1,Math.min(1,expressive?.expression||0));
  const aperture=Math.max(0,Math.min(1,mouthLevel)),half=2.3*Math.max(.45,Math.min(1,expressive?.mouthWidth??.8));
- const cx=6,cy=-64,corner=cy-smile*.45,lipMid=cy+smile*.55,gap=2.5*aperture,up=lipMid-.22*gap,low=lipMid+.78*gap;
+ const cx=6*sideView,cy=-64,corner=cy-smile*.45,lipMid=cy+smile*.55,gap=2.5*aperture,up=lipMid-.22*gap,low=lipMid+.78*gap;
  if(gap>0.001){
   P([['M',cx-half,corner],['Q',cx,2*up-corner,cx+half,corner],['Q',cx,2*low-corner,cx-half,corner],['Z']],G(cx,up,cx,low,'#4e2d2b','#875349','#5d3430'),shade(skin,.67),.36);
   const teeth=Math.min(.48,gap*.30)*Math.max(0,Math.min(1,expressive?.teeth??0));
@@ -195,7 +205,7 @@ function hero(c,o={}){
  P([['M',cx-half*.58,lipMid+.48+gap*.6],['Q',cx,lipMid+.8+gap*.85,cx+half*.58,lipMid+.48+gap*.6]],null,shade(skin,1.10),.35);
 
  if(kind==='knight'){
-  P([['M',-13,-65],['L',-14,-78],['Q',-9,-90,2,-89],['Q',14,-86,14,-77],['L',12,-74],['L',-3,-75],['L',-4,-65],['Z']],G(-14,-87,14,-66,'#3b4e62','#dbe4e9','#8195a8','#354957'),'#223647',.7);
+  P([['M',-13,-65],['L',-14,-78],['Q',-9,-90,2,-89],['Q',14,-86,14,-77],['L',12,-74],['L',-3-7*front,-75],['L',-4-7*front,-65],['Z']],G(-14,-87,14,-66,'#3b4e62','#dbe4e9','#8195a8','#354957'),'#223647',.7);
   P([['M',-13,-77],['Q',-1,-85,13,-77]],null,'#f0d7a2',1);line(-3,-75,12,-74,'#e5e9ec',.9);P([['M',-5,-86],['Q',-14,-94,-21,-88],['Q',-13,-88,-9,-82]],G(-21,-92,-5,-83,shade(col,1.4),col));
  }else if(kind==='mage'){
   P([['M',-15,-77],['Q',-10,-88,-9,-99],['Q',1,-93,4,-88],['L',15,-77],['Z']],G(-12,-99,15,-77,shade(col,.5),shade(col,1.4),col),'#302d40');

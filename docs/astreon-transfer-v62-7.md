@@ -1,0 +1,3 @@
+# V62.7 — ViewRig
+Source consultée : astreon-engine, v16-2-regards-dialogues, e247d960988bd861ea0b181fec7b06977f690fb1, engine/turnaround_v154.py et .json.
+Les vues du film sont explicitement candidate_only, non calibrées : aucun sprite n'est importé. Le principe d'ancre de sol fixe est conservé dans RPM. La transition des avatars est une nouvelle géométrie locale de face intermédiaire, avec second œil, recentrage du nez et des lèvres, largeur minimale 84 % contre 30 %, et interpolation amortie réversible. L'équipement et le corps restent les illustrations 2D existantes, encore retournées par miroir. Ce n'est pas un atlas complet de profil/dos ni une vraie rotation 3D. Aucune modification du moteur vidéo ni de la production.
