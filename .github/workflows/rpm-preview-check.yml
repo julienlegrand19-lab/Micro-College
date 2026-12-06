@@ -54,6 +54,7 @@ jobs:
       - run: node tests/hero-sculpted.mjs
       - run: node --check shared/character-life.mjs && node tests/character-life.mjs
       - run: node tests/hero-gait.mjs
+      - run: node tests/articulation-v62.mjs
       - run: node --check shared/village-life.mjs && node tests/village-life.mjs
       - run: node --check shared/scene-director.mjs && node tests/scene-director.mjs
       - run: node --check shared/world-ambience.mjs && node tests/world-ambience.mjs

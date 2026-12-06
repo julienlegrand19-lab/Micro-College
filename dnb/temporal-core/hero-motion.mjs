@@ -30,12 +30,12 @@ export class HeroMotion{
    else if(this.blend<.002){this.blend=0;this.speed=0;this.phase=0;}
    let a=1-Math.exp(-dt/55);this.guard+=((s.shield&&!s.dialog?1:0)-this.guard)*a;this.cast+=((s.attack&&!s.dialog&&!s.shield?1:0)-this.cast)*a;
   }
-  let orientation=this.turn.sample(s,dt,reduced);let phase=this.phase*Math.PI*2,amp=this.blend*(1-.5*orientation.turnAmount),legs=[-1,1].map(side=>{
+  let orientation=this.turn.sample(s,dt,reduced);let phase=this.phase*Math.PI*2,amp=this.blend*(1-.5*orientation.turnAmount),bob=reduced?0:-Math.abs(Math.sin(phase))*amp*.8,legs=[-1,1].map(side=>{
    let foot=gaitFoot(this.phase+(side===1?.5:0),amp),x=side*6,fx=x+foot.offset,fy=-foot.lift;
-   let k=solveLeg([[x,-34],[x+1,-18],[x,-6]], [fx,fy-7],0);
-   return {side,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,error:k.error,planted:foot.planted||amp===0}
+   let k=solveLeg([[x,-34],[x+1,-18],[x,-6]], [fx,fy-7-bob],0);
+   return {side,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,groundY:k.ankle[1]+7+bob,error:k.error,planted:foot.planted||amp===0}
   });
-  let pose={legs,swing:Math.sin(phase)*8*amp,bob:reduced?0:-Math.abs(Math.sin(phase))*amp*.8,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...orientation,secondary:capeOffsets(this.secondary.sample({...s,face:orientation.face},{reduced})),...this.upper.sample({...s,face:orientation.face},pose,dt,reduced)};
+  let pose={legs,swing:Math.sin(phase)*8*amp,bob,guard:this.guard,cast:this.cast,blend:amp};return {...pose,...orientation,secondary:capeOffsets(this.secondary.sample({...s,face:orientation.face},{reduced})),...this.upper.sample({...s,face:orientation.face},pose,dt,reduced)};
  }
 }
 export function attachHeroMotion(bridge,root=globalThis){

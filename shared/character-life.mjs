@@ -1,6 +1,7 @@
 /* RPM — expressions et gestes locaux des personnages.
  * Effets visuels uniquement, sans accès au score ni au réseau. */
 import {speechCues,mouthAt} from '../dnb/temporal-core/face-director.mjs';
+import {presentationArms} from '../dnb/temporal-core/upper-motion.mjs';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=Number.isFinite;
 const moods=new Set(['success','retry','neutral']);
@@ -21,7 +22,7 @@ export class CharacterLife{
   if(!finite(t)||t<0||![x,y].every(finite)||hero&&![hero.x,hero.y].every(finite))throw new TypeError('Position ou temps invalide');
   const key=String(id),h=hash(key),hasTarget=hero!==null;
   let s=this.states.get(key);
-  if(!s||t<s.t||t-s.t>2000)s={t,face:face<0?-1:1,near:false,attention:0,expression:0};
+  if(!s||t<s.t||t-s.t>2000)s={t,face:face<0?-1:1,near:false,attention:0,expression:0,gesture:0,nod:0};
   const dt=clamp(t-s.t,0,50),dx=hasTarget?hero.x-x:0,dy=hasTarget?hero.y-y:0;
   const distance=hasTarget?Math.hypot(dx,dy):Infinity;
   s.near=hasTarget&&distance<(s.near?138:105);
@@ -36,14 +37,18 @@ export class CharacterLife{
   s.t=t;this.states.set(key,s);
   const phase=t*.001+h%997/113,blinkCycle=3100+h%1900,blinkAt=(t+h%blinkCycle)%blinkCycle;
   const blink=reduced?0:blinkAt<125?Math.sin(Math.PI*blinkAt/125):0;
-  const gesture=reduced?0:clamp((.15+.30*(1+Math.sin(phase*2.15))*.5)*s.attention+(active?.11*Math.sin(phase*1.6)**2:0)+(mood==='success'?.40*gain:mood==='retry'?.12*gain:0),0,.88);
-  const nod=reduced?0:clamp(Math.sin(phase*2.6)*.27*s.attention+(mood==='success'?.64*gain:mood==='retry'?-.35*gain:0),-.9,.9);
   // Text-driven visual cues, not alignment to recorded audio. Close at punctuation, pauses and end.
   const line=this.line,utterance=dialog&&line?.id===String(speechId)?mouthAt(line.track,t-line.start):{open:0,width:.8,shape:'closed'};
   const mouth=reduced?0:utterance.open,mouthWidth=reduced?.8:Math.max(.4,utterance.width);
   const speaking=!reduced&&mouth>0;
+  const speakingGoal=dialog&&speaking?(.24+.27*(1+Math.sin(phase*2.15))*.5):0;
+  const gestureGoal=clamp(speakingGoal+(mood==='success'?.42*gain:mood==='retry'?.10*gain:0),0,.88);
+  const nodGoal=clamp((speaking?Math.sin(phase*2.6)*.20:0)+(mood==='success'?.55*gain:mood==='retry'?-.3*gain:0),-.9,.9);
+  const ease=reduced?1:1-Math.exp(-dt/120);
+  s.gesture+=((reduced?0:gestureGoal)-s.gesture)*ease;s.nod+=((reduced?0:nodGoal)-s.nod)*ease;
+  const gesture=s.gesture,nod=s.nod,arms=presentationArms(gesture,reduced?0:s.attention*(speaking?0:1));
   const breath=reduced?0:Math.sin(phase*1.8)*.55;
   const gaze=hasTarget&&attention?clamp(dx*(s.face<0?-1:1)/Math.max(35,distance),-.4,.4):0;
-  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,blink,mouth,mouthWidth,speaking,gesture,nod,breath,gaze,mood};
+  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,blink,mouth,mouthWidth,speaking,gesture,nod,breath,gaze,mood,arms};
  }
 }
