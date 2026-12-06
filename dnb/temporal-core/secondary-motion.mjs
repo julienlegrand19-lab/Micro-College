@@ -38,7 +38,7 @@ export class SecondaryMotion{
   step('accessory',-.52*this.vx-.20*acceleration+.12*this.vy,18);
   return this.pose(face);
  }
- pose(face=1){return {cape:this.cape*face,hem:this.hem*face,hair:this.hair*face,accessory:this.accessory*face,speed:this.speed}}
+ pose(face=1){const project=v=>v===0?0:v*face;return {cape:project(this.cape),hem:project(this.hem),hair:project(this.hair),accessory:project(this.accessory),speed:this.speed}}
 }
 /* Fixed shoulder anchors; amplitudes increase toward free ends. */
 export function capeOffsets(p){return {mid:clamp(p?.cape||0,-1,1)*4,tip:clamp(p?.hem||0,-1,1)*9,hair:clamp(p?.hair||0,-1,1)*1.8,pouch:clamp(p?.accessory||0,-1,1)*.14}}
