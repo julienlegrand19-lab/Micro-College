@@ -51,3 +51,4 @@ jobs:
       - run: node --check arcades/bridge-builder.mjs && node --check arcades/expedition.mjs && node tests/bridge-builder.mjs
       - run: node tests/independent-questions.mjs
       - run: node tests/pedagogical-audit.mjs
+      - run: node tests/hero-sculpted.mjs
