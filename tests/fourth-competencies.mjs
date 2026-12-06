@@ -111,7 +111,7 @@ for(const [game,g] of Object.entries(audit.FOURTH_GAMES))for(const skill of g.sk
    skill==='CH'?(game==='pyramides'?[6*k,j,2*k*j]:game==='pythagore'?[3*k,4*k]:game==='thales'?[3*k,3*j]:[k+12,k+4,-9,2*k+7]):
    skill==='RE'?(game==='pyramides'?[1,4,k*k]:game==='pythagore'?[3*k,4*k,5*k]:game==='thales'?[k*j,(k+1)*j,j]:[k*j,-(k+1)*j,-k*(j+1),(k+1)*(j+1)]):
    game==='pyramides'?[1000*k]:game==='pythagore'?[5*k]:game==='thales'?[k*(6*k+(odd?0:1)),6*k*k]:[k];
-  assert.deepEqual(nums,expected,q.id);variants++;
+  assert.deepEqual(nums,expected,q.id);if(game==='thales'&&skill==='CH'){const lengths=[3*k,9*j,Math.max(3*k,9*j)];assert.ok(lengths.every((x,i)=>x<lengths[(i+1)%3]+lengths[(i+2)%3]));}variants++;
  }
 }
 assert.equal(variants,variantIds.size);
