@@ -27,6 +27,7 @@ const sound=makeSound(leo?'leo':'bat',{onState:on=>{$('sound').setAttribute('ari
 if(!sound.available){$('sound').disabled=true;$('soundStatus').textContent='Audio indisponible sur cet appareil.';}else{$('sound').onclick=async()=>{if(sound.enabled()){sound.stop();return;}$('sound').disabled=true;try{if(!await sound.start())$('soundStatus').textContent='Son indisponible. Le jeu reste accessible.';}finally{$('sound').disabled=false;}};}
 $('volume').oninput=()=>sound.setVolume(Number($('volume').value)/100);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sound.stop();cinema.stop();}});window.addEventListener('pagehide',()=>{sound.stop();cinema.stop();});
+document.body.classList.add(leo?'world-leo':'world-bat');
 const title=leo?'L’Atelier de Léonard':'Les Bâtisseurs de l’impossible';
 $('gameTitle').textContent=title;document.title=title+' · Le Parc des savoirs';$('subtitle').textContent=leo?'Le dessin devient démonstration.':'La géométrie au service de la construction.';
 $('review').href='../?notion='+ (leo?'symetrie-axiale':'pythagore');

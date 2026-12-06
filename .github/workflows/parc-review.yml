@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs
+      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
       - name: Rendus Chromium
         shell: bash
@@ -43,5 +43,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V88_Rendus
+          name: Parc_V89_Rendus
           path: artifacts/parc/
