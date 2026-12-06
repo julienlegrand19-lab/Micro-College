@@ -17,3 +17,6 @@ Aucun objet d'avatar, économie, note, validation certifiante déclenchée par l
 
 ## V100 alpha
 Premier audit : les associations de notions sont plus larges que les activités disponibles ; interface générique et moteur SVG limité. Corrections : accès inconnu protégé contre les clés héritées, curseurs de coefficient/exposant, mise à l'échelle uniforme du triangle d'enquête et raccourcis mobiles entre scène et commandes. Les activités manquantes et l'audit visuel approfondi restent à traiter. Aucun essai physique sur tablette confirmé.
+
+## V101 alpha — noyau de projection 3D
+Premier module réutilisable : coordonnées 3D en unités mathématiques, caméra orthographique orientable, sélection des faces visibles, profondeur, éclairage directionnel et cadrage indépendant de la taille du solide. Architectura est le premier atelier intégré : rotation par pas de 15°, élévation de 15° à 75°, construction par couches conservée. Le volume ne dépend jamais de la caméra. Le moteur produit du SVG à partir d'un modèle 3D, ce n'est pas encore WebGL ni un moteur de maillages généraux ; seuls les pavés droits à faces unitaires extérieures sont intégrés. Pas de physique, de textures HD, ni de patrons à ce stade. Tests unitaires multi-vues et contrôle navigateur ; rendu et ergonomie physique à examiner. Aucun changement de production ou d'économie avatar.

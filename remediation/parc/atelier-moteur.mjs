@@ -11,7 +11,7 @@ export function initial(w,m){
  case 'power':return {coefficient:10,exponent:0};
  case 'city':return {w:1,h:1};
  case 'mirror':return {points:[[0,0],[0,0],[0,0]],selected:0};
- case 'solid':return {layers:1};
+ case 'solid':return {layers:1,azimuth:45,elevation:30};
  default:throw Error('Atelier inconnu');
  }}
 export function action(w,m,s,a,random=Math.random){
@@ -49,6 +49,8 @@ export function action(w,m,s,a,random=Math.random){
   break;
  case 'solid':
   if(a.type==='layer'&&[-1,1].includes(a.delta))return {...s,layers:within(s.layers+a.delta,1,8)};
+  if(a.type==='orbit'&&[-15,15].includes(a.delta))return {...s,azimuth:((s.azimuth+a.delta)%360+360)%360};
+  if(a.type==='elevate'&&[-15,15].includes(a.delta))return {...s,elevation:within(s.elevation+a.delta,15,75)};
   break;
  }return s;
 }
