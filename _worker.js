@@ -307,15 +307,24 @@ async function fourthSync(env,s,kind,data,observed=null){
 }
 async function fourthStudent(req,env){const s=await student(req,env);if(s.changement_obligatoire||!s.classe.startsWith('4 '))fail(403,'Espace compétences réservé aux élèves de quatrième.');return s;}
 function fourthEnabled(env,game){return Object.hasOwn(FOURTH_GAMES,game)&&(game!=='pyramides'||miniEnabled(env))&&(game!=='alchimiste'||alchemyEnabled(env));}
-async function fourthReadEvidence(env,s){
- return (await stmt(env,'SELECT ev.jeu,ev.question_code,c.code,ev.correcte,ev.nature FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=? ORDER BY ev.rowid DESC',s.eleve_id).all()).results;
+async function fourthStepsEnabled(env){
+ return !!await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_competence_steps'").first();
+}
+async function fourthReadEvidence(env,s,steps=false){
+ const extra=steps?',st.details_json':'',join=steps?' LEFT JOIN rpm_competence_steps st ON st.eleve_id=ev.eleve_id AND st.jeu=ev.jeu AND st.question_code=ev.question_code':'';
+ return (await stmt(env,'SELECT ev.jeu,ev.question_code,c.code,ev.correcte,ev.nature'+extra+' FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id'+join+' WHERE ev.eleve_id=? ORDER BY ev.rowid DESC',s.eleve_id).all()).results;
+}
+function fourthStepWrite(env,s,game,q,details){
+ // The immediately preceding statement inserted the first whole-question observation.
+ // SQLite changes() gates the sidecar write, so replays cannot rewrite even a missing sidecar.
+ return stmt(env,`INSERT OR IGNORE INTO rpm_competence_steps(eleve_id,jeu,question_code,details_json) SELECT ?,?,?,? WHERE changes()=1 AND ${AUTH}`,s.eleve_id,game,q.id,JSON.stringify(details),...authArgs(s));
 }
 async function fourthContext(env,s){
- const pd=await miniRead(env,s,'pyramides'),ad=await miniRead(env,s,'alchimiste');let evidence=await fourthReadEvidence(env,s);
+ const pd=await miniRead(env,s,'pyramides'),ad=await miniRead(env,s,'alchimiste'),steps=await fourthStepsEnabled(env);let evidence=await fourthReadEvidence(env,s,steps);
  const observed=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
  const p=await fourthSync(env,s,'pyramides',pd.data,observed),a=await fourthSync(env,s,'alchimiste',ad.data,observed);
- if(p||a)evidence=await fourthReadEvidence(env,s);
- return {pd,ad,evidence};
+ if(p||a)evidence=await fourthReadEvidence(env,s,steps);
+ return {pd,ad,evidence,steps};
 }
 function fourthRecent(rows,level){
  const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation);
@@ -344,11 +353,22 @@ function fourthPick(game,competences,answered){
  return fourthCandidates(game,levels,answered).sort((a,b)=>fourthPriority(by[b.skill])-fourthPriority(by[a.skill])||by[a.skill].observees-by[b.skill].observees)[0];
 }
 function fourthNotionFor(e){return FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
+// Aggregate fields within a single exercise: a failed field is a signal, never proof of a diagnosis.
+function fourthNotionObservations(e){
+ const primary=fourthNotionFor(e);if(!primary)return [];
+ const q=FOURTH_BANK[e.jeu]?.find(q=>q.id===e.question_code)||fourthGeneratedById(e.jeu,e.question_code);
+ const d=typeof e.details_json==='string'?rpmParse(e.details_json):null;
+ if(!q?.fields||!Array.isArray(d)||d.length!==q.fields.length||!d.every(x=>typeof x==='boolean')||Number(d.every(Boolean))!==e.correcte)return [{...e,notion:primary,precision:'exercice'}];
+ const grouped=new Map();
+ q.fields.forEach((f,i)=>grouped.set(f.notion,(grouped.get(f.notion)??true)&&d[i]));
+ if(!grouped.has(primary)&&e.correcte===1)grouped.set(primary,true);
+ return [...grouped].map(([notion,good])=>({...e,notion,correcte:Number(good),precision:'etape'}));
+}
 function fourthPlan(competences,games,evidence){
  const observed=competences.filter(c=>!fourthUnseen(c)).length,total=competences.length;
  const next=games.find(g=>g.priority>0),allMastered=competences.every(c=>c.niveau===4);
  const phase=observed<total?'decouverte':allMastered?'entretien':'consolidation';
- const latest=new Map();for(const e of evidence){const id=fourthNotionFor(e);if(id&&!latest.has(id))latest.set(id,{...e,notion:id});}
+ const latest=new Map();for(const e of evidence)for(const o of fourthNotionObservations(e))if(!latest.has(o.notion))latest.set(o.notion,o);
  const enabled=new Set(games.map(g=>g.id));
  const failed=[...latest.values()].filter(e=>e.correcte===0&&enabled.has(e.jeu)).sort((a,b)=>{
   const ca=competences.find(c=>c.code===a.code),cb=competences.find(c=>c.code===b.code);
@@ -359,7 +379,7 @@ function fourthPlan(competences,games,evidence){
   if(next)action={type:'validation',game:next.id,skill:next.prioritaires[0],reason:'Première observation d’une compétence.'};
   else action={type:'revision',game:null,notion:null,reason:'Aucun défi adapté disponible pour les compétences non observées.'};
  }else if(failed.length){
-  const e=failed[0];action={type:'revision',game:e.jeu,skill:e.code,notion:e.notion,reason:'Dernière observation de cette notion non réussie. Révise avant un nouveau défi.'};
+  const e=failed[0];action={type:'revision',game:e.jeu,skill:e.code,notion:e.notion,precision:e.precision,reason:e.precision==='etape'?'Une étape récente suggère une difficulté sur cette notion. Vérifie les prérequis.':'Dernier exercice sur cette notion non réussi. Vérifie les prérequis.'};
  }else if(next){
   action={type:'validation',game:next.id,skill:next.prioritaires[0],reason:'Renforcer la maîtrise ou confirmer les acquis.'};
  }else{
@@ -370,12 +390,12 @@ function fourthPlan(competences,games,evidence){
 }
 
 async function fourthOverview(env,s,context=null){
- const {pd,ad,evidence}=context?{...context,evidence:await fourthReadEvidence(env,s)}:await fourthContext(env,s);
+ const {pd,ad,evidence,steps}=context?{...context,evidence:await fourthReadEvidence(env,s,context.steps)}:await fourthContext(env,s);
  const levels=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau,COALESCE(v.nombre_exercices,0) AS nombre FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;
  if(levels.length!==6)fail(503,'Référentiel de compétences incomplet.');
 
  const map=Object.fromEntries(levels.map(v=>[v.code,v.niveau])),answered=new Set(evidence.map(e=>e.jeu+':'+e.question_code));
- const notions=new Map();for(const e of evidence){const id=fourthNotionFor(e);if(!id)continue;const n=notions.get(id)||{id,observations:0,reussies:0};n.observations++;n.reussies+=Number(e.correcte===1);notions.set(id,n);}
+ const notions=new Map();for(const e of evidence)for(const o of fourthNotionObservations(e)){const id=o.notion,n=notions.get(id)||{id,observations:0,reussies:0,etapes:0};n.observations++;n.reussies+=Number(o.correcte===1);n.etapes+=Number(o.precision==='etape');notions.set(id,n);}
  const done={pyramides:MINI.missions.every(m=>pd.data.done?.includes(m.id)),alchimiste:MINI.alchemyMissions.slice(0,5).every(m=>ad.data.done?.includes(m.id))};
  const competences=Object.entries(FOURTH_SKILLS).map(([code,nom])=>{
   const rows=evidence.filter(e=>e.code===code),niveau=map[code]??0;
@@ -386,7 +406,7 @@ async function fourthOverview(env,s,context=null){
   return {id,...g,remaining,pending:pending.length,renewable:pending.some(q=>q.id.startsWith('v66')),useful:pending.length,availableSkills:[...new Set(pending.map(q=>q.skill))],completed:!!done[id]};
  });
  const jeux=fourthRankGames(games,competences),parcours=fourthPlan(competences,jeux,evidence);
- return {competences,jeux,parcours,notions:[...notions.values()],answered:[...answered]};
+ return {competences,jeux,parcours,suiviEtapes:steps,notions:[...notions.values()],answered:[...answered]};
 }
 async function fourthRoute(req,env,path,b){
  const s=await fourthStudent(req,env);
@@ -409,7 +429,7 @@ async function fourthRoute(req,env,path,b){
   const details=q.fields?q.fields.map((f,i)=>fourthFieldCorrect(f,b.answer[i])):null;
   const good=details?details.every(Boolean):q.choices?b.answer===q.answer:MINI.correct(q,b.answer);
   const context=await fourthContext(env,s);
-  const result=await env.DB.batch([fourthEvidence(env,s,game,q.id,q.skill,good,q.nature),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+  const result=await env.DB.batch([fourthEvidence(env,s,game,q.id,q.skill,good,q.nature),...(context.steps&&details?[fourthStepWrite(env,s,game,q,details)]:[]),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
   if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');
   const {answered,...view}=await fourthOverview(env,s,context);return json({correct:good,skill:q.skill,notion:q.notion,details,remediation:fourthReview(q,details,good),...view});
  }

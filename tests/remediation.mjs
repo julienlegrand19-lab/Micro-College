@@ -4,3 +4,14 @@ for(const t of topics){assert.equal(t.scenes.length,3);assert.equal(t.diagnostic
 assert.ok(correct('1,55',1.55));assert.ok(correct('−7',-7));assert.ok(correct('bc','BC'));assert.ok(!correct('1.55x',1.55));assert.ok(!correct('3/0','3/4'));for(const id of Object.values(gameTopic))assert.ok(topicMap[id]);
 assert.ok(diagnosticOrder('pythagore').includes('hypotenuse'));assert.ok(diagnosticOrder('thales').includes('produit-en-croix'));assert.ok(diagnosticOrder('volumes').includes('aire-triangle'));assert.ok(diagnosticOrder('scratch-boucles').includes('scratch-sequence'));assert.equal(Object.keys(gameNotions).length,9);
 assert.ok(gameNotions.pyramides.includes('pyramide-patron'));assert.ok(gameNotions.thales.includes('thales-papillon'));console.log('V64_REFERENTIEL_OK : '+graph.notions+' notions, '+graph.edges+' relations, '+graph.games+' univers, '+(graph.notions*4)+' questions de formation.');
+
+const {makeDiagnostic}=await import('../remediation/diagnostic.mjs');let traversals=0;
+for(const t of topics){
+ const fast=makeDiagnostic(t.id);assert.deepEqual(fast.next(),{id:t.id,type:'diagnostic'});assert.equal(fast.submit(true),'verified');assert.equal(fast.next(),null);assert.deepEqual(fast.progress().verified,[t.id]);
+ const deep=makeDiagnostic(t.id),seen=new Set();let item,count=0;
+ while((item=deep.next())){assert.ok(++count<=2*topics.length);const key=item.id+':'+item.type;assert.ok(!seen.has(key),key);seen.add(key);if(item.type==='diagnostic')assert.equal(deep.submit(false),'branch');else{for(const p of topicMap[item.id].prereqs)assert.ok(deep.progress().verified.includes(p),item.id+' '+p);assert.equal(deep.submit(false),'retry');assert.equal(deep.submit(true),'verified');}}
+ assert.equal(deep.progress().verified.length,diagnosticOrder(t.id).length);assert.equal(deep.progress().revised.length,deep.progress().verified.length);traversals+=count;
+ const direct=makeDiagnostic(t.id,false);assert.equal(direct.next().type,'lesson');assert.equal(direct.submit(true),'verified');assert.equal(direct.next(),null);
+}
+const p=makeDiagnostic('pythagore');assert.equal(p.next().id,'pythagore');p.submit(false);assert.equal(p.next().id,'hypotenuse');p.submit(true);assert.equal(p.next().id,'carres');p.submit(true);assert.deepEqual(p.next(),{id:'pythagore',type:'lesson'});p.submit(true);assert.equal(p.next(),null);
+console.log('V69_DIAGNOSTIC_OK : '+topics.length+' objectifs, '+traversals+' transitions en échec maximal, parcours courts et retours aux prérequis');

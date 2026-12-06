@@ -87,7 +87,7 @@ console.log('V632_STRUCTURED_OK : 40 exercices, 5 familles, chaque famille peut 
 
 for(const q of [{"jeu":"pyramides","id":"v6342-pyr-ra1","answer":["60","120","2"]},{"jeu":"pyramides","id":"v6342-pyr-ra2","answer":["36","108","324","3"]},{"jeu":"pyramides","id":"v6342-pyr-ra3","answer":["432","3","144"]},{"jeu":"pyramides","id":"v6342-pyr-ra4","answer":["16","64","4"]}]){const v=await api('competences/reponse',tokens[0],q);assert.equal(v.status,200);assert.equal(v.correct,true);assert.equal(v.skill,'RA');assert.ok(v.jeux.find(g=>g.id==='pyramides').skills.includes('RA'));}
 // V65 : every bank item is mapped, and no answer key leaks through the public object.
-const audit=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {FOURTH_BANK,FOURTH_NOTIONS,fourthPublic,fourthReview,FOURTH_GAMES,fourthGenerated,fourthGeneratedById,fourthCandidates,fourthIsConfirmation,fourthTicket,fourthTicketValid,fourthRecent,fourthFieldCorrect,fourthRankGames,fourthPick,fourthPlan};').toString('base64'));
+const audit=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {FOURTH_BANK,FOURTH_NOTIONS,fourthPublic,fourthReview,FOURTH_GAMES,fourthGenerated,fourthGeneratedById,fourthCandidates,fourthIsConfirmation,fourthTicket,fourthTicketValid,fourthRecent,fourthFieldCorrect,fourthRankGames,fourthPick,fourthPlan,fourthNotionObservations};').toString('base64'));
 const {topicMap}=await import('../remediation/catalogue.mjs');let mapped=0,steps=0;
 for(const bank of Object.values(audit.FOURTH_BANK))for(const item of bank){mapped++;assert.ok(topicMap[item.notion]);const pub=audit.fourthPublic(item);assert.ok(!JSON.stringify(pub).includes('"answer"'));assert.equal(pub.notion,item.notion);if(item.fields){for(const [i,f] of item.fields.entries()){steps++;assert.ok(topicMap[f.notion]);const detail=item.fields.map((_,j)=>i!==j);assert.deepEqual(audit.fourthReview(item,detail,false),[f.notion]);}}else assert.deepEqual(audit.fourthReview(item,null,false),[item.notion]);assert.deepEqual(audit.fourthReview(item,null,true),[]);}
 assert.equal(mapped,71);assert.equal(mapped,Object.keys(audit.FOURTH_NOTIONS).length);
@@ -197,6 +197,34 @@ const maintenance=makeLevels([4,4,4,4,4,4]);assert.equal(audit.fourthPlan(mainte
 // The real API should offer a still-unseen skill before repeating CA.
 const real68=await api('competences',tokens[0]);assert.equal(real68.parcours.phase,'decouverte');assert.equal(real68.parcours.action.type,'validation');assert.ok(real68.competences.some(c=>c.code===real68.parcours.action.skill&&c.niveau===0));const recommended=await api('competences/defi?jeu='+real68.parcours.action.game,tokens[0]);assert.equal(recommended.status,200);assert.ok(real68.competences.some(c=>c.code===recommended.question.skill&&c.niveau===0));
 console.log('V68_PRIORITY_OK : '+checked+' profils de niveaux, priorité aux compétences non observées, remédiation ciblée et entretien');
+
+
+const migration69=await readFile('migrations/005-rpm-etapes.sql','utf8');
+assert.equal((await api('competences',tokens[0])).suiviEtapes,false);
+const oldCount=db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n;
+db.exec(migration69);db.exec(migration69);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,oldCount);
+assert.equal((await api('competences',tokens[0])).suiviEtapes,true);
+// A fully authenticated, newly delivered structured task in a controlled fictional profile.
+db.prepare('DELETE FROM rpm_competence_evidence WHERE eleve_id=2').run();
+db.prepare('DELETE FROM validations WHERE eleve_id=2').run();
+for(let cid=1;cid<=6;cid++)db.prepare('INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices) VALUES(?,?,?,?)').run(2,cid,cid===4?1:4,1);
+const req69=await api('competences/defi?jeu=pythagore',tokens[1]);assert.equal(req69.status,200);
+// Consume early recognition questions so the real endpoint delivers the structured proof.
+for(let i=0;i<3;i++){const q=(await api('competences/defi?jeu=pythagore',tokens[1])).question;assert.ok(q.choices);const result=await api('competences/reponse',tokens[1],{jeu:'pythagore',id:q.id,answer:'incorrect',ticket:q.ticket});assert.equal(result.status,200);}
+const proof=(await api('competences/defi?jeu=pythagore',tokens[1])).question;assert.equal(proof.id,'v632-ra-1');
+const submission={jeu:'pythagore',id:proof.id,answer:['A','BC²=AB²+AC²','224','15'],ticket:proof.ticket};
+const outcome=await api('competences/reponse',tokens[1],submission);assert.equal(outcome.status,200);assert.deepEqual(outcome.details,[true,true,false,true]);assert.ok(outcome.notions.find(n=>n.id==='carres'&&n.etapes===1));assert.equal(outcome.parcours.action.notion,'carres');assert.equal(outcome.parcours.action.precision,'etape');
+const saved=db.prepare('SELECT details_json FROM rpm_competence_steps WHERE eleve_id=2 AND question_code=?').get(proof.id).details_json;assert.deepEqual(JSON.parse(saved),[true,true,false,true]);assert.ok(!saved.includes('224'));
+const replay=await api('competences/reponse',tokens[1],{...submission,answer:['A','BC²=AB²+AC²','225','15']});assert.equal(replay.status,409);assert.equal(db.prepare('SELECT details_json FROM rpm_competence_steps WHERE eleve_id=2 AND question_code=?').get(proof.id).details_json,saved);
+assert.ok(!(await api('competences',tokens[0])).notions.some(n=>n.etapes>0));
+assert.equal((await api('competences',tokens[2])).status,403);
+// Legacy rows and invalid sidecars never invent individual field outcomes.
+const old={jeu:'pythagore',question_code:'v632-ra-1',code:'RA',correcte:0};
+assert.deepEqual(audit.fourthNotionObservations(old).map(o=>[o.notion,o.precision]),[['pythagore','exercice']]);
+assert.deepEqual(audit.fourthNotionObservations({...old,details_json:'[true]'}).map(o=>o.precision),['exercice']);
+assert.deepEqual(audit.fourthNotionObservations({...old,details_json:'[true,true,false,true]'}).map(o=>[o.notion,o.correcte]),[['angle-droit',1],['pythagore',1],['carres',0]]);
+console.log('V69_STEPS_OK : migration additive et idempotente, détail serveur, rejeu, isolation, anciennes observations préservées');
 
 const teacher=await api('admin/competences?classe=1',admin,undefined,true);assert.equal(teacher.status,200);assert.equal(teacher.eleves.length,12);assert.equal((await api('admin/competences?classe=1',tokens[0])).status,401);
 console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur, isolation, non-double-comptage, niveaux, priorités et tableau professeur');
