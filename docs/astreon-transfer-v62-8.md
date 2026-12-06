@@ -1,0 +1,3 @@
+# V62.8 — DirectorRig
+Source : astreon-engine, codex/studio-core-v1, 7674d3d767162513aba2d770ec8aa6ed9c535b11, astreon117/camera.py.
+Adaptation du principe des plans minutés et recadrages progressifs à la caméra interactive 2D : arrivée au sanctuaire, mécanisme restauré après fermeture du dialogue (hors bilan automatique), collecte des ingrédients. Titres et bandes en coordonnées écran, pas de capture d'entrée ni de modification des règles. Les plans sont annulés par commandes, déplacement hors approche, nouvelle destination, changement de zone, dialogue, ou mouvement réduit. Le bilan final conserve sa priorité et n'est pas retardé. Aucun montage vidéo natif ni déploiement production.

@@ -64,6 +64,7 @@ jobs:
       - run: node --check dnb/temporal-core/turn-motion.mjs && node tests/view-bridge.mjs
       - run: node --check shared/village-life.mjs && node tests/village-life.mjs
       - run: node --check shared/scene-director.mjs && node tests/scene-director.mjs
+      - run: node --check shared/narrative-shots.mjs && node tests/narrative-shots.mjs
       - run: node --check shared/world-ambience.mjs && node tests/world-ambience.mjs
       - run: node --check shared/local-light.mjs && node tests/local-light.mjs
       - run: node --check dnb/mission-presentation.mjs && node tests/dnb-mission-presentation.mjs
