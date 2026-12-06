@@ -5,7 +5,10 @@ export const gameNotions={
     "pyramide-patron",
     "volumes",
     "pyramide-hauteur",
-    "conversion-volume"
+    "conversion-volume",
+    "cone",
+    "cylindre",
+    "agrandissement-aires-volumes"
   ],
   "alchimiste": [
     "relatifs-add",
@@ -13,44 +16,68 @@ export const gameNotions={
     "priorites",
     "expression",
     "distributivite",
-    "equation"
+    "equation",
+    "reduire",
+    "factoriser",
+    "puissances-negatives",
+    "notation-scientifique",
+    "premiers",
+    "facteurs-premiers"
   ],
   "signes": [
     "relatifs-add",
     "relatifs-mult",
     "relatifs",
-    "priorites"
+    "priorites",
+    "relatifs-comparer"
   ],
   "pythagore": [
     "hypotenuse",
     "carres",
     "pythagore",
     "pythagore-reciproque",
-    "pythagore-contraposee"
+    "pythagore-contraposee",
+    "inegalite-triangulaire",
+    "angles-triangle",
+    "reperage-plan"
   ],
   "thales": [
     "thales-correspondance",
     "thales",
     "thales-papillon",
     "thales-reciproque",
-    "thales-contraposee"
+    "thales-contraposee",
+    "echelles",
+    "homothetie",
+    "agrandissement-aires-volumes"
   ],
   "decimaux": [
     "decimal-position",
     "decimal-comparer",
     "decimaux",
-    "decimal-produit"
+    "decimal-produit",
+    "arrondis",
+    "decimal-division",
+    "fraction-decimale",
+    "monnaie"
   ],
   "fractions": [
     "fractions",
     "fraction-equivalente",
     "fraction-add",
     "fraction-mult",
-    "fraction-div"
+    "fraction-div",
+    "fraction-comparer",
+    "divisibilite",
+    "premiers",
+    "facteurs-premiers",
+    "pgcd"
   ],
   "scratch": [
     "scratch-sequence",
-    "scratch-boucles"
+    "scratch-boucles",
+    "scratch-variables",
+    "tableur"
   ],
   "dnb": [
     "pythagore",
@@ -67,7 +94,37 @@ export const gameNotions={
     "double-distributivite",
     "identites",
     "equation",
-    "scratch-boucles"
+    "scratch-boucles",
+    "premiers",
+    "facteurs-premiers",
+    "pgcd",
+    "notation-scientifique",
+    "puissances-negatives",
+    "reduire",
+    "factoriser",
+    "produit-nul",
+    "fonctions",
+    "fonction-lineaire",
+    "fonction-affine",
+    "trigo-longueurs",
+    "trigo-angles",
+    "cone",
+    "sphere-boule",
+    "translations",
+    "rotations",
+    "homothetie",
+    "agrandissement-aires-volumes",
+    "vitesse",
+    "echelles",
+    "pourcentages-evolution",
+    "moyenne",
+    "mediane",
+    "diagrammes",
+    "probabilites",
+    "evenement-contraire",
+    "probabilites-arbre",
+    "scratch-variables",
+    "tableur"
   ]
 };
 export function descendants(id){return topics.filter(t=>t.prereqs.includes(id)).map(t=>t.id);}
