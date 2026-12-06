@@ -6,7 +6,7 @@ export const levels=Object.freeze([
 ]);
 export function prefix(state,stage){let i=0;while(i<5&&state.passed.includes(stage+':'+i))i++;return i}
 export function firstLevel(state){return [0,1,2].find(i=>prefix(state,i)<5)??2}
-export function landing(i){return {x:i%2?705:255,y:405-i*67}}
+export function landing(i){return {x:i%2?705:255,y:405-i*54}}
 export function createClimber(stage,state){let n=prefix(state,stage);return {stage,from:n,to:n,started:0,moving:false}}
 export function ascend(climber,state,t){let n=prefix(state,climber.stage);if(n<=climber.to)return false;climber.from=climber.to;climber.to=n;climber.started=t;climber.moving=true;return true}
 export function position(climber,t,reduced=false){let a=landing(climber.from),b=landing(climber.to),u=climber.moving&&!reduced?Math.max(0,Math.min(1,(t-climber.started)/1100)):1;return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,moving:u<1,face:b.x>=a.x?1:-1}}
@@ -41,9 +41,9 @@ export function attachInstrument(root,q,onValue){
  let wrap=document.createElement('section');wrap.className='thales-workshop';
  let cv=document.createElement('canvas');cv.className='thales-instrument';cv.width=720;cv.height=470;cv.setAttribute('role','img');cv.setAttribute('aria-label','Triangle ABC et traverse MN réglable, schéma non à l’échelle.');
  let info=document.createElement('p');info.className='thales-measures';info.textContent='AM = '+q.am+' · AB = '+q.ab+' · AC = '+q.ac;
- let label=document.createElement('label');label.textContent='Longueur AN : ';let input=document.createElement('input');input.type='number';input.inputMode='decimal';input.min='0.1';input.max=String(q.ac);input.step='any';input.setAttribute('aria-label','Longueur AN');input.placeholder='À calculer';label.append(input);
+ let label=document.createElement('label');label.textContent='Longueur AN : ';let input=document.createElement('input');input.type='text';input.inputMode='decimal';input.maxLength=16;input.setAttribute('aria-label','Longueur AN');input.placeholder='À calculer';label.append(input);
  let tools=document.createElement('div');tools.className='thales-tools';let shown=null;
- function update(){let v=input.value.trim()===''?null:Number(input.value);shown=Number.isFinite(v)&&v>0&&v<q.ac?v:null;onValue(shown);paint()}
+ function update(){let raw=input.value.trim().replace(',','.');let v=/^[0-9]+(?:[.][0-9]+)?$/.test(raw)?Number(raw):null;shown=Number.isFinite(v)&&v>0&&v<q.ac?v:null;onValue(shown);paint()}
  function paint(){let c=cv.getContext('2d');c.save();c.scale(2,2);rect(c,0,0,360,235,grad(c,0,0,360,235,'#15333f','#243e47'));for(let x=10;x<360;x+=20)line(c,x,0,x,235,'#a3d8d313',.6);for(let y=10;y<235;y+=20)line(c,0,y,360,y,'#a3d8d313',.6);
  let {a,b,c:d,m,n}=model(q,shown??q.ac*.52);poly(c,[[a.x,a.y],[b.x,b.y],[d.x,d.y]],'#324e5677','#e7d6ac',2);ellipse(c,m.x,m.y,4,4,'#e8c89a');if(shown!==null){ellipse(c,n.x,n.y,4,4,'#a5e5dd');line(c,m.x,m.y,n.x,n.y,'#a5e5dd',3);text(c,'N',n.x+13,n.y+5,'#c2f6ec',13)}else{text(c,'N à positionner',253,222,'#b4d2d3',11)}
  text(c,'A',a.x,a.y-8);text(c,'B',b.x-12,b.y+12);text(c,'C',d.x+12,d.y+12);text(c,'M',m.x-13,m.y,'#f5d6a5',13);c.restore()}
