@@ -1,0 +1,3 @@
+# V62.6 — ClothRig / Secondary
+Source : astreon-engine, codex/astreon-3d-parallele, 3051976d2fdb2b7f82383b2754e54d852cba7f82, character_3d/wardrobe.py (close_shoulders, close_hips, fit_collar).
+Adaptation du recouvrement des raccords dans le rendu 2D, sans modifier les articulations. Les réponses aux accélérations sont une nouvelle conception locale à ressort amorti ; elles ne sont pas un transfert de simulation textile 3D. Les attaches de la cape demeurent fixes dans le repère du buste et les broderies suivent le contour de l'ourlet. Réinitialisation en cas de téléportation, changement de zone ou mouvement réduit. Aucune modification du moteur vidéo ou des règles pédagogiques.

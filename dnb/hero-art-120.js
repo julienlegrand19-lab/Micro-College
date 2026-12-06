@@ -41,14 +41,17 @@ function hero(c,o={}){
  for(let j=0;j<5;j++)P([['M',-13+j*3,-58],['C',-15+j*2,-45,-18+j*4+mid,-20,hem+j*6,-9]],null,j%2?'#101b2c65':shade(capeCol,1.25),.65);
  P([['M',-15,-59],['Q',-21+mid,-36,hem,-8],['Q',-19+tip,-4,-12+tip,-11],['Q',-6+tip,-3,6+tip,-8]],null,'#d6b77c',.85);
  // V52.5: embroidered cape border follows existing secondary motion.
- for(let j=0;j<7;j++){let q=j/6,x=hem+q*(30+tip-hem)*.55,y=-9+Math.sin(q*Math.PI*2)*2;P([['M',x,y-2.6],['L',x+1.5,y],['L',x,y+1.4],['L',x-1.5,y],['Z']],shade(capeCol,1.35),'#d7bd8577',.3)}
+ for(let j=0;j<7;j++){let q=j/6,u=q<.5?q*2:(q-.5)*2,v=1-u;let x=q<.5?v*v*hem+2*u*v*(-19+tip)+u*u*(-12+tip):v*v*(-12+tip)+2*u*v*(-6+tip)+u*u*(6+tip),y=(q<.5?v*v*(-8)+2*u*v*(-4)+u*u*(-11):v*v*(-11)+2*u*v*(-3)+u*u*(-8))-1.6;P([['M',x,y-2.6],['L',x+1.5,y],['L',x,y+1.4],['L',x-1.5,y],['Z']],shade(capeCol,1.35),'#d7bd8577',.3)}
  // Deep cape folds with alternating lit ridges and occlusion troughs.
  for(let j=0;j<3;j++){let x=-13+j*6,end=hem+5+j*8;P([['M',x,-57],['C',x-5+mid,-41,end-4+mid,-20,end,-10],['Q',end+3,-8,end+5,-10],['C',end+1+mid,-25,x+3,-43,x,-57],['Z']],G(x-5,-45,x+5,-30,shade(capeCol,.36)+'99',shade(capeCol,1.18)+'88',shade(capeCol,.43)+'66'),null)}
  c.restore();
  // Layered boots, greaves, straps and knee guards.
  for(let side of [-1,1]){
   let leg=rig?.legs.find(l=>l.side===side),x=side*6,fx=leg?leg.fx:x+side*swing,ky=leg?leg.knee[1]:-18-(air?3:0),kx=leg?leg.knee[0]:x+side*swing*.48,fy=leg?leg.fy:air?-5:0;
-  limb(leg?.hip?.[0]??x,leg?.hip?.[1]??-34,kx,ky,5.8,4.6,shade(col,.76));E(kx,ky,4.7,4.4,R(kx,ky,5.2,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
+  // Extend the trouser panel inside the waist, as in Astréon wardrobe.close_hips.
+  const hipX=leg?.hip?.[0]??x,hipY=leg?.hip?.[1]??-34;
+  limb(hipX-side*2.7,hipY-3.4,hipX,hipY,4.1,5.5,shade(col,.76),shade(col,.63));
+  limb(hipX,hipY,kx,ky,5.8,4.6,shade(col,.76));E(kx,ky,4.7,4.4,R(kx,ky,5.2,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
   limb(kx,ky+1,fx,fy-7,4.5,3.8,kind==='knight'?shade(metal,.8):'#8e7358','#302c2c',kind!=='knight');
   if(kind==='knight'){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
   else{for(let j=0;j<3;j++){line(kx-3,ky+5+j*3,kx+3,ky+6+j*3,'#bc9d76',.8)}}
@@ -95,7 +98,10 @@ function hero(c,o={}){
   P([['M',side*9,-57],['Q',side*15,-62,side*20,-57],['Q',side*25,-53,side*22,-49],['Q',side*20,-44,side*16,-44],['L',side*8,-48],['Z']],R(side*15,-54,11,shade(shoulder,1.55),shade(shoulder,1.12),shade(shoulder,.72),shade(shoulder,.38)));
   P([['M',side*11,-55],['Q',side*18,-57,side*20,-51],['L',side*16,-47]],null,'#d8bd83',.9);
   stud(side*17,-51);
-  limb(arm?.shoulder?.[0]??side*15,arm?.shoulder?.[1]??-48,el,ely,4.9,3.7,shade(col,.86));
+  // Short, tapered sleeve overlap reaches under the chest without moving the joint.
+  const shx=arm?.shoulder?.[0]??side*15,shy=arm?.shoulder?.[1]??-48;
+  limb(shx-side*4,shy-1.6,shx,shy,3.8,4.9,shade(col,.86),shade(col,.72));
+  limb(shx,shy,el,ely,4.9,3.7,shade(col,.86));
   E(el,ely,3.9,3.7,R(el,ely,4.4,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
   limb(el,ely,ex,ey,4.1,3.1,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
   const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||kind==='knight'&&o.magic!=='#3ae6a1'?arm.heldHand:arm.hand);
@@ -133,6 +139,8 @@ function hero(c,o={}){
  for(let j=0;j<5;j++){const y=-30+j*2;line(-5-j*.35,y,-4-j*.35,y+.7,'#e3c18a',.42);line(5+j*.35,y,4+j*.35,y+.7,'#e3c18a',.42);}
  if(kind==='knight'){P([['M',0,-29],['L',2.4,-26],['L',0,-23],['L',-2.4,-26],['Z']],gold,null);}
  else if(kind==='scout'){P([['M',-3,-26],['L',0,-29],['L',3,-26],['M',-3,-23],['L',0,-26],['L',3,-23]],null,'#e3c18a',.65);}
+ // Collar inset remains attached to the torso, under the neck rotation.
+ P([['M',-7,-59],['Q',-7,-64,0,-64],['Q',7,-64,7,-59],['L',5,-57],['Q',0,-59,-5,-57],['Z']],G(-7,-64,7,-57,shade(col,.55),shade(col,1.08),shade(col,.72)),shade(col,.60),.45);
  // The neck base is the fixed rotation anchor. The 3D yaw is approximated by a small 2D tilt.
  const pitch=Number(rig?.headPitch??expressive?.headPitch)||0,yaw=Number(rig?.headYaw??expressive?.headYaw)||0;
  c.save();c.translate(0,-62);c.rotate(Math.max(-.11,Math.min(.11,Math.max(-1,Math.min(1,expressive?.nod||0))*.05+pitch*Math.PI/180*.55+yaw*Math.PI/180*.20)));c.translate(0,62);
