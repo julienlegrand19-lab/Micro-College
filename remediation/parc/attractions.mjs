@@ -356,6 +356,18 @@ export const attractions=[
         "story": "Règle la distance de 3 600 000 km en notation scientifique.",
         "target": 3600000,
         "hint": "Compte les déplacements nécessaires pour retrouver le nombre initial."
+      },
+      {
+        "title": "Le signal du pulsar",
+        "story": "Calibre le récepteur sur 0,000072 MHz en notation scientifique.",
+        "target": 0.000072,
+        "hint": "Un coefficient de 7,2 doit être multiplié par une puissance négative de 10."
+      },
+      {
+        "title": "Le corridor interstellaire",
+        "story": "Calibre le radar sur 850 000 000 km.",
+        "target": 850000000,
+        "hint": "Le coefficient doit être compris entre 1 inclus et 10 exclu."
       }
     ]
   },
@@ -396,6 +408,20 @@ export const attractions=[
         "area": 25,
         "perimeter": 20,
         "hint": "Dans un carré, les deux dimensions sont identiques."
+      },
+      {
+        "title": "Le jardin des astronomes",
+        "story": "Sélectionne directement un coin du terrain sur la grille. Construis un rectangle d’aire 24 unités² et de périmètre 22 unités.",
+        "area": 24,
+        "perimeter": 22,
+        "hint": "Cherche deux dimensions dont le produit vaut 24 et la somme 11."
+      },
+      {
+        "title": "Les serres suspendues",
+        "story": "Aménage un terrain d’aire 28 unités² et de périmètre 22 unités.",
+        "area": 28,
+        "perimeter": 22,
+        "hint": "Le produit vaut 28 et la somme vaut 11."
       }
     ]
   },
@@ -440,6 +466,24 @@ export const attractions=[
         "num": 3,
         "den": 5,
         "hint": "Partage dix secteurs en cinq groupes de deux."
+      },
+      {
+        "title": "Le carrousel des comètes",
+        "story": "Construis une roue donnant une probabilité de 3/8, puis effectue 40 tirages. Observe l’écart entre fréquence et probabilité.",
+        "n": 8,
+        "num": 3,
+        "den": 8,
+        "drawCount": 40,
+        "hint": "Trois secteurs favorables sur huit. La fréquence n’est pas nécessairement égale à 3/8."
+      },
+      {
+        "title": "La loterie des lanternes",
+        "story": "Construis une roue donnant une probabilité de 1/5, puis effectue 60 tirages.",
+        "n": 10,
+        "num": 1,
+        "den": 5,
+        "drawCount": 60,
+        "hint": "Deux secteurs sur dix. Les résultats aléatoires ne déterminent pas la réussite."
       }
     ]
   },
@@ -521,6 +565,46 @@ export const attractions=[
         ],
         "transform": "central",
         "hint": "O est le milieu du segment reliant chaque sommet à son image."
+      },
+      {
+        "title": "La galerie des quarts de tour",
+        "story": "Construis l’image du triangle par rotation de centre O(5 ; 5), de 90° dans le sens inverse des aiguilles d’une montre.",
+        "source": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "transform": "rotationCCW",
+        "hint": "Un quart de tour conserve les distances au centre. Un point à gauche de O tourne vers le bas."
+      },
+      {
+        "title": "Le cadran enchanté",
+        "story": "Construis l’image du triangle par rotation de centre O(5 ; 5), de 90° dans le sens des aiguilles d’une montre.",
+        "source": [
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "transform": "rotationCW",
+        "hint": "Observe le sens de rotation : un point sous O tourne vers la gauche."
       }
     ]
   },
@@ -565,6 +649,26 @@ export const attractions=[
         "d": 4,
         "volume": 40,
         "hint": "Chaque couche contient huit cubes."
+      },
+      {
+        "title": "La tour des ingénieurs",
+        "mode": "design",
+        "story": "Construis un pavé droit dont la base a une aire de 12 unités² et dont le volume est 36 unités³. Choisis longueur, largeur et hauteur.",
+        "w": 3,
+        "d": 4,
+        "baseArea": 12,
+        "volume": 36,
+        "hint": "Choisis deux dimensions dont le produit est 12, puis divise 36 par 12."
+      },
+      {
+        "title": "L’atelier des architectes",
+        "mode": "design",
+        "story": "Construis un pavé droit de base d’aire 20 unités² et de volume 80 unités³. Choisis les trois dimensions.",
+        "w": 4,
+        "d": 5,
+        "baseArea": 20,
+        "volume": 80,
+        "hint": "20 cubes par couche, et 80 cubes au total."
       }
     ]
   }
