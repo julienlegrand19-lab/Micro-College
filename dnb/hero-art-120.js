@@ -119,11 +119,30 @@ const SHADE_LIMIT=2048,shadeCache=new Map();let shadeHits=0,shadeMisses=0;
 function shade(s,f){const key=s+'|'+f;if(shadeCache.has(key)){shadeHits++;return shadeCache.get(key);}shadeMisses++;let n=parseInt(s.slice(1),16);const value='#'+[16,8,0].map(k=>Math.round(Math.max(0,Math.min(255,((n>>k)&255)*f+(f>1?(f-1)*25:0)))).toString(16).padStart(2,'0')).join('');if(shadeCache.size>=SHADE_LIMIT)shadeCache.delete(shadeCache.keys().next().value);shadeCache.set(key,value);return value;}
 // A15: deterministic surface detail, anchored to local geometry, no texture image allocations.
 function materialDetail(scale=1,override){if([0,1,2].includes(override))return override;return Math.abs(finite(scale,1))>=2.5?2:Math.abs(finite(scale,1))>=1.35?1:0;}
+// A18: normalized light in world-facing coordinates. Legacy tint remains supported.
+const lightingPresets=Object.freeze({
+ daylight:['#ffe6b4',.16,-.55,-.84,.96],torch:['#ffad62',.38,-.88,-.47,.72],
+ moonlight:['#91b8ff',.30,.65,-.76,.66],crystal:['#8de6ed',.34,.85,-.52,.83],
+ neutral:['#ffffff',0,-.55,-.84,1]
+});
+function lightingFrame(input,face=1,time=0){
+ const preset=typeof input==='string'?input:input?.preset;
+ const p=lightingPresets[preset]||lightingPresets.neutral;
+ const cfg=typeof input==='object'&&input?input:{};
+ let x=finite(cfg.x,p[2]),y=finite(cfg.y,p[3]),len=Math.hypot(x,y);
+ if(len<.001){x=p[2];y=p[3];len=Math.hypot(x,y);}
+ const flicker=preset==='torch'&&cfg.flicker!==false?.025*Math.sin(finite(time)/93)+.015*Math.sin(finite(time)/47):0;
+ return {color:valid(cfg.color,p[0]),amount:faceClamp(finite(cfg.amount,p[1])+flicker,0,.65),ambient:faceClamp(finite(cfg.ambient,p[4]),.45,1.15),x:x/len*(face===-1?-1:1),y:y/len};
+}
 function cacheMetrics(){return {hits:shadeHits,misses:shadeMisses,size:shadeCache.size,limit:SHADE_LIMIT};}
 function hero(c,o={}){
  if(!o.personalPreview && globalThis.__RPM_AVATAR__)o={...o,...globalThis.__RPM_AVATAR__};
  const expressive=o.actorCue||null,delta=o.universe==='delta',victory=o.pose==='victory',bare=o.headwear==='none',shape=bodyProfile(o.character),garment=['classic','traveler','scholar','artisan'].includes(o.garment)?o.garment:'classic',trim=valid(o.trim,'#c6a575');
- const light=o.localLighting;const tint=hex=>{if(!light||!Number.isFinite(light.amount)||!/^#[0-9a-f]{6}$/i.test(light.color)||!/^#[0-9a-f]{6}$/i.test(hex))return hex;const k=Math.max(0,Math.min(.42,light.amount))*.55;return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(light.color.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')};
+ const lighting=o.sceneLighting??o.localLighting,lit=lighting!=null;
+ const illumination=lightingFrame(lighting,rigFacing(),o.time||0);
+ function rigFacing(){return (o.rigPose?.face??expressive?.face??o.face)===-1?-1:1;}
+ const tint=hex=>{if(!lit||!/^#[0-9a-f]{6}$/i.test(hex))return hex;const k=illumination.amount*.55;return '#'+[1,3,5].map(i=>Math.round(faceClamp((parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(illumination.color.slice(i,i+2),16)*k)*illumination.ambient,0,255)).toString(16).padStart(2,'0')).join('')};
+
  const feminine=['ranger-f','knight-f','mage-f','scout-f'].includes(o.character),faceProfile=facialProfile(o.character);const role=feminine?o.character.slice(0,-2):o.character;
  let kind=Object.hasOwn(defaults,role)?role:'knight',[base,sk,ha]=defaults[kind],col=tint(valid(o.outfit,base)),skin=tint(valid(o.skin,sk)),hair=tint(valid(o.hair,ha)),metal=tint(valid(o.armor?.color,'#a9b5c5')),magic=delta?valid(o.magic,'#b3dcf0'):'#b3dcf0',ornament=valid(o.ornamentColor,valid(o.magic,'#b3dcf0')),t=o.time||0,run=o.pose==='run',air=o.pose==='jump'||o.pose==='fall',cast=o.pose==='cast',hurt=o.pose==='hurt',rig=o.rigPose,swing=rig?rig.swing:run?Math.sin(t/85)*11:air?5:0;
  const G=(x,y,X,Y,...stops)=>{let g=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g};
@@ -143,8 +162,12 @@ function hero(c,o={}){
  const E=(x,y,a,b,f,s=null)=>{c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=.55;c.stroke()}};
  // Local cross-section lighting, independent of limb rotation. Rounded silhouettes,
  // dark occlusion edges and broad highlights remain legible at actual gameplay size.
- const R=(x,y,r,...stops)=>{let g=c.createRadialGradient(x-r*.28,y-r*.35,0,x,y,r);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g};
- const material=(x,y,X,Y,r,col,sh=.55)=>{let len=Math.hypot(X-x,Y-y)||1,nx=-(Y-y)/len,ny=(X-x)/len;return G((x+X)/2+nx*r,(y+Y)/2+ny*r,(x+X)/2-nx*r,(y+Y)/2-ny*r,shade(col,sh),shade(col,1.08),shade(col,1.42),shade(col,.82),shade(col,.47))};
+ const R=(x,y,r,...stops)=>{let g=c.createRadialGradient(x+r*(lit?illumination.x*.43:-.28),y+r*(lit?illumination.y*.43:-.35),0,x,y,r);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g};
+ const material=(x,y,X,Y,r,col,sh=.55)=>{let len=Math.hypot(X-x,Y-y)||1,nx=-(Y-y)/len,ny=(X-x)/len;
+ const mx=(x+X)/2,my=(y+Y)/2,dot=nx*illumination.x+ny*illumination.y;
+ if(lit){const k=faceClamp(dot,-1,1),high=1.22+.24*Math.abs(k);
+ return G(mx+nx*r,my+ny*r,mx-nx*r,my-ny*r,shade(col,.76+k*.26),shade(col,k>=0?high:1.04),shade(col,1.12),shade(col,k<0?high:1.04),shade(col,.76-k*.26));}
+ return G(mx+nx*r,my+ny*r,mx-nx*r,my-ny*r,shade(col,sh),shade(col,1.08),shade(col,1.42),shade(col,.82),shade(col,.47))};
  function limb(x,y,X,Y,a,b,col,edge='#23313d',seam=false){
   let l=Math.hypot(X-x,Y-y);if(l<.001)return;
   let ux=(X-x)/l,uy=(Y-y)/l,nx=-uy,ny=ux,A=[x+nx*a,y+ny*a],B=[X+nx*b,Y+ny*b],C=[X-nx*b,Y-ny*b],D=[x-nx*a,y-ny*a];
@@ -178,7 +201,7 @@ function hero(c,o={}){
  function gem(x,y,r,color=magic){if(delta){let g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,color+'bb');g.addColorStop(1,color+'00');E(x,y,r*3,r*3,g);}P([['M',x,y-r],['L',x+r,y],['L',x,y+r],['L',x-r,y],['Z']],G(x-r,y-r,x+r,y+r,'#f3f9ff',color,shade(color,.45)),'#e1c892',.6)}
  function stud(x,y){E(x,y,.8,.8,'#d7bd85','#6a563e')}
  c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*((rig?.face??expressive?.face??o.face)===-1?-1:1)*(rig?.width??1),o.scale||1);
- if(!air){const shadow=c.createRadialGradient(0,-1,0,0,-1,23);shadow.addColorStop(0,'#060e1c99');shadow.addColorStop(.55,'#060e1c55');shadow.addColorStop(1,'#060e1c00');E(0,-1,23,5,shadow);for(let leg of rig?.legs??[{fx:-6,fy:0},{fx:6,fy:0}]){let a=1-Math.min(1,Math.abs(leg.groundY??leg.fy)/6);if(a>.1){const g=c.createRadialGradient(leg.fx+2,1,0,leg.fx+2,1,9);g.addColorStop(0,'#10172299');g.addColorStop(1,'#10172200');c.save();c.globalAlpha=a;E(leg.fx+2,1,9,2.7,g);c.restore()}}}c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:(expressive?.breath??Math.sin(t/460)*.4));c.rotate(hurt&&!rig?-.12:rig?0:run?.045:0);
+ if(!air){const sx=lit?-illumination.x*6:0,sw=lit?23+Math.abs(illumination.x)*4:23;const shadow=c.createRadialGradient(sx,-1,0,sx,-1,sw);shadow.addColorStop(0,'#060e1c99');shadow.addColorStop(.55,'#060e1c55');shadow.addColorStop(1,'#060e1c00');E(sx,-1,sw,5,shadow);for(let leg of rig?.legs??[{fx:-6,fy:0},{fx:6,fy:0}]){let a=1-Math.min(1,Math.abs(leg.groundY??leg.fy)/6);if(a>.1){const g=c.createRadialGradient(leg.fx+2,1,0,leg.fx+2,1,9);g.addColorStop(0,'#10172299');g.addColorStop(1,'#10172200');c.save();c.globalAlpha=a;E(leg.fx+2,1,9,2.7,g);c.restore()}}}c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:(expressive?.breath??Math.sin(t/460)*.4));c.rotate(hurt&&!rig?-.12:rig?0:run?.045:0);
  const capeCol=o.capeColor?tint(valid(o.capeColor,col)):col;const capeItem=typeof o.capeItem==='string'?o.capeItem:'';
  // Shared pelvis transform: applied to cape and torso, but not to the solved legs.
  const body=rig?.body;const bodyTransform=()=>{if(body){c.translate(body.shift,-34+body.lower);c.rotate(body.lean);c.translate(0,34)}};
@@ -490,5 +513,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',armorRevision:'A17',armorJointFrame,wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',armorRevision:'A17',lightingRevision:'A18',lightingFrame,armorJointFrame,wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
