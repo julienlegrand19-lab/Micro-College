@@ -58,9 +58,12 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a16.html" > artifacts/avatar-a2/vestiaire-a16.html
           grep 'id="result">AVATAR_A16_BROWSER_OK' artifacts/avatar-a2/vestiaire-a16.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,1260 --screenshot="$PWD/artifacts/avatar-a2/vestiaire-a16.png" "file://$PWD/tests/fixtures/avatar-a16.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a17.html" > artifacts/avatar-a2/armures-a17.html
+          grep 'id="result">AVATAR_A17_BROWSER_OK' artifacts/avatar-a2/armures-a17.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1600,2200 --screenshot="$PWD/artifacts/avatar-a2/armures-a17.png" "file://$PWD/tests/fixtures/avatar-a17.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A16_Comparatif
+          name: Avatar_A17_Comparatif
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:
