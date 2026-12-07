@@ -7,7 +7,7 @@ let cases=0,steps=0;
 for(const w of attractions)for(let level=1;level<=3;level++)for(let k=0;k<24;k++){
  const m=variant(w,level,k);assert.deepEqual(m,variant(w,level,k));let s=initial(w,m);assert.equal(check(w,m,s).ok,false,w.id+' '+k);const go=a=>{s=action(w,m,s,a,()=>.5);steps++;};
  switch(w.kind){
- case 'parts':if(m.mode==='recipe'){for(const [i,[,v]] of m.ingredients.entries())go({type:'weigh',i,value:v*m.guests/m.base});break;}
+ case 'parts':if(m.mode==='recipe'){for(const [i,[,v]] of m.ingredients.entries())go({type:'weigh',i,value:v*m.guests/m.base});break;}if(m.mode==='sum'){const first=m.n*m.addends[0][0]/m.addends[0][1],second=m.n*m.addends[1][0]/m.addends[1][1];assert.ok(Number.isInteger(first)&&Number.isInteger(second));go({type:'reserve'});assert.equal(s.reserved,null);for(let i=0;i<first;i++)go({type:'toggle',i});go({type:'reserve'});assert.ok(s.reserved);const snapshot=s;go({type:'toggle',i:0});assert.equal(s,snapshot);assert.equal(check(w,m,s).ok,false);for(let i=first;i<first+second;i++)go({type:'toggle',i});break;}
  case 'chance':for(let i=0;i<m.n*m.num/m.den;i++)go({type:'toggle',i});if(w.kind==='chance')for(let i=0;i<m.drawCount;i++)go({type:'draw'});break;
  case 'program':{let solved=false;for(const order of [[0,1],[1,0]]){for(let repeat=1;repeat<=(m.mode==='loop'?6:1);repeat++){s=initial(w,m);for(const i of order)go({type:'append',i});if(m.mode==='loop')go({type:'repeat',value:repeat});go({type:'run'});if(check(w,m,s).ok){solved=true;break;}}if(solved)break;}assert.ok(solved);break;}
  case 'depth':for(const t of m.route??[m.target]){let guard=0;while(s.position!==t&&guard++<26)go({type:'move',delta:Math.sign(t-s.position)});assert.equal(s.position,t);if(m.route)go({type:'collect'});}break;

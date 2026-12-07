@@ -10,9 +10,12 @@ export function diagnose(w,m,s){
  switch(w.kind){
  case 'parts':
   if(m.mode==='recipe'){const i=s.grams.findIndex((g,i)=>g*m.base!==m.ingredients[i][1]*m.guests);if(i<0)return null;return advice('recipe-'+i,'Vérifie la quantité de '+m.ingredients[i][0]+'.','Calcule la quantité pour une personne, puis multiplie par le nombre de convives.',drill('Pour 4 personnes, il faut 80 g. Combien de grammes pour 3 personnes ?',60,'80 ÷ 4 × 3.'));}
+  if(m.mode==='sum'&&!s.reserved)return advice('sum-first','Réserve d’abord la première portion.','Toutes les fractions désignent le gâteau entier. Compte les parts correspondant à la première fraction, puis utilise le bouton Réserver.',fractionDrill());
   if(n*m.den===m.n*m.num)return null;
+  if(m.mode==='sum')return advice('sum-second','Reprends la deuxième portion.','Les parts bleues restent réservées. Ajoute la deuxième fraction du gâteau entier, pas du reste.',drill('Combien de douzièmes dans 1/3 + 1/4 ?',7,'1/3 = 4/12 et 1/4 = 3/12.'));
   return advice(n*m.den<m.n*m.num?'parts-few':'parts-many','Il y a '+(n*m.den<m.n*m.num?'trop peu':'trop')+' de parts sélectionnées.','Le dénominateur donne le nombre de groupes égaux ; le numérateur donne le nombre de groupes à prendre.',fractionDrill());
  case 'chance':
+  if(m.mode==='complement'&&n*m.den!==m.n*m.num)return advice('chance-complement','Reprends l’événement contraire.','La probabilité d’un événement et celle de son contraire ont pour somme 1.',drill('La probabilité de ne pas gagner est 3/5. Combien de cinquièmes pour gagner ?',2,'5/5 − 3/5.'));
   if(n*m.den!==m.n*m.num)return advice('chance-sector','Reprends le nombre de secteurs favorables.','Probabilité = nombre de secteurs favorables ÷ nombre total de secteurs équiprobables.',drill('Sur 12 secteurs égaux, combien sont favorables pour une probabilité de 1/3 ?',4,'12 ÷ 3.'));
   if(s.trials.length!==(m.drawCount??20))return advice('chance-trials','La composition de ta roue est correcte.','Termine les tirages demandés. Une fréquence expérimentale peut différer de la probabilité.',drill('Sur 20 tirages, 5 sont favorables. Combien ne le sont pas ?',15,'20 − 5.'));
   return null;
@@ -50,6 +53,7 @@ export function diagnose(w,m,s){
   return advice('mirror-'+i,'Reprends le sommet '+'ABC'[i]+'′.',methods[m.transform],practice);}
  case 'solid':
   if(m.mode==='design'&&s.w*s.d!==m.baseArea)return advice('solid-base','Reprends les dimensions de la base.','L’aire de base d’un pavé droit est longueur × largeur.',drill('Quelle est l’aire d’une base de 4 sur 5 unités ?',20,'4 × 5.'));
+  if(m.unit==='dm³'&&s.w*s.d*s.layers!==m.volume)return advice('solid-conversion','Vérifie la conversion de volume avant de compter les couches.','Un cube de 1 dm de côté contient 1 000 cm³ : divise le volume en cm³ par 1 000.',drill('Combien de dm³ représentent 8 000 cm³ ?',8,'8 000 ÷ 1 000.'));
   if(s.w*s.d*s.layers!==m.volume)return advice('solid-volume','Le nombre de couches n’est pas encore correct.','Le volume est aire de base × hauteur.',drill('Une couche contient 6 cubes. Combien de cubes dans 4 couches ?',24,'6 × 4.'));
   return null;
  default:return null;

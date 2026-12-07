@@ -4,7 +4,7 @@ const within=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function expectedPoints(m){return m.source.map(([x,y])=>m.transform==='axial'?[10-x,y]:m.transform==='translation'?[x+4,y+2]:m.transform==='rotationCCW'?[10-y,x]:m.transform==='rotationCW'?[y,10-x]:[10-x,10-y]);}
 export function initial(w,m){
  switch(w.kind){
- case 'parts':if(m.mode==='recipe')return {grams:m.ingredients.map(()=>0)};
+ case 'parts':if(m.mode==='recipe')return {grams:m.ingredients.map(()=>0)};if(m.mode==='sum')return {chosen:Array(m.n).fill(false),reserved:null,trials:[]};
  case 'chance':return {chosen:Array(m.n).fill(false),trials:[]};
  case 'program':return {steps:[],trace:[],repeat:1};
  case 'depth':return {position:m.start,moves:[],visited:0};
@@ -20,6 +20,8 @@ export function action(w,m,s,a,random=Math.random){
  switch(w.kind){
  case 'parts':
   if(m.mode==='recipe'){if(a.type==='weigh'&&int(a.i,0,m.ingredients.length-1)&&int(a.value,0,500)&&a.value%5===0)return {...s,grams:s.grams.map((v,i)=>i===a.i?a.value:v)};return s;}
+  if(m.mode==='sum'&&a.type==='reserve'){if(s.reserved||s.chosen.filter(Boolean).length*m.addends[0][1]!==m.n*m.addends[0][0])return s;return {...s,reserved:s.chosen.slice()};}
+  if(m.mode==='sum'&&a.type==='toggle'&&s.reserved?.[a.i])return s;
  case 'chance':
   if(a.type==='toggle'&&int(a.i,0,m.n-1))return {...s,chosen:s.chosen.map((v,i)=>i===a.i?!v:v),trials:[]};
   if(w.kind==='chance'&&a.type==='draw'&&s.trials.length<(m.drawCount??20)){const i=within(Math.floor(random()*m.n),0,m.n-1);return {...s,trials:[...s.trials,s.chosen[i]]};}
@@ -71,7 +73,7 @@ export function action(w,m,s,a,random=Math.random){
 export function check(w,m,s){
  const n=s.chosen?.filter(Boolean).length;
  switch(w.kind){
- case 'parts':if(m.mode==='recipe'){const ok=s.grams.every((g,i)=>g*m.base===m.ingredients[i][1]*m.guests);return {ok,message:ok?'Les trois quantités sont proportionnelles : la recette est prête.':'Ajuste chaque balance en conservant les proportions de la recette.'};}return n*m.den===m.n*m.num?{ok:true,message:'La portion est exacte.'}:{ok:false,message:'Le nombre de parts ne correspond pas à la fraction demandée.'};
+ case 'parts':if(m.mode==='sum'&&!s.reserved)return {ok:false,message:'Réserve d’abord exactement la première fraction.'};if(m.mode==='recipe'){const ok=s.grams.every((g,i)=>g*m.base===m.ingredients[i][1]*m.guests);return {ok,message:ok?'Les trois quantités sont proportionnelles : la recette est prête.':'Ajuste chaque balance en conservant les proportions de la recette.'};}return n*m.den===m.n*m.num?{ok:true,message:'La portion est exacte.'}:{ok:false,message:'Le nombre de parts ne correspond pas à la fraction demandée.'};
  case 'chance':if(n*m.den!==m.n*m.num)return {ok:false,message:'Ajuste les secteurs favorables.'};return s.trials.length===(m.drawCount??20)?{ok:true,message:'Roue correcte. La fréquence observée peut différer de la probabilité théorique.'}:{ok:false,message:'La roue est correcte : effectue les '+(m.drawCount??20)+' tirages.'};
  case 'program':return s.steps.length===m.ops.length&&s.trace.length===m.ops.length*(m.mode==='loop'?s.repeat:1)+1&&s.trace.at(-1)===m.target?{ok:true,message:'Le robot atteint la valeur prévue.'}:{ok:false,message:'Utilise chaque instruction une fois, lance le programme et observe le résultat.'};
  case 'depth':if(m.mode==='route'&&s.visited!==m.route.length)return {ok:false,message:'Relève les balises dans l’ordre demandé.'};return s.position===m.target?{ok:true,message:'Le sous-marin a atteint la balise.'}:{ok:false,message:'Compare la profondeur actuelle à la cible.'};

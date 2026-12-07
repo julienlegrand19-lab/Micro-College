@@ -7,14 +7,15 @@ export function variant(w,level,index){
  switch(w.kind){
  case 'parts':{
   if(L===3){const guests=pick([3,5,6,7,4,2],k),ingredients=[['Farine',160+40*(k%4)],['Sucre',80+20*(k%4)],['Beurre',40+20*(k%4)]];return {...base,mode:'recipe',base:4,guests,ingredients,story:'Pour 4 personnes : '+ingredients.map(([n,v])=>n+' '+v+' g').join(', ')+'. Prépare pour '+guests+' personnes.',hint:'Calcule d’abord les quantités pour une personne.'};}
-  const den=pick(L===1?[2,3,4]:[3,4,5,6],k),n=den*pick([2,3],Math.floor(k/4)),num=1+(Math.floor(k/3)%(den-1));return {...base,n,num,den,story:'Sélectionne '+num+'/'+den+' des '+n+' parts égales.',hint:'Divise le nombre de parts par le dénominateur, puis multiplie par le numérateur.'};}
+  if(L===2){const [a,b,c,d,den]=pick([[1,2,1,3,6],[1,4,1,2,4],[1,3,1,6,6],[1,5,1,2,10],[2,3,1,6,6],[1,4,3,8,8],[1,3,1,4,12],[2,5,1,10,10]],k),n=den*(k<8?1:k<16?2:den<=6?3:1),num=a*den/b+c*den/d;return {...base,mode:'sum',n,num,den,addends:[[a,b],[c,d]],story:'Prépare '+a+'/'+b+' du gâteau pour le premier client, réserve cette portion, puis ajoute '+c+'/'+d+' du gâteau entier pour le deuxième client.',hint:'Les deux fractions se rapportent au gâteau entier. Utilise des parts de même taille avant de les additionner.'};}
+  const den=pick([2,3,4],k),n=den*pick([2,3],Math.floor(k/4)),num=1+(Math.floor(k/3)%(den-1));return {...base,n,num,den,story:'Sélectionne '+num+'/'+den+' des '+n+' parts égales.',hint:'Divise le nombre de parts par le dénominateur, puis multiplie par le numérateur.'};}
  case 'program':{
   const start=1+k%8,a=2+Math.floor(k/8),b=2+k%3,ops=[['+'+a,a],['×'+b,b]],reverse=k%2===1,repeat=L===3?2+k%3:1;
   let target=start;for(let i=0;i<repeat;i++)target=reverse?target*b+a:(target+a)*b;
   return {...base,...(L===3?{mode:'loop'}:{}),start,target,ops,story:'Le robot part de '+start+'. Atteins '+target+' avec +'+a+' et ×'+b+(L===3?' dans un bloc à répéter.':' une fois chacun.'),hint:'Observe le résultat après chaque instruction.'};}
  case 'depth':{
   const start=-2-k%20,t=-1-((k*7+5)%24),target=t===start?(t===-24?-23:t-1):t;
-  if(L===3){const middle=-1-((k*5+12)%24),last=middle===target?(middle===-24?-23:middle-1):middle;const end=last===start?(start===-24?-23:start-1):start;const route=[target,last,end===last?(last===-24?-23:last-1):end];return {...base,mode:'route',start,target:route[2],route,story:'Depuis '+start+' m, relève les balises à '+route.join(' m, puis ')+' m.',hint:'Calcule chaque déplacement avec la différence entre les profondeurs.'};}
+  if(L>=2){const middle=-1-((k*5+12)%24),last=middle===target?(middle===-24?-23:middle-1):middle;const end=last===start?(start===-24?-23:start-1):start;const route=L===2?[target,last]:[target,last,end===last?(last===-24?-23:last-1):end];return {...base,mode:'route',start,target:route.at(-1),route,story:'Depuis '+start+' m, relève les balises à '+route.join(' m, puis ')+' m.',hint:'Calcule chaque déplacement avec la différence entre les profondeurs.'};}
   return {...base,start,target,story:'Depuis '+start+' m, rejoins la balise à '+target+' m.',hint:'Remonter augmente la valeur signée ; descendre la diminue.'};}
  case 'proof':{
   const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[7,24,25],[9,12,15]],k),[a,b,c0]=triple,c=L===1||k%2===0?c0:c0+1;
@@ -27,13 +28,13 @@ export function variant(w,level,index){
   return {...base,area,perimeter,story:'Construis un rectangle d’aire '+area+' unités² et de périmètre '+perimeter+' unités.',hint:'Cherche deux dimensions dont le produit et la somme conviennent.'};}
  case 'chance':{
   const den=pick(L===1?[2,3,4]:[3,4,5,6],k),n=den*2,num=1+Math.floor(k/4)%(den-1),drawCount=L===1?20:L===2?30:40;
-  return {...base,n,num,den,drawCount,story:'Construis une roue donnant une probabilité de '+num+'/'+den+', puis réalise '+drawCount+' tirages.',hint:'Les secteurs sont équiprobables ; la fréquence peut varier.'};}
+  return {...base,n,num,den,drawCount,...(L===2?{mode:'complement'}:{}),story:L===2?'Construis une roue pour laquelle la probabilité de ne PAS obtenir le secteur coloré est '+(den-num)+'/'+den+'. Puis réalise '+drawCount+' tirages.':'Construis une roue donnant une probabilité de '+num+'/'+den+', puis réalise '+drawCount+' tirages.',hint:L===2?'La somme des probabilités d’un événement et de son contraire vaut 1.':'Les secteurs sont équiprobables ; la fréquence peut varier.'};}
  case 'mirror':{
   const transform=pick(L===1?['axial','translation']:L===2?['central','axial','translation']:['rotationCCW','rotationCW','central'],k),x=1+k%3,y=1+Math.floor(k/3)%4,source=[[x,y],[x+2,y],[x+1,y+2]],description={axial:'symétrie axiale d’axe x = 5',translation:'translation de 4 unités vers la droite et 2 vers le haut',central:'symétrie centrale de centre O(5 ; 5)',rotationCCW:'rotation de centre O(5 ; 5) et de 90° dans le sens inverse des aiguilles d’une montre',rotationCW:'rotation de centre O(5 ; 5) et de 90° dans le sens des aiguilles d’une montre'};
   return {...base,transform,source,story:'Construis l’image du triangle par '+description[transform]+'.',hint:'Applique la transformation à chacun des trois sommets.'};}
  case 'solid':{
   const a=2+k%(L===1?3:5),b=2+Math.floor(k/3)%4,h=2+Math.floor(k/5)%5,volume=a*b*h;
-  return {...base,w:a,d:b,volume,...(L===3?{mode:'design',baseArea:a*b}:{}),story:L===3?'Construis un pavé droit d’aire de base '+a*b+' unités² et de volume '+volume+' unités³.':'Construis un pavé droit de base '+a+' × '+b+' et de volume '+volume+' unités³.',hint:'Le volume est le produit de l’aire de base par la hauteur.'};}
+  return {...base,w:a,d:b,volume,...(L===3?{mode:'design',baseArea:a*b}:{}),...(L===2?{unit:'dm³'}:{}),story:L===3?'Construis un pavé droit d’aire de base '+a*b+' unités² et de volume '+volume+' unités³.':L===2?'Chaque cube unité mesure 1 dm³. Construis un pavé droit de base '+a+' × '+b+' cubes et de volume '+fmt(volume*1000)+' cm³.':'Construis un pavé droit de base '+a+' × '+b+' et de volume '+volume+' unités³.',hint:L===2?'1 dm³ = 1 000 cm³. Convertis le volume demandé avant de compter les cubes.':'Le volume est le produit de l’aire de base par la hauteur.'};}
  default:throw Error('Attraction inconnue');
  }}
 export function createVariantSession(){

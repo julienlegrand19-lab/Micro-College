@@ -48,8 +48,9 @@ export function activityArt(w,m,s,done=false){
  }else if(w.kind==='parts'||w.kind==='chance'){
   const n=s.chosen.filter(Boolean).length,cx=480,cy=251,r=154;
   out+=circle(cx,cy+6,r+17,'#513a2d','stroke="'+c[3]+'" stroke-width="4"')+circle(cx,cy,r+9,c[3]);
-  for(let i=0;i<m.n;i++){const a=-Math.PI/2+(i+.5)*Math.PI*2/m.n;out+=path(slice(cx,cy,r,i,m.n),s.chosen[i]?c[2]:w.kind==='parts'?'#9c674b':'#53647b','stroke="#293540" stroke-width="3" data-sector="'+i+'" cursor="pointer"')+text(cx+Math.cos(a)*r*.69,cy+Math.sin(a)*r*.69+7,i+1,19,s.chosen[i]?'#303b3b':'#fff0ce','pointer-events="none"');}
+  for(let i=0;i<m.n;i++){const a=-Math.PI/2+(i+.5)*Math.PI*2/m.n;out+=path(slice(cx,cy,r,i,m.n),s.reserved?.[i]?'#8dc6c2':s.chosen[i]?c[2]:w.kind==='parts'?'#9c674b':'#53647b','stroke="#293540" stroke-width="3" data-sector="'+i+'" cursor="pointer"')+text(cx+Math.cos(a)*r*.69,cy+Math.sin(a)*r*.69+7,i+1,19,s.chosen[i]?'#303b3b':'#fff0ce','pointer-events="none"');}
   out+=circle(cx,cy,13,c[3])+text(480,457,n+' / '+m.n+' '+(w.kind==='parts'?'parts sélectionnées':'secteurs favorables'),22);
+  if(m.mode==='sum'){out+=text(480,78,s.reserved?'PORTION 1 RÉSERVÉE · AJOUTE LA SECONDE':'SÉLECTIONNE LA PREMIÈRE PORTION',15,c[2]);if(s.reserved)out+=text(480,426,'Bleu : première portion · or : deuxième portion',15,c[2]);}
   if(w.kind==='chance'){out+=path('M480 77l-13 -21h26Z','#f4e3b2');const total=s.trials?.length??0,success=s.trials?.filter(Boolean).length??0;out+=rect(265,419,430,10,'#354658','rx="5"')+rect(265,419,total?430*success/total:0,10,c[2],'rx="5"');out+=path('M'+(265+430*n/m.n)+' 415v18','none','stroke="#fff" stroke-width="2"');out+=text(480,405,total?('Fréquence '+french(success/total)+' · '+total+'/'+(m.drawCount??20)+' tirages'):'Le repère blanc indique la probabilité de la roue',14,c[2]);}
  }else if(w.kind==='program'){
   out+=text(480,92,'CHAÎNE DE PROGRAMMATION',20,c[2])+rect(240,185,480,100,'#3c5664','rx="15" stroke="'+c[2]+'"');
