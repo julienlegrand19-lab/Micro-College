@@ -4,22 +4,24 @@ export const guides=Object.freeze(Object.fromEntries(roster.map(([id,name,role,i
 const escape=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const p=(d,fill,attr='')=>'<path d="'+d+'" fill="'+fill+'" '+attr+'/>';
 const c=(x,y,r,fill,attr='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+attr+'/>';
+const accessories={chef:['#f5e8ca','M-27 21H27L22 74H-22Z','M-15 30h30m-20 21h10'],robot:['#263e4d','M-22 18H22V67H-22Z','M-13 30h26m-26 12h26m-26 12h26'],diver:['#253a4a','M-29 12L-14 8 -8 75H-24ZM29 12L14 8 8 75H24Z','M-18 25h10m16 0h10'],detective:['#524255','M-31 13L-7 32 -19 78 -34 75ZM31 13L7 32 19 78 34 75Z','M-29 52h15m28 0h15'],space:['#c6cddd','M-27 12H27L23 73H-23Z','M-16 31h32m-32 12h32m-32 12h32'],planner:['#d8b576','M-28 10L-15 10 -8 77H-22ZM28 10L15 10 8 77H22Z','M-23 42h46m-46 12h46'],host:['#e4be84','M-28 10L0 28 28 10 23 68 0 77 -23 68Z','M0 33v35'],artist:['#d4c0dc','M-28 17L-10 9 23 68 6 79Z','M-9 33l20 -9m-15 19l21 -9'],builder:['#d7ad66','M-29 12H-17V73H-29ZM17 12H29V73H17Z','M-27 41h54m-23 15h15']};
 const label=(x,y,value,size)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="#fff1d2" font-family="system-ui,sans-serif">'+escape(value)+'</text>';
-export function guideArt(id,phase='idle'){
+export function guideArt(id,phase='idle',portrait=false){
  const g=Object.hasOwn(guides,id)?guides[id]:null;if(!g)return '';
  const {coat,skin,hair,style}=g,win=phase==='success',hint=phase==='hint',pose=win?'success':hint?'hint':'idle';
  let body='<ellipse cx="0" cy="139" rx="66" ry="12" fill="#081521" opacity=".5"/>';
  body+='<g class="guideBodyV123">'+p('M-34 74L-39 130Q-31 139 -10 133L-2 86 8 86 16 133Q36 139 42 129L33 72Z','#263747')+p('M-40 127Q-50 132 -52 140H-10L-7 130M15 130L18 140H58Q56 130 40 127Z','#162530');
  body+=p('M-21 -12Q-44 -9 -52 18L-35 86Q0 99 35 86L52 18Q44 -9 21 -12Z',coat,'stroke="#172b39" stroke-width="2"')+p('M-18 -7L0 19 18 -7 11 46 -11 46Z','#efe2c4')+p('M-34 73Q0 83 34 73V83Q0 94 -34 83Z','#243746')+p('M-30 4L-18 17 -24 45M30 4L18 17 24 45','none','stroke="#fff" stroke-opacity=".23" stroke-width="3"');
- body+=p('M-46 6Q-66 16 -61 44L-49 61 -39 53 -47 33 -34 20Z',coat,'stroke="#172b39" stroke-width="2"')+c(-47,60,8,skin);
- body+='<g class="guideArmV123 '+pose+'">'+p('M45 6Q59 7 63 24L70 36 94 18 103 29 76 56Q64 64 54 48L35 25Z',coat,'stroke="#172b39" stroke-width="2"')+c(99,23,9,skin)+p('M95 18l7 -6 5 4 -3 8',skin)+'</g>';
- body+=p('M-13 -23V-5Q0 8 13 -5V-23Z',skin);
+ const acc=accessories[style];body+=p(acc[1],acc[0],'stroke="#26313a" stroke-width="1.5" opacity=".92"')+p(acc[2],'none','stroke="#fff4d6" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"');
+ body+=p('M-46 6Q-66 16 -61 44L-49 61 -39 53 -47 33 -34 20Z',coat,'stroke="#172b39" stroke-width="2"')+c(-47,60,8,skin)+p('M-52 59q4 5 10 1','none','stroke="#735044" stroke-opacity=".65" stroke-width="1.2"');
+ body+='<g class="guideArmV123 '+pose+'">'+p('M45 6Q59 7 63 24L70 36 94 18 103 29 76 56Q64 64 54 48L35 25Z',coat,'stroke="#172b39" stroke-width="2"') +p('M93 16q5 -7 10 -6l6 7 -2 9 -9 7 -7 -8Z',skin,'stroke="#735044" stroke-width="1.1"')+p('M96 16l5 8m-1 -11l5 8','none','stroke="#735044" stroke-opacity=".6" stroke-width="1.1"')+'</g>';
+ body+=p('M-13 -23V-5Q0 8 13 -5V-23Z',skin,'stroke="#593d36" stroke-opacity=".4" stroke-width="1"');
  if(style==='robot'){
  body+=p('M-39 -87Q0 -105 39 -87L44 -36Q30 -15 0 -15T-44 -36Z','#819ca4','stroke="#d4eeee" stroke-width="3"')+p('M-32 -66Q0 -74 32 -66V-40Q0 -32 -32 -40Z','#183a4a')+c(-15,-53,7,'#a8ffe5')+c(15,-53,7,'#a8ffe5')+p('M-13 -29h26','none','stroke="#d4eeee" stroke-width="3"')+p('M0 -92V-105','none','stroke="#d4eeee" stroke-width="4"')+c(0,-108,6,'#a8ffe5');
  }else{
  body+=p('M-40 -58Q-45 -101 0 -103Q45 -102 41 -52L33 -24 -34 -22Z',hair);
- body+=c(-35,-53,8,skin)+c(35,-53,8,skin)+p('M-34 -73Q-18 -86 0 -80Q23 -90 34 -70V-44Q29 -17 0 -15Q-29 -17 -34 -44Z',skin,'stroke="#3d3130" stroke-width="1.2"')+p('M-35 -70Q-38 -98 -5 -98Q34 -103 37 -69Q19 -74 13 -86Q-4 -69 -35 -70Z',hair);
- body+=p('M-27 -62q8 -5 16 0M11 -62q8 -5 16 0','none','stroke="'+hair+'" stroke-width="3" stroke-linecap="round"')+'<g class="guideEyesV123">'+c(-18,-52,5,'#fff5de')+c(18,-52,5,'#fff5de')+c(-16,-52,2.6,'#26363a')+c(20,-52,2.6,'#26363a')+'</g>'+p('M0 -51l-4 12 7 1','none','stroke="#835b46" stroke-width="1.5"')+p(win?'M-12 -30Q0 -14 12 -30Z':'M-9 -29Q0 -24 9 -29','none','stroke="#633f3a" stroke-width="2.5" stroke-linecap="round"');
+ body+=c(-35,-53,8,skin)+c(35,-53,8,skin)+p('M-39 -55q5 -3 5 4M39 -55q-5 -3 -5 4','none','stroke="#805b49" stroke-opacity=".65" stroke-width="1.5"')+p('M-34 -73Q-18 -86 0 -80Q23 -90 34 -70V-44Q29 -17 0 -15Q-29 -17 -34 -44Z',skin,'stroke="#3d3130" stroke-width="1.2"')+p('M-35 -70Q-38 -98 -5 -98Q34 -103 37 -69Q19 -74 13 -86Q-4 -69 -35 -70Z',hair)+p('M-25 -85q14 -9 25 -8m18 4q9 3 12 11','none','stroke="#fff0c7" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"');
+ body+=p('M-27 -62q8 -5 16 0M11 -62q8 -5 16 0','none','stroke="'+hair+'" stroke-width="3" stroke-linecap="round"')+'<g class="guideEyesV123">'+c(-18,-52,5,'#fff5de')+c(18,-52,5,'#fff5de')+c(-16,-52,2.6,'#26363a')+c(20,-52,2.6,'#26363a')+'</g>'+p('M0 -51l-4 12 7 1','none','stroke="#835b46" stroke-width="1.5"')+c(-24,-40,5,'#c47b68','opacity=".21"')+c(24,-40,5,'#c47b68','opacity=".21"')+p(win?'M-12 -30Q0 -14 12 -30Z':hint?'M-9 -29Q0 -34 9 -29':'M-9 -29Q0 -24 9 -29',win?'#733f3e':'none','stroke="#633f3a" stroke-width="2" stroke-linecap="round"');
  if(style==='chef')body+=p('M-35 -83Q-51 -103 -30 -112Q-27 -132 -6 -123Q9 -137 23 -120Q50 -125 43 -100L34 -82Z','#f3e7d2','stroke="#ad967f" stroke-width="2"');
  if(style==='diver'||style==='space')body+='<ellipse cx="0" cy="-60" rx="49" ry="55" fill="#a5e8ff" fill-opacity=".09" stroke="#bce6ed" stroke-width="5"/>'+p('M-34 -96Q-46 -76 -44 -56','none','stroke="#fff" stroke-opacity=".7" stroke-width="3"');
  if(style==='detective'||style==='host')body+=p('M-58 -82Q0 -70 58 -82L32 -91 25 -116Q0 -124 -25 -116L-32 -91Z',hair,'stroke="#d4b28b" stroke-width="2"');
@@ -27,5 +29,5 @@ export function guideArt(id,phase='idle'){
  if(style==='artist')body+=p('M-39 -90Q-35 -123 13 -112Q41 -109 36 -82L-3 -86Z',coat,'stroke="#d7c6de" stroke-width="2"');
  }
  body+='</g>';
- return '<g data-guide="'+id+'" class="guideV123 '+pose+'" pointer-events="none" transform="translate(103 338)">'+body+label(0,164,g.name,17)+'</g>';
+ return '<g data-guide="'+id+'" class="guideV123 '+pose+'" pointer-events="none" transform="'+(portrait?'translate(0 0)':'translate(88 342) scale(.86)')+'">'+body+(portrait?'':label(0,164,g.name,17))+'</g>';
 }
