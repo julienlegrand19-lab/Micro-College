@@ -39,10 +39,10 @@ scratch:[
 export function questions(id,stage){const base=games[id].stages[stage];return [{...base,skill:id==='scratch'?'CH':id==='decimaux'&&stage<2?'RE':'CA'},...bank[id][stage]].map((q,i)=>({...q,id:stage+':'+i,name:base.name}));}
 export function attemptQuestions(id,stage,state){const stored=state?.generated?.[stage];return Array.isArray(stored)&&stored.length===FIVE?stored:questions(id,stage);}
 export function createAttempt(id,state,rng=Math.random){
- const recent=(state.history||[]).slice(-6);
+ const recent=(state.history||[]).slice(-8),used=[];
+ const seen=recent.flatMap(old=>[0,1,2].flatMap(stage=>attemptQuestions(id,stage,old).map(questionFingerprint)));
  state.generated=[0,1,2].map(stage=>questions(id,stage).map((base,index)=>{
-  const seen=recent.map(old=>questionFingerprint(attemptQuestions(id,stage,old)[index]));
-  return chooseVariant(id,stage,index,base,seen,rng);
+  const q=chooseVariant(id,stage,index,base,seen,rng,used);used.push(questionFingerprint(q));return q;
  }));
  return state.generated;
 }
