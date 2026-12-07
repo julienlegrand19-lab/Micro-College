@@ -14,8 +14,8 @@ export function advance(s,direction,dt,min,max,gates=[]){
 }
 export function freePose(s,walking=true){
  const q=.08+(walking?s.travel/(stride*scale):0);
- const legs=[-15,15].map((hipX,i)=>{const f=footGeometry(q,i*.5,profile,{hipX,groundY:139,footWidth:23,footHeight:13});return {...solveLeg([[hipX,79],[hipX+6,108],[hipX+2,138]],f.ankle,f.pitch),pitch:f.pitch};});
- return {x:s.x,y:326.8+(s.footY-GROUND_Y),scale,sign:s.sign,legs,progress:0};
+ const legs=[-15,15].map((hipX,i)=>{const rest=[[hipX,79],[hipX+6,108],[hipX+2,138]];if(!s.grounded){const tuck=Math.max(0,1-Math.abs(s.vy)/290),ankle=[hipX+(i?10:-7)*tuck,130-(i?12:20)*tuck],pitch=(i?-6:9)*tuck;return {...solveLeg(rest,ankle,pitch),pitch};}const f=footGeometry(q,i*.5,profile,{hipX,groundY:139,footWidth:23,footHeight:13});return {...solveLeg(rest,f.ankle,f.pitch),pitch:f.pitch};});
+ return {x:s.x,y:326.8+(s.footY-GROUND_Y),scale,sign:s.sign,legs,progress:0,airborne:!s.grounded};
 }
 // Substep integration keeps the physics stable even if a frame arrives late.
 export function stepFree(s,direction,dt,min,max,gates=[],platforms=[]){

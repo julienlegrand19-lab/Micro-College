@@ -28,7 +28,7 @@ export function explorationArt(w,background,gates='',platforms='',restoration=''
  const path='<path d="M66 438H2334" stroke="'+light+'" stroke-opacity=".7" stroke-width="3" stroke-dasharray="9 7" fill="none"/>';
  let stops='';for(const [i,s] of sites.entries()){stops+='<g data-explore-station="'+i+'" pointer-events="none"><ellipse cx="'+s.x+'" cy="438" rx="54" ry="15" fill="'+dark+'" stroke="'+trim+'" stroke-width="2"/><rect x="'+(s.x-68)+'" y="115" width="136" height="46" rx="8" fill="#192b37" stroke="'+trim+'" stroke-width="2"/><text x="'+s.x+'" y="133" font-size="12" fill="#f3e5cd" text-anchor="middle" font-family="system-ui,sans-serif">'+s.name+'</text><text x="'+s.x+'" y="151" font-size="11" fill="'+light+'" text-anchor="middle" font-family="system-ui,sans-serif">Mission '+(i+1)+'</text></g>';}
  const npc=guideArt(w.id,'idle',true,false,true);
- const landscape=landscapeArt(w,sites);return landscape.far+'<g data-explore-world="true">'+landscape.floor+path+stops+platforms+gates+restoration+'<g data-explore-npc="true" transform="translate(142 313) scale(.8)">'+npc+'</g>'+ '<g data-explore-player="true">'+guideArt(w.id,'idle',false,true)+'</g></g>'+landscape.light;
+ const landscape=landscapeArt(w,sites);return landscape.far+'<g data-explore-world="true">'+landscape.floor+path+stops+platforms+gates+restoration+'<g data-explore-npc="true" transform="translate(336 326.8) scale(.8)">'+npc+'</g>'+ '<ellipse data-explore-shadow="true" cx="220" cy="438" rx="37" ry="6" fill="#091820" opacity=".55" pointer-events="none"/><g data-explore-player="true">'+guideArt(w.id,'idle',false,true)+'</g></g>'+landscape.light;
 }
 export function explorePose(from,to,time){
  const u=clamp(Number.isFinite(time)?time/WALK_DURATION:0,0,1),distance=to-from,sign=distance<0?-1:1,scale=.8,y=326.8;
@@ -43,11 +43,11 @@ export function explorePose(from,to,time){
  return {x,y,scale,sign,legs,progress:u};
 }
 export function drawExplore(root,p){
- const actor=root?.querySelector('[data-explore-player]');if(!actor)return;scrollScene(root,p.x);
+ const actor=root?.querySelector('[data-explore-player]');if(!actor)return;scrollScene(root,p.x);const shadow=root.querySelector('[data-explore-shadow]'),height=Math.max(0,326.8-p.y);shadow?.setAttribute('cx',String(p.x));shadow?.setAttribute('rx',String(Math.max(19,37-height*.12)));shadow?.setAttribute('opacity',String(Math.max(.12,.55-height*.004)));actor.setAttribute('data-explore-pose',p.airborne?'airborne':'grounded');
  applyWalkPose(actor,p);
  const inner=actor.querySelector('[data-astreon-walk]');inner?.setAttribute('transform','translate('+p.x.toFixed(3)+' '+p.y+') scale('+(p.sign*p.scale)+' '+p.scale+')');
 }
-export function placeNpc(root,site){root?.querySelector('[data-explore-npc]')?.setAttribute('transform','translate('+(site.x+64)+' 313) scale(.8)');}
+export function placeNpc(root,site){root?.querySelector('[data-explore-npc]')?.setAttribute('transform','translate('+(site.x+116)+' 326.8) scale(.8)');}
 export function makeExploreMotion({draw,request,cancel,now,reduced}){
  let h=null,generation=0,lastX=null;function stop(){generation++;if(h!==null)cancel(h);h=null;lastX=null;}function render(p){lastX=p.x;draw(p);}
  function play(from,to){const actual=lastX??from;stop();from=actual;const token=generation,start=now();if(reduced()||from===to){render(explorePose(from,to,WALK_DURATION));return;}render(explorePose(from,to,0));const frame=()=>{h=null;if(token!==generation)return;if(reduced()){render(explorePose(from,to,WALK_DURATION));return;}const t=(now()-start)/1000;render(explorePose(from,to,t));if(t<WALK_DURATION)h=request(frame);};h=request(frame);}

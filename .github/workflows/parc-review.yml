@@ -33,6 +33,8 @@ jobs:
           grep 'id="result">PARC_VARIANTES_BROWSER_OK' artifacts/parc/variantes-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=25000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-attractions-review.html > artifacts/parc/attractions-test.html
           grep 'id="result">PARC_ATTRACTIONS_BROWSER_OK' artifacts/parc/attractions-test.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-freewalk-review.html > artifacts/parc/freewalk-test.html
+          grep 'id="result">PARC_FREEWALK_BROWSER_OK' artifacts/parc/freewalk-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-final-review.html > artifacts/parc/final-test.html
           grep 'id="result">PARC_FINAL_BROWSER_OK' artifacts/parc/final-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-scene3d-review.html > artifacts/parc/scene3d-test.html
@@ -62,11 +64,14 @@ jobs:
           for jeu in cuisine robots abyssia enquetes andromede city hasards miroirs solides; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size=1440,1000 --screenshot="$PWD/artifacts/parc/rc7-explore-$jeu.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=$jeu"
           done
+          for size in 820,1180 390,844; do
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size="$size" --screenshot="$PWD/artifacts/parc/rc8-explore-city-${size/,/x}.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=city"
+          done
           for original in campagne pyramides; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/reference-$original.png" "http://127.0.0.1:8766/remediation/royaume/$original.html"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V150_RC7_Lumiere_Rendus
+          name: Parc_V150_RC8_Audit_Delta_Rendus
           path: artifacts/parc/
