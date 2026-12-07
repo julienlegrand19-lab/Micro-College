@@ -30,3 +30,21 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   }
  }
  console.log('AVATAR_A13_OK : '+a13+' vues ; clignements, regards, états et priorité du rig');
+
+ // A14: preserve identities and validate anatomy across motion, garment and armor.
+ const bodies=new Set();let a14=0;
+ for(const character of choices.character){
+  const p=art.bodyProfile(character);bodies.add(JSON.stringify(p));
+  assert.ok(p.thigh>p.knee&&p.knee>p.calf);
+  assert.ok(p.sleeve>p.forearm&&p.forearm>p.wrist);
+  assert.ok(p.pelvis>=p.waist&&p.neck<p.shoulder*.5);
+  assert.ok(art.torsoOutline(character).flat().filter(x=>typeof x==='number').every(Number.isFinite));
+  for(const pose of ['idle','run','jump','fall','cast','hurt','victory'])
+   for(const front of [0,.5,1])for(const garment of choices.garment)
+    for(const universe of ['delta','dnb']){
+     draw({character,pose,garment,universe,armor:{id:'phoenix',color:'#a9b5c5'},actorCue:{front,headPitch:15,headYaw:-20}});
+     a14++;
+    }
+ }
+ assert.equal(bodies.size,8);
+ console.log('AVATAR_A14_OK : '+a14+' vues, huit anatomies, sept poses, quatre tenues et deux univers');
