@@ -1,3 +1,4 @@
+import {quests,rooms} from './crotone-rules.mjs';
 /* V0.57 — full written guided proofs in the actual adventure, not autonomous proof grading. */
 const choice=(label,options,answer,skill='RA3')=>({type:'select',label,options,answer,skill});
 const num=(label,answer)=>({type:'number',label,answer,skill:'CA1'});
@@ -22,11 +23,12 @@ return [
 ]}
 const product=(a,b)=>({text:a+' × '+b,value:a*b});
 const standard=(id,a,b,c,d,parallel)=>thales(id,{first:'A, D, B',second:'A, E, C',ratio1:'AD/AB',ratio2:'AE/AC',left:product(a,d),right:product(c,b),parallel,lines:['(DE)','(BC)']});
+function pythFromQuest(id){const q=[...quests,...rooms].find(q=>q.id===id);return pyth('crotone:'+id,q.a,q.b,q.h,q.answer==='reciprocal');}
 export const proofs={
- 'crotone:daphne':pyth('crotone:daphne',5,12,13,true),
- 'crotone:pyth':pyth('crotone:pyth',6,8,11,false),
- 'crotone:gate':pyth('crotone:gate',8,15,17,true),
- 'crotone:boss':pyth('crotone:boss',7,24,26,false),
+ 'crotone:daphne':pythFromQuest('daphne'),
+ 'crotone:pyth':pythFromQuest('pyth'),
+ 'crotone:gate':pythFromQuest('gate'),
+ 'crotone:boss':pythFromQuest('boss'),
  'thales:gate':standard('thales:gate',4,10,6,15,true),
  'thales:falsegate':standard('thales:falsegate',3,8,4,10,false),
  'thales-temple:alignment':thales('thales-temple:alignment',{first:'A, O, B',second:'C, O, D',ratio1:'OA/OB',ratio2:'OC/OD',left:product(4,15),right:product(6,10),parallel:true,lines:['(AC)','(BD)']}),
