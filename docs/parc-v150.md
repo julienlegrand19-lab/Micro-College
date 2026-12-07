@@ -167,3 +167,6 @@ A5 validée (run 47860283703). A6 : réception visuelle calée sur l'événement
 
 ## A6.1 — correction du contrôle d’intégrité
 Run 47861054682 : échec du hash micro-polish.js avant les nouveaux tests. Restauration du fichier original ; injection de la pose de victoire dans le seul adaptateur Delta, sans toucher aux autres aventures. Le contact initial déclenche explicitement le recalcul IK, et l’amorti devient exactement nul après 260 ms. Nouvelle CI nécessaire avant publication.
+
+## Avatar A7 — Forge et accessoires
+A6.1 validée (run 47861494053). A7 distingue les 12 armures historiques de Delta par leurs contours, épaulettes, plaques et emblèmes (11 protections forgées plus tenue de base). Cape commune : insigne brodé du Nil, solaire, Chronos ou motif générique, porté par la couche secondaire. Les objets existants gardent leurs conditions d'obtention et leurs effets ; aucune armure Delta hors Delta. 96 combinaisons et 24 rendus prévus, tests d'isolation et d'identité à couleur égale. Pas de nouvelle récompense, migration ou déploiement. Audit A7 à confirmer.
