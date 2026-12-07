@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><style>body{margin:0}iframe{display:block;border:0}</style><p id="result">RUNNING</p><iframe id="game"></iframe><script type="module">
+import {attractions} from '/remediation/parc/attractions.mjs';
+const frame=document.getElementById('game'),res=document.getElementById('result'),check=(x,m)=>{if(!x)throw Error(m);};
+try{let count=0;for(const [width,height] of [[1180,820],[820,1180],[390,844],[844,390]])for(const w of attractions){
+frame.style.width=width+'px';frame.style.height=height+'px';const load=new Promise(r=>frame.addEventListener('load',r,{once:true}));frame.src='/remediation/parc/atelier.html?jeu='+w.id;await load;
+const d=frame.contentDocument,win=frame.contentWindow;d.getElementById('exploreOpen').click();const modal=d.getElementById('exploreDialog'),art=d.getElementById('exploreArt'),box=art.getBoundingClientRect(),ctx=width+'×'+height+' '+w.id;
+check(modal.open,ctx+' open');check(Math.abs(box.width/box.height-16/9)<.025,ctx+' ratio '+box.width+'/'+box.height);check(modal.scrollWidth<=modal.clientWidth+3,ctx+' horizontal overflow');check(d.querySelector('#exploreArt [data-camera-viewport]').getAttribute('clip-path').includes('parc-explore-viewport'),ctx+' camera clip');
+const grid=win.getComputedStyle(d.querySelector('.exploreLayout')).display;check(grid===(width>=740&&width>height?'grid':'flex'),ctx+' layout mode');
+for(const id of ['walkLeft','walkRight','walkJump','exploreClose','exploreDialogue','exploreMission']){const el=d.getElementById(id),r=el.getBoundingClientRect();check(r.height>=43&&r.width>=43,ctx+' touch target '+id);check(r.left>=-1&&r.right<=width+1,ctx+' horizontal target '+id);}
+for(const id of ['walkLeft','walkRight','walkJump']){const r=d.getElementById(id).getBoundingClientRect();check(r.top>=-1&&r.bottom<=height+1,ctx+' walking controls visible '+id);}
+for(const id of ['exploreMission','exploreDialogue']){const el=d.getElementById(id);el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();check(r.top>=-2&&r.bottom<=height+2,ctx+' mission reachable '+id);}
+count++;}res.textContent='PARC_VIEWPORT_BROWSER_OK — '+count+' configurations';}catch(e){res.textContent='FAIL '+e.message;}
+</script></html>

@@ -56,19 +56,21 @@ jobs:
             done
           done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size=1440,1080 --screenshot="$PWD/artifacts/parc/cast-design.png" http://127.0.0.1:8766/tests/fixtures/parc-cast-review.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=30000 --window-size=1440,1260 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-viewport-review.html > artifacts/parc/viewport-test.html
+          grep 'id="result">PARC_VIEWPORT_BROWSER_OK' artifacts/parc/viewport-test.html
           for scene in delta explore intro; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=4500 --window-size=1440,1000 --dump-dom "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=$scene&jeu=city" > "artifacts/parc/audit-$scene.html"
-            grep 'PARC_VISUAL_OK' "artifacts/parc/audit-$scene.html"
+            grep 'id="result">PARC_VISUAL_OK' "artifacts/parc/audit-$scene.html"
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size=1440,1000 --screenshot="$PWD/artifacts/parc/audit-$scene.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=$scene&jeu=city"
           done
           for jeu in cuisine robots abyssia enquetes andromede city hasards miroirs solides; do
-            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size=1440,1000 --screenshot="$PWD/artifacts/parc/rc9-explore-$jeu.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=$jeu"
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size=1440,1000 --screenshot="$PWD/artifacts/parc/rc14-explore-$jeu.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=$jeu"
           done
           for lieu in 1 2 3 4; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=5000 --window-size=1440,1000 --screenshot="$PWD/artifacts/parc/rc9-city-lieu-$lieu.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=city&lieu=$lieu"
           done
           for size in 820,1180 1180,820 390,844 844,390; do
-            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size="$size" --screenshot="$PWD/artifacts/parc/rc8-explore-city-${size/,/x}.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=city"
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size="$size" --screenshot="$PWD/artifacts/parc/rc14-explore-city-${size/,/x}.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=city"
           done
           for original in campagne pyramides; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/reference-$original.png" "http://127.0.0.1:8766/remediation/royaume/$original.html"
@@ -76,5 +78,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V150_RC13_Tablette_Rendus
+          name: Parc_V150_RC14_AuditFinal_Rendus
           path: artifacts/parc/
