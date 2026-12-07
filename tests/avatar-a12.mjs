@@ -80,3 +80,28 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   assert.equal(new Set(choices.garment.map(garment=>draw({character,garment,materialDetail:2}))).size,4);
  }
  console.log('AVATAR_A16_OK : '+a16+' vues, quatre constructions vestimentaires, compatibilité et silhouettes distinctes');
+
+ // A17: segment-local axes, bounded shoulder hinge, all earned armors on all identities.
+ const ids=['phoenix','ocean','titan','tempest','aurora','eclipse','insulator','prism','alloy','night','scribe'];
+ assert.equal(art.armorJointFrame(0,0,0,10).angle,0);
+ assert.equal(art.armorJointFrame(0,0,10,0).angle,-Math.PI/2);
+ assert.equal(art.armorJointFrame(1,1,1,1).length,0);
+ for(const angle of [-Math.PI,-2,-1,0,1,2,Math.PI]){
+  const f=art.armorJointFrame(2,3,2-10*Math.sin(angle),3+10*Math.cos(angle));
+  assert.ok(Math.abs(f.length-10)<1e-8);
+  assert.ok(Math.abs(f.shoulderAngle)<=.72);
+  assert.ok(Math.abs(-Math.sin(f.angle)*f.length+10*Math.sin(angle))<1e-8);
+  assert.ok(Math.abs(Math.cos(f.angle)*f.length-10*Math.cos(angle))<1e-8);
+ }
+ let a17=0;
+ for(const character of choices.character){
+  const distinct=new Set();
+  for(const id of ids)for(const pose of ['idle','run','jump','cast','victory']){
+   const opts={character,pose,universe:'delta',armor:{id,color:'#a9b5c5'},actorCue:{front:.7},materialDetail:1};
+   const result=draw(opts);assert.notEqual(result,draw({...opts,armor:{id:'basic',color:'#a9b5c5'}}));
+   if(pose==='idle')distinct.add(result);
+   a17++;
+  }
+  assert.equal(distinct.size,ids.length);
+ }
+ console.log('AVATAR_A17_OK : '+a17+' vues, onze armures gagnées, axes et limites articulaires');
