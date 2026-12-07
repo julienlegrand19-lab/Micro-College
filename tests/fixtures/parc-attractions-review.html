@@ -3,7 +3,7 @@ import {attractions} from '/remediation/parc/attractions.mjs';import {expectedPo
 const check=(x,m)=>{if(!x)throw Error(m);};
 function click(a){const b=[...d.querySelectorAll('[data-action]')].find(x=>x.dataset.action===JSON.stringify(a));check(b&&!b.disabled,'control '+JSON.stringify(a));b.click();}
 function fill(id,v){const el=d.getElementById(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}
-try{for(const w of attractions){const wait=new Promise(r=>frame.addEventListener('load',r,{once:true}));frame.src='/remediation/parc/atelier.html?jeu='+w.id;await wait;d=frame.contentDocument;check(d.getElementById('guideName').textContent.length>0,w.id+' guide');for(const [i,m] of w.missions.entries()){if(i)d.getElementById('next').click();d.getElementById('verify').click();check(d.getElementById('next').hidden,w.id+' initial');
+try{for(const w of attractions){const wait=new Promise(r=>frame.addEventListener('load',r,{once:true}));frame.src='/remediation/parc/atelier.html?jeu='+w.id;await wait;d=frame.contentDocument;check(d.getElementById('guideName').textContent.length>0,w.id+' guide');for(const [i,m] of w.missions.entries()){if(i)d.getElementById('next').click();d.getElementById('verify').click();check(d.getElementById('next').hidden,w.id+' initial');check(!d.getElementById('coachPanel').hidden,w.id+' coach');d.getElementById('verify').click();check(d.getElementById('coachMethod').textContent.length>0,w.id+' coach method');
 switch(w.kind){
 case 'parts':if(m.mode==='recipe'){for(const [j,[,base]] of m.ingredients.entries())fill('ingredient'+j,base*m.guests/m.base);break;}
 case 'chance':for(let j=0;j<m.n*m.num/m.den;j++)click({type:'toggle',i:j});if(w.kind==='chance')for(let j=0;j<(m.drawCount??20);j++)click({type:'draw'});break;
@@ -14,6 +14,6 @@ case 'power':{const exp=Math.floor(Math.log10(m.target)),coef=Math.round(m.targe
 case 'city':{let a=1,b=1;for(let x=1;x<=8;x++)for(let y=1;y<=8;y++)if(x*y===m.area&&2*(x+y)===m.perimeter){a=x;b=y;}for(let j=1;j<a;j++)click({type:'size',key:'w',delta:1});for(let j=1;j<b;j++)click({type:'size',key:'h',delta:1});}break;
 case 'mirror':for(const [j,[x,y]] of expectedPoints(m).entries()){click({type:'select',i:j});for(let k=0;k<x;k++)click({type:'move',dx:1,dy:0});for(let k=0;k<y;k++)click({type:'move',dx:0,dy:1});}break;
 case 'solid':if(m.mode==='design'){for(let j=1;j<m.w;j++)click({type:'baseSize',key:'w',delta:1});for(let j=1;j<m.d;j++)click({type:'baseSize',key:'d',delta:1});}for(let j=1;j<m.volume/(m.w*m.d);j++)click({type:'layer',delta:1});break;}
-d.getElementById('verify').click();check(d.querySelector('#guide .success'),w.id+' success pose');check(!d.getElementById('next').hidden,w.id+' '+i+' '+d.getElementById('feedback').textContent);}}
+d.getElementById('verify').click();check(d.querySelector('#guide .success'),w.id+' success pose');check(d.getElementById('coachPanel').hidden,w.id+' coach reset');check(!d.getElementById('next').hidden,w.id+' '+i+' '+d.getElementById('feedback').textContent);}}
 res.textContent='PARC_ATTRACTIONS_BROWSER_OK';}catch(e){res.textContent='FAIL '+e.message;}
 </script></html>

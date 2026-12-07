@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {attractions} from '../remediation/parc/attractions.mjs';
+import {initial,action,check} from '../remediation/parc/atelier-moteur.mjs';
+import {diagnose,createAttractionCoach} from '../remediation/parc/atelier-coach.mjs';
+let cases=0,practice=0;for(const w of attractions)for(const m of w.missions){const s=initial(w,m),before=JSON.stringify(s),coach=createAttractionCoach();const a=coach.offer(w,m,s);assert.ok(a?.message&&a.method,w.id);assert.equal(a.level,1);assert.equal(a.practice,null);const b=coach.offer(w,m,s);assert.equal(b.level,2);const c=coach.offer(w,m,s);assert.equal(c.level,3);assert.equal(coach.offer(w,m,s).level,3);if(b.practice){assert.ok(coach.answer(b.practice.answer));assert.ok(!coach.answer(''));assert.ok(!coach.answer(String(Number(b.practice.answer)+1)));practice++;}assert.equal(JSON.stringify(s),before);assert.equal(check(w,m,s).ok,false);coach.reset();assert.equal(coach.offer(w,m,s).level,1);cases++;}
+const city=attractions.find(w=>w.id==='city'),m=city.missions[0];let s=initial(city,m);s=action(city,m,s,{type:'plot',w:2,h:6});assert.equal(diagnose(city,m,s).code,'city-perimeter');s=action(city,m,s,{type:'plot',w:2,h:5});assert.equal(diagnose(city,m,s).code,'city-area');s=action(city,m,s,{type:'plot',w:3,h:4});assert.equal(diagnose(city,m,s),null);
+const depth=attractions.find(w=>w.id==='abyssia'),dm=depth.missions[0],ds=initial(depth,dm),dc=createAttractionCoach();dc.offer(depth,dm,ds);dc.offer(depth,dm,ds);assert.ok(dc.answer('−7'));assert.ok(dc.answer('-7'));assert.ok(!dc.answer('7'));assert.ok(!dc.answer('-7.0'));
+console.log('PARC_ATELIER_COACH_OK : '+cases+' diagnostics initiaux, '+practice+' entraînements numériques, reset et invariance');
