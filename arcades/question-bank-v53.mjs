@@ -1,4 +1,5 @@
 import {games,executeRobot} from './data.mjs';
+import {chooseVariant,questionFingerprint} from './replay-variants.mjs';
 export const FIVE=5;
 const num=(prompt,answer,help,skill='CA')=>({type:'number',prompt,answer,help,skill});
 const pick=(prompt,opts,answer,help,skill='RA')=>({type:'choice',prompt,opts,answer,help,skill});
@@ -36,12 +37,22 @@ scratch:[
  [pick('Que fait une boucle « répéter 4 fois : avancer de 1 case » ?',['Avance de 4 cases','Avance de 1 case','Avance de 5 cases'],'Avance de 4 cases','La même instruction est répétée quatre fois.','CH'),robot([0,0],[4,4],[[1,0],[1,1],[3,3]]),robot([4,0],[0,3],[[3,0],[3,1],[2,2],[1,3]]),robot([0,4],[4,0],[[1,4],[1,3],[1,2],[3,0],[3,1],[3,2]])]
 ]};
 export function questions(id,stage){const base=games[id].stages[stage];return [{...base,skill:id==='scratch'?'CH':id==='decimaux'&&stage<2?'RE':'CA'},...bank[id][stage]].map((q,i)=>({...q,id:stage+':'+i,name:base.name}));}
-export function questionRows(id,first){return [0,1,2].flatMap(stage=>questions(id,stage).map(q=>({topic:q.name+' · '+q.prompt,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1,details:[{skill:q.skill,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1}]})))}
+export function attemptQuestions(id,stage,state){const stored=state?.generated?.[stage];return Array.isArray(stored)&&stored.length===FIVE?stored:questions(id,stage);}
+export function createAttempt(id,state,rng=Math.random){
+ const recent=(state.history||[]).slice(-6);
+ state.generated=[0,1,2].map(stage=>questions(id,stage).map((base,index)=>{
+  const seen=recent.map(old=>questionFingerprint(attemptQuestions(id,stage,old)[index]));
+  return chooseVariant(id,stage,index,base,seen,rng);
+ }));
+ return state.generated;
+}
+export function questionRows(id,first,state){return [0,1,2].flatMap(stage=>attemptQuestions(id,stage,state).map(q=>({topic:q.name+' · '+q.prompt,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1,details:[{skill:q.skill,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1}]})))}
 export function nextIndex(state,stage){for(let i=0;i<FIVE;i++)if(!state.passed.includes(stage+':'+i))return i;return FIVE;}
 export function freshState(raw){const v=raw&&typeof raw==='object'?raw:{};let history=Array.isArray(v.history)?v.history.slice():[];const first=v.first&&typeof v.first==='object'?v.first:{};
  if(v.schema!==2){if((v.done?.length||Object.keys(first).length))history.push({schema:1,done:v.done||[],first:{...first},earned:v.earned===true});return {schema:2,done:[],passed:[],earned:v.earned===true,first:{},history}}
  const passed=Array.isArray(v.passed)?[...new Set(v.passed.filter(k=>typeof k==='string'&&/^[0-2]:[0-4]$/.test(k)))]:[];
- return {schema:2,passed,done:[0,1,2].filter(s=>Array.from({length:5},(_,i)=>s+':'+i).every(k=>passed.includes(k))),earned:v.earned===true,first:{...first},history};
+ const generated=Array.isArray(v.generated)&&v.generated.length===3&&v.generated.every((row,s)=>Array.isArray(row)&&row.length===5&&row.every((q,i)=>q&&q.id===s+':'+i&&typeof q.prompt==='string'&&typeof q.type==='string'))?v.generated:null;
+ return {schema:2,passed,done:[0,1,2].filter(s=>Array.from({length:5},(_,i)=>s+':'+i).every(k=>passed.includes(k))),earned:v.earned===true,first:{...first},history,generated};
 }
 export function answerQuestion(state,stage,index,ok){const key=stage+':'+index;if(!Number.isInteger(stage)||stage<0||stage>2||!Number.isInteger(index)||index<0||index>=5||index!==nextIndex(state,stage))return false;
  if(!Object.hasOwn(state.first,key))state.first[key]=!!ok;
