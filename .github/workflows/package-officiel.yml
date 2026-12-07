@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs
+      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs
       - name: Audit Canvas réel des huit avatars
         shell: bash
         run: |
@@ -25,9 +25,12 @@ jobs:
           grep 'id="result">AVATAR_A3_BROWSER_OK' artifacts/avatar-a2/visages.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,800 --screenshot="$PWD/artifacts/avatar-a2/visages.png" "file://$PWD/tests/fixtures/avatar-a3.html"
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,1100 --screenshot="$PWD/artifacts/avatar-a2/comparatif.png" "file://$PWD/tests/fixtures/delta-avatar-a2.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a4.html" > artifacts/avatar-a2/tenues.html
+          grep 'id="result">AVATAR_A4_BROWSER_OK' artifacts/avatar-a2/tenues.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,1260 --screenshot="$PWD/artifacts/avatar-a2/tenues.png" "file://$PWD/tests/fixtures/avatar-a4.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A3bis_Comparatif_Delta_Astreon
+          name: Avatar_A4_Comparatif_Delta_Astreon
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:

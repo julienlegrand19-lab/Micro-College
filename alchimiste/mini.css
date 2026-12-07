@@ -51,3 +51,6 @@ dialog{background:linear-gradient(145deg,#203b32,#101e27)}
 
 /* Workshop: physical ingredients before the graded calculations. */
 .alchemy-mixture{padding:14px;border:1px solid #9ed5aa66;border-radius:12px;background:radial-gradient(ellipse at 50% 25%,#3c5a4d,#142b35 75%)}.alchemy-mixture-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0}.alchemy-mix-ingredient{min-height:48px;border:1px solid var(--ingredient);background:linear-gradient(145deg,#3b514d,#20363b);color:#fff3dc;font-weight:700;box-shadow:inset 0 2px 0 #ffffff0f}.alchemy-mix-ingredient:disabled{opacity:.65;color:#c5e7cc}.alchemy-mixture-status{color:#d6e8c1;font-weight:650}.alchemy-mix-next{width:100%;min-height:48px;background:linear-gradient(145deg,#d9e8a8,#85c69d);color:#162e2c}.alchemy-mix-next[hidden]{display:none!important}
+
+/* A4 — distinct garment previews, tactile controls. */
+.garmentChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.garmentChoices .roleChoice{min-width:0;min-height:44px}.garmentChoices canvas{width:62px;max-width:100%;height:auto}.swatch.trim-0{background:#c6a575}.swatch.trim-1{background:#c3d1db}.swatch.trim-2{background:#775e49}.swatch.trim-3{background:#95b3a5}@media(max-width:480px){.garmentChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
