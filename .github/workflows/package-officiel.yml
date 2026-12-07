@@ -83,9 +83,11 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --window-size=390,844 --dump-dom "file://$PWD/tests/fixtures/avatar-a23.html" > artifacts/avatar-a2/carte-mobile-a23.html
           grep 'id="result">AVATAR_A23_BROWSER_OK' artifacts/avatar-a2/carte-mobile-a23.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1280,1000 --screenshot="$PWD/artifacts/avatar-a2/carte-a23.png" "file://$PWD/tests/fixtures/avatar-a23.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1280,900 --dump-dom "file://$PWD/tests/fixtures/avatar-a24.html" > artifacts/avatar-a2/performance-a24.html
+          grep 'id="result">AVATAR_A24_BROWSER_OK' artifacts/avatar-a2/performance-a24.html
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A23_Comparatif
+          name: Avatar_A24_Comparatif
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:
