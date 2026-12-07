@@ -161,3 +161,6 @@ A3bis : workflow officiel réussi (47858476546). A4 : huit enveloppes corporelle
 
 ## Avatar A5 — articulation Delta
 A4 validée (run 47859746821). Delta utilise maintenant HeroMotion, solveLeg, armPose et les ponts de doigts et de mouvement secondaire existants. Adaptateur visuel pour la plateforme : jambes repliées en vol, bras de stabilisation, pas d'appui déclaré en l'air, orientation immédiate des sorts/bouclier, réinitialisation aux changements de partie. Les calculs de collision, sauts et dégâts ne sont pas modifiés. 1680 poses et 24 rendus prévus ; longueur des segments contrôlée, pas de garantie d'ancrage mondial exact des semelles. CI et inspection à confirmer, aucun déploiement.
+
+## Avatar A6 — transitions et victoire
+A5 validée (run 47860283703). A6 : réception visuelle calée sur l'événement physique grounded, amorti du bassin sur 260 ms, réinitialisation propre après téléportation, suppression de la rotation globale de blessure sur rig, signal de vitesse filtré, chorégraphie déterministe de victoire avec bras articulés et bâton conservé, mode mouvement réduit. Le signal de vitesse est disponible pour les futurs réglages ; pas de modification de la physique ni preuve de verrouillage mondial des semelles. 1142 poses de transition/victoire prévues et 24 rendus ; CI à confirmer. Aucun déploiement.
