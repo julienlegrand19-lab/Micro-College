@@ -61,7 +61,7 @@ export class CharacterLife{
   else if(!attention)s.face=face<0?-1:1;
   const alpha=reduced?1:1-Math.exp(-dt/155);
   s.attention+=(Number(attention)-s.attention)*alpha;
-  const ev=this.reactions.get(String(speechId))??this.reactions.get(key),age=ev?t-ev.t:Infinity,mood=age>=0&&age<2600?ev.mood:'neutral',gain=mood==='neutral'?0:clamp(1-age/2600,0,1);
+  const ev=this.reactions.get(String(speechId))??this.reactions.get(key),age=ev?t-ev.t:Infinity,mood=age>=0&&age<2600?ev.mood:'neutral';
   const emotion=emotionFrame(mood,age,{reduced});
   const goal=mood!=='neutral'?emotion.expression:done?.53:active?.21:attention?.10:0;
   s.expression+=(goal-s.expression)*alpha;
@@ -93,6 +93,6 @@ export class CharacterLife{
   }
   const breath=reduced?0:Math.sin(phase*1.8)*.55;
   const acting=s.acting.sample(t,gazeTarget(x,y,hasTarget&&attention?hero:null,s.face),{reduced});
-  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,...expressionChannels(s.expression,s.attention),blink,mouth,mouthWidth,teeth:reduced?0:utterance.teeth??0,speaking,gesture,nod,breath,mood,emotion,arms,...acting};
+  return {face:s.face,near:s.near,attention:s.attention,expression:s.expression,...expressionChannels(s.expression,s.attention),browLift:emotion.weight?emotion.browLift:expressionChannels(s.expression,s.attention).browLift,blink,mouth,mouthWidth,teeth:reduced?0:utterance.teeth??0,speaking,gesture,nod,breath,mood,emotion,arms,...acting};
  }
 }
