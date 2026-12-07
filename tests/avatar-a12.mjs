@@ -48,3 +48,17 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
  }
  assert.equal(bodies.size,8);
  console.log('AVATAR_A14_OK : '+a14+' vues, huit anatomies, sept poses, quatre tenues et deux univers');
+
+ // A15: deterministic texture detail, bounded rendering overhead, no schema changes.
+ assert.equal(art.materialDetail(.8),0);assert.equal(art.materialDetail(1.7),1);assert.equal(art.materialDetail(3),2);
+ assert.equal(art.materialDetail(3,0),0);assert.equal(art.materialDetail(1,2),2);
+ let a15=0,maxExtra=0;
+ for(const character of choices.character)for(const garment of choices.garment)for(const pose of ['idle','run','cast'])for(const universe of ['dnb','delta']){
+  const opts={character,garment,pose,universe,scale:3,actorCue:{front:.8},armor:{id:'phoenix',color:'#a9b5c5'}};
+  const low=draw({...opts,materialDetail:0}),mid=draw({...opts,materialDetail:1}),high=draw({...opts,materialDetail:2});
+  const l=JSON.parse(low).length,m=JSON.parse(mid).length,h=JSON.parse(high).length;
+  assert.ok(l<m&&m<h);assert.equal(high,draw({...opts,materialDetail:2}));
+  maxExtra=Math.max(maxExtra,h-l);assert.ok(h-l<1000,'bounded extra path operations');
+  a15+=3;
+ }
+ console.log('AVATAR_A15_OK : '+a15+' vues, trois niveaux déterministes, maximum '+maxExtra+' opérations supplémentaires');
