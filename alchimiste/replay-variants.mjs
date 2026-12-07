@@ -1,3 +1,4 @@
+import {selectFresh,normalizedText} from '../shared/replay-fresh.mjs';
 // R03: thirty signed-integer exercises; all answers fit the interactive station [-99,99].
 export function alchemyVariant(id,i,base,rng=Math.random){
  const n=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1)),a=n(2,9),b=n(2,9),c=n(2,9),d=n(2,5),k=n(2,7);
@@ -48,9 +49,9 @@ export function boundedAlchemyVariant(id,i,base,rng=Math.random){
  return alchemyVariant(id,i,base,()=>0);
 }
 export function alchemySeries(missions,questionBank,history=[],rng=Math.random){
- const used=new Set();
+ const used=[],seen=history.slice(-8).flatMap(x=>Object.values(x.generated||{}).flat().map(q=>normalizedText(q.text)));
  return Object.fromEntries(missions.map(m=>[m.id,questionBank(m).map((base,i)=>{
-  const seen=new Set(history.slice(-8).map(x=>x.generated?.[m.id]?.[i]?.text).filter(Boolean));seen.add(base.text);
-  let q;for(let j=0;j<64;j++){q=boundedAlchemyVariant(m.id,i,base,rng);if(!seen.has(q.text)&&!used.has(q.text))break;}used.add(q.text);return q;
+  const result=selectFresh(()=>boundedAlchemyVariant(m.id,i,base,rng),q=>normalizedText(q.text),[...seen,normalizedText(base.text)],used,64);
+  used.push(result.key);return result.question;
  })]));
 }
