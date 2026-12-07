@@ -1,3 +1,4 @@
+import {alchemySeries} from '../alchimiste/replay-variants.mjs';
 import {pyramidSeries} from './replay-variants.mjs';
 import {missions,alchemyMissions,correct} from './rules.mjs';
 const q=(text,answer,unit,help,skill='CA')=>({text,answer,unit,help,skill});
@@ -57,6 +58,11 @@ export function miniQuestions(m){return [{...m,skill:'CA'},...data[m.id]].map((a
 export const sourceFor=kind=>kind==='pyramides'?missions:alchemyMissions;
 export function activeMiniQuestions(s,m){return Array.isArray(s.generated?.[m.id])&&s.generated[m.id].length===5?s.generated[m.id]:miniQuestions(m);}
 export function restartPyramids(s,rng=Math.random){const history=Array.isArray(s.history)?s.history.slice():[];if(s.passed?.length||Object.keys(s.firstQuestions||{}).length)history.push({done:[...s.done],firstQuestions:{...s.firstQuestions},generated:s.generated||null,endedAt:new Date().toISOString()});return {...s,history,earnedDone:[...new Set([...(s.earnedDone||[]),...s.done])],done:[],passed:[],firstQuestions:{},first:{},attempts:0,generated:pyramidSeries(missions,miniQuestions,history,rng)};}
+export function restartAlchemy(s,rng=Math.random){
+ const history=Array.isArray(s.history)?s.history.slice():[];
+ if(s.passed?.length||Object.keys(s.firstQuestions||{}).length)history.push({done:[...s.done],firstQuestions:{...s.firstQuestions},generated:s.generated||null,endedAt:new Date().toISOString()});
+ return {...s,history,earnedDone:[...new Set([...(s.earnedDone||[]),...s.done])],done:[],passed:[],firstQuestions:{},first:{},attempts:0,ingredients:[],mixture:[],generated:alchemySeries(alchemyMissions,miniQuestions,history,rng)};
+}
 export function miniIndex(s,m){return activeMiniQuestions(s,m).findIndex(q=>!s.passed.includes(q.key));}
 export function normalizeMini(kind,raw={}){
  const source=sourceFor(kind),v=raw&&typeof raw==='object'?raw:{},valid=new Set(source.flatMap(m=>miniQuestions(m).map(q=>q.key)));
