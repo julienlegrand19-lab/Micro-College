@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs
+      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs && node tests/delta-motion-a5.mjs
       - name: Audit Canvas réel des huit avatars
         shell: bash
         run: |
@@ -28,9 +28,12 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a4.html" > artifacts/avatar-a2/tenues.html
           grep 'id="result">AVATAR_A4_BROWSER_OK' artifacts/avatar-a2/tenues.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,1260 --screenshot="$PWD/artifacts/avatar-a2/tenues.png" "file://$PWD/tests/fixtures/avatar-a4.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --dump-dom "file://$PWD/tests/fixtures/delta-motion-a5.html" > artifacts/avatar-a2/motion.html
+          grep 'id="result">DELTA_A5_BROWSER_OK' artifacts/avatar-a2/motion.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1440,1260 --screenshot="$PWD/artifacts/avatar-a2/motion.png" "file://$PWD/tests/fixtures/delta-motion-a5.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A4_Comparatif_Delta_Astreon
+          name: Avatar_A5_Comparatif_Delta_Astreon
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:

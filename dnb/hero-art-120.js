@@ -137,7 +137,7 @@ function hero(c,o={}){
   limb(shx,shy,el,ely,shape.sleeve,3.7,shade(col,.86));
   E(el,ely,3.9,3.7,R(el,ely,4.4,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
   limb(el,ely,ex,ey,4.1,3.1,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
-  const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||kind==='knight'&&o.magic!=='#3ae6a1'?arm.heldHand:arm.hand);
+  const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||!delta&&kind==='knight'&&o.magic!=='#3ae6a1'?arm.heldHand:arm.hand);
   if(hand?.digits?.length===5){
    c.save();c.translate(ex,ey);c.rotate(arm.angle-Math.PI/2);
    // Three tapered phalanges per digit. The wrist origin is unchanged.
