@@ -109,6 +109,11 @@ const armorDesigns=Object.freeze({
  basic:[0,0,0,'plain'],phoenix:[2.5,2,1.5,'flame'],ocean:[1.2,-1,2.4,'wave'],titan:[3.8,1,3,'mountain'],tempest:[2.8,-1.7,.7,'bolt'],aurora:[1.5,2.8,1.2,'sun'],eclipse:[3.1,2.1,2.7,'eclipse'],insulator:[2,-.8,1.8,'circuit'],prism:[1.8,3.2,1.1,'prism'],alloy:[3.6,.2,2.2,'gear'],night:[1.1,1.7,2.6,'moon'],scribe:[.8,-1.4,1,'rune']
 });
 function armorDesign(id){const [shoulder,crest,hem,emblem]=armorDesigns[id]||armorDesigns.basic;return {shoulder,crest,hem,emblem};}
+// A17: rigid plates use the solved segment axes; hinge limits keep shoulders readable.
+function armorJointFrame(x,y,X,Y,side=1){
+ const dx=X-x,dy=Y-y,length=Math.hypot(dx,dy),angle=length>.001?Math.atan2(-dx,dy):0;
+ return {length,angle,shoulderAngle:Math.max(-.72,Math.min(.72,angle*.65)),side:side<0?-1:1};
+}
 const valid=(s,f)=>/^#[0-9a-f]{6}$/i.test(s||'')?s:f;
 const SHADE_LIMIT=2048,shadeCache=new Map();let shadeHits=0,shadeMisses=0;
 function shade(s,f){const key=s+'|'+f;if(shadeCache.has(key)){shadeHits++;return shadeCache.get(key);}shadeMisses++;let n=parseInt(s.slice(1),16);const value='#'+[16,8,0].map(k=>Math.round(Math.max(0,Math.min(255,((n>>k)&255)*f+(f>1?(f-1)*25:0)))).toString(16).padStart(2,'0')).join('');if(shadeCache.size>=SHADE_LIMIT)shadeCache.delete(shadeCache.keys().next().value);shadeCache.set(key,value);return value;}
@@ -150,6 +155,25 @@ function hero(c,o={}){
   if(seam)for(let k of [.28,.58,.82]){let cx=x+ux*l*k,cy=y+uy*l*k,w=a+(b-a)*k;P([['M',cx+nx*w*.8,cy+ny*w*.8],['Q',cx+ux*1.2,cy+uy*1.2,cx-nx*w*.8,cy-ny*w*.8]],null,shade(col,.56)+'bb',.65)}
  }
  const equipped=delta&&o.armor?.id&&o.armor.id!=='basic',design=armorDesign(equipped?o.armor.id:'basic');
+ // Plates overlap but never extend to the wrist or ankle; joints remain independently solved.
+ function jointPlate(x,y,X,Y,r,style){
+  const f=armorJointFrame(x,y,X,Y),l=f.length;if(l<3)return;
+  c.save();c.translate(x,y);c.rotate(f.angle);
+  const a=l*.20,b=l*.82,w=r*(1+design.shoulder*.035),tip=style==='shin'?.78:.86;
+  P([['M',-w,a],['Q',0,a-1.6,w,a],['L',w*tip,b],['Q',0,b+1.3,-w*tip,b],['Z']],G(-w,a,w,b,shade(metal,.48),shade(metal,1.52),metal,shade(metal,.56)),'#34414d',.54);
+  P([['M',-w*.68,a+.45],['Q',0,a-.55,w*.68,a+.45],['M',-w*.58,b-.4],['Q',0,b+.45,w*.58,b-.4]],null,'#d7c295',.52);
+  line(-w*.24,a+1,-w*.19,b-.75,shade(metal,1.48),.43);
+  if(detail)for(let k=0;k<3;k++)line(w*.22,a+(b-a)*(.25+k*.22),w*.55,a+(b-a)*(.29+k*.22),shade(metal,.48)+'77',.23);
+  c.restore();
+ }
+ function articulatedShoulder(x,y,X,Y,side){
+  const f=armorJointFrame(x,y,X,Y,side),w=5.8+design.shoulder*.55,h=5.8+design.crest*.30;
+  c.save();c.translate(x,y);c.rotate(f.shoulderAngle);
+  P([['M',-side*w*.7,-h*.55],['Q',0,-h-1,side*w,-h*.55],['Q',side*(w+1.7),.3,side*w*.7,3.8],['Q',0,5,-side*w*.7,2],['Z']],G(-w,-h,w,4,shade(metal,.58),shade(metal,1.52),metal,shade(metal,.43)),'#d7c295',.7);
+  for(let k=0;k<2;k++){const y=2.2+k*2.15,ww=w*(.78-k*.17);P([['M',-ww,y-1],['Q',0,y+.2,ww,y-1],['L',ww*.88,y+1.6],['Q',0,y+3,-ww*.88,y+1.6],['Z']],G(-ww,y,ww,y+2,shade(metal,.52),shade(metal,1.28),shade(metal,.64)),'#34414d',.42);}
+  line(-side*w*.42,-h*.58,side*w*.56,-h*.46,'#f1d8a1',.58);stud(side*w*.48,.6);
+  c.restore();
+ }
  const gold=G(-10,-50,15,-26,'#7f5732','#f1d8a1','#b4894d','#614527'),steel=G(-17,-56,17,-35,'#405365',shade(metal,1.3),'#e2e8eb',shade(metal,.55)),cloth=G(-20,-55,19,-20,shade(col,.45),shade(col,1.35),col,shade(col,.45));
  function gem(x,y,r,color=magic){if(delta){let g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,color+'bb');g.addColorStop(1,color+'00');E(x,y,r*3,r*3,g);}P([['M',x,y-r],['L',x+r,y],['L',x,y+r],['L',x-r,y],['Z']],G(x-r,y-r,x+r,y+r,'#f3f9ff',color,shade(color,.45)),'#e1c892',.6)}
  function stud(x,y){E(x,y,.8,.8,'#d7bd85','#6a563e')}
@@ -179,8 +203,9 @@ function hero(c,o={}){
   limb(hipX-side*2.7,hipY-3.4,hipX,hipY,Math.min(shape.thigh,4.5),shape.thigh,shade(col,.76),shade(col,.63));
   limb(hipX,hipY,kx,ky,shape.thigh,shape.knee,shade(col,.76));E(kx,ky,shape.knee+.25,shape.knee,R(kx,ky,shape.knee+1,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
   limb(kx,ky+1,fx,fy-7,shape.knee*.95,shape.calf,kind==='knight'?shade(metal,.8):'#8e7358','#302c2c',kind!=='knight');
-  if(kind==='knight'){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
+  if(kind==='knight'&&!equipped){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
   else{for(let j=0;j<3;j++){line(kx-3,ky+5+j*3,kx+3,ky+6+j*3,'#bc9d76',.8)}}
+  if(equipped){jointPlate(kx,ky,fx,fy-7,shape.calf+1,'shin');const w=shape.knee+.65;E(kx,ky,w,w*.82,R(kx,ky,w+1,shade(metal,1.5),metal,shade(metal,.45)),'#d7c295');}
   P([['M',fx-4,fy-9],['L',fx+4,fy-9],['L',fx+6,fy-4],['Q',fx+12,fy-3,fx+11,fy+1],['L',fx-6,fy+1],['Z']],G(fx-6,fy-9,fx+10,fy+1,'#b29573','#70543d','#493a31','#24282d'));line(fx-5,fy,fx+10,fy,'#bd9c6e',.75);line(fx-4,fy+1.5,fx+10,fy+1.5,'#182633',.8);for(let j=0;j<3;j++)line(fx-2+j*2,fy-5-j*.35,fx+j*2,fy-5-j*.35,'#c7ab8177',.55);
  }
  c.save();bodyTransform();
@@ -258,7 +283,7 @@ function hero(c,o={}){
   const h=design.hem,r=design.crest;
   P([['M',-13,-55],['Q',0,-61-r,13,-55],['L',15,-45],['Q',12,-35-h,0,-33+h],['Q',-12,-35-h,-15,-45],['Z']],R(-2,-49,19,shade(metal,1.55),shade(metal,1.12),shade(metal,.64),shade(metal,.35)));
   P([['M',-11,-53],['L',0,-57-r*.55],['L',11,-53],['M',-10,-42],['Q',0,-35+h*.2,10,-42]],null,'#f1d8a1',.9);
-  for(const s of [-1,1]){for(let k=0;k<3;k++)stud(s*(8+k*.7),-49+k*3);line(s*3,-51,s*8,-46,shade(metal,.54),.65);P([['M',s*12,-51],['Q',s*(20+design.shoulder),-58-r,s*(22+design.shoulder),-49],['L',s*17,-44],['Z']],G(s*12,-56,s*24,-44,shade(metal,1.48),metal,shade(metal,.43)),'#d7c295',.75);}
+  for(const s of [-1,1]){for(let k=0;k<3;k++)stud(s*(8+k*.7),-49+k*3);line(s*3,-51,s*8,-46,shade(metal,.54),.65);}
   E(0,-45,6.6,6.6,R(0,-45,7.5,shade(metal,.54),shade(metal,.37),shade(metal,.24)),'#dcc598');
   if(detail)for(const side of [-1,1])for(let j=0;j<(detail===2?6:3);j++){const x=side*(7+j*.85),y=-51+j*.7;line(x,y,x+side*1.45,y+2.1,shade(metal,1.44)+'66',.25);line(x,y+.7,x+side*1.1,y+2.5,shade(metal,.45)+'44',.22);}
   const emblem=design.emblem,ink='#f6e8b9';
@@ -282,15 +307,16 @@ function hero(c,o={}){
  for(let side of [-1,1]){
   let arm=arms?.find(a=>a.side===side),ex=side===1?hx:lhx,ey=side===1?hy:lhy,el=arm?arm.elbow[0]:side*19,ely=arm?arm.elbow[1]:-40;
   const shoulder=kind==='knight'||equipped?metal:col;
-  P([['M',side*9,-57],['Q',side*15,-62,side*20,-57],['Q',side*25,-53,side*22,-49],['Q',side*20,-44,side*16,-44],['L',side*8,-48],['Z']],R(side*15,-54,11,shade(shoulder,1.55),shade(shoulder,1.12),shade(shoulder,.72),shade(shoulder,.38)));
+  if(!equipped){P([['M',side*9,-57],['Q',side*15,-62,side*20,-57],['Q',side*25,-53,side*22,-49],['Q',side*20,-44,side*16,-44],['L',side*8,-48],['Z']],R(side*15,-54,11,shade(shoulder,1.55),shade(shoulder,1.12),shade(shoulder,.72),shade(shoulder,.38)));
   P([['M',side*11,-55],['Q',side*18,-57,side*20,-51],['L',side*16,-47]],null,'#d8bd83',.9);
-  stud(side*17,-51);
+  stud(side*17,-51);}
   // Short, tapered sleeve overlap reaches under the chest without moving the joint.
   const shx=arm?.shoulder?.[0]??side*15,shy=arm?.shoulder?.[1]??-48;
   limb(shx-side*4,shy-1.6,shx,shy,Math.max(3.8,shape.sleeve*.78),shape.sleeve,shade(col,.86),shade(col,.72));
   limb(shx,shy,el,ely,shape.sleeve,shape.forearm*.92,shade(col,.86));
   E(el,ely,shape.forearm,shape.forearm*.94,R(el,ely,shape.forearm+.65,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
   limb(el,ely,ex,ey,shape.forearm,shape.wrist,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
+  if(equipped){jointPlate(el,ely,ex,ey,shape.forearm+.5,'bracer');E(el,ely,shape.forearm*.77,shape.forearm*.72,R(el,ely,shape.forearm,shade(metal,1.45),metal,shade(metal,.52)),'#d7c295');articulatedShoulder(shx,shy,el,ely,side);}
   const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||!delta&&kind==='knight'?arm.heldHand:arm.hand);
   if(hand?.digits?.length===5){
    c.save();c.translate(ex,ey);c.rotate(arm.angle-Math.PI/2);
@@ -464,5 +490,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',armorRevision:'A17',armorJointFrame,wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
