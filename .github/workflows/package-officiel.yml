@@ -88,9 +88,12 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --window-size=1600,1400 --dump-dom "file://$PWD/tests/fixtures/avatar-s02.html" > artifacts/avatar-a2/portraits-s02.html
           grep 'id="result">AVATAR_S02_BROWSER_OK' artifacts/avatar-a2/portraits-s02.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1600,1600 --screenshot="$PWD/artifacts/avatar-a2/portraits-s02.png" "file://$PWD/tests/fixtures/avatar-s02.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --window-size=1600,1300 --dump-dom "file://$PWD/tests/fixtures/avatar-s03.html" > artifacts/avatar-a2/silhouettes-s03.html
+          grep 'id="result">AVATAR_S03_BROWSER_OK' artifacts/avatar-a2/silhouettes-s03.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1600,1400 --screenshot="$PWD/artifacts/avatar-a2/silhouettes-s03.png" "file://$PWD/tests/fixtures/avatar-s03.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_S02_Audit
+          name: Avatar_S03_Audit
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:
