@@ -1,3 +1,5 @@
+import {stations} from './thales-rules.mjs';
+import {chambers as thalesChambers} from './temporal-thales-temple.mjs';
 import {quests,rooms} from './crotone-rules.mjs';
 /* V0.57 — full written guided proofs in the actual adventure, not autonomous proof grading. */
 const choice=(label,options,answer,skill='RA3')=>({type:'select',label,options,answer,skill});
@@ -24,15 +26,21 @@ return [
 const product=(a,b)=>({text:a+' × '+b,value:a*b});
 const standard=(id,a,b,c,d,parallel)=>thales(id,{first:'A, D, B',second:'A, E, C',ratio1:'AD/AB',ratio2:'AE/AC',left:product(a,d),right:product(c,b),parallel,lines:['(DE)','(BC)']});
 function pythFromQuest(id){const q=[...quests,...rooms].find(q=>q.id===id);return pyth('crotone:'+id,q.a,q.b,q.h,q.answer==='reciprocal');}
+function thalesFromQuest(world,id,original){
+ const q=(world==='thales'?stations:thalesChambers).find(q=>q.id===id),d=q?.replayData;
+ if(!d)return original();const [a,b,c,e]=d.values,key=world+':'+id;
+ if(d.bow)return thales(key,{first:'A, O, B',second:'C, O, D',ratio1:'OA/OB',ratio2:'OC/OD',left:product(a,e),right:product(c,b),parallel:d.parallel,lines:['(AC)','(BD)']});
+ return standard(key,a,b,c,e,d.parallel);
+}
 export const proofs={
  'crotone:daphne':pythFromQuest('daphne'),
  'crotone:pyth':pythFromQuest('pyth'),
  'crotone:gate':pythFromQuest('gate'),
  'crotone:boss':pythFromQuest('boss'),
- 'thales:gate':standard('thales:gate',4,10,6,15,true),
- 'thales:falsegate':standard('thales:falsegate',3,8,4,10,false),
- 'thales-temple:alignment':thales('thales-temple:alignment',{first:'A, O, B',second:'C, O, D',ratio1:'OA/OB',ratio2:'OC/OD',left:product(4,15),right:product(6,10),parallel:true,lines:['(AC)','(BD)']}),
- 'thales-temple:guardian':standard('thales-temple:guardian',5,12,6,15,false)
+ 'thales:gate':thalesFromQuest('thales','gate',()=>standard('thales:gate',4,10,6,15,true)),
+ 'thales:falsegate':thalesFromQuest('thales','falsegate',()=>standard('thales:falsegate',3,8,4,10,false)),
+ 'thales-temple:alignment':thalesFromQuest('thales-temple','alignment',()=>thales('thales-temple:alignment',{first:'A, O, B',second:'C, O, D',ratio1:'OA/OB',ratio2:'OC/OD',left:product(4,15),right:product(6,10),parallel:true,lines:['(AC)','(BD)']})),
+ 'thales-temple:guardian':thalesFromQuest('thales-temple','guardian',()=>standard('thales-temple:guardian',5,12,6,15,false))
 };
 export const proofPremises=Object.freeze(premises);
 export function proofCorrection(world,id){let key=world+':'+id,fields=proofs[key];if(!fields)return '';let order=world==='crotone'?[1,0,2,3,4]:[0,1,2,3,4];return [proofPremises[key],...order.map(i=>fields[i].label+' '+fields[i].answer+(String(fields[i].answer).endsWith('.')?'':'.'))].join(' ')}
