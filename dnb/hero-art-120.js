@@ -96,6 +96,12 @@ const anatomyProfiles=Object.freeze({
 function bodyProfile(id){const [shoulder,chest,waist,thigh,sleeve]=bodyProfiles[id]||bodyProfiles.ranger;
  const [pelvis,knee,calf,forearm,wrist,neck]=anatomyProfiles[id]||anatomyProfiles.ranger;
  return {shoulder,chest,waist,thigh,sleeve,pelvis,knee,calf,forearm,wrist,neck};}
+// A16: role-independent wardrobe construction; rear hems, underlayer, outerwear, closure.
+const wardrobeLayers=Object.freeze({
+ classic:[5,9,0,'tunic'],traveler:[7,11,1,'wrap'],scholar:[10,9,2,'robe'],artisan:[4,10,3,'apron']
+});
+function wardrobeProfile(id,character){const [length,width,split,style]=wardrobeLayers[id]||wardrobeLayers.classic,p=bodyProfile(character);
+ return {length,width:width*p.waist/11,split,style,collar:p.neck,waist:p.waist};}
 function torsoOutline(id){const p=bodyProfile(id);
  return [['M',-p.shoulder,-58],['Q',-p.shoulder*.60,-61,-p.neck,-61],['Q',0,-60,p.neck,-61],['Q',p.shoulder*.60,-61,p.shoulder,-58],['Q',p.chest,-55,p.chest*.91,-48],['Q',p.waist+1,-41,p.waist,-37],['Q',p.pelvis,-33,p.pelvis,-31],['Q',0,-27,-p.pelvis,-31],['Q',-p.pelvis,-33,-p.waist,-37],['Q',-p.waist-1,-41,-p.chest*.91,-48],['Q',-p.chest,-55,-p.shoulder,-58],['Z']];}
 // A7: each earned armor has its own forged silhouette and emblem, not a tint swap.
@@ -178,6 +184,14 @@ function hero(c,o={}){
   P([['M',fx-4,fy-9],['L',fx+4,fy-9],['L',fx+6,fy-4],['Q',fx+12,fy-3,fx+11,fy+1],['L',fx-6,fy+1],['Z']],G(fx-6,fy-9,fx+10,fy+1,'#b29573','#70543d','#493a31','#24282d'));line(fx-5,fy,fx+10,fy,'#bd9c6e',.75);line(fx-4,fy+1.5,fx+10,fy+1.5,'#182633',.8);for(let j=0;j<3;j++)line(fx-2+j*2,fy-5-j*.35,fx+j*2,fy-5-j*.35,'#c7ab8177',.55);
  }
  c.save();bodyTransform();
+ // A16: inner shirt and split lower panels follow the pelvis/secondary motion,
+ // behind the outer costume and belt. Existing reward IDs and rig unchanged.
+ const wardrobe=wardrobeProfile(garment,o.character),tail=Math.max(-2.2,Math.min(2.2,(secondary?.tip??0)*.13)),hemY=-30+wardrobe.length;
+ for(const side of [-1,1]){
+  const w=wardrobe.width, x=side*w,edge=side*(w+1)+tail;
+  P([['M',side*2,-34],['L',x,-34],['Q',x+tail*.4,-27,edge,hemY],['Q',side*5+tail,hemY+1,side*1.1+tail*.5,hemY-2-wardrobe.split*.45],['Z']],G(side*2,-33,edge,hemY,shade(col,.52),shade(col,.91),shade(col,.62)),shade(col,.42),.46);
+  P([['M',side*3,-31],['Q',side*4+tail*.3,-26,side*5+tail,hemY-1]],null,shade(col,1.18)+'88',.55);
+ }
  // Sculpted chest, rounded ribs and layered collar; these planes wrap under the belt.
  // Torso, leather undersuit, embroidered tabard and individual equipment.
  P(torsoOutline(o.character),R(-2,-49,19,shade(col,1.5),shade(col,1.03),shade(col,.66),shade(col,.33)));
@@ -217,6 +231,28 @@ function hero(c,o={}){
  else if(garment==='scholar'){P([['M',-9,-57],['Q',0,-61,9,-57],['L',8,-37],['L',-8,-37],['Z']],G(-9,-57,9,-37,shade(col,.7),shade(col,1.35),shade(col,.78)),trim,.85);for(let n=0;n<3;n++){P([['M',0,-53+n*5],['L',2.4,-51+n*5],['L',0,-49+n*5],['L',-2.4,-51+n*5],['Z']],null,trim,.65);}}
  else if(garment==='artisan'){P([['M',-9,-53],['L',9,-53],['L',11,-37],['L',-11,-37],['Z']],G(-10,-52,10,-37,shade(trim,.66),trim,shade(trim,.72)),shade(trim,.48),.7);P([['M',-6,-46],['L',6,-46],['L',5,-40],['L',-5,-40],['Z']],shade(trim,.84),shade(trim,.55),.65);line(-7,-57,-7,-53,trim,2);line(7,-57,7,-53,trim,2);}
  else{P([['M',-10,-55],['Q',0,-48,10,-55]],null,trim,.75);}
+ // A16: tailored seams and overlapping closures, before the earned armor.
+ // Distinct construction for each of the four legacy selectable garments.
+ const seamInk=shade(col,.45),edgeInk=shade(trim,1.14),lining=shade(col,.67);
+ function stitched(a,b,d,e,n=5){line(a,b,d,e,seamInk,.65);if(detail)for(let j=1;j<=n;j++){const f=j/(n+1),x=a+(d-a)*f,y=b+(e-b)*f;line(x-.38,y-.28,x+.38,y+.28,edgeInk+'bb',.23);}}
+ if(garment==='traveler'){
+  for(const side of [-1,1]){
+   P([['M',side*wardrobe.collar,-59],['L',side*(wardrobe.width+.4),-55],['L',side*5,-43],['L',side*2,-49],['Z']],G(side*2,-58,side*11,-43,lining,shade(col,1.28),shade(col,.69)),seamInk,.5);
+   stitched(side*wardrobe.collar,-57,side*5,-43);
+  }
+  P([['M',-8,-42],['L',-2,-44],['L',2,-40],['L',-6,-38],['Z']],G(-8,-44,2,-38,'#a88761','#694c37'),seamInk,.45);stud(-3,-41);
+ }else if(garment==='scholar'){
+  P([['M',-wardrobe.collar-1,-59],['Q',0,-55,wardrobe.collar+1,-59],['L',8,-55],['Q',0,-49,-8,-55],['Z']],G(-8,-59,8,-54,shade(trim,.66),trim,shade(trim,.83)),seamInk,.5);
+  for(const side of [-1,1]){stitched(side*7,-54,side*6,-38,7);P([['M',side*6,-40],['Q',side*8,-37,side*6,-35]],null,edgeInk,.48);}
+ }else if(garment==='artisan'){
+  for(const side of [-1,1]){P([['M',side*5,-58],['L',side*8,-58],['L',side*8,-48],['L',side*5,-48],['Z']],G(side*5,-57,side*8,-48,'#bb9971','#684c38'),seamInk,.4);stud(side*6.5,-50);stitched(side*9,-45,side*10,-37);}
+  P([['M',-4,-44],['Q',0,-43,4,-44],['L',3,-40],['L',-3,-40],['Z']],shade(trim,.82),seamInk,.42);
+ }else{
+  P([['M',-wardrobe.collar-1,-59],['Q',0,-55,wardrobe.collar+1,-59],['L',4,-53],['L',0,-51],['L',-4,-53],['Z']],G(-6,-59,6,-52,shade(col,.58),shade(col,1.22),lining),seamInk,.45);
+  for(let j=0;j<3;j++){line(-1.5,-54+j*1.6,1.5,-54+j*1.6,edgeInk,.5);}
+ }
+ // Raised belt edge covers textile seam ends, without changing role accessories.
+ P([['M',-wardrobe.waist,-35],['Q',0,-34,wardrobe.waist,-35]],null,'#b8976c',.48);
  // Delta's forged armor overlays the shared garment without changing the skeleton.
  if(equipped){
   const h=design.hem,r=design.crest;
@@ -428,5 +464,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
