@@ -179,3 +179,6 @@ A8 validée (run 47864202887). Révision de l'avatar indépendante de la progres
 
 ## Avatar A10 — audit artistique
 A9 validée (run 47865445900), ZIP 286 entrées CRC intact et commit vérifié. Six planches Chromium examinées : les coiffes masquaient parfois un œil en vue frontale, profils encore proches. A10 : ouverture frontale des couvre-chefs et choix tête découverte synchronisé, aperçu frontal des modèles. Valeur par défaut compatible anciens comptes. 48 vues testées et 16 portraits Chromium à produire ; la frontière entre vue profil et frontale reste une approximation 2D et le rendu n'est pas un atlas 3D. Aucune migration, aucune modification D1 réelle ni déploiement. Validation A10 à confirmer.
+
+## Avatar A11 — refonte des repères faciaux
+A10 validée (run 47872171921). A11 : huit contours de cheveux dessinés séparément, repères propres pour espacement et hauteur des yeux, inclinaison, paupières, nez et bouche. Comparatif face/trois-quarts sans couvre-chef avec même peau et cheveux ; 240 configurations et 16 portraits prévus. Toujours rendu vectoriel articulé : aucun sprite HD externe n'est encore intégré. A12 préparera une bibliothèque de coiffures indépendantes. CI à confirmer, aucun déploiement.
