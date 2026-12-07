@@ -23,11 +23,11 @@ jobs:
           grep 'id="result">DELTA_AVATAR_BROWSER_OK' artifacts/avatar-a2/result.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a3.html" > artifacts/avatar-a2/visages.html
           grep 'id="result">AVATAR_A3_BROWSER_OK' artifacts/avatar-a2/visages.html
-          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,680 --screenshot="$PWD/artifacts/avatar-a2/visages.png" "file://$PWD/tests/fixtures/avatar-a3.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,800 --screenshot="$PWD/artifacts/avatar-a2/visages.png" "file://$PWD/tests/fixtures/avatar-a3.html"
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,1100 --screenshot="$PWD/artifacts/avatar-a2/comparatif.png" "file://$PWD/tests/fixtures/delta-avatar-a2.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A3_Comparatif_Delta_Astreon
+          name: Avatar_A3bis_Comparatif_Delta_Astreon
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:

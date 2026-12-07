@@ -6,7 +6,22 @@ const defaults={knight:['#42658e','#e1b68c','#514039'],mage:['#765697','#ad795b'
 const facialProfiles=Object.freeze({
  ranger:[.96,1.03,-.7,.4,1.04,-.2,'#416762','short'],knight:[1.08,1.02,1.1,.55,.92,-.55,'#536c83','swept'],mage:[.93,1.07,-1.2,.8,.94,.25,'#78614e','waves'],scout:[1.01,.95,.1,-.35,1.12,.1,'#42635b','cropped'],
  'ranger-f':[.97,1.02,-.8,.05,1.1,.2,'#5d7354','braid'],'knight-f':[1.035,1.04,.5,.25,.98,-.25,'#546d83','braid'],'mage-f':[.94,1.06,-.9,.55,1.04,.35,'#755f73','waves'],'scout-f':[1.02,.96,-.3,-.25,1.12,.3,'#4e7875','bob']});
-function facialProfile(character){const [width,height,jaw,nose,eye,brow,iris,haircut]=facialProfiles[character]||facialProfiles.ranger;return {width,height,jaw,nose,eye,brow,iris,haircut};}
+// Eight independent landmarks, not a hair-only variant. All coordinates remain neck-local.
+const faceShapes=Object.freeze({
+ ranger:[9.6,10.1,7.2,4.8,1.2,1.02,1.02,.92,1.08],
+ knight:[10.7,11,8.5,5.6,1.55,.93,1.12,1.06,1.12],
+ mage:[9.1,9.3,6.6,3.8,1.4,.94,.88,.86,.95],
+ scout:[9.9,10.4,7.5,4.7,.95,1.04,1.03,1,.97],
+ 'ranger-f':[10.2,10.7,5.8,2.4,.65,1.18,.83,.72,.93],
+ 'knight-f':[10.1,10.5,6.8,3.5,.9,1.09,.92,.84,1.03],
+ 'mage-f':[9.8,10.4,5.2,2.2,.7,1.21,.86,.75,.9],
+ 'scout-f':[10.4,10.9,6.1,2.8,.55,1.16,.94,.79,.96]
+});
+function facialProfile(character){const id=Object.hasOwn(faceShapes,character)?character:'ranger';const [width,height,jaw,nose,eye,brow,iris,haircut]=facialProfiles[id];const [temple,cheek,jawWidth,chin,noseDepth,eyeOpen,browWeight,neckWidth,mouthWidth]=faceShapes[id];return {width,height,jaw,nose,eye,brow,iris,haircut,temple,cheek,jawWidth,chin,noseDepth,eyeOpen,browWeight,neckWidth,mouthWidth};}
+function faceOutline(character,front=0){const f=facialProfile(character),v=Math.max(0,Math.min(1,front)),s=1-v;
+ const left=-f.temple-v*.7,right=f.temple,tip=right+s*(2.2+f.noseDepth),chinX=s*3.1,chinY=-60+(5-f.chin)*.17;
+ return [['M',left,-72],['Q',left-1,-82,0,-84],['Q',right,-82,right,-73],['L',tip,-69.4],['Q',right+.4,-68.3,right,-67],['Q',f.jawWidth+s*1.1,-62.2,chinX+f.chin*.52,chinY],['Q',chinX,chinY+.65,chinX-f.chin*.52,chinY],['Q',-f.jawWidth-v*.55,-62.5,-f.cheek,-67],['Q',left-.5,-69,left,-72],['Z']];
+}
 const valid=(s,f)=>/^#[0-9a-f]{6}$/i.test(s||'')?s:f;
 const SHADE_LIMIT=2048,shadeCache=new Map();let shadeHits=0,shadeMisses=0;
 function shade(s,f){const key=s+'|'+f;if(shadeCache.has(key)){shadeHits++;return shadeCache.get(key);}shadeMisses++;let n=parseInt(s.slice(1),16);const value='#'+[16,8,0].map(k=>Math.round(Math.max(0,Math.min(255,((n>>k)&255)*f+(f>1?(f-1)*25:0)))).toString(16).padStart(2,'0')).join('');if(shadeCache.size>=SHADE_LIMIT)shadeCache.delete(shadeCache.keys().next().value);shadeCache.set(key,value);return value;}
@@ -177,25 +192,28 @@ function hero(c,o={}){
  // Face with natural proportions, hair strands, sculpted headgear.
  const front=Math.max(0,Math.min(1,Number(rig?.front??expressive?.front)||0)),sideView=1-front;
  // A single continuous face geometry replaces the old extreme horizontal squeeze.
- P([['M',-5,-59],['L',-5,-66],['L',5,-66],['L',6,-59],['Z']],G(-5,-66,6,-59,shade(skin,.72),skin));
- P([['M',-9,-72],['Q',-10,-82,0,-84],['Q',10,-82,10,-73],['L',13-3*front+faceProfile.nose,-69],['L',10,-67],['Q',10+faceProfile.jaw,-62,4+faceProfile.jaw*.35,-60],['L',-2-2*front,-60],['Q',-8-2*front-faceProfile.jaw*.45,-64,-9,-72],['Z']],R(2,-74,15,shade(skin,1.38),shade(skin,1.12),shade(skin,.84),shade(skin,.58)),'#453a35',.45);
- E(-6-3*front,-71,2,2.8,shade(skin,.85),'#6b5344');if(front>.01){c.save();c.globalAlpha=front;E(9,-71,2,2.8,shade(skin,.85),'#6b5344');c.restore();}P([['M',-10,-70],['Q',-16,-84,-1,-87],['Q',10,-87,11,-79],['Q',5,-81,1,-77],['L',-4,-79],['L',-6,-70],['Z']],G(-12,-86,10,-69,shade(hair,1.35),hair,shade(hair,.58)));
+ const neck=5*faceProfile.neckWidth;P([['M',-neck,-59],['L',-neck,-66],['L',neck,-66],['L',neck+1,-59],['Z']],G(-neck,-66,neck+1,-59,shade(skin,.72),skin));
+ // The far ear belongs behind the face and must never overlap the cheek.
+ if(front>.08){c.save();c.globalAlpha=front;E(faceProfile.temple+.4,-71,1.75,2.65,shade(skin,.8),'#6b5344');c.restore();}
+ P(faceOutline(o.character,front),R(2,-74,15,shade(skin,1.31),shade(skin,1.1),shade(skin,.86),shade(skin,.61)),'#453a35',.45);
+ E(-faceProfile.temple+.7,-71,1.8,2.6,shade(skin,.85),'#6b5344');
+ P([['M',-10,-70],['Q',-16,-84,-1,-87],['Q',10,-87,11,-79],['Q',5,-81,1,-77],['L',-4,-79],['L',-6,-70],['Z']],G(-12,-86,10,-69,shade(hair,1.35),hair,shade(hair,.58)));
  for(let j=0;j<7;j++){const x=-10+j*2.7,k=faceProfile.haircut;const bend=k==='waves'?Math.sin(j*1.1)*2.6:k==='cropped'?-.8:k==='swept'?3:1.2;P([['M',x,-82],['Q',x+bend+hairShift,-87, x+2.6+bend+hairShift,-79]],null,shade(hair,j%3===0?1.52:1.23),.46);}
  if(faceProfile.haircut==='cropped'||faceProfile.haircut==='bob'){for(let j=0;j<4;j++)line(-8+j*.9,-76,-8+j*.9,-71,shade(hair,.8+j*.11),.38);}
  // V44: expressive profile, deterministic blink and pose-aware brow.
  const blinkPhase=((t+(feminine?730:0))%3900+3900)%3900;
  const blink=expressive?Math.max(.12,1-Math.max(0,Math.min(1,expressive.blink||0))*.88):(blinkPhase>3740?Math.max(.12,Math.abs(blinkPhase-3820)/80):1);
  const brow=faceProfile.brow+(hurt?1.1:cast?-.7:0)-(expressive?.browLift??Math.max(-1,Math.min(1,expressive?.expression||0))*.7);
- const eyeCenter=6.7-2.6*front;
+ const eyeCenter=6.7-2.6*front,eyeOpen=.85*faceProfile.eyeOpen;
  const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0))*sideView;
  const gy=Math.max(-.20,Math.min(.20,Number(rig?.gazeY??expressive?.gazeY)||0))*blink;
  function drawEye(ex,opacity,profile){
   if(opacity<=.005)return;c.save();c.globalAlpha=opacity;
   const w=(1.8+.28*front)*faceProfile.eye;
-  P([['M',ex-2.8,-75+brow],['Q',ex,-76.2-(expressive?.browLift??0),ex+2.8,-74.7+brow-(expressive?.browPinch??0)]],null,shade(hair,.72),.8);
-  E(ex,-72.6,w,.85*blink,'#e8e2d6');
-  if(blink>.25){E(ex+.3*profile+gx,-72.6+gy, .9,.77*blink,shade(faceProfile.iris,.67));E(ex+.3*profile+gx,-72.6+gy,.55,.57*blink,shade(faceProfile.iris,1.3));E(ex+.3*profile+gx,-72.7,.38,.48*blink,'#19282c');E(ex-.1+gx,-72.9,.25,.25,'#fff7e5');}
-  P([['M',ex-w,-72.8],['Q',ex,-72.8-blink,ex+w,-72.8]],null,shade(skin,.48),.48);c.restore();
+  P([['M',ex-2.8,-75+brow],['Q',ex,-76.2-(expressive?.browLift??0)+(1-faceProfile.browWeight)*.55,ex+2.8,-74.7+brow-(expressive?.browPinch??0)]],null,shade(hair,.72),.8*faceProfile.browWeight);
+  E(ex,-72.6,w,eyeOpen*blink,'#e8e2d6');
+  if(blink>.25){E(ex+.3*profile+gx,-72.6+gy,  .9,.77*faceProfile.eyeOpen*blink,shade(faceProfile.iris,.67));E(ex+.3*profile+gx,-72.6+gy,.55,.57*blink,shade(faceProfile.iris,1.3));E(ex+.3*profile+gx,-72.7,.38,.48*blink,'#19282c');E(ex-.1+gx,-72.9,.25,.25,'#fff7e5');}
+  P([['M',ex-w,-72.8],['Q',ex,-72.8-eyeOpen*blink,ex+w,-72.8]],null,shade(skin,.48),.48);c.restore();
  }
  drawEye(-4.1,front,0);drawEye(eyeCenter,1,sideView);
  P([['M',9*sideView,-71],['Q',(10+faceProfile.nose)*sideView-.7*front,-69,(11.4+faceProfile.nose)*sideView+1.4*front,-68],['L',9.4*sideView,-67.6]],null,shade(skin,.74),.48);
@@ -203,13 +221,13 @@ function hero(c,o={}){
  P([['M',-5,-72],['Q',0,-75,4,-72],['Q',1,-68,4,-66],['Q',0,-64,-3,-67],['Z']],G(-6,-73,5,-65,shade(skin,.64)+'88',shade(skin,1.11)+'55',shade(skin,.8)+'00'),null);
  P([['M',-4,-65],['Q',0,-61,5,-61],['L',8,-64],['Q',1,-63,-4,-65],['Z']],G(0,-66,0,-60,shade(skin,.72)+'00',shade(skin,.62)+'aa'),null);
  // Subtle cheek plane and reflected light, rather than a hard spot.
- E(3.9,-68.5,2.3,1.4,G(2,-70,6,-67,shade(skin,1.16),skin));
+ P([['M',1,-69.2],['Q',4,-70.2,6.2,-68.4],['Q',3.6,-67.5,1,-69.2],['Z']],G(1,-70,6,-67,shade(skin,1.08)+'77',skin+'00'),null);
  P([['M',-3,-65],['Q',0,-61.5,4,-61.7]],null,shade(skin,.84),.5);
  line(9.4*sideView,-70,10.8*sideView+1.1*front,-68.7,shade(skin,1.15),.45);
  P([['M',-7,-72],['Q',-5,-74,-5,-70],['L',-6,-69]],null,shade(skin,.66),.48);
  const mouthLevel=Number.isFinite(o.mouth)?o.mouth:Math.max(0,Math.min(1,expressive?.mouth||0));
  const smile=Math.max(-1,Math.min(1,expressive?.expression||0));
- const aperture=Math.max(0,Math.min(1,mouthLevel)),half=2.3*Math.max(.45,Math.min(1,expressive?.mouthWidth??.8));
+ const aperture=Math.max(0,Math.min(1,mouthLevel)),half=2.3*faceProfile.mouthWidth*Math.max(.45,Math.min(1,expressive?.mouthWidth??.8));
  const cx=6*sideView,cy=-64,corner=cy-smile*.45,lipMid=cy+smile*.55,gap=2.5*aperture,up=lipMid-.22*gap,low=lipMid+.78*gap;
  if(gap>0.001){
   P([['M',cx-half,corner],['Q',cx,2*up-corner,cx+half,corner],['Q',cx,2*low-corner,cx-half,corner],['Z']],G(cx,up,cx,low,'#4e2d2b','#875349','#5d3430'),shade(skin,.67),.36);
@@ -252,5 +270,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A3',facialProfile,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A3bis',facialProfile,faceOutline,cacheMetrics};
 })(globalThis);
