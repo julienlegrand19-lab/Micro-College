@@ -156,3 +156,26 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
  }
  assert.ok(emotionFrame('success',500).expression>emotionFrame('retry',500).expression);
  console.log('AVATAR_A20_OK : '+a20+' poses expressives, six réactions, priorités du rig et accessibilité');
+
+ // A21: six visual species, follow, teleport reset, celebration, reduced motion and balanced Canvas.
+ import {CompanionMotion,companionSpecies,companionProfile,drawCompanion} from '../shared/companion-motion.mjs';
+ assert.equal(companionSpecies.length,6);assert.equal(new Set(companionSpecies.map(s=>companionProfile(s).name)).size,6);
+ let a21=0;const speciesDraws=new Set();
+ for(const species of companionSpecies)for(const reduced of [false,true])for(const face of [-1,1]){
+  const m=new CompanionMotion();let prev;
+  for(let i=0;i<100;i++){
+   const input={x:Math.min(i,65)*1.5,y:80,t:i*16.667,face,zone:'a21',species,reduced,celebrate:i>=70};
+   const saved=JSON.stringify(input),p=m.sample(input);
+   assert.equal(JSON.stringify(input),saved);assert.ok([p.x,p.y,p.bob,p.joy,p.wing].every(Number.isFinite));
+   assert.ok(p.joy>=0&&p.joy<=4);if(reduced){assert.equal(p.bob,0);assert.equal(p.joy,0);assert.equal(p.x,input.x-face*32);}
+   if(i===99)assert.ok(Math.abs(p.x-(input.x-face*32))<1);
+   if(prev&&!reduced)assert.ok(Math.abs(p.x-prev.x)<3);
+   let depth=0,ops=[];const gradient={addColorStop(n,color){assert.ok(n>=0&&n<=1);assert.match(color,/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i);ops.push(color);}};
+   const c={save(){depth++},restore(){depth--;assert.ok(depth>=0)},createLinearGradient(...args){assert.ok(args.every(Number.isFinite));return gradient}};
+   for(const k of ['translate','rotate','scale','ellipse','beginPath','closePath','moveTo','lineTo','quadraticCurveTo','fill','stroke'])c[k]=(...args)=>{assert.ok(args.every(Number.isFinite));ops.push([k,...args]);};
+   drawCompanion(c,p,1.2);assert.equal(depth,0);if(i===80&&face===1&&!reduced)speciesDraws.add(JSON.stringify(ops));prev=p;a21++;
+  }
+  assert.equal(m.sample({x:1000,y:80,t:1700,face,zone:'new',species}).x,1000-face*32);
+ }
+ assert.equal(speciesDraws.size,6);
+ console.log('AVATAR_A21_OK : '+a21+' poses, six espèces, suivi, réaction et mouvement réduit');
