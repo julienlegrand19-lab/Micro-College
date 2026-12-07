@@ -15,7 +15,7 @@ import {stoneHall,torchLights,dungeonLight} from './temporal-lighting.mjs';
 import {vesper,shadow,burst,drawParticles,slash} from './temporal-cinema.mjs';
 import {makeSprite} from './temporal-interface.mjs';
 const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d'),D=$('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let T=restoreAssessment(null),originalFinal=T,replay=restoreReplay(null),replaying=false,allowed=false;try{originalFinal=restoreAssessment(JSON.parse(localStorage.getItem(finalKey)));T=originalFinal;replay=restoreReplay(JSON.parse(localStorage.getItem(replayFinalKey)));if(originalFinal.defeated&&replay.active){T=replay.active;replaying=true;}allowed=unlocked(k=>localStorage.getItem(k))}catch{}$('locked').hidden=allowed;$('game').hidden=!allowed;
+let T=restoreAssessment(null),originalFinal=T,replay=restoreReplay(null),replaying=false,allowed=false;try{originalFinal=restoreAssessment(JSON.parse(localStorage.getItem(finalKey)));T=originalFinal;if(globalThis.__RPM_CAMPAIGN__?.active&&T.format==='mixed-v53'&&!T.stage&&!Object.keys(T.first).length&&!T.variations&&!T.anti){T.variations=true;T.seed=globalThis.__RPM_CAMPAIGN__.seed;}replay=restoreReplay(JSON.parse(localStorage.getItem(replayFinalKey)));if(originalFinal.defeated&&replay.active){T=replay.active;replaying=true;}allowed=unlocked(k=>localStorage.getItem(k))}catch{}$('locked').hidden=allowed;$('game').hidden=!allowed;
 let p={x:480,y:470},held=new Set(),target=null,face=1,moving=false,last=0,duel=newDuel(),clock=0,attackAt=-1000,fx=[],hall=null;
 const battle=()=>T.stage===6&&!T.defeated;
 const site=()=>T.defeated?null:{x:480,y:battle()?125:220};
