@@ -228,3 +228,19 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   assert.equal(shouldAnimateWorkshop({open,visible,reduced,view,light}),open&&visible&&!reduced&&(view==='turn'||light==='torch'));a24++;
  }
  console.log('AVATAR_A24_OK : '+a24+' états du miroir, cache LRU limité à '+thumbnailLimit+' vignettes, réutilisation et libération');
+
+ // S02: artistic stroke flow, finite paths, all identities and eight haircut families.
+ assert.equal(art.portraitFinish,'S02');
+ const familyPaths=new Set();
+ for(const kind of ['crop','sweep','curl','loc','bob','long','braid','tie']){
+  const paths=Array.from({length:7},(_,i)=>art.crownStrand(kind,1,i,7,0));
+  for(const path of paths)for(const cmd of path)assert.ok(cmd.slice(1).every(Number.isFinite));
+  familyPaths.add(JSON.stringify(paths));
+ }
+ assert.ok(familyPaths.size>=5);
+ let s02=0;
+ for(const character of choices.character)for(const hairstyle of choices.hairstyle)for(const front of [0,.5,1]){
+  const opts={character,hairstyle,headwear:'none',scale:3,actorCue:{front,blink:0,expression:.24},materialDetail:2};
+  const frame=draw(opts);assert.equal(frame,draw(opts));s02++;
+ }
+ console.log('AVATAR_S02_OK : '+s02+' portraits déterministes, huit identités et 25 choix de coiffure');
