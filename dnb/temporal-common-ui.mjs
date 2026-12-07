@@ -16,3 +16,18 @@ if(main&&location.pathname.endsWith('/chronolithe.html')){let p=document.createE
 
 import {attachMissionPresentation} from './mission-presentation.mjs';
 attachMissionPresentation();
+
+// R04: switch between original progress and an independent formative campaign.
+const campaign=globalThis.__RPM_CAMPAIGN__;
+if(main&&campaign&&location.pathname.endsWith('/chronolithe.html')){
+ const panel=document.createElement('section');panel.className='panel';const title=document.createElement('h2');title.textContent='Rejouer les Gardiens du Temps';
+ const note=document.createElement('p');note.dataset.campaignStatus='';note.textContent=campaign.active?'Nouvelle campagne formative en cours. Ta première aventure et ses objets restent conservés.':'Recommence les six mondes et les sceaux finaux sans effacer ta première aventure.';
+ const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b};
+ const actions=document.createElement('div');actions.className='controls';
+ actions.append(button(campaign.hasRun?'Nouvelle campagne':'Rejouer toute l’aventure',()=>{if(confirm('Démarrer une nouvelle campagne ? La première aventure reste intacte ; la partie formative en cours sera remplacée après archivage de son bilan complet.')){if(campaign.start())location.reload();else note.textContent='Impossible de sauvegarder la nouvelle campagne.';}}));
+ if(campaign.active)actions.append(button('Retour à ma première aventure',()=>{if(campaign.leave())location.reload();}));
+ else if(campaign.hasRun)actions.append(button('Reprendre ma nouvelle campagne',()=>{if(campaign.resume())location.reload();}));
+ panel.append(title,note,actions);
+ if(campaign.history.length){const past=document.createElement('p');past.textContent='Campagnes précédentes : '+campaign.history.map((h,i)=>'n°'+(i+1)+' : '+h.points+'/20').join(' · ');panel.append(past);}
+ main.prepend(panel);
+}
