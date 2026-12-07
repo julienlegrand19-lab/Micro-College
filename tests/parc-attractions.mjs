@@ -12,7 +12,7 @@ case 'power':for(let j=10;j<key[0];j++)run({type:'coefficient',delta:1});for(let
 case 'city':assert.deepEqual(action(w,m,s,{type:'plot',w:0,h:1}),s);run({type:'plot',w:key[0],h:key[1]});break;
 case 'mirror':assert.deepEqual(expectedPoints(m),key);for(const [j,[x,y]] of key.entries()){run({type:'select',i:j});run({type:'point',x,y});}break;
 case 'solid':{let height=key;if(m.mode==='design'){for(let j=1;j<key[0];j++)run({type:'baseSize',key:'w',delta:1});for(let j=1;j<key[1];j++)run({type:'baseSize',key:'d',delta:1});height=key[2];}for(let j=1;j<height;j++)run({type:'layer',delta:1});break;}}
-assert.ok(check(w,m,s).ok,w.id+' '+i);const art=activityArt(w,m,s,true);assert.ok(art.includes('MISSION ACCOMPLIE'));assert.ok(!/NaN|Infinity|<script/.test(art));assert.deepEqual(action(w,m,s,{type:'invalid'}),s);missions++;}}
+assert.ok(check(w,m,s).ok,w.id+' '+i);const art=activityArt(w,m,s,true);assert.ok(art.includes('MISSION ACCOMPLIE'));if(!['city','program','depth'].includes(w.kind))assert.ok(art.includes('data-world-effect="'+w.kind+'"'),w.id+' consequence');assert.ok(!/NaN|Infinity|<script/.test(art));assert.deepEqual(action(w,m,s,{type:'invalid'}),s);missions++;}}
 console.log('PARC_ATTRACTIONS_OK : '+missions+' missions, '+steps+' actions, neuf mécaniques distinctes');
 
 // V100 — all scientific settings and bounded direct input.

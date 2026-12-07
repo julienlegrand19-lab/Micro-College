@@ -17,7 +17,7 @@ for(const w of attractions)for(let level=1;level<=3;level++)for(let k=0;k<24;k++
  case 'mirror':for(const [i,[x,y]] of expectedPoints(m).entries()){assert.ok(x>=0&&x<=10&&y>=0&&y<=10);go({type:'select',i});go({type:'point',x,y});}break;
  case 'solid':if(m.mode==='design'){for(let i=1;i<m.w;i++)go({type:'baseSize',key:'w',delta:1});for(let i=1;i<m.d;i++)go({type:'baseSize',key:'d',delta:1});}for(let i=1;i<m.volume/(m.w*m.d);i++)go({type:'layer',delta:1});break;
  }
- assert.ok(check(w,m,s).ok,w.id+' '+level+' '+k);assert.ok(!/NaN|Infinity|<script/.test(activityArt(w,m,s,true)));cases++;
+ assert.ok(check(w,m,s).ok,w.id+' '+level+' '+k);const art=activityArt(w,m,s,true);assert.ok(!/NaN|Infinity|<script/.test(art));if(!['city','program','depth'].includes(w.kind))assert.ok(art.includes('data-world-effect="'+w.kind+'"'),w.id+' consequence');if(w.kind==='chance'){assert.equal((art.match(/data-fair-draw=/g)||[]).length,s.trials.length);assert.equal((art.match(/data-favorable="true"/g)||[]).length,s.trials.filter(Boolean).length);}if(w.kind==='solid')assert.ok(art.includes('data-plan-volume="'+m.volume+'"'));cases++;
 }
 const session=createVariantSession();for(const w of attractions){assert.notDeepEqual(session.next(w,1),session.next(w,1));assert.equal(session.next(w,2).level,2);assert.equal(w.missions.length,5);}
 console.log('PARC_ATELIER_VARIANTES_OK : '+cases+' configurations, '+steps+' actions, neuf familles et trois niveaux');
