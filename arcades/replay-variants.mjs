@@ -1,0 +1,73 @@
+/* R01 — varied formative questions, immutable during an attempt.
+ * Keep type/skill/mission identity; never alter the original bank or school mastery. */
+import {practiceStage} from './data.mjs';
+const fr=x=>String(x).replace('.',',').replace('-','−');
+const fmt=x=>'('+fr(x)+')';
+export function variantQuestion(id,stage,index,base,rng=Math.random){
+ const n=(a,b)=>a+Math.floor(rng()*(b-a+1)),signed=()=>n(2,12)*(n(0,1)?1:-1);
+ let q={...base};const set=(prompt,answer,help)=>Object.assign(q,{prompt,answer,help});
+ if(base.type==='robot'){
+  const rot=n(0,3),mirror=n(0,1),point=([x,y])=>{if(mirror)x=4-x;for(let i=0;i<rot;i++)[x,y]=[4-y,x];return [x,y]};
+  q.start=point(base.start);q.goal=point(base.goal);q.walls=base.walls.map(point);
+  q.prompt='Programme un trajet jusqu’au terminal sur cette grille.';q.help='Repère un chemin sans mur puis traduis chaque déplacement en instruction.';
+ }else if(base.type==='bridge'||base.type==='scale'||base.type==='cargo'||base.type==='line'||base.type==='sign'){
+  q={...base,...practiceStage(base,rng),name:base.name};
+  if(base.type==='sign'&&stage===2&&index===4){const a=signed(),b=signed(),c=signed();set('Quel est le signe de '+[a,b,0,c].map(fmt).join(' × ')+' ?', '0','Un facteur nul donne un produit nul.');}
+ }else if(id==='signes'){
+  if(base.type==='number'){
+   const a=signed(),b=signed(),c=n(2,9);
+   if(stage===2&&index===2)set('Calcule '+fmt(a*b)+' ÷ '+fmt(b)+'.',a,fr(a*b)+' ÷ '+fr(b)+' = '+fr(a)+'.');
+   else if(stage===2&&index===3){const d=n(1,8),e=d+n(1,8);set('Calcule '+fmt(a)+' × ('+d+' − '+e+').',a*(d-e),'Calcule d’abord '+d+' − '+e+' = '+fr(d-e)+'.');}
+   else if(stage===0&&index===3){const d=n(2,9);set('La température baisse de '+d+' °C chaque heure pendant '+c+' heures. Quelle est la variation totale ?',-d*c,c+' × '+fmt(-d)+' = '+fr(-d*c)+'.');}
+   else if(stage===1&&index===3)set('Calcule '+fmt(a)+' × '+fmt(b)+' × '+c+'.',a*b*c,'Calcule d’abord '+fmt(a)+' × '+fmt(b)+'.');
+   else set('Calcule '+fmt(a)+' × '+fmt(b)+'.',a*b,'Applique la règle des signes puis multiplie les distances à zéro.');
+  }else if(index===4&&stage===0){const a=n(2,12),b=n(2,12);q.opts=[fmt(-a)+' × '+fmt(-b),a+' × '+b,fmt(-a)+' × '+b];set('Quel produit est négatif ?',q.opts[2],'Un seul facteur négatif donne un produit négatif.');}
+  else if(index===4&&stage===2){const a=n(2,8),b=n(a,12);set('Un produit non nul de '+b+' facteurs dont '+a+' sont négatifs est…',a%2?'négatif':'positif','La parité du nombre de facteurs négatifs détermine le signe.');}
+ }else if(id==='pythagore'){
+  const [a,b,c]=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41]][n(0,4)].map(x=>x*n(1,1));const k=n(1,3),A=a*k,B=b*k,C=c*k;
+  if(base.type==='number'){
+   if(stage===0&&index===4||stage===1&&index===1||stage===2&&index===2)set('Un triangle rectangle a une hypoténuse de '+C+' m et un côté de '+A+' m. Calcule l’autre côté (en m).',B,C+'² − '+A+'² = '+B**2+'.');
+   else if(stage===2&&index===3){const x=A/10,y=B/10,z=C/10;set('Les côtés de l’angle droit mesurent '+fr(x)+' m et '+fr(y)+' m. Calcule l’hypoténuse.',z,fr(x)+'² + '+fr(y)+'² = '+fr(z*z)+'.');}
+   else set('Les côtés de l’angle droit mesurent '+A+' m et '+B+' m. Calcule l’hypoténuse.',C,A+'² + '+B+'² = '+C**2+'.');
+  }else if(stage===1&&(index===2||index===4)){const yes=n(0,1)===1,z=C+(yes?0:1);set('Les longueurs '+A+', '+B+' et '+z+' forment-elles un triangle rectangle ?',yes?'Oui':'Non',A+'² + '+B+'² = '+C**2+' ; '+z+'² = '+z**2+'.');}
+  else if(stage===2&&index===4){const i=n(0,2),sides=[A,B,C];if(i===0)sides.splice(0,3,A,B,C);else if(i===1)sides.splice(0,3,A,C,B);else sides.splice(0,3,C,A,B);set('ABC : AB = '+sides[0]+', AC = '+sides[1]+', BC = '+sides[2]+'. Où est l’angle droit ?',['A','B','C'][i],'L’angle droit est opposé au plus grand côté.');}
+ }else if(id==='thales'){
+  const d=n(2,5),k=n(2,7),l=n(2,8),am=k,ab=d*k,ac=d*l,an=l;
+  const intro='Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et (MN) ∥ (BC). ';
+  if(base.type==='number'){
+   if(stage===1&&index===2)set('Une tige verticale de '+k+' m projette une ombre de '+l+' m. Sur le même sol horizontal, une tour verticale projette au même instant une ombre de '+(d*l)+' m. Calcule sa hauteur (en m).',d*k,d*l+' × '+k+' ÷ '+l+' = '+d*k+'.');
+   else if(stage===1&&index===4)set(intro+'AM = '+am+', AN = '+an+', AC = '+ac+'. Calcule AB.',ab,am+' × '+ac+' ÷ '+an+' = '+ab+'.');
+   else if(stage===2&&index===1)set(intro+'AM = '+am+', AB = '+ab+', MN = '+an+'. Calcule BC.',ac,an+' × '+ab+' ÷ '+am+' = '+ac+'.');
+   else if(stage===2&&index===3)set('En nœud papillon, B, A, M sont alignés dans cet ordre, de même que C, A, N, et (BC) ∥ (MN). AM = '+am+', AB = '+ab+', AC = '+ac+'. Calcule AN.',an,ac+' × '+am+' ÷ '+ab+' = '+an+'.');
+   else{const mn=stage===0&&index===3||stage===1&&index===1;set(intro+'AM = '+am+', AB = '+ab+', '+(mn?'BC':'AC')+' = '+ac+'. Calcule '+(mn?'MN':'AN')+'.',an,ac+' × '+am+' ÷ '+ab+' = '+an+'.');}
+  }else if((stage===0&&index===4)||(stage===1&&index===3)){const yes=n(0,1)===1,z=an+(yes?0:1);set('M ∈ [AB], N ∈ [AC]. AM/AB = '+am+'/'+ab+' et AN/AC = '+z+'/'+ac+'. Les droites (MN) et (BC) sont-elles parallèles ?',yes?'Oui':'Non',yes?'Les rapports sont égaux : réciproque de Thalès.':'Les rapports sont différents : contraposée.');}
+ }else if(id==='decimaux'){
+  const a=n(1,9),b=n(1,9),c=n(1,9);
+  if(base.type==='number'){
+   if(index===1&&stage===1)set('Écris '+a+' unités et '+b+' centièmes.',a+b/100,b+' centièmes = '+fr(b/100)+'.');
+   else if(stage===0&&index===2)set('Écris '+a+' unités et '+b+' dixièmes.',a+b/10,b+' dixièmes = '+fr(b/10)+'.');
+   else{let x=a+b/10,y=c/100,sub=stage===2&&index===2,mult=stage===2&&index===3;if(mult){set('Trois modules de '+fr(x+y)+' kg chacun : masse totale en kg ?',+(3*(x+y)).toFixed(2),'Multiplie la masse par trois.');}else set('Calcule '+fr(x)+(sub?' − ':' + ')+fr(y)+'.',+(sub?x-y:x+y).toFixed(2),'Aligne les virgules et calcule.');}
+  }else if(stage===0&&index===1){q.opts=[String(a),String(b),String(c)];if(new Set(q.opts).size<3){q.opts=[String(b),String((b+1)%10),String((b+2)%10)];}set('Dans '+a+','+b+c+', quel est le chiffre des dixièmes ?',String(b),'Premier chiffre après la virgule.');}
+  else if(stage===0&&index===3){q.opts=[a+',0'+b,a+','+b,a+',0'+c];if(q.opts[0]===q.opts[2])q.opts[2]=a+',0'+((c+1)%10);set('Quel nombre est le plus grand ?',q.opts[1],'Compare les chiffres en alignant les virgules.');}
+  else if(stage===1&&index===2){q.opts=[a+',0'+b,a+','+b+'0',a+',00'+b];set('Quel nombre vaut '+a+','+b+' ?',q.opts[1],'Un zéro final ne change pas la valeur.');}
+ }else if(id==='fractions'){
+  const d=n(3,9),a=n(1,d-1),k=n(2,8),total=d*k;
+  if(base.type==='number'){
+   if(stage===2&&index>=3){const m=n(2,7),t=12*m,remain=index===4;set('Sur '+t+' caisses, on réserve 1/3 puis 1/4 du total, sans chevauchement. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?5*m:7*m,'1/3 du total = '+4*m+' et 1/4 = '+3*m+'.');}
+   else{const remain=index===4;set('Sur '+total+' caisses, '+a+'/'+d+' sont réservées. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?total-a*k:a*k,total+' ÷ '+d+' × '+a+' = '+a*k+'.');}
+  }else if(stage===0&&index===1)set('Dans la fraction '+a+'/'+d+', que représente '+d+' ?','Le dénominateur','Il indique le nombre de parts égales.');
+  else if(stage===1&&index===2){q.opts=[(a*k)+'/'+(d*k),(a*k+1)+'/'+(d*k),a+'/'+(d*k)];set('Quelle fraction est égale à '+a+'/'+d+' ?',q.opts[0],'Multiplie le numérateur et le dénominateur par le même nombre.');}
+  else if(stage===2&&index===1){const b=n(1,d-1);q.opts=[(a+b)+'/'+d,(a+b)+'/'+(2*d),(a+b+1)+'/'+d];set('Calcule '+a+'/'+d+' + '+b+'/'+d+'.',q.opts[0],'Les dénominateurs sont identiques.');}
+  else if(stage===2&&index===2){const b=n(2,5),d=2*b;q.opts=[(b+1)+'/'+d,'2/'+(d+2),'1/'+d];set('Calcule 1/2 + 1/'+d+'.',q.opts[0],'Mets les fractions au même dénominateur.');}
+ }else if(id==='scratch'&&base.type==='choice'){
+  const a=n(2,5);if(stage===0){const right=n(0,1)===1;q.opts=['Droite','Haut','Gauche'];set('Sur une grille où x augmente vers la droite, quelle instruction '+(right?'augmente':'diminue')+' x de 1 ?',right?'Droite':'Gauche','Un déplacement horizontal modifie x.');}
+  if(stage===1){const dir=n(0,1)?'R':'L';q.opts=[dir.repeat(a),(dir==='R'?'L':'R').repeat(a),dir+'U'+dir.repeat(a-1)];set('Quelle suite déplace le robot de '+a+' cases vers la '+(dir==='R'?'droite':'gauche')+', sans changer de ligne ? (R : droite, L : gauche, U : haut)',q.opts[0],'Répète la même instruction '+a+' fois.');}
+  if(stage===2){q.opts=['Avance de '+a+' cases','Avance de 1 case','Avance de '+(a+1)+' cases'];set('Que fait une boucle « répéter '+a+' fois : avancer de 1 case » ?',q.opts[0],'La même instruction est répétée '+a+' fois.');}
+ }
+ // Preserve the original bank's identifiers and skill mapping.
+ return {...q,id:base.id,name:base.name,skill:base.skill};
+}
+export function questionFingerprint(q){return JSON.stringify([q.prompt,q.type,q.start,q.goal,q.walls,q.a,q.b,q.am,q.ab,q.ac,q.total,q.step]);}
+export function chooseVariant(id,stage,index,base,history=[],rng=Math.random){
+ const recent=new Set(history);let q=base;for(let i=0;i<48;i++){q=variantQuestion(id,stage,index,base,rng);if(!recent.has(questionFingerprint(q)))return q;}return q;
+}
