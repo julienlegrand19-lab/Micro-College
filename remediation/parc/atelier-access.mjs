@@ -8,7 +8,7 @@ export function gridAction(kind,x,y){
 export function localProgress(total){
  if(!Number.isInteger(total)||total<1)throw Error('Nombre de missions invalide');
  const completed=new Set();
- return {mark(i){if(Number.isInteger(i)&&i>=0&&i<total)completed.add(i);return completed.size;},count(){return completed.size;},clear(){completed.clear();}};
+ return {mark(i){if(Number.isInteger(i)&&i>=0&&i<total)completed.add(i);return completed.size;},count(){return completed.size;},has(i){return completed.has(i);},next(i){for(let step=1;step<=total;step++){const j=(i+step)%total;if(!completed.has(j))return j;}return null;},clear(){completed.clear();}};
 }
 export function accessibleFacts(w,m){
  switch(w.kind){

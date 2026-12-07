@@ -23,12 +23,12 @@ export function createExplorer(w,current=0){
  return {sites,index:()=>index,move(delta){if(delta===1||delta===-1)index=clamp(index+delta,0,sites.length-1);return sites[index];},go(i){if(Number.isInteger(i)&&i>=0&&i<sites.length)index=i;return sites[index];},current:()=>sites[index]};
 }
 // Text labels are only static station names. Mission titles use DOM textContent.
-export function explorationArt(w,background,gates='',platforms=''){
+export function explorationArt(w,background,gates='',platforms='',restoration=''){
  const sites=stations(w),[dark,mid,light,trim]=w.palette;
  const path='<path d="M66 438H2334" stroke="'+light+'" stroke-opacity=".7" stroke-width="3" stroke-dasharray="9 7" fill="none"/>';
  let stops='';for(const [i,s] of sites.entries()){stops+='<g data-explore-station="'+i+'" pointer-events="none"><ellipse cx="'+s.x+'" cy="438" rx="54" ry="15" fill="'+dark+'" stroke="'+trim+'" stroke-width="2"/><rect x="'+(s.x-68)+'" y="115" width="136" height="46" rx="8" fill="#192b37" stroke="'+trim+'" stroke-width="2"/><text x="'+s.x+'" y="133" font-size="12" fill="#f3e5cd" text-anchor="middle" font-family="system-ui,sans-serif">'+s.name+'</text><text x="'+s.x+'" y="151" font-size="11" fill="'+light+'" text-anchor="middle" font-family="system-ui,sans-serif">Mission '+(i+1)+'</text></g>';}
  const npc=guideArt(w.id,'idle',true,false,true);
- const landscape=landscapeArt(w,sites);return landscape.far+'<g data-explore-world="true">'+landscape.floor+path+stops+platforms+gates+'<g data-explore-npc="true" transform="translate(142 313) scale(.8)">'+npc+'</g>'+ '<g data-explore-player="true">'+guideArt(w.id,'idle',false,true)+'</g></g>';
+ const landscape=landscapeArt(w,sites);return landscape.far+'<g data-explore-world="true">'+landscape.floor+path+stops+platforms+gates+restoration+'<g data-explore-npc="true" transform="translate(142 313) scale(.8)">'+npc+'</g>'+ '<g data-explore-player="true">'+guideArt(w.id,'idle',false,true)+'</g></g>';
 }
 export function explorePose(from,to,time){
  const u=clamp(Number.isFinite(time)?time/WALK_DURATION:0,0,1),distance=to-from,sign=distance<0?-1:1,scale=.8,y=326.8;

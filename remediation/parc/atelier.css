@@ -58,3 +58,5 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 
 /* RC5: platform controls remain available by touch and keyboard. */
 #walkJump{background:#a67f49;color:#fff4db;min-width:94px}#walkJump[aria-disabled=true]{opacity:.64}#exploreArt [data-platform]{pointer-events:none}
+
+.exploreRestored{font-weight:600;color:#c1dfb8;font-size:.9rem}
