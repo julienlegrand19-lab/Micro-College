@@ -53,3 +53,5 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 .freeWalkControls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.freeWalkControls button{min-height:54px;min-width:100px;touch-action:none;user-select:none;background:#366459;color:#f1e4c9}.freeWalkControls span{font-size:.8rem;text-align:center;color:#c7d8c8}@media(max-width:600px){.freeWalkControls{flex-wrap:wrap}.freeWalkControls span{order:3;flex:1 1 100%}.freeWalkControls button{flex:1}}
 
 .gatePanel{display:flex;align-items:center;gap:8px;margin:6px 0}.gatePanel button{min-height:44px;background:#a67f49;color:#fff4db}.gatePanel span{font-size:.85rem;color:#d4dfd4}.gatePanel button:disabled{opacity:.55}
+
+#exploreArt{overflow:hidden}.exploreTrack{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:.8rem;color:#cbd9d1}.exploreTrack progress{flex:1;accent-color:#e4c389;height:12px}

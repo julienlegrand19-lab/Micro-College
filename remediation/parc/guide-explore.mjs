@@ -4,6 +4,7 @@ import {footGeometry} from './astreon-core/gait_v160.mjs';
 import {solveLeg} from './astreon-core/core.mjs';
 import {guideArt,guides} from './guides.mjs';
 import {scriptFor} from './guide-dialogue.mjs';
+import {START_X,STATION_SPACING,WORLD_WIDTH,landscapeArt,scrollScene} from './guide-landscape.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const topics={
  cuisine:['La réserve','Le four','Le comptoir','La table du banquet','La pâtisserie'],
@@ -16,7 +17,7 @@ const topics={
  miroirs:['Le vestibule','La verrerie','Le vitrail','La galerie','L’atelier'],
  solides:['Le dépôt','Les plans','Les blocs','La grue','La construction']
 };
-export function stations(w){return (topics[w.id]??[]).map((name,i)=>({name,x:142+165*i,mission:i,title:w.missions[i]?.title??''}));}
+export function stations(w){return (topics[w.id]??[]).map((name,i)=>({name,x:START_X+STATION_SPACING*i,mission:i,title:w.missions[i]?.title??''}));}
 export function createExplorer(w,current=0){
  const sites=stations(w);let index=clamp(Number.isInteger(current)?current:0,0,sites.length-1);
  return {sites,index:()=>index,move(delta){if(delta===1||delta===-1)index=clamp(index+delta,0,sites.length-1);return sites[index];},go(i){if(Number.isInteger(i)&&i>=0&&i<sites.length)index=i;return sites[index];},current:()=>sites[index]};
@@ -24,10 +25,10 @@ export function createExplorer(w,current=0){
 // Text labels are only static station names. Mission titles use DOM textContent.
 export function explorationArt(w,background,gates=''){
  const sites=stations(w),[dark,mid,light,trim]=w.palette;
- const path='<path d="M66 438H894" stroke="'+light+'" stroke-opacity=".7" stroke-width="3" stroke-dasharray="9 7" fill="none"/>';
+ const path='<path d="M66 438H2334" stroke="'+light+'" stroke-opacity=".7" stroke-width="3" stroke-dasharray="9 7" fill="none"/>';
  let stops='';for(const [i,s] of sites.entries()){stops+='<g data-explore-station="'+i+'" pointer-events="none"><ellipse cx="'+s.x+'" cy="438" rx="54" ry="15" fill="'+dark+'" stroke="'+trim+'" stroke-width="2"/><rect x="'+(s.x-68)+'" y="115" width="136" height="46" rx="8" fill="#192b37" stroke="'+trim+'" stroke-width="2"/><text x="'+s.x+'" y="133" font-size="12" fill="#f3e5cd" text-anchor="middle" font-family="system-ui,sans-serif">'+s.name+'</text><text x="'+s.x+'" y="151" font-size="11" fill="'+light+'" text-anchor="middle" font-family="system-ui,sans-serif">Mission '+(i+1)+'</text></g>';}
  const npc=guideArt(w.id,'idle',true,false,true);
- return background+path+stops+gates+'<g data-explore-npc="true" transform="translate(142 313) scale(.8)">'+npc+'</g>'+ '<g data-explore-player="true">'+guideArt(w.id,'idle',false,true)+'</g>';
+ const landscape=landscapeArt(w,sites);return landscape.far+'<g data-explore-world="true">'+landscape.floor+path+stops+gates+'<g data-explore-npc="true" transform="translate(142 313) scale(.8)">'+npc+'</g>'+ '<g data-explore-player="true">'+guideArt(w.id,'idle',false,true)+'</g></g>';
 }
 export function explorePose(from,to,time){
  const u=clamp(Number.isFinite(time)?time/WALK_DURATION:0,0,1),distance=to-from,sign=distance<0?-1:1,scale=.8,y=326.8;
@@ -42,7 +43,7 @@ export function explorePose(from,to,time){
  return {x,y,scale,sign,legs,progress:u};
 }
 export function drawExplore(root,p){
- const actor=root?.querySelector('[data-explore-player]');if(!actor)return;
+ const actor=root?.querySelector('[data-explore-player]');if(!actor)return;scrollScene(root,p.x);
  applyWalkPose(actor,p);
  const inner=actor.querySelector('[data-astreon-walk]');inner?.setAttribute('transform','translate('+p.x.toFixed(3)+' '+p.y+') scale('+(p.sign*p.scale)+' '+p.scale+')');
 }
