@@ -1,9 +1,10 @@
 /* A23 — private student card, derived only from account responses. */
 import {items,appearance,validateAvatar} from '../pyramides/rules.mjs';
+import {deltaCollection} from './delta-collection.mjs';
 import {drawCompanion} from './companion-motion.mjs';
 const roleNames={ranger:'Arpenteur',knight:'Gardien',mage:'Mage',scout:'Éclaireur','ranger-f':'Arpenteuse','knight-f':'Gardienne','mage-f':'Magicienne','scout-f':'Éclaireuse'};
 const levelNames=['Non évaluée','Maîtrise fragile','En progrès','Maîtrise satisfaisante','Très bonne maîtrise'];
-export function characterCardModel(profile,account,livret){
+export function characterCardModel(profile,account,livret,deltaAccount=null){
  const owned=Array.isArray(account?.owned)?[...new Set(account.owned.filter(id=>Object.hasOwn(items,id)))]:[];
  const avatar=account?.avatar?validateAvatar(account.avatar,owned):null;
  const skills=Array.isArray(livret?.competences)?livret.competences.filter(c=>typeof c.nom==='string'&&Number.isInteger(c.niveau)&&c.niveau>=0&&c.niveau<=4).map(c=>({name:c.nom,level:c.niveau,label:levelNames[c.niveau]})):null;
@@ -11,7 +12,7 @@ export function characterCardModel(profile,account,livret){
   avatar,role:avatar?roleNames[avatar.character]||'Personnage':'Personnage indisponible',customized:account?.customized===true,
   equipment:avatar?['cape','magic','head','pet'].filter(k=>avatar[k]&&owned.includes(avatar[k])).map(k=>({slot:k,id:avatar[k],name:items[avatar[k]].label})):[],
   collection:account&&Array.isArray(account.owned)?owned.map(id=>({id,name:items[id].label})):null,skills,
-  mastered:skills?skills.filter(c=>c.level===4).length:null};
+  mastered:skills?skills.filter(c=>c.level===4).length:null,delta:profile?.classe?.startsWith('4 ')&&deltaAccount?deltaCollection(deltaAccount.progress):null,deltaAvailable:profile?.classe?.startsWith('4 ')===true};
 }
 export function renderCharacterCard(root,model,art=globalThis.AstreonHero120){
  root.replaceChildren();
@@ -35,5 +36,18 @@ export function renderCharacterCard(root,model,art=globalThis.AstreonHero120){
  const skills=el('section','rpg-card-skills');skills.append(el('h4','','Mes compétences mathématiques'));
  if(model.skills===null)skills.append(el('p','','Livret indisponible : aucun niveau supposé.'));
  else {skills.append(el('p','',model.mastered+' / '+model.skills.length+' au niveau 4'));const grid=el('div','rpg-card-levels');for(const skill of model.skills){const cell=el('div','rpg-card-level');cell.dataset.level=String(skill.level);cell.append(el('strong','',skill.name),el('small','',skill.label+' · '+skill.level+'/4'));grid.append(cell);}skills.append(grid);}
- root.append(equipment,collection,skills,el('p','rpg-card-note','Carte privée de ton compte. Les récompenses décoratives ne changent pas tes résultats en mathématiques.'));
+ root.append(equipment,collection);
+ if(model.deltaAvailable){
+  const delta=el('section','rpg-card-delta');delta.append(el('h4','','Collection Delta — entraînement'));
+  if(model.delta===null)delta.append(el('p','','Sauvegarde Delta momentanément indisponible.'));
+  else {delta.append(el('p','',model.delta.worlds+' / 6 mondes terminés · progression formative'));
+   if(model.delta.equipped)delta.append(el('p','','Armure sélectionnée dans Delta : '+model.delta.equipped.name));
+   for(const a of model.delta.armors)delta.append(el('span','rpg-card-item','Armure : '+a.name));
+   for(const sp of model.delta.spells)delta.append(el('span','rpg-card-item','Sort : '+sp.name));
+   if(!model.delta.armors.length&&!model.delta.spells.length)delta.append(el('p','','Pas encore de récompense Delta enregistrée.'));
+  }
+  delta.append(el('p','rpg-card-note','Utilisables uniquement dans Delta. Aucun effet sur les niveaux du livret.'));
+  root.append(delta);
+ }
+ root.append(skills,el('p','rpg-card-note','Carte privée de ton compte. Les récompenses décoratives ne changent pas tes résultats en mathématiques.'));
 }
