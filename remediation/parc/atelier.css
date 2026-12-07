@@ -32,3 +32,6 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 
 /* Qualité 4: optional, nonblocking effects on verified consequences. */
 .worldSealLive{transform-box:fill-box;transform-origin:center;animation:worldSeal .38s ease-out both}.relayPulseLive{transform-box:fill-box;transform-origin:center;animation:relayPulse 1.8s ease-out infinite}.relayLinkLive{animation:relayFlow 1.4s linear infinite}@keyframes worldSeal{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:scale(1)}}@keyframes relayPulse{from{opacity:.9;transform:scale(.75)}to{opacity:.1;transform:scale(1.3)}}@keyframes relayFlow{to{stroke-dashoffset:-20}}.calmScene .worldSealLive,.calmScene .relayPulseLive,.calmScene .relayLinkLive{animation:none!important}
+
+/* Astréon: inverse-kinematic arm is driven by the imported solver, not CSS rotation. */
+.astreonArm{animation:none!important;transform:none!important}

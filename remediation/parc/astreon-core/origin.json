@@ -1,0 +1,10 @@
+{
+  "repository": "julienlegrand19-lab/astreon-engine",
+  "branch": "core-rpm-v0.1",
+  "commit": "efff1a55230d6fa5fb1f423180a3f724507949bd",
+  "files": {
+    "core.mjs": "1eaed951f265289021cea7c2d2226d0c6c613e19",
+    "behavior_v161.mjs": "a87d901af2e5f6ad33786d09437d50d13899a4ec",
+    "gait_v160.mjs": "6e589c31431acbbf4eb388dff70b672effe422aa"
+  }
+}
