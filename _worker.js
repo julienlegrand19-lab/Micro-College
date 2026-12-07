@@ -208,7 +208,106 @@ async function miniRoute(req,env,path,b){const game=path.startsWith('pyramides/'
  if(game&&req.method==='POST'){await limit(env,'mini:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'pyramides'),g={done:[],attempts:0,practice:0,first:{},...row.data};if(path==='pyramides/practice'){g.practice++;await miniWrite(env,s,row,g,g.done.length*25);return json(await miniState(env,s));}if(path==='pyramides/answer'){const m=MINI.missions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,g.done.length*25);let competenceSaved=true;try{await fourthSync(env,s,'pyramides',g);}catch{competenceSaved=false;}return json({...await miniState(env,s),correct,competenceSaved});}}
  fail(404,'Route inconnue.');}
 async function alchemyStudent(req,env){const s=await miniStudent(req,env,false);if(!alchemyEnabled(env)||!s.classe.startsWith('4 '))fail(403,'Aventure non activée pour cette classe.');return s;}
-async function alchemyRoute(req,env,path,b){const s=await alchemyStudent(req,env);if(path==='alchimiste/state'&&req.method==='GET')return json(await miniState(env,s,'alchimiste'));if(req.method!=='POST'||!['alchimiste/practice','alchimiste/answer'].includes(path))fail(404,'Route inconnue.');await limit(env,'alchemy:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'alchimiste'),g={done:[],attempts:0,practice:0,first:{},...row.data};const progress=()=>Math.min(100,g.done.filter(k=>k!=='secret').length*20);if(path==='alchimiste/practice'){g.practice++;await miniWrite(env,s,row,g,progress());return json(await miniState(env,s,'alchimiste'));}const m=MINI.alchemyMissions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,progress());let competenceSaved=true;try{await fourthSync(env,s,'alchimiste',g);}catch{competenceSaved=false;}return json({...await miniState(env,s,'alchimiste'),correct,competenceSaved});}
+// R03: separate formative replay; the five core missions keep the original mastery evidence.
+function alchemyVariant(id,i,base,rng=Math.random){
+ const n=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1)),a=n(2,9),b=n(2,9),c=n(2,9),d=n(2,5),k=n(2,7);
+ const f=x=>String(x).replace('-','−'),q=(text,answer,help)=>({...base,text,answer,unit:id==='forge'&&(i===0||i===3)?'°C':'',help,explain:help});
+ const expr=(text,answer,help)=>q('Calcule '+text+'.',answer,help);
+ if(id==='boutique'){
+  if(i===0)return expr(a+' − '+(a+b)+' + '+c,c-b,'Calcule de gauche à droite : −'+b+' + '+c+' = '+f(c-b)+'.');
+  if(i===1)return expr('−'+a+' + '+b,b-a,'Compare les distances à zéro.');
+  if(i===2)return expr(a+' − '+(a+b)+' + '+c,c-b,'La première différence vaut −'+b+'.');
+  if(i===3)return q('Le solde est de −'+a+' cristaux. On reçoit '+b+' cristaux puis on en prête '+c+'. Quel est le nouveau solde ?',-a+b-c,'−'+a+' + '+b+' − '+c+' = '+f(-a+b-c)+'.');
+  return expr('−'+a+' − (−'+b+') + (−'+c+')',-a+b-c,'Soustraire un négatif revient à ajouter son opposé.');
+ }
+ if(id==='forge'){
+  if(i===0||i===3)return q('La forge est à −'+a+' °C. Elle chauffe de '+b+' °C par minute pendant '+d+' minutes puis refroidit de '+c+' °C. Température finale ?',-a+d*b-c,'−'+a+' + '+d+' × '+b+' − '+c+' = '+f(-a+d*b-c)+'.');
+  if(i===1)return expr('(−'+a+') × '+b,-a*b,'Signes contraires : résultat négatif.');
+  if(i===2)return expr('−'+a+' + '+d+' × '+b,-a+d*b,'Le produit vaut '+d*b+'.');
+  return expr(a+' − '+d+' × (−'+b+') + (−'+c+')',a+d*b-c,'Le produit vaut −'+d*b+'.');
+ }
+ if(id==='foret'){
+  if(i===0||i===2)return expr((k*b)+' ÷ (−'+a+' + '+(a+b)+') − '+c,k-c,'Parenthèses : '+b+' ; quotient : '+k+'.');
+  if(i===1)return expr((k*(a+b))+' ÷ ('+a+' + '+b+')',k,'Calcule d’abord '+a+' + '+b+' = '+(a+b)+'.');
+  if(i===3)return expr('('+a+' − '+(a+b*d)+') ÷ (−'+d+') + '+c,b+c,'La différence vaut −'+b*d+' ; le quotient vaut '+b+'.');
+  return expr((k*b*d)+' ÷ ('+b+' × (−'+d+')) − (−'+c+')',c-k,'Le diviseur vaut −'+b*d+' et le quotient vaut −'+k+'.');
+ }
+ if(id==='laboratoire'){
+  if(i===0)return q('Choisis −'+a+', soustrais '+b+', multiplie par −'+d+', puis ajoute '+c+'. Quel est le résultat ?', (a+b)*d+c,'−'+a+' − '+b+' = −'+(a+b)+' ; multiplie puis ajoute '+c+'.');
+  if(i===1)return q('Choisis '+a+', ajoute '+b+', puis multiplie le résultat par '+d+'. Quel est le résultat ?', (a+b)*d,'('+a+' + '+b+') × '+d+'.');
+  if(i===2)return q('Choisis −'+a+', soustrais '+b+', puis multiplie le résultat par −'+d+'. Résultat ?', (a+b)*d,'−'+(a+b)+' × (−'+d+').');
+  if(i===3)return q('Choisis '+(k*d)+', divise par −'+d+', ajoute '+b+', multiplie par '+c+'. Résultat ?', (b-k)*c,'Le quotient vaut −'+k+' ; ajoute '+b+' puis multiplie par '+c+'.');
+  return q('Un programme multiplie le nombre choisi par '+d+' puis retire '+b+'. Le résultat est '+f(d*a-b)+'. Quel nombre a été choisi ?',a,'Ajoute '+b+' puis divise par '+d+'.');
+ }
+ if(id==='golem'){
+  if(i===0)return expr('(−'+d+') × ('+a+' − '+(a+b)+') + '+k*c+' ÷ (−'+c+')',d*b-k,'La parenthèse vaut −'+b+' ; le quotient vaut −'+k+'.');
+  if(i===1)return expr('(−'+d+') × ('+a+' − '+(a+b)+')',d*b,'Deux facteurs négatifs donnent un produit positif.');
+  if(i===2)return expr(k*c+' ÷ (−'+c+') − '+d+' × (−'+b+')',d*b-k,'Quotient : −'+k+' ; produit : −'+d*b+'.');
+  if(i===3)return expr(d+' × (−'+a+' + '+(a+b)+') − '+k*c+' ÷ (−'+c+')',d*b+k,'Parenthèse : '+b+' ; quotient : −'+k+'.');
+  return expr('(−'+d+') × ('+a+' − '+(a+b)+') + (−'+k*c+') ÷ '+c+' − '+a,d*b-k-a,'Produit : '+d*b+' ; quotient : −'+k+'.');
+ }
+ if(i===0)return expr('−('+a+' − '+(a+b)+') × (−'+d+')',-b*d,'La parenthèse vaut −'+b+' ; son opposé vaut '+b+'.');
+ if(i===1)return q('Calcule l’opposé de −'+a+'.',a,'L’opposé de −'+a+' est '+a+'.');
+ if(i===2)return expr('−('+a+' − '+(a+b)+')',b,'Prends l’opposé de −'+b+'.');
+ if(i===3)return expr('(−'+a+') × (−'+b+') × (−'+d+')',-a*b*d,'Trois facteurs négatifs donnent un produit négatif.');
+ return expr('−('+a+' − '+(a+b)+') × (−'+d+') + '+c,-b*d+c,'L’opposé de la parenthèse vaut '+b+'.');
+}
+function boundedAlchemyVariant(id,i,base,rng=Math.random){
+ // Sample until the existing physical controls can express the exact answer.
+ for(let j=0;j<64;j++){const q=alchemyVariant(id,i,base,rng);if(Number.isInteger(q.answer)&&Math.abs(q.answer)<=99)return q;}
+ return alchemyVariant(id,i,base,()=>0);
+}
+function alchemyReplayStart(g,rng=Math.random,attemptId=rand(12)){
+ const old=g.replay,history=Array.isArray(g.replayHistory)?g.replayHistory.slice():[],recent=Array.isArray(g.replayRecent)?g.replayRecent.slice(-7):[];
+ const core=MINI.alchemyMissions.slice(0,5),coreKeys=new Set(core.flatMap(m=>Array.from({length:5},(_,i)=>m.id+':'+i)));
+ if(old){history.push({id:old.id,done:old.done.slice(),firstQuestions:{...old.firstQuestions},score:old.done.length>=5?20*Object.entries(old.firstQuestions).filter(([k,v])=>coreKeys.has(k)&&v===true).length/25:null});recent.push({generated:old.generated});}
+ const used=new Set();
+ const generated=Object.fromEntries(MINI.alchemyMissions.map(m=>[m.id,Array.from({length:5},(_,i)=>{
+  const base={key:m.id+':'+i,skill:m.id==='laboratoire'&&i===4?'RA':'CA'},seen=new Set(recent.map(x=>x.generated?.[m.id]?.[i]?.text).filter(Boolean));if(i===0)seen.add(m.text);
+  let q;for(let j=0;j<64;j++){q=boundedAlchemyVariant(m.id,i,base,rng);if(!seen.has(q.text)&&!used.has(q.text))break;}used.add(q.text);return q;
+ })]));
+ return {...g,replayHistory:history,replayRecent:recent,replay:{id:attemptId,generated,done:[],passed:[],firstQuestions:{},attempts:0,ingredients:[],mixture:[]}};
+}
+const ALCHEMY_REPLAY_INGREDIENTS=[['poudre-lune','boutique'],['braise-forge','forge'],['essence-sylve','foret']];
+function alchemyReplayPublic(g){
+ const r=g.replay;if(!r)return null;
+ const generated=Object.fromEntries(Object.entries(r.generated).map(([id,qs])=>[id,qs.map(({key,text,unit,skill})=>({key,text,unit,skill}))]));
+ const core=MINI.alchemyMissions.slice(0,5),original=core.every(m=>typeof g.first?.[m.id]==='boolean')?[core.filter(m=>g.first[m.id]).length*4]:[];
+ return {id:r.id,generated,done:r.done,passed:r.passed,firstQuestions:r.firstQuestions,attempts:r.attempts,ingredients:r.ingredients,mixture:r.mixture,historyScores:[...original,...(g.replayHistory||[]).filter(h=>h.done.length>=5).map(h=>h.score)]};
+}
+function alchemyReplayAction(g,b,action){
+ const r=g.replay;if(!r||b.attempt!==r.id)return false;
+ const pair=ALCHEMY_REPLAY_INGREDIENTS.find(x=>x[0]===b.id);if(!pair||!r.done.includes(pair[1]))return false;
+ if(action==='collect'){if(!r.ingredients.includes(b.id))r.ingredients.push(b.id);return true;}
+ if(action==='pour'&&r.ingredients.length===3&&r.ingredients.includes(b.id)){if(!r.mixture.includes(b.id))r.mixture.push(b.id);return true;}
+ return false;
+}
+function alchemyReplayAnswer(g,b){
+ const r=g.replay;if(!r||b.attempt!==r.id)return null;
+ const m=MINI.alchemyMissions[r.done.length],q=m&&r.generated[m.id].find(q=>!r.passed.includes(q.key));if(!q||q.key!==b.key||typeof b.answer!=='string'||b.answer.length>32)return null;
+ if(m.id==='laboratoire'&&r.mixture.length!==3)return null;
+ const good=MINI.correct(q,b.answer);r.attempts++;if(!Object.hasOwn(r.firstQuestions,q.key))r.firstQuestions[q.key]=good;if(good)r.passed.push(q.key);
+ const complete=good&&r.generated[m.id].every(x=>r.passed.includes(x.key));if(complete)r.done.push(m.id);
+ // A learner who first discovers the optional secret in a replay earns its legitimate reward.
+ if(complete&&m.id==='secret'&&!g.done.includes('secret')){g.done.push('secret');if(!Object.hasOwn(g.first,'secret'))g.first.secret=r.firstQuestions['secret:0'];}
+ return {good,complete,question:{key:q.key,...(good?{help:q.help}:{})}};
+}
+async function alchemyReplayRoute(req,env,s,path,b){
+ const row=await miniRead(env,s,'alchimiste');let g=row.data;
+ if(!MINI.alchemyMissions.slice(0,5).every(m=>g.done?.includes(m.id)))fail(409,'Termine d’abord les cinq missions principales.');
+ if(path==='alchimiste/replay/state'&&req.method==='GET')return json({replay:alchemyReplayPublic(g)});
+ if(req.method!=='POST')fail(405,'Méthode refusée.');
+ await limit(env,'alchemy:'+s.eleve_id,180,3600);
+ if(path==='alchimiste/replay/start'){g=alchemyReplayStart(g);await miniWrite(env,s,row,g,100);return json({replay:alchemyReplayPublic(g)});}
+ if(path==='alchimiste/replay/collect'||path==='alchimiste/replay/pour'){
+  if(!alchemyReplayAction(g,b,path.endsWith('/collect')?'collect':'pour'))fail(409,'Ingrédient indisponible.');
+  await miniWrite(env,s,row,g,100);return json({replay:alchemyReplayPublic(g)});
+ }
+ if(path==='alchimiste/replay/answer'){const result=alchemyReplayAnswer(g,b);if(!result)fail(409,'Question ou tentative modifiée. Actualise la page.');await miniWrite(env,s,row,g,100);return json({replay:alchemyReplayPublic(g),...result,owned:(await miniState(env,s,'alchimiste')).owned});}
+ fail(404,'Route inconnue.');
+}
+
+async function alchemyRoute(req,env,path,b){const s=await alchemyStudent(req,env);if(path.startsWith('alchimiste/replay/'))return alchemyReplayRoute(req,env,s,path,b);if(path==='alchimiste/state'&&req.method==='GET')return json(await miniState(env,s,'alchimiste'));if(req.method!=='POST'||!['alchimiste/practice','alchimiste/answer'].includes(path))fail(404,'Route inconnue.');await limit(env,'alchemy:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'alchimiste'),g={done:[],attempts:0,practice:0,first:{},...row.data};const progress=()=>Math.min(100,g.done.filter(k=>k!=='secret').length*20);if(path==='alchimiste/practice'){g.practice++;await miniWrite(env,s,row,g,progress());return json(await miniState(env,s,'alchimiste'));}const m=MINI.alchemyMissions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,progress());let competenceSaved=true;try{await fourthSync(env,s,'alchimiste',g);}catch{competenceSaved=false;}return json({...await miniState(env,s,'alchimiste'),correct,competenceSaved});}
 async function miniPage(req,env,kind='pyramides'){try{let u=new URL(req.url);if(kind==='alchimiste')await alchemyStudent(req,env);else await miniStudent(req,env,u.searchParams.get('avatar')!=='1');u.pathname='/'+kind+'/';let res=await env.ASSETS.fetch(new Request(u,req));if(res.status===404){u.pathname='/'+kind+'/index.html';res=await env.ASSETS.fetch(new Request(u,req));}if(!res.ok)return res;let h=new Headers(res.headers);h.set('Cache-Control','no-store');h.set('Referrer-Policy','no-referrer');h.set('X-Content-Type-Options','nosniff');h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");return new Response(res.body,{status:res.status,headers:h});}catch(e){if(e instanceof HttpError&&[401,403].includes(e.status))return Response.redirect(new URL('/college?compte=1',req.url),303);return new Response('Aventure indisponible.',{status:503});}}
 async function miniTeacher(req,env,kind='pyramides'){const id=Number(new URL(req.url).searchParams.get('classe'));if(!Number.isSafeInteger(id)||id<1)fail(400,'Classe invalide.');const m=await miniMission(env,kind);const rows=(await stmt(env,'SELECT e.identifiant,e.actif,p.sauvegarde_json,p.date_modification FROM eleves e LEFT JOIN progression p ON p.eleve_id=e.id AND p.mission_id=? WHERE e.classe_id=? AND e.actif=1 ORDER BY e.identifiant',m,id).all()).results;return json({eleves:rows.map(e=>{const d=rpmParse(e.sauvegarde_json)||{};return {identifiant:e.identifiant,done:kind==='alchimiste'?(d.done||[]).filter(k=>k!=='secret').length:d.done?.length||0,secret:kind==='alchimiste'&&(d.done||[]).includes('secret'),score:kind==='alchimiste'?(MINI.alchemyMissions.slice(0,5).every(m=>(d.done||[]).includes(m.id)&&typeof d.first?.[m.id]==='boolean')?MINI.alchemyMissions.slice(0,5).filter(m=>d.first[m.id]===true).length*4:null):(MINI.missions.every(m=>(d.done||[]).includes(m.id)&&typeof d.first?.[m.id]==='boolean')?MINI.missions.filter(m=>d.first[m.id]===true).length*5:null),attempts:d.attempts||0,practice:d.practice||0,date_modification:e.date_modification};})});}
 
