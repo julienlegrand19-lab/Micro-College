@@ -1,3 +1,4 @@
+import {selectFresh,normalizedText} from '../shared/replay-fresh.mjs';
 // R02: all twenty pyramid exercises, with stable skill and question keys.
 export function pyramidVariant(id,index,base,rng=Math.random){
  const n=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1)),a=n(3,19),b=n(2,15),h=3*n(2,9),k=n(2,9),d=n(2,8),fr=x=>String(x).replace('.',',');
@@ -28,8 +29,9 @@ export function pyramidVariant(id,index,base,rng=Math.random){
  return q(d+' pyramides identiques de base carrée de côté '+a+' m et de hauteur '+h+' m sont construites. Quel est leur volume total en litres ?',d*a*a*h/3*1000,'L',d+' × ('+a+'² × '+h+' ÷ 3) × 1 000.');
 }
 export function pyramidSeries(missions,questionBank,history=[],rng=Math.random){
+ const used=[],seen=history.slice(-8).flatMap(x=>Object.values(x.generated||{}).flat().map(q=>normalizedText(q.text)));
  return Object.fromEntries(missions.map(m=>[m.id,questionBank(m).map((base,i)=>{
-  const seen=new Set(history.slice(-8).map(x=>x.generated?.[m.id]?.[i]?.text).filter(Boolean));seen.add(base.text);
-  let q;for(let j=0;j<64;j++){q=pyramidVariant(m.id,i,base,rng);if(!seen.has(q.text))break;}return q;
+  const result=selectFresh(()=>pyramidVariant(m.id,i,base,rng),q=>normalizedText(q.text),[...seen,normalizedText(base.text)],used,64);
+  used.push(result.key);return result.question;
  })]));
 }
