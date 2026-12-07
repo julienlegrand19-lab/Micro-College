@@ -41,3 +41,5 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 
 /* Qualité 7: two actors, explicit readable transcript, no audio requirement. */
 .introDialogue{border-top:1px solid #72818b;margin-top:8px;padding-top:8px}.introDialogue p{margin:4px 0;color:#f4ead5}.introDialogue strong{color:#f5d399}.introDialogue #introLineCount{color:#b4c8cb;font-size:.8rem;margin-left:8px}.dialogueActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.dialogueActions button{flex:1;min-height:44px}.introDialogue[hidden]{display:none}#introArt [data-dialogue-actor] .guideBodyV123{animation:none!important}@media(max-height:700px){.introPoster svg{max-height:34vh}.introText{padding:9px 12px}}
+/* Qualité 8 : real separate SVG depth planes, camera applied to cinematic modal only. */
+#introArt{overflow:hidden;background:#142331}#introArt [data-cinema-plane]{pointer-events:none}#introShot{color:#e6c28a}#introArt [data-cinema-plane=near]{opacity:.94}
