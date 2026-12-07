@@ -73,9 +73,14 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --dump-dom "file://$PWD/tests/fixtures/avatar-a21.html" > artifacts/avatar-a2/compagnons-a21.html
           grep 'id="result">AVATAR_A21_BROWSER_OK' artifacts/avatar-a2/compagnons-a21.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1440,1000 --screenshot="$PWD/artifacts/avatar-a2/compagnons-a21.png" "file://$PWD/tests/fixtures/avatar-a21.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1280,900 --dump-dom "file://$PWD/tests/fixtures/avatar-a22.html" > artifacts/avatar-a2/atelier-a22.html
+          grep 'id="result">AVATAR_A22_BROWSER_OK' artifacts/avatar-a2/atelier-a22.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --window-size=390,844 --dump-dom "file://$PWD/tests/fixtures/avatar-a22.html" > artifacts/avatar-a2/atelier-mobile-a22.html
+          grep 'id="result">AVATAR_A22_BROWSER_OK' artifacts/avatar-a2/atelier-mobile-a22.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1280,900 --screenshot="$PWD/artifacts/avatar-a2/atelier-a22.png" "file://$PWD/tests/fixtures/avatar-a22.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A21_Comparatif
+          name: Avatar_A22_Comparatif
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:
