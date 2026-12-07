@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import vm from 'node:vm';import {readFile} from 'node:fs/promises';import {choices,defaultAvatar,validateAvatar,appearance} from '../pyramides/rules.mjs';const box={};vm.runInNewContext(await readFile('dnb/hero-art-120.js','utf8'),box);const art=box.AstreonHero120;const styles=choices.hairstyle.filter(x=>x!=='role');assert.equal(styles.length,24);const old={...defaultAvatar};delete old.hairstyle;assert.equal(validateAvatar(old,[]).hairstyle,'role');assert.equal(validateAvatar({...old,hairstyle:'invalid'},[]),null);assert.equal(new Set(styles.map(id=>JSON.stringify(art.salonProfile(id)))).size,24);
-function draw(opts){let depth=0,ops=[];const g={addColorStop(x,col){assert.ok(Number.isFinite(x));assert.match(col,/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i);ops.push(['color',col])}};const c={save(){depth++},restore(){depth--;assert.ok(depth>=0)},createLinearGradient(...a){assert.ok(a.every(Number.isFinite));return g},createRadialGradient(...a){assert.ok(a.every(Number.isFinite));return g}};for(const k of ['beginPath','closePath','fill','stroke','ellipse','moveTo','lineTo','translate','scale','rotate','quadraticCurveTo','bezierCurveTo'])c[k]=(...a)=>{assert.ok(a.every(Number.isFinite));ops.push([k,...a]);};art.hero(c,{personalPreview:true,time:1000,headwear:'none',...opts});assert.equal(depth,0);return JSON.stringify(ops);}
+function draw(opts){let depth=0,ops=[];const g={addColorStop(x,col){assert.ok(Number.isFinite(x));assert.match(col,/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i);ops.push(['color',col])}};const c={save(){depth++},restore(){depth--;assert.ok(depth>=0)},createLinearGradient(...a){assert.ok(a.every(Number.isFinite));if(opts.sceneLighting)ops.push(['linear',...a]);return g},createRadialGradient(...a){assert.ok(a.every(Number.isFinite));if(opts.sceneLighting)ops.push(['radial',...a]);return g}};for(const k of ['beginPath','closePath','fill','stroke','ellipse','moveTo','lineTo','translate','scale','rotate','quadraticCurveTo','bezierCurveTo'])c[k]=(...a)=>{assert.ok(a.every(Number.isFinite));ops.push([k,...a]);};art.hero(c,{personalPreview:true,time:1000,headwear:'none',...opts});assert.equal(depth,0);return JSON.stringify(ops);}
 let n=0;for(const character of choices.character){const variants=new Set();for(const hairstyle of styles){const saved=validateAvatar({...defaultAvatar,character,hairstyle},[]);assert.ok(saved);assert.equal(appearance(saved).hairstyle,hairstyle);for(const front of [0,.5,1]){const v=draw({...appearance(saved),headwear:'none',actorCue:{front}});if(front===1)variants.add(v);n++;}}assert.equal(variants.size,24,'24 different rendered geometries on '+character);}console.log('AVATAR_A12_OK : '+n+' vues, 24 coiffures indépendantes, huit visages et compatibilité');
  // A13 regression matrix: all eight identities, viewpoints, gaze directions and eyelid positions.
  let a13=0;
@@ -105,3 +105,28 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   assert.equal(distinct.size,ids.length);
  }
  console.log('AVATAR_A17_OK : '+a17+' vues, onze armures gagnées, axes et limites articulaires');
+
+ // A18: normalized directions, deterministic torch flicker, four environments and legacy tint.
+ for(const preset of ['daylight','torch','moonlight','crystal','neutral']){
+  const a=art.lightingFrame(preset,1,1000),b=art.lightingFrame(preset,-1,1000);
+  assert.ok(Math.abs(Math.hypot(a.x,a.y)-1)<1e-8);
+  assert.equal(a.x,-b.x);assert.equal(a.y,b.y);assert.equal(a.color,b.color);
+  assert.equal(JSON.stringify(a),JSON.stringify(art.lightingFrame(preset,1,1000)));
+ }
+ assert.notEqual(art.lightingFrame('torch',1,1000).amount,art.lightingFrame('torch',1,1200).amount);
+ assert.equal(art.lightingFrame({preset:'torch',flicker:false},1,1000).amount,art.lightingFrame({preset:'torch',flicker:false},1,1200).amount);
+ assert.equal(art.lightingFrame({amount:100,ambient:-100}).amount,.65);
+ assert.equal(art.lightingFrame({amount:100,ambient:-100}).ambient,.45);
+ assert.ok(Number.isFinite(art.lightingFrame({x:0,y:0}).x));
+ let a18=0;
+ for(const character of choices.character)for(const pose of ['idle','run','cast'])for(const face of [-1,1]){
+  const opts={character,pose,face,universe:'delta',armor:{id:'phoenix',color:'#a9b5c5'},actorCue:{front:.7}};
+  const views=new Set();
+  for(const sceneLighting of ['daylight','torch','moonlight','crystal']){
+   views.add(draw({...opts,sceneLighting}));a18++;
+  }
+  assert.equal(views.size,4);
+  assert.notEqual(draw({...opts,sceneLighting:{x:1,y:0}}),draw({...opts,sceneLighting:{x:-1,y:0}}));
+  assert.notEqual(draw(opts),draw({...opts,localLighting:{color:'#ffad62',amount:.3}}));
+ }
+ console.log('AVATAR_A18_OK : '+a18+' vues, quatre ambiances, direction, symétrie et compatibilité');
