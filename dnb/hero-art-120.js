@@ -29,6 +29,28 @@ const portraitLandmarks=Object.freeze({
  'mage-f':[3.95,-72.4,2.2,1.22,.55,2.3,-63.6,.72,1.05],
  'scout-f':[4.85,-72.8,2.25,1.12,.14,2.6,-64,.9,.7]
 });
+// A13: deterministic, time-based facial motion. All channels remain optional and
+// existing rig/actorCue values take precedence. No state or randomness in the renderer.
+const faceClamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const finite=(v,f=0)=>Number.isFinite(v)?v:f;
+const smoothFace=v=>{v=faceClamp(v,0,1);return v*v*(3-2*v)};
+function faceDynamics({time=0,character='ranger',cue={},rig={},pose='idle'}={}){
+ cue=cue||{};rig=rig||{};time=finite(time);
+ const i=Math.max(0,Object.keys(portraitLandmarks).indexOf(character)),period=3650+i*137;
+ const phase=((time+137+i*431)%period+period)%period;
+ const autoBlink=phase>period-185?(phase<period-110?smoothFace((phase-(period-185))/75):1-smoothFace((phase-(period-110))/110)):0;
+ const blink=faceClamp(finite(cue.blink,autoBlink),0,1);
+ const cycle=((time+i*211)%2200+2200)%2200;
+ const shift=smoothFace((cycle-480)/140)*(1-smoothFace((cycle-1550)/160));
+ const autoX=(i%2?-.12:.12)*shift,autoY=-.045*shift;
+ const mood=pose==='hurt'?{brow:-.2,pinch:.65,expression:-.55,squint:.3}:pose==='victory'?{brow:.28,pinch:0,expression:.78,squint:.12}:pose==='cast'?{brow:-.25,pinch:.36,expression:0,squint:.15}:{brow:0,pinch:0,expression:0,squint:0};
+ return {blink,open:faceClamp((1-blink)*(1-faceClamp(finite(cue.squint,mood.squint),0,.55)),0,1),
+ gazeX:faceClamp(finite(rig.gaze,finite(cue.gaze,autoX)),-1,1),
+ gazeY:faceClamp(finite(rig.gazeY,finite(cue.gazeY,autoY)),-1,1),
+ browLift:faceClamp(finite(cue.browLift,finite(cue.expression,mood.expression)*.4+mood.brow),-1,1),
+ browPinch:faceClamp(finite(cue.browPinch,mood.pinch),0,1),
+ expression:faceClamp(finite(cue.expression,mood.expression),-1,1)};
+}
 function portraitProfile(id){const [eyeSpacing,eyeY,eyeWidth,eyeHeight,eyeTilt,lipWidth,lipY,noseWidth,lipCurve]=portraitLandmarks[id]||portraitLandmarks.ranger;return {eyeSpacing,eyeY,eyeWidth,eyeHeight,eyeTilt,lipWidth,lipY,noseWidth,lipCurve};}
 // Separate silhouette paths for eight hairstyles. Later variants can reuse these anchors.
 const hairPaths=Object.freeze({
@@ -281,20 +303,32 @@ function hero(c,o={}){
  for(let j=0;j<7;j++){const x=-10+j*2.7,k=customHair?.kind??faceProfile.haircut;const bend=k==='waves'||k==='curl'?Math.sin(j*1.1)*2.6:k==='cropped'||k==='crop'?-.8:k==='swept'||k==='sweep'?3:1.2;P([['M',x,-82],['Q',x+bend+hairShift,-87, x+2.6+bend+hairShift,-79]],null,shade(hair,j%3===0?1.52:1.23),.46);}
  if(customHair?.kind==='loc'){for(let j=0;j<5;j++)P([['M',-9+j*4,-83],['Q',-6+j*3.4,-89, -4+j*3,-81]],null,hairDark,.9);}
  if((customHair?.kind??faceProfile.haircut)==='cropped'||(customHair?.kind??faceProfile.haircut)==='bob'||customHair?.kind==='crop'){for(let j=0;j<4;j++)line(-8+j*.9,-76,-8+j*.9,-71,shade(hair,.8+j*.11),.38);}
- // V44: expressive profile, deterministic blink and pose-aware brow.
- const blinkPhase=((t+(feminine?730:0))%3900+3900)%3900;
- const blink=expressive?Math.max(.12,1-Math.max(0,Math.min(1,expressive.blink||0))*.88):(blinkPhase>3740?Math.max(.12,Math.abs(blinkPhase-3820)/80):1);
- const brow=faceProfile.brow+(hurt?1.1:cast?-.7:0)-(expressive?.browLift??Math.max(-1,Math.min(1,expressive?.expression||0))*.7);
+ // A13: eyes follow the same target from frontal and profile views.
+ const dynamics=faceDynamics({time:t,character:o.character,cue:expressive,rig,pose:o.pose});
+ const brow=faceProfile.brow+(hurt?.55:cast?-.25:0)-dynamics.browLift;
  const eyeCenter=6.7*sideView+features.eyeSpacing*front,eyeOpen=.85*faceProfile.eyeOpen*features.eyeHeight,ey=features.eyeY;
- const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0))*sideView;
- const gy=Math.max(-.20,Math.min(.20,Number(rig?.gazeY??expressive?.gazeY)||0))*blink;
  function drawEye(ex,opacity,profile){
   if(opacity<=.005)return;c.save();c.globalAlpha=opacity;
   const w=(features.eyeWidth+.14*front)*faceProfile.eye,tilt=features.eyeTilt*(ex<0?-1:1);
-  P([['M',ex-2.8,-75+brow],['Q',ex,-76.2-(expressive?.browLift??0)+(1-faceProfile.browWeight)*.55,ex+2.8,-74.7+brow-(expressive?.browPinch??0)]],null,shade(hair,.72),.8*faceProfile.browWeight);
-  P([['M',ex-w,ey+tilt*.3],['Q',ex,ey-2*eyeOpen*blink,ex+w,ey-tilt*.3],['Q',ex,ey+1.6*eyeOpen*blink,ex-w,ey+tilt*.3],['Z']],blink>.22?'#eee8df':shade(skin,.72),shade(skin,.62),.26);
-  if(blink>.25){E(ex+.3*profile+gx,ey+gy,.86,.72*blink,shade(faceProfile.iris,.67));E(ex+.3*profile+gx,ey+gy,.53,.52*blink,shade(faceProfile.iris,1.3));E(ex+.3*profile+gx,ey-.1+gy,.37,.45*blink,'#19282c');E(ex-.1+gx,ey-.24+gy,.22,.22,'#fff7e5');}
-  P([['M',ex-w,ey+tilt*.3],['Q',ex,ey-2*eyeOpen*blink,ex+w,ey-tilt*.3]],null,shade(skin,.48),.46);c.restore();
+  const inward=ex<0?1:-1, pinch=dynamics.browPinch;
+  P([['M',ex-2.8,-75+brow+(inward<0?pinch*.45:0)],['Q',ex,-76.2-dynamics.browLift*.45+(1-faceProfile.browWeight)*.55,ex+2.8,-74.7+brow+(inward>0?pinch*.45:0)]],null,shade(hair,.72),.8*faceProfile.browWeight);
+  const h=eyeOpen*dynamics.open, leftY=ey+tilt*.3*dynamics.open,rightY=ey-tilt*.3*dynamics.open;
+  if(dynamics.open>.045){
+   P([['M',ex-w,leftY],['Q',ex,ey-2*h,ex+w,rightY],['Q',ex,ey+1.6*h,ex-w,leftY],['Z']],'#eee8df',shade(skin,.62),.26);
+   // Limit iris travel and size to the visible opening. At partial closure the iris
+   // shrinks vertically rather than crossing the eyelid. No canvas clip required.
+   if(dynamics.open>.20){
+    const ix=faceClamp(.22*profile+dynamics.gazeX*.76,-w*.31,w*.31);
+    const iy=faceClamp(dynamics.gazeY*.27*h,-h*.19,h*.13);
+    const rx=Math.min(.86,w*.35),ry=Math.min(.76,h*.42);
+    E(ex+ix,ey+iy,rx,ry,shade(faceProfile.iris,.67));
+    E(ex+ix,ey+iy,rx*.74,ry*.80,shade(faceProfile.iris,1.3));
+    E(ex+ix,ey+iy,rx*.45,ry*.65,'#19282c');
+    E(ex+ix-rx*.32,ey+iy-ry*.37,rx*.22,ry*.23,'#fff7e5');
+   }
+   P([['M',ex-w,leftY],['Q',ex,ey-2*h,ex+w,rightY]],null,shade(skin,.48),.46);
+  }else P([['M',ex-w,ey],['Q',ex,ey+.22,ex+w,ey]],null,shade(skin,.48),.48);
+  c.restore();
  }
  drawEye(-features.eyeSpacing,front,0);drawEye(eyeCenter,1,sideView);
  P([['M',9*sideView,-71],['Q',(10+faceProfile.nose)*sideView-.7*front,-69,(11.4+faceProfile.nose)*sideView+1.4*front,-68],['L',9.4*sideView,-67.6]],null,shade(skin,.74),.48);
@@ -308,7 +342,7 @@ function hero(c,o={}){
  line(9.4*sideView,-70,10.8*sideView+1.1*front,-68.7,shade(skin,1.15),.45);
  P([['M',-7,-72],['Q',-5,-74,-5,-70],['L',-6,-69]],null,shade(skin,.66),.48);
  const mouthLevel=Number.isFinite(o.mouth)?o.mouth:Math.max(0,Math.min(1,expressive?.mouth||0));
- const smile=Math.max(-1,Math.min(1,expressive?.expression||0));
+ const smile=dynamics.expression;
  const aperture=Math.max(0,Math.min(1,mouthLevel)),half=features.lipWidth*faceProfile.mouthWidth*Math.max(.45,Math.min(1,expressive?.mouthWidth??.8));
  const cx=6*sideView,cy=features.lipY,corner=cy-smile*.45,lipMid=cy+smile*(.35+features.lipCurve*.25),gap=2.5*aperture,up=lipMid-.22*gap,low=lipMid+.78*gap;
  if(gap>0.001){
@@ -356,5 +390,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',facialProfile,faceOutline,bodyProfile,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',facialProfile,faceOutline,bodyProfile,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
