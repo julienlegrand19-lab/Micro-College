@@ -111,7 +111,7 @@ const armorDesigns=Object.freeze({
 function armorDesign(id){const [shoulder,crest,hem,emblem]=armorDesigns[id]||armorDesigns.basic;return {shoulder,crest,hem,emblem};}
 // A17: rigid plates use the solved segment axes; hinge limits keep shoulders readable.
 function armorJointFrame(x,y,X,Y,side=1){
- const dx=X-x,dy=Y-y,length=Math.hypot(dx,dy),angle=length>.001?Math.atan2(-dx,dy):0;
+ const dx=X-x,dy=Y-y,length=Math.hypot(dx,dy),angle=length>.001?(Math.atan2(-dx,dy)||0):0;
  return {length,angle,shoulderAngle:Math.max(-.72,Math.min(.72,angle*.65)),side:side<0?-1:1};
 }
 const valid=(s,f)=>/^#[0-9a-f]{6}$/i.test(s||'')?s:f;
