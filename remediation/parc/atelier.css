@@ -35,3 +35,6 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 
 /* Astréon: inverse-kinematic arm is driven by the imported solver, not CSS rotation. */
 .astreonArm{animation:none!important;transform:none!important}
+
+/* Astréon locomotion: independent cinematic actor; no CSS body bob or camera zoom that would slide the stance foot. */
+.astreonWalking .guideBodyV123{animation:none!important;transform:none!important}#introArt:has([data-astreon-walk]){animation:none!important}.introText{position:static;background:#182a36;padding:12px 16px}.introPoster svg{max-height:min(53vh,460px)}
