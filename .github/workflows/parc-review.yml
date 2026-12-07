@@ -54,11 +54,16 @@ jobs:
             done
           done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size=1440,1080 --screenshot="$PWD/artifacts/parc/cast-design.png" http://127.0.0.1:8766/tests/fixtures/parc-cast-review.html
+          for scene in delta explore intro; do
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=4500 --window-size=1440,1000 --dump-dom "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=$scene&jeu=city" > "artifacts/parc/audit-$scene.html"
+            grep 'PARC_VISUAL_OK' "artifacts/parc/audit-$scene.html"
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size=1440,1000 --screenshot="$PWD/artifacts/parc/audit-$scene.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=$scene&jeu=city"
+          done
           for original in campagne pyramides; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/reference-$original.png" "http://127.0.0.1:8766/remediation/royaume/$original.html"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V150_Qualite11_Astreon_Rendus
+          name: Parc_V150_Qualite12_Audit_Rendus
           path: artifacts/parc/

@@ -1,5 +1,7 @@
 // Discrete accessible exploration, independent of mission answers and progression.
 import {walkPose,applyWalkPose,WALK_DURATION} from './guide-walk.mjs';
+import {footGeometry} from './astreon-core/gait_v160.mjs';
+import {solveLeg} from './astreon-core/core.mjs';
 import {guideArt,guides} from './guides.mjs';
 import {scriptFor} from './guide-dialogue.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -28,23 +30,25 @@ export function explorationArt(w,background){
  return background+path+stops+'<g data-explore-npc="true" transform="translate(142 313) scale(.8)">'+npc+'</g>'+ '<g data-explore-player="true">'+guideArt(w.id,'idle',false,true)+'</g>';
 }
 export function explorePose(from,to,time){
- // Reuse the original two-cycle walk. Screen displacement matches its 88 native
- // pixels per two cycles at a calibrated scale, via a separate horizontal factor.
- const u=clamp(Number.isFinite(time)?time/WALK_DURATION:0,0,1),p=walkPose(u*WALK_DURATION);
- const distance=to-from,sign=distance<0?-1:1,scale=Math.max(.5,Math.min(1.05,Math.abs(distance)/88));
- const x=from+distance*(u*u*(3-2*u));
- return {...p,x,y:326,scale,sign};
+ const u=clamp(Number.isFinite(time)?time/WALK_DURATION:0,0,1),distance=to-from,sign=distance<0?-1:1,scale=.8,y=326.8;
+ const cycles=Math.max(1,Math.ceil(Math.abs(distance)/(44*scale))),stride=Math.abs(distance)/(cycles*scale);
+ const x=u===1?to:from+distance*(u*u*(3-2*u));
+ if(!distance)return {...walkPose(0),x,y,scale,sign,progress:u};
+ const q=.08+cycles*(u*u*(3-2*u)),profile={stride,stance_fraction:.68,swing_height:Math.min(9,stride*.25),heel_roll_deg:7,toe_roll_deg:-10,roll_fraction:.08};
+ const legs=[-15,15].map((hipX,i)=>{
+ const f=footGeometry(q,i*.5,profile,{hipX,groundY:139,footWidth:23,footHeight:13}),leg=solveLeg([[hipX,79],[hipX+6,108],[hipX+2,138]],f.ankle,f.pitch);
+ return {...leg,pitch:f.pitch,planted:f.foot.planted,worldContact:[x+sign*scale*f.pivot[0],y+scale*f.pivot[1]]};
+ });
+ return {x,y,scale,sign,legs,progress:u};
 }
 export function drawExplore(root,p){
  const actor=root?.querySelector('[data-explore-player]');if(!actor)return;
  applyWalkPose(actor,p);
- // Mirror the entire rig when going left. Visual gait is reused; long jumps
- // across stations are not animated as perfectly locked physical walking.
  const inner=actor.querySelector('[data-astreon-walk]');inner?.setAttribute('transform','translate('+p.x.toFixed(3)+' '+p.y+') scale('+(p.sign*p.scale)+' '+p.scale+')');
 }
 export function placeNpc(root,site){root?.querySelector('[data-explore-npc]')?.setAttribute('transform','translate('+(site.x+64)+' 313) scale(.8)');}
 export function makeExploreMotion({draw,request,cancel,now,reduced}){
- let h=null,generation=0;function stop(){generation++;if(h!==null)cancel(h);h=null;}
- function play(from,to){stop();const token=generation,start=now();if(reduced()||from===to){draw(explorePose(from,to,WALK_DURATION));return;}draw(explorePose(from,to,0));const frame=()=>{h=null;if(token!==generation)return;if(reduced()){draw(explorePose(from,to,WALK_DURATION));return;}const t=(now()-start)/1000;draw(explorePose(from,to,t));if(t<WALK_DURATION)h=request(frame);};h=request(frame);}
+ let h=null,generation=0,lastX=null;function stop(){generation++;if(h!==null)cancel(h);h=null;lastX=null;}function render(p){lastX=p.x;draw(p);}
+ function play(from,to){const actual=lastX??from;stop();from=actual;const token=generation,start=now();if(reduced()||from===to){render(explorePose(from,to,WALK_DURATION));return;}render(explorePose(from,to,0));const frame=()=>{h=null;if(token!==generation)return;if(reduced()){render(explorePose(from,to,WALK_DURATION));return;}const t=(now()-start)/1000;render(explorePose(from,to,t));if(t<WALK_DURATION)h=request(frame);};h=request(frame);}
  return {play,stop};
 }
