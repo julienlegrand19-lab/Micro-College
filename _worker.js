@@ -174,9 +174,11 @@ function pyramidVariant(id,index,base,rng=Math.random){
 function pyramidReplayStart(g,rng=Math.random,attemptId=rand(12)){
  const old=g.replay,history=Array.isArray(g.replayHistory)?g.replayHistory.slice():[],recent=Array.isArray(g.replayRecent)?g.replayRecent.slice(-7):[];
  if(old){history.push({id:old.id,done:old.done.slice(),firstQuestions:{...old.firstQuestions},score:old.done.length===4?Object.values(old.firstQuestions).filter(Boolean).length:null});recent.push({generated:old.generated});}
+ const used=new Set(),norm=v=>String(v??'').normalize('NFC').replace(/[−–]/g,'-').replace(/\s+/g,' ').trim();
+ const seen=new Map(recent.flatMap(x=>Object.values(x.generated||{}).flat().map(q=>norm(q.text))).map((k,i)=>[k,i]));
  const generated=Object.fromEntries(MINI.missions.map(m=>[m.id,Array.from({length:5},(_,i)=>{
-  const base={key:m.id+':'+i,skill:i===4&&(m.id==='atelier'||m.id==='scribe')?'RA':i===4&&m.id==='sanctuaire'?'MO':'CA'},seen=new Set(recent.map(x=>x.generated?.[m.id]?.[i]?.text).filter(Boolean));if(i===0)seen.add(m.text);
-  let q;for(let j=0;j<64;j++){q=pyramidVariant(m.id,i,base,rng);if(!seen.has(q.text))break;}return q;
+  const base={key:m.id+':'+i,skill:i===4&&(m.id==='atelier'||m.id==='scribe')?'RA':i===4&&m.id==='sanctuaire'?'MO':'CA'};if(i===0)seen.set(norm(m.text),seen.size);
+  let best=null,cost=Infinity;for(let j=0;j<64;j++){const q=pyramidVariant(m.id,i,base,rng),key=norm(q.text),value=(used.has(key)?1000000:0)+(seen.has(key)?seen.get(key)+1:0);if(value<cost){best=q;cost=value;}if(value===0)break;}used.add(norm(best.text));return best;
  })]));
  return {...g,replayHistory:history,replayRecent:recent,replay:{id:attemptId,generated,done:[],passed:[],firstQuestions:{},attempts:0}};
 }
@@ -261,10 +263,11 @@ function alchemyReplayStart(g,rng=Math.random,attemptId=rand(12)){
  const old=g.replay,history=Array.isArray(g.replayHistory)?g.replayHistory.slice():[],recent=Array.isArray(g.replayRecent)?g.replayRecent.slice(-7):[];
  const core=MINI.alchemyMissions.slice(0,5),coreKeys=new Set(core.flatMap(m=>Array.from({length:5},(_,i)=>m.id+':'+i)));
  if(old){history.push({id:old.id,done:old.done.slice(),firstQuestions:{...old.firstQuestions},score:old.done.length>=5?20*Object.entries(old.firstQuestions).filter(([k,v])=>coreKeys.has(k)&&v===true).length/25:null});recent.push({generated:old.generated});}
- const used=new Set();
+ const used=new Set(),norm=v=>String(v??'').normalize('NFC').replace(/[−–]/g,'-').replace(/\s+/g,' ').trim();
+ const seen=new Map(recent.flatMap(x=>Object.values(x.generated||{}).flat().map(q=>norm(q.text))).map((k,i)=>[k,i]));
  const generated=Object.fromEntries(MINI.alchemyMissions.map(m=>[m.id,Array.from({length:5},(_,i)=>{
-  const base={key:m.id+':'+i,skill:m.id==='laboratoire'&&i===4?'RA':'CA'},seen=new Set(recent.map(x=>x.generated?.[m.id]?.[i]?.text).filter(Boolean));if(i===0)seen.add(m.text);
-  let q;for(let j=0;j<64;j++){q=boundedAlchemyVariant(m.id,i,base,rng);if(!seen.has(q.text)&&!used.has(q.text))break;}used.add(q.text);return q;
+  const base={key:m.id+':'+i,skill:m.id==='laboratoire'&&i===4?'RA':'CA'};if(i===0)seen.set(norm(m.text),seen.size);
+  let best=null,cost=Infinity;for(let j=0;j<64;j++){const q=boundedAlchemyVariant(m.id,i,base,rng),key=norm(q.text),value=(used.has(key)?1000000:0)+(seen.has(key)?seen.get(key)+1:0);if(value<cost){best=q;cost=value;}if(value===0)break;}used.add(norm(best.text));return best;
  })]));
  return {...g,replayHistory:history,replayRecent:recent,replay:{id:attemptId,generated,done:[],passed:[],firstQuestions:{},attempts:0,ingredients:[],mixture:[]}};
 }
