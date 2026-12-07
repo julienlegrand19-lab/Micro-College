@@ -2,6 +2,11 @@
 (function(root){
 'use strict';
 const defaults={knight:['#42658e','#e1b68c','#514039'],mage:['#765697','#ad795b','#30283c'],ranger:['#577151','#d9ae87','#594036'],scout:['#397b85','#c39170','#332f35']};
+// A3: individual head morphology in neck-local coordinates, independent of the body rig.
+const facialProfiles=Object.freeze({
+ ranger:[.96,1.03,-.7,.4,1.04,-.2,'#416762','short'],knight:[1.08,1.02,1.1,.55,.92,-.55,'#536c83','swept'],mage:[.93,1.07,-1.2,.8,.94,.25,'#78614e','waves'],scout:[1.01,.95,.1,-.35,1.12,.1,'#42635b','cropped'],
+ 'ranger-f':[.97,1.02,-.8,.05,1.1,.2,'#5d7354','braid'],'knight-f':[1.035,1.04,.5,.25,.98,-.25,'#546d83','braid'],'mage-f':[.94,1.06,-.9,.55,1.04,.35,'#755f73','waves'],'scout-f':[1.02,.96,-.3,-.25,1.12,.3,'#4e7875','bob']});
+function facialProfile(character){const [width,height,jaw,nose,eye,brow,iris,haircut]=facialProfiles[character]||facialProfiles.ranger;return {width,height,jaw,nose,eye,brow,iris,haircut};}
 const valid=(s,f)=>/^#[0-9a-f]{6}$/i.test(s||'')?s:f;
 const SHADE_LIMIT=2048,shadeCache=new Map();let shadeHits=0,shadeMisses=0;
 function shade(s,f){const key=s+'|'+f;if(shadeCache.has(key)){shadeHits++;return shadeCache.get(key);}shadeMisses++;let n=parseInt(s.slice(1),16);const value='#'+[16,8,0].map(k=>Math.round(Math.max(0,Math.min(255,((n>>k)&255)*f+(f>1?(f-1)*25:0)))).toString(16).padStart(2,'0')).join('');if(shadeCache.size>=SHADE_LIMIT)shadeCache.delete(shadeCache.keys().next().value);shadeCache.set(key,value);return value;}
@@ -10,7 +15,7 @@ function hero(c,o={}){
  if(!o.personalPreview && globalThis.__RPM_AVATAR__)o={...o,...globalThis.__RPM_AVATAR__};
  const expressive=o.actorCue||null,delta=o.universe==='delta',victory=o.pose==='victory';
  const light=o.localLighting;const tint=hex=>{if(!light||!Number.isFinite(light.amount)||!/^#[0-9a-f]{6}$/i.test(light.color)||!/^#[0-9a-f]{6}$/i.test(hex))return hex;const k=Math.max(0,Math.min(.42,light.amount))*.55;return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(light.color.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')};
- const feminine=['ranger-f','knight-f','mage-f','scout-f'].includes(o.character);const role=feminine?o.character.slice(0,-2):o.character;
+ const feminine=['ranger-f','knight-f','mage-f','scout-f'].includes(o.character),faceProfile=facialProfile(o.character);const role=feminine?o.character.slice(0,-2):o.character;
  let kind=Object.hasOwn(defaults,role)?role:'knight',[base,sk,ha]=defaults[kind],col=tint(valid(o.outfit,base)),skin=tint(valid(o.skin,sk)),hair=tint(valid(o.hair,ha)),metal=tint(valid(o.armor?.color,'#a9b5c5')),magic=valid(o.magic,'#b3dcf0'),t=o.time||0,run=o.pose==='run',air=o.pose==='jump'||o.pose==='fall',cast=o.pose==='cast',hurt=o.pose==='hurt',rig=o.rigPose,swing=rig?rig.swing:run?Math.sin(t/85)*11:air?5:0;
  const G=(x,y,X,Y,...stops)=>{let g=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g};
  const P=(d,fill,stroke='#182633',w=.55)=>{c.beginPath();for(let [op,...a] of d){if(op==='M')c.moveTo(...a);else if(op==='L')c.lineTo(...a);else if(op==='Q')c.quadraticCurveTo(...a);else if(op==='C')c.bezierCurveTo(...a);else c.closePath()}if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()}};
@@ -150,6 +155,8 @@ function hero(c,o={}){
  // The neck base is the fixed rotation anchor. The 3D yaw is approximated by a small 2D tilt.
  const pitch=Number(rig?.headPitch??expressive?.headPitch)||0,yaw=Number(rig?.headYaw??expressive?.headYaw)||0;
  c.save();c.translate(0,-62);c.rotate(Math.max(-.11,Math.min(.11,Math.max(-1,Math.min(1,expressive?.nod||0))*.05+pitch*Math.PI/180*.55+yaw*Math.PI/180*.20)));c.translate(0,62);
+ // Scale around the neck anchor, which remains attached to the collar.
+ c.translate(0,-62);c.scale(faceProfile.width,faceProfile.height);c.translate(0,62);
  // V41 — four equally equipped heroines. Hair layers follow the secondary-motion rig.
  const hairLight=shade(hair,1.35),hairDark=shade(hair,.54),hs=hairShift*.7;
  if(feminine){
@@ -171,26 +178,27 @@ function hero(c,o={}){
  const front=Math.max(0,Math.min(1,Number(rig?.front??expressive?.front)||0)),sideView=1-front;
  // A single continuous face geometry replaces the old extreme horizontal squeeze.
  P([['M',-5,-59],['L',-5,-66],['L',5,-66],['L',6,-59],['Z']],G(-5,-66,6,-59,shade(skin,.72),skin));
- P([['M',-9,-72],['Q',-10,-82,0,-84],['Q',10,-82,10,-73],['L',13-3*front,-69],['L',10,-67],['Q',10,-62,4,-60],['L',-2-2*front,-60],['Q',-8-2*front,-64,-9,-72],['Z']],R(2,-74,15,shade(skin,1.38),shade(skin,1.12),shade(skin,.84),shade(skin,.58)),'#453a35',.45);
+ P([['M',-9,-72],['Q',-10,-82,0,-84],['Q',10,-82,10,-73],['L',13-3*front+faceProfile.nose,-69],['L',10,-67],['Q',10+faceProfile.jaw,-62,4+faceProfile.jaw*.35,-60],['L',-2-2*front,-60],['Q',-8-2*front-faceProfile.jaw*.45,-64,-9,-72],['Z']],R(2,-74,15,shade(skin,1.38),shade(skin,1.12),shade(skin,.84),shade(skin,.58)),'#453a35',.45);
  E(-6-3*front,-71,2,2.8,shade(skin,.85),'#6b5344');if(front>.01){c.save();c.globalAlpha=front;E(9,-71,2,2.8,shade(skin,.85),'#6b5344');c.restore();}P([['M',-10,-70],['Q',-16,-84,-1,-87],['Q',10,-87,11,-79],['Q',5,-81,1,-77],['L',-4,-79],['L',-6,-70],['Z']],G(-12,-86,10,-69,shade(hair,1.35),hair,shade(hair,.58)));
- for(let j=0;j<5;j++)P([['M',-10+j*3,-82],['Q',-6+j*3+hairShift,-88,0+j*2+hairShift,-80]],null,shade(hair,1.5),.48);
+ for(let j=0;j<7;j++){const x=-10+j*2.7,k=faceProfile.haircut;const bend=k==='waves'?Math.sin(j*1.1)*2.6:k==='cropped'?-.8:k==='swept'?3:1.2;P([['M',x,-82],['Q',x+bend+hairShift,-87, x+2.6+bend+hairShift,-79]],null,shade(hair,j%3===0?1.52:1.23),.46);}
+ if(faceProfile.haircut==='cropped'||faceProfile.haircut==='bob'){for(let j=0;j<4;j++)line(-8+j*.9,-76,-8+j*.9,-71,shade(hair,.8+j*.11),.38);}
  // V44: expressive profile, deterministic blink and pose-aware brow.
  const blinkPhase=((t+(feminine?730:0))%3900+3900)%3900;
  const blink=expressive?Math.max(.12,1-Math.max(0,Math.min(1,expressive.blink||0))*.88):(blinkPhase>3740?Math.max(.12,Math.abs(blinkPhase-3820)/80):1);
- const brow=(hurt?1.1:cast?-.7:0)-(expressive?.browLift??Math.max(-1,Math.min(1,expressive?.expression||0))*.7);
+ const brow=faceProfile.brow+(hurt?1.1:cast?-.7:0)-(expressive?.browLift??Math.max(-1,Math.min(1,expressive?.expression||0))*.7);
  const eyeCenter=6.7-2.6*front;
  const gx=Math.max(-.35,Math.min(.35,Number(rig?.gaze??expressive?.gaze)||0))*sideView;
  const gy=Math.max(-.20,Math.min(.20,Number(rig?.gazeY??expressive?.gazeY)||0))*blink;
  function drawEye(ex,opacity,profile){
   if(opacity<=.005)return;c.save();c.globalAlpha=opacity;
-  const w=1.8+.28*front;
+  const w=(1.8+.28*front)*faceProfile.eye;
   P([['M',ex-2.8,-75+brow],['Q',ex,-76.2-(expressive?.browLift??0),ex+2.8,-74.7+brow-(expressive?.browPinch??0)]],null,shade(hair,.72),.8);
   E(ex,-72.6,w,.85*blink,'#e8e2d6');
-  if(blink>.25){E(ex+.3*profile+gx,-72.6+gy,.9,.77*blink,'#354e50');E(ex+.3*profile+gx,-72.6+gy,.55,.57*blink,'#688b80');E(ex+.3*profile+gx,-72.7,.38,.48*blink,'#19282c');E(ex-.1+gx,-72.9,.25,.25,'#fff7e5');}
+  if(blink>.25){E(ex+.3*profile+gx,-72.6+gy, .9,.77*blink,shade(faceProfile.iris,.67));E(ex+.3*profile+gx,-72.6+gy,.55,.57*blink,shade(faceProfile.iris,1.3));E(ex+.3*profile+gx,-72.7,.38,.48*blink,'#19282c');E(ex-.1+gx,-72.9,.25,.25,'#fff7e5');}
   P([['M',ex-w,-72.8],['Q',ex,-72.8-blink,ex+w,-72.8]],null,shade(skin,.48),.48);c.restore();
  }
  drawEye(-4.1,front,0);drawEye(eyeCenter,1,sideView);
- P([['M',9*sideView,-71],['Q',10*sideView-.7*front,-69,11.4*sideView+1.4*front,-68],['L',9.4*sideView,-67.6]],null,shade(skin,.74),.48);
+ P([['M',9*sideView,-71],['Q',(10+faceProfile.nose)*sideView-.7*front,-69,(11.4+faceProfile.nose)*sideView+1.4*front,-68],['L',9.4*sideView,-67.6]],null,shade(skin,.74),.48);
  // Rounded cheekbone, jaw plane and reflected light (no flat circular highlights).
  P([['M',-5,-72],['Q',0,-75,4,-72],['Q',1,-68,4,-66],['Q',0,-64,-3,-67],['Z']],G(-6,-73,5,-65,shade(skin,.64)+'88',shade(skin,1.11)+'55',shade(skin,.8)+'00'),null);
  P([['M',-4,-65],['Q',0,-61,5,-61],['L',8,-64],['Q',1,-63,-4,-65],['Z']],G(0,-66,0,-60,shade(skin,.72)+'00',shade(skin,.62)+'aa'),null);
@@ -244,5 +252,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A1-A2',cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A3',facialProfile,cacheMetrics};
 })(globalThis);
