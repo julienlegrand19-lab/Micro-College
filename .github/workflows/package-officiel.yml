@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs
+      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/spotlight.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: Fabrique_Jeux_Maths_V150_CANDIDAT

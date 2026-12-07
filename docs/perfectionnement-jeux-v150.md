@@ -11,3 +11,6 @@ Aucun jeu déclaré amélioré dans cette session. Tous restent à auditer indiv
 2. Tester accueil connecté avec fixtures, cartes, livret, Pyramides libre.
 3. Roulement RPM, thématiques, puis Parc ; priorité géométrie.
 Les ressources Astréon et les rendus restent à vérifier. Aucun gain artistique revendiqué.
+
+## 7 décembre, 15 h 22 — recommandations
+CI précédente : ZIP et Parc réussis (47790364362, 47790364490). Correction de la priorité artificielle de Delta : ordre pédagogique serveur conservé, dédoublonnage, exclusion des pilotes indisponibles. Delta reste premier choix de secours en quatrième. Six fixtures DOM simulées ajoutées à la CI. Aucun jeu individuel ni rendu artistique modifié ; navigateur connecté encore à vérifier.
