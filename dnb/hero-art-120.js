@@ -80,6 +80,17 @@ function salonOutline(id){
  case 'tie':return [['M',-11,-72],['Q',-16,-83,-7,-88],['Q',1,-92,10,-86],['Q',14,-82,12,-77],['Q',4,-86-v,-2,-82],['L',-8,-75],['Z']];
  }return null;
 }
+// S02: crown flow follows each haircut family rather than identical decorative strokes.
+function crownStrand(kind,variant,j,count=7,shift=0){
+ const u=count>1?j/(count-1):.5,x=-9+18*u,v=faceClamp(finite(variant),0,2),h=faceClamp(finite(shift),-2,2);
+ const y=-80-4*Math.sin(Math.PI*u),arc=2.2+1.4*Math.sin(Math.PI*u);
+ if(kind==='curl'||kind==='waves')return [['M',x,y],['C',x-2.2,y-arc,x+2.7,y-arc,x+1.2,y-.8]];
+ if(kind==='loc')return [['M',x,y-1],['Q',x-1.6+v*.35,y-arc,x+1.7,y+1.2]];
+ if(kind==='crop'||kind==='cropped')return [['M',x,y-.8],['Q',x+.6,y-2.3,x+1.1,y-.2]];
+ if(kind==='sweep'||kind==='swept')return [['M',x-1.1,y+.3],['Q',x+3.1+v*.3,y-arc,x+3.2+h*.15,y-1]];
+ if(kind==='braid'||kind==='tie')return [['M',x,y-1],['Q',x*(.6-v*.05),y-arc,x*.55+h*.15,y-2.2]];
+ return [['M',x,y],['Q',x+1.2+h*.15,y-arc,x+2.2+h*.18,y-.4]];
+}
 function faceOutline(character,front=0){const f=facialProfile(character),v=Math.max(0,Math.min(1,front)),s=1-v;
  const left=-f.temple-v*.7,right=f.temple,tip=right+s*(2.2+f.noseDepth),chinX=s*3.1,chinY=-60+(5-f.chin)*.17;
  return [['M',left,-72],['Q',left-1,-82,0,-84],['Q',right,-82,right,-73],['L',tip,-69.4],['Q',right+.4,-68.3,right,-67],['Q',f.jawWidth+s*1.1,-62.2,chinX+f.chin*.52,chinY],['Q',chinX,chinY+.65,chinX-f.chin*.52,chinY],['Q',-f.jawWidth-v*.55,-62.5,-f.cheek,-67],['Q',left-.5,-69,left,-72],['Z']];
@@ -415,14 +426,15 @@ function hero(c,o={}){
  const neck=shape.neck/faceProfile.width;P([['M',-neck,-59],['L',-neck,-66],['L',neck,-66],['L',neck+1,-59],['Z']],G(-neck,-66,neck+1,-59,shade(skin,.72),skin));
  // The far ear belongs behind the face and must never overlap the cheek.
  if(front>.08){c.save();c.globalAlpha=front;E(faceProfile.temple+.4,-71,1.75,2.65,shade(skin,.8),'#6b5344');c.restore();}
- P(faceOutline(o.character,front),R(2,-74,15,shade(skin,1.31),shade(skin,1.1),shade(skin,.86),shade(skin,.61)),'#453a35',.45);
- E(-faceProfile.temple+.7,-71,1.8,2.6,shade(skin,.85),'#6b5344');
+ P(faceOutline(o.character,front),R(2,-74,15,shade(skin,1.24),shade(skin,1.06),shade(skin,.88),shade(skin,.68)),shade(skin,.50),.40);
+ E(-faceProfile.temple+.7,-71,1.8,2.6,shade(skin,.85),shade(skin,.57));
+ P([['M',-faceProfile.temple+.4,-72.2],['Q',-faceProfile.temple+1.6,-71.7,-faceProfile.temple+.65,-69.9]],null,shade(skin,.69),.38);
  P(customHair?salonOutline(o.hairstyle):hairOutline(o.character),G(-12,-89,10,-70,shade(hair,1.45),hair,shade(hair,.56)),shade(hair,.52),.32);
- for(let j=0;j<7;j++){const x=-10+j*2.7,k=customHair?.kind??faceProfile.haircut;const bend=k==='waves'||k==='curl'?Math.sin(j*1.1)*2.6:k==='cropped'||k==='crop'?-.8:k==='swept'||k==='sweep'?3:1.2;P([['M',x,-82],['Q',x+bend+hairShift,-87, x+2.6+bend+hairShift,-79]],null,shade(hair,j%3===0?1.52:1.23),.46);}
+ for(let j=0;j<7;j++){const k=customHair?.kind??faceProfile.haircut;P(crownStrand(k,customHair?.variant??0,j,7,hairShift),null,shade(hair,j%3===0?1.40:1.17),k==='curl'?.58:.42);}
  if(customHair?.kind==='loc'){for(let j=0;j<5;j++)P([['M',-9+j*4,-83],['Q',-6+j*3.4,-89, -4+j*3,-81]],null,hairDark,.9);}
  if((customHair?.kind??faceProfile.haircut)==='cropped'||(customHair?.kind??faceProfile.haircut)==='bob'||customHair?.kind==='crop'){for(let j=0;j<4;j++)line(-8+j*.9,-76,-8+j*.9,-71,shade(hair,.8+j*.11),.38);}
  // A15: individual fine strands nested inside the crown, following hair motion.
- if(detail)for(let j=0;j<(detail===2?10:4);j++){const x=-5.4+j*(detail===2?1.2:3.6),bend=customHair?.kind==='curl'?Math.sin(j)*.85:customHair?.kind==='sweep'?1.1:.35;P([['M',x,-85],['Q',x+bend+hs*.10,-84,x+.6+bend+hs*.15,-82.5]],null,shade(hair,j%3?1.2:.67)+'66',.22);}
+ if(detail)for(let j=0;j<(detail===2?8:3);j++){const x=-5.1+j*(detail===2?1.35:4.7),bend=customHair?.kind==='curl'?Math.sin(j)*.85:customHair?.kind==='sweep'?1.1:.35;P([['M',x,-85],['Q',x+bend+hs*.10,-84,x+.6+bend+hs*.15,-82.5]],null,shade(hair,j%3?1.2:.67)+'66',.22);}
  // A13: eyes follow the same target from frontal and profile views.
  const dynamics=faceDynamics({time:t,character:o.character,cue:expressive,rig,pose:o.pose});
  const brow=faceProfile.brow+(hurt?.55:cast?-.25:0)-dynamics.browLift;
@@ -441,8 +453,8 @@ function hero(c,o={}){
     const ix=faceClamp(.22*profile+dynamics.gazeX*.76,-w*.31,w*.31);
     const iy=faceClamp(dynamics.gazeY*.27*h,-h*.19,h*.13);
     const rx=Math.min(.86,w*.35),ry=Math.min(.76,h*.42);
-    E(ex+ix,ey+iy,rx,ry,shade(faceProfile.iris,.67));
-    E(ex+ix,ey+iy,rx*.74,ry*.80,shade(faceProfile.iris,1.3));
+    E(ex+ix,ey+iy,rx,ry,shade(faceProfile.iris,.57));
+    E(ex+ix,ey+iy,rx*.74,ry*.80,shade(faceProfile.iris,1.16));
     E(ex+ix,ey+iy,rx*.45,ry*.65,'#19282c');
     E(ex+ix-rx*.32,ey+iy-ry*.37,rx*.22,ry*.23,'#fff7e5');
    }
@@ -455,7 +467,7 @@ function hero(c,o={}){
  if(front>.15){c.save();c.globalAlpha=front;P([['M',-.45,-71],['Q',-features.noseWidth,-69,-features.noseWidth,-68.5],['Q',0,-67.8,features.noseWidth,-68.5]],null,shade(skin,.73),.42);c.restore();}
  // Rounded cheekbone, jaw plane and reflected light (no flat circular highlights).
  P([['M',-5,-72],['Q',0,-75,4,-72],['Q',1,-68,4,-66],['Q',0,-64,-3,-67],['Z']],G(-6,-73,5,-65,shade(skin,.64)+'88',shade(skin,1.11)+'55',shade(skin,.8)+'00'),null);
- P([['M',-4,-65],['Q',0,-61,5,-61],['L',8,-64],['Q',1,-63,-4,-65],['Z']],G(0,-66,0,-60,shade(skin,.72)+'00',shade(skin,.62)+'aa'),null);
+ P([['M',-4,-65],['Q',0,-61,5,-61],['L',8,-64],['Q',1,-63,-4,-65],['Z']],G(0,-66,0,-60,shade(skin,.82)+'00',shade(skin,.76)+'88'),null);
  // Subtle cheek plane and reflected light, rather than a hard spot.
  P([['M',1,-69.2],['Q',4,-70.2,6.2,-68.4],['Q',3.6,-67.5,1,-69.2],['Z']],G(1,-70,6,-67,shade(skin,1.08)+'77',skin+'00'),null);
  P([['M',-3,-65],['Q',0,-61.5,4,-61.7]],null,shade(skin,.84),.5);
@@ -513,5 +525,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',armorRevision:'A17',lightingRevision:'A18',lightingFrame,armorJointFrame,wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
+root.AstreonHero120={hero,portraitFinish:'S02',crownStrand,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',armorRevision:'A17',lightingRevision:'A18',lightingFrame,armorJointFrame,wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
