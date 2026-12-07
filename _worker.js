@@ -112,7 +112,7 @@ function numeric(value){if(typeof value!=='string'||value.length>32||!/^\s*[+-]?
 function correct(m,value){const n=numeric(value);return Number.isFinite(n)&&Math.abs(n-m.answer)<1e-8;}
 function rewards(done,dnb=0,alchemy=[]){return [...alchemyMissions.filter(m=>m.reward&&alchemy.includes(m.id)).map(m=>m.reward),...missions.filter(m=>done.includes(m.id)).map(m=>m.reward),...(dnb>=1?['cape-chronos']:[]),...(dnb>=6?['cristal-temps']:[])];}
 function validateAvatar(input,owned){if(!input||typeof input!=='object'||Array.isArray(input))return null;const p={};for(const [k,v] of Object.entries(choices)){const value=input[k]===undefined&&['garment','trim'].includes(k)?defaultAvatar[k]:input[k];if(!v.includes(value))return null;p[k]=value;}for(const k of ['cape','magic','head','pet']){const id=input[k]??'';if(id!==''&&(!owned.includes(id)||items[id]?.slot!==k))return null;p[k]=id;}return p;}
-function appearance(p){return {character:p.character,skin:p.skin,hair:p.hair,outfit:p.base,garment:p.garment??'classic',trim:p.trim??'#c6a575',capeColor:items[p.cape]?.color||p.base,capeItem:p.cape||'',magic:items[p.magic]?.color||'#b3dcf0',headItem:p.head,pet:p.pet};}
+function appearance(p){return {character:p.character,skin:p.skin,hair:p.hair,outfit:p.base,garment:p.garment??'classic',trim:p.trim??'#c6a575',capeColor:items[p.cape]?.color||p.base,capeItem:p.cape||'',ornamentItem:p.magic||'',ornamentColor:items[p.magic]?.color||'#b3dcf0',magic:'#b3dcf0',headItem:p.head,pet:p.pet};}
 
 return {missions,alchemyMissions,items,defaultAvatar,choices,correct,rewards,validateAvatar,appearance};})();
 // Active by default; an explicit Cloudflare value other than true disables access.

@@ -39,7 +39,7 @@ function hero(c,o={}){
  const expressive=o.actorCue||null,delta=o.universe==='delta',victory=o.pose==='victory',shape=bodyProfile(o.character),garment=['classic','traveler','scholar','artisan'].includes(o.garment)?o.garment:'classic',trim=valid(o.trim,'#c6a575');
  const light=o.localLighting;const tint=hex=>{if(!light||!Number.isFinite(light.amount)||!/^#[0-9a-f]{6}$/i.test(light.color)||!/^#[0-9a-f]{6}$/i.test(hex))return hex;const k=Math.max(0,Math.min(.42,light.amount))*.55;return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(light.color.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')};
  const feminine=['ranger-f','knight-f','mage-f','scout-f'].includes(o.character),faceProfile=facialProfile(o.character);const role=feminine?o.character.slice(0,-2):o.character;
- let kind=Object.hasOwn(defaults,role)?role:'knight',[base,sk,ha]=defaults[kind],col=tint(valid(o.outfit,base)),skin=tint(valid(o.skin,sk)),hair=tint(valid(o.hair,ha)),metal=tint(valid(o.armor?.color,'#a9b5c5')),magic=valid(o.magic,'#b3dcf0'),t=o.time||0,run=o.pose==='run',air=o.pose==='jump'||o.pose==='fall',cast=o.pose==='cast',hurt=o.pose==='hurt',rig=o.rigPose,swing=rig?rig.swing:run?Math.sin(t/85)*11:air?5:0;
+ let kind=Object.hasOwn(defaults,role)?role:'knight',[base,sk,ha]=defaults[kind],col=tint(valid(o.outfit,base)),skin=tint(valid(o.skin,sk)),hair=tint(valid(o.hair,ha)),metal=tint(valid(o.armor?.color,'#a9b5c5')),magic=delta?valid(o.magic,'#b3dcf0'):'#b3dcf0',ornament=valid(o.ornamentColor,valid(o.magic,'#b3dcf0')),t=o.time||0,run=o.pose==='run',air=o.pose==='jump'||o.pose==='fall',cast=o.pose==='cast',hurt=o.pose==='hurt',rig=o.rigPose,swing=rig?rig.swing:run?Math.sin(t/85)*11:air?5:0;
  const G=(x,y,X,Y,...stops)=>{let g=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g};
  const P=(d,fill,stroke='#182633',w=.55)=>{c.beginPath();for(let [op,...a] of d){if(op==='M')c.moveTo(...a);else if(op==='L')c.lineTo(...a);else if(op==='Q')c.quadraticCurveTo(...a);else if(op==='C')c.bezierCurveTo(...a);else c.closePath()}if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()}};
  const line=(x,y,X,Y,s,w=.65)=>P([['M',x,y],['L',X,Y]],null,s,w);
@@ -58,7 +58,7 @@ function hero(c,o={}){
  }
  const equipped=delta&&o.armor?.id&&o.armor.id!=='basic',design=armorDesign(equipped?o.armor.id:'basic');
  const gold=G(-10,-50,15,-26,'#7f5732','#f1d8a1','#b4894d','#614527'),steel=G(-17,-56,17,-35,'#405365',shade(metal,1.3),'#e2e8eb',shade(metal,.55)),cloth=G(-20,-55,19,-20,shade(col,.45),shade(col,1.35),col,shade(col,.45));
- function gem(x,y,r,color=magic){let g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,color+'bb');g.addColorStop(1,color+'00');E(x,y,r*3,r*3,g);P([['M',x,y-r],['L',x+r,y],['L',x,y+r],['L',x-r,y],['Z']],G(x-r,y-r,x+r,y+r,'#f3f9ff',color,shade(color,.45)),'#e1c892',.6)}
+ function gem(x,y,r,color=magic){if(delta){let g=c.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,color+'bb');g.addColorStop(1,color+'00');E(x,y,r*3,r*3,g);}P([['M',x,y-r],['L',x+r,y],['L',x,y+r],['L',x-r,y],['Z']],G(x-r,y-r,x+r,y+r,'#f3f9ff',color,shade(color,.45)),'#e1c892',.6)}
  function stud(x,y){E(x,y,.8,.8,'#d7bd85','#6a563e')}
  c.save();c.translate(o.x||0,o.y||0);c.scale((o.scale||1)*((rig?.face??expressive?.face??o.face)===-1?-1:1)*(rig?.width??1),o.scale||1);
  if(!air){const shadow=c.createRadialGradient(0,-1,0,0,-1,23);shadow.addColorStop(0,'#060e1c99');shadow.addColorStop(.55,'#060e1c55');shadow.addColorStop(1,'#060e1c00');E(0,-1,23,5,shadow);for(let leg of rig?.legs??[{fx:-6,fy:0},{fx:6,fy:0}]){let a=1-Math.min(1,Math.abs(leg.groundY??leg.fy)/6);if(a>.1){const g=c.createRadialGradient(leg.fx+2,1,0,leg.fx+2,1,9);g.addColorStop(0,'#10172299');g.addColorStop(1,'#10172200');c.save();c.globalAlpha=a;E(leg.fx+2,1,9,2.7,g);c.restore()}}}c.translate(0,rig?rig.bob:run?-Math.abs(Math.cos(t/85))*1.6:(expressive?.breath??Math.sin(t/460)*.4));c.rotate(hurt&&!rig?-.12:rig?0:run?.045:0);
@@ -162,7 +162,7 @@ function hero(c,o={}){
   limb(shx,shy,el,ely,shape.sleeve,3.7,shade(col,.86));
   E(el,ely,3.9,3.7,R(el,ely,4.4,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
   limb(el,ely,ex,ey,4.1,3.1,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
-  const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||!delta&&kind==='knight'&&o.magic!=='#3ae6a1'?arm.heldHand:arm.hand);
+  const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||!delta&&kind==='knight'?arm.heldHand:arm.hand);
   if(hand?.digits?.length===5){
    c.save();c.translate(ex,ey);c.rotate(arm.angle-Math.PI/2);
    // Three tapered phalanges per digit. The wrist origin is unchanged.
@@ -181,12 +181,13 @@ function hero(c,o={}){
  }
  // Class-specific silhouettes and equipment.
  if(delta){const sx=hx+(victory?3:12),sy=hy-(victory?22:14);line(hx-3,hy+9,sx,sy,'#2b2831',4.6);line(hx-3,hy+9,sx,sy,'#c29d6c',2.4);P([['M',sx-5,sy+3],['Q',sx-7,sy-6,sx,sy-9],['Q',sx+7,sy-6,sx+5,sy+3]],null,'#e4c18a',1.4);gem(sx,sy-2,cast?5.4:3.6);if(cast||victory)for(let k=0;k<5;k++){const a=t/260+k*Math.PI*2/5;E(sx+Math.cos(a)*11,sy+Math.sin(a)*8,1.2,1.2,magic);}}
- else if(o.magic==='#3ae6a1'){let sx=hx+6,sy=hy-35;line(hx-3,hy+25,sx,sy,'#2e2e32',4);line(hx-3,hy+25,sx,sy,'#c29d6c',2.5);P([['M',sx-6,sy+6],['Q',sx-10,sy-7,sx,sy-12],['Q',sx+10,sy-7,sx+6,sy+6]],null,'#e4c18a',1.5);gem(sx,sy-2,3.8);}
+
  else if(kind==='knight'){
   if(rig?.pickupSide!==-1){c.save();c.translate(arms?lhx:lhx-1,arms?lhy:lhy-3);if(rig?.arms)c.rotate(-.16*rig.guard);P([['M',-9,-12],['L',8,-12],['L',10,3],['Q',7,13,0,17],['Q',-8,12,-10,3],['Z']],G(-10,-12,10,17,'#d3d9d8','#627b90','#293e53'),'#e3c18a',1);P([['M',-6,-9],['L',5,-9],['L',7,3],['L',0,12],['L',-6,3],['Z']],cloth,'#bca478');P([['M',0,-7],['L',2,-1],['L',6,1],['L',2,3],['L',0,9],['L',-2,3],['L',-6,1],['L',-2,-1],['Z']],gold);c.restore();}
   c.save();c.translate(hx,hy);c.rotate(rig?.cast!=null?.25+.87*rig.cast:cast?1.12:.25);P([['M',-2,2],['L',-3,-32],['L',0,-43],['L',3,-32],['L',2,2],['Z']],G(-3,-25,3,-25,'#4e677e','#f3f9ff','#a2b9cb','#4c6176'));line(0,-39,0,-2,'#f3f7fa',.7);P([['M',-8,-1],['Q',0,3,8,-1],['L',6,3],['L',-6,3],['Z']],gold);line(0,3,0,11,'#6b4b37',3);E(0,12,2.5,2.5,gold);c.restore()
  }else if(kind==='mage'){
-  let sx=hx+8,sy=hy-35;line(hx-5,hy+23,sx,sy,'#2e2e32',4);line(hx-5,hy+23,sx,sy,'#c29d6c',2.5);P([['M',sx-6,sy+6],['Q',sx-10,sy-7,sx,sy-12],['Q',sx+10,sy-7,sx+6,sy+6]],null,'#e4c18a',1.5);gem(sx,sy-2,cast?5:3.8);
+  // An explorer's notebook replaces the non-Delta magic staff.
+  c.save();c.translate(hx,hy);c.rotate(-.16);P([['M',-3,-12],['L',13,-12],['L',13,7],['L',-3,7],['Z']],G(-3,-12,13,7,'#78583d','#b79a71','#503c2f'),'#382e28',.8);P([['M',0,-10],['L',10,-10],['L',10,5],['L',0,5],['Z']],'#ede1bd','#997e57',.55);for(let n=0;n<4;n++)line(2,-7+n*2.7,8,-7+n*2.7,'#8a765b',.5);line(-1,-12,-1,7,'#d7bd85',.75);c.restore();
  }else if(kind==='ranger'){
   P([['M',-20,-55],['L',-13,-58],['L',-9,-27],['L',-18,-26],['Z']],G(-20,-57,-9,-27,'#b69569','#493b2d'));for(let i=0;i<3;i++){line(-18+i*3,-58,-17+i*3,-69,'#e3caa2',.75)}
   P([['M',hx+4,hy-19],['Q',hx+26,hy-5,hx+4,hy+20]],null,'#deb88b',2.7);P([['M',hx+4,hy-19],['L',hx+(cast?-8:4),hy],['L',hx+4,hy+20]],null,'#ebdfce',.65);if(cast)line(hx-8,hy,hx+26,hy,'#f2dfbd',1.1)
@@ -295,7 +296,8 @@ function hero(c,o={}){
  else{P([['M',-12,-79],['Q',-8,-85,-3,-86]],null,shade(col,1.45),.65);for(let j=0;j<3;j++)line(-10,-73+j*3,-9,-72+j*3,'#e2cb9188',.5)}
  c.restore();
  if(o.headItem==='amulette-valombre'){line(-5,-63,0,-55,'#eed5a0',1);line(0,-55,5,-63,'#eed5a0',1);gem(0,-55,2.4,'#75dfb1')}
- if(!delta&&o.magic&&o.magic!=='#b3dcf0')gem(8,-49,2.4,magic);
+ // Legacy earned crystals remain wearable, with no glow or gameplay power.
+ if(o.ornamentItem||ornament!=='#b3dcf0'&&!delta){line(4,-54,8,-49,'#b79a71',.7);gem(8,-49,2.2,ornament);}
  // Shared fine leather seams, fasteners and textile edge detail, after the articulated layers.
  for(const side of [-1,1]){P([['M',side*8,-29],['Q',side*10,-25,side*9,-21]],null,shade(col,1.26),.65);for(let n=0;n<3;n++)line(side*(8+n*.4),-28+n*2,side*(9+n*.4),-27+n*2,'#d7bd8577',.5);}
  if(delta&&o.accessory==='scarf'){P([['M',-9,-60],['L',11,-60],['L',9,-56],['L',-8,-56],['L',-16-(secondary?.tip??0)*.3,-47],['L',-14,-58],['Z']],G(-12,-60,11,-48,'#a8e4d1','#4f9d99','#30555a'),'#26343c',.65);}
