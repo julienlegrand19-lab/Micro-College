@@ -1,7 +1,7 @@
-name: ZIP officiel V150 — sans déploiement
+name: ZIP candidat perfectionnement — sans déploiement
 on:
   push:
-    branches: [release-v150-officiel]
+    branches: [perfectionnement-jeux-v150]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
       - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: Fabrique_Jeux_Maths_V150_SITE_OFFICIEL
+          name: Fabrique_Jeux_Maths_V150_CANDIDAT
           path: dist-officiel/
           if-no-files-found: error
           retention-days: 30

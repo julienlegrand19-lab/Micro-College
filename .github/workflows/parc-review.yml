@@ -1,7 +1,7 @@
 name: Parc — rendu et essais des jeux
 on:
   push:
-    branches: [rpm-preview-site]
+    branches: [perfectionnement-jeux-v150]
   workflow_dispatch:
 permissions:
   contents: read
