@@ -4,6 +4,9 @@ import {practiceStage} from './data.mjs';
 import {selectFresh,normalizedText} from '../shared/replay-fresh.mjs';
 const fr=x=>String(x).replace('.',',').replace('-','−');
 const fmt=x=>'('+fr(x)+')';
+// Exact integer triples, limited to three-digit lengths and small multipliers.
+const TRIPLES=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41],[12,35,37],[20,21,29],[11,60,61],[28,45,53],[33,56,65],[16,63,65],[13,84,85],[36,77,85],[39,80,89],[48,55,73],[65,72,97]];
+function triple(n){const [a,b,c]=TRIPLES[n(0,TRIPLES.length-1)],k=n(1,Math.min(4,Math.floor(160/c)));return n(0,1)?[a*k,b*k,c*k]:[b*k,a*k,c*k];}
 export function variantQuestion(id,stage,index,base,rng=Math.random){
  const n=(a,b)=>a+Math.floor(rng()*(b-a+1)),signed=()=>n(2,12)*(n(0,1)?1:-1);
  const randomLabels=count=>{const pool=[...'ABCDEFGHJKLMNPQRSTUVWXYZ'];return Array.from({length:count},()=>pool.splice(n(0,pool.length-1),1)[0]);};
@@ -28,6 +31,8 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   q.prompt='Programme un trajet jusqu’au terminal sur cette grille.';q.help='Repère un chemin sans mur puis traduis chaque déplacement en instruction.';
  }else if(base.type==='bridge'||base.type==='scale'||base.type==='cargo'||base.type==='line'||base.type==='sign'){
   q={...base,...practiceStage(base,rng),name:base.name};
+  if(base.type==='bridge'){const [a,b,h]=triple(n);q.a=a;q.b=b;q.opts=[h-1,h+2,h,h+4];set('Deux côtés de l’angle droit mesurent '+a+' m et '+b+' m. Choisis l’hypoténuse.',h,a+'² + '+b+'² = '+h*h+'.');}
+  if(base.type==='cargo'){const d=n(2,8),m=n(2,Math.floor(36/d)),a=n(1,d-1);q.total=d*m;set('Charge '+a+'/'+d+' des '+q.total+' caisses.',a*m,q.total+' ÷ '+d+' × '+a+' = '+a*m+' caisses.');}
   if(base.type==='sign'&&stage===1&&index===4){const a=signed(),b=signed(),c=signed();set('Quel est le signe de '+[a,b,0,c].map(fmt).join(' × ')+' ?', '0','Un facteur nul donne un produit nul.');}
  }else if(id==='signes'){
   if(base.type==='number'){
@@ -40,7 +45,7 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   }else if(index===4&&stage===0){const a=n(2,12),b=n(2,12);q.opts=[fmt(-a)+' × '+fmt(-b),a+' × '+b,fmt(-a)+' × '+b];set('Quel produit est négatif ?',q.opts[2],'Un seul facteur négatif donne un produit négatif.');}
   else if(index===4&&stage===2){const a=n(2,8),b=n(a,12);set('Un produit non nul de '+b+' facteurs dont '+a+' sont négatifs est…',a%2?'négatif':'positif','La parité du nombre de facteurs négatifs détermine le signe.');}
  }else if(id==='pythagore'){
-  const [a,b,c]=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41]][n(0,4)];const k=n(1,3),A=a*k,B=b*k,C=c*k;
+  const [A,B,C]=triple(n);
   if(base.type==='number'){
    if(stage===0&&index===4||stage===1&&index===1||stage===2&&index===2)set('Un triangle rectangle a une hypoténuse de '+C+' m et un côté de '+A+' m. Calcule l’autre côté (en m).',B,C+'² − '+A+'² = '+B**2+'.');
    else if(stage===2&&index===3){const x=A/10,y=B/10,z=C/10;set('Les côtés de l’angle droit mesurent '+fr(x)+' m et '+fr(y)+' m. Calcule l’hypoténuse.',z,fr(x)+'² + '+fr(y)+'² = '+fr(+(z*z).toFixed(2))+'.');}
@@ -84,14 +89,14 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   else if(stage===0&&index===3){q.opts=[a+',0'+b,a+','+b,a+',0'+c];if(q.opts[0]===q.opts[2])q.opts[2]=a+',0'+((c+1)%10);set('Quel nombre est le plus grand ?',q.opts[1],'Compare les chiffres en alignant les virgules.');}
   else if(stage===1&&index===2){q.opts=[a+',0'+b,a+','+b+'0',a+',00'+b];set('Quel nombre vaut '+a+','+b+' ?',q.opts[1],'Un zéro final ne change pas la valeur.');}
  }else if(id==='fractions'){
-  const d=n(3,9),a=n(1,d-1),k=n(2,8),total=d*k;
+  const d=n(3,12),a=n(1,d-1),k=n(2,10),total=d*k;
   if(base.type==='number'){
-   if(stage===2&&index>=3){const m=n(2,7),t=12*m,remain=index===4;set('Sur '+t+' caisses, on réserve 1/3 puis 1/4 du total, sans chevauchement. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?5*m:7*m,'1/3 du total = '+4*m+' et 1/4 = '+3*m+'.');}
+   if(stage===2&&index>=3){const b=n(3,7),c=n(3,8),m=n(1,4),t=b*c*m,remain=index===4,u=c*m,v=b*m;set('Sur '+t+' caisses, on réserve 1/'+b+' puis 1/'+c+' du total, sans chevauchement. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?t-u-v:u+v,'1/'+b+' du total = '+u+' et 1/'+c+' = '+v+'.');}
    else{const remain=index===4;set('Sur '+total+' caisses, '+a+'/'+d+' sont réservées. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?total-a*k:a*k,total+' ÷ '+d+' × '+a+' = '+a*k+'.');}
   }else if(stage===0&&index===1)set('Dans la fraction '+a+'/'+d+', que représente '+d+' ?','Le dénominateur','Il indique le nombre de parts égales.');
   else if(stage===1&&index===2){q.opts=[(a*k)+'/'+(d*k),(a*k+1)+'/'+(d*k),a+'/'+(d*k)];set('Quelle fraction est égale à '+a+'/'+d+' ?',q.opts[0],'Multiplie le numérateur et le dénominateur par le même nombre.');}
   else if(stage===2&&index===1){const b=n(1,d-1);q.opts=[(a+b)+'/'+d,(a+b)+'/'+(2*d),(a+b+1)+'/'+d];set('Calcule '+a+'/'+d+' + '+b+'/'+d+'.',q.opts[0],'Les dénominateurs sont identiques.');}
-  else if(stage===2&&index===2){const b=n(2,5),d=2*b;q.opts=[(b+1)+'/'+d,'2/'+(d+2),'1/'+d];set('Calcule 1/2 + 1/'+d+'.',q.opts[0],'Mets les fractions au même dénominateur.');}
+  else if(stage===2&&index===2){const b=n(2,9),v=n(2,5),d=v*b;q.opts=[(b+1)+'/'+d,'2/'+(d+v),'1/'+d];set('Calcule 1/'+v+' + 1/'+d+'.',q.opts[0],'Mets les fractions au même dénominateur.');}
  }else if(id==='scratch'&&base.type==='choice'){
   const a=n(2,5);if(stage===0){const right=n(0,1)===1,x=n(1,3),y=n(0,4);q.opts=['Droite','Haut','Gauche'];set('Sur une grille où x augmente vers la droite, le robot est en ('+x+' ; '+y+'). Quelle instruction le mène en ('+(x+(right?1:-1))+' ; '+y+') ?',right?'Droite':'Gauche','Un déplacement horizontal modifie x.');}
   if(stage===1){const dir=n(0,1)?'R':'L',steps=n(2,4),y=n(0,4),x=dir==='R'?0:4;q.opts=[dir.repeat(steps),(dir==='R'?'L':'R').repeat(steps),dir+'U'+dir.repeat(steps-1)];set('Le robot est en ('+x+' ; '+y+'). Quelle suite le déplace de '+steps+' cases vers la '+(dir==='R'?'droite':'gauche')+', sans changer de ligne ? (R : droite, L : gauche, U : haut)',q.opts[0],'Répète la même instruction '+steps+' fois.');}
