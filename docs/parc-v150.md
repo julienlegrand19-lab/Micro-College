@@ -164,3 +164,6 @@ A4 validée (run 47859746821). Delta utilise maintenant HeroMotion, solveLeg, ar
 
 ## Avatar A6 — transitions et victoire
 A5 validée (run 47860283703). A6 : réception visuelle calée sur l'événement physique grounded, amorti du bassin sur 260 ms, réinitialisation propre après téléportation, suppression de la rotation globale de blessure sur rig, signal de vitesse filtré, chorégraphie déterministe de victoire avec bras articulés et bâton conservé, mode mouvement réduit. Le signal de vitesse est disponible pour les futurs réglages ; pas de modification de la physique ni preuve de verrouillage mondial des semelles. 1142 poses de transition/victoire prévues et 24 rendus ; CI à confirmer. Aucun déploiement.
+
+## A6.1 — correction du contrôle d’intégrité
+Run 47861054682 : échec du hash micro-polish.js avant les nouveaux tests. Restauration du fichier original ; injection de la pose de victoire dans le seul adaptateur Delta, sans toucher aux autres aventures. Le contact initial déclenche explicitement le recalcul IK, et l’amorti devient exactement nul après 260 ms. Nouvelle CI nécessaire avant publication.

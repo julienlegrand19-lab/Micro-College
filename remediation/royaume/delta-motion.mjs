@@ -18,7 +18,7 @@ export class DeltaMotion{
   const landed=!!prev&&!prev.grounded&&s.grounded;
   if(landed){this.landingAge=0;this.impact=clamp(Math.abs(prev.vy)/320,.25,1);}
   else this.landingAge+=dt;
-  const u=clamp(this.landingAge/260,0,1),compression=reduced||airborne?0:Math.sin(Math.PI*u)**2*this.impact;
+  const u=clamp(this.landingAge/260,0,1),compression=reduced||airborne||u>=1?0:Math.sin(Math.PI*u)**2*this.impact;
   const desired=prev&&s.moving&&!s.dialog?clamp(Math.abs(s.x-prev.x)/Math.max(dt,1)*5,0,1):0;
   this.speed=reduced?0:this.speed+(desired-this.speed)*(1-Math.exp(-dt/110));
   // Airborne feet follow bounded local offsets; no ground support is inferred in flight.
@@ -28,11 +28,11 @@ export class DeltaMotion{
   if(landed){this.air=0;this.lift=0;}
   const rig=this.core.sample({...s,zone:'platform',moving:!!s.moving&&s.grounded,attack:!!s.attack,shield:!!s.shield,dialog:!!s.dialog},{reduced});
   if(!rig)return null;
-  const air=this.air; if(air>1e-4||compression>1e-4){
+  const air=this.air; if(air>1e-4||compression>1e-4||landed){
    rig.bob*=1-air;
    rig.body={...rig.body,shift:rig.body.shift*(1-air),lean:rig.body.lean*(1-air),lower:rig.body.lower*(1-air)+2.4*compression};
    rig.legs=rig.legs.map(leg=>{
-    const side=leg.side,hip=hipPosition(side,rig.body),fx=leg.fx*(1-air)+(side*6+side*(4+this.lift*1.5))*air,fy=(landed||compression>.001?0:leg.fy)*(1-air)-(side===1?7:4)*air-(this.lift+1)*1.5*air;
+    const side=leg.side,hip=hipPosition(side,rig.body),fx=(landed||compression>.001?side*6+clamp(leg.fx-side*6,-3,3):leg.fx)*(1-air)+(side*6+side*(4+this.lift*1.5))*air,fy=(landed||compression>.001?0:leg.fy)*(1-air)-(side===1?7:4)*air-(this.lift+1)*1.5*air;
     const k=solveLeg([hip,[hip[0]+1,hip[1]+16],[hip[0],hip[1]+28]],[fx,fy-7-rig.bob]);
     return {...leg,hip:k.hip,knee:k.knee,ankle:k.ankle,fx:k.ankle[0],fy:k.ankle[1]+7,groundY:k.ankle[1]+7+rig.bob,error:k.error,planted:!airborne&&air<.02&&leg.planted};
    });
