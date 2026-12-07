@@ -86,7 +86,18 @@ function faceOutline(character,front=0){const f=facialProfile(character),v=Math.
 }
 // A4: silhouettes alter the garment envelope, not the solved skeleton or collision model.
 const bodyProfiles=Object.freeze({ranger:[13.6,17.1,10.8,5.7,4.7],knight:[15.1,19.1,12.4,6.2,5.1],mage:[12.8,16.3,10.1,5.4,4.6],scout:[13.5,17.4,11.4,5.8,4.9],'ranger-f':[12.4,16.1,11.2,5.5,4.5],'knight-f':[14.1,18.1,12.1,6,4.9],'mage-f':[12.1,15.7,10.8,5.2,4.4],'scout-f':[12.9,16.5,11.8,5.6,4.7]});
-function bodyProfile(id){const [shoulder,chest,waist,thigh,sleeve]=bodyProfiles[id]||bodyProfiles.ranger;return {shoulder,chest,waist,thigh,sleeve};}
+// A14: anatomical envelope, independent of solved joints and collision dimensions.
+const anatomyProfiles=Object.freeze({
+ ranger:[12.0,4.35,3.55,3.65,3.0,4.55],knight:[13.0,4.65,3.85,4.05,3.2,5.0],
+ mage:[11.5,4.05,3.4,3.45,2.85,4.35],scout:[12.3,4.4,3.65,3.75,3.05,4.6],
+ 'ranger-f':[12.5,4.2,3.45,3.5,2.9,4.15],'knight-f':[13.0,4.5,3.7,3.85,3.1,4.55],
+ 'mage-f':[12.0,4.0,3.3,3.35,2.75,4.05],'scout-f':[12.8,4.3,3.55,3.6,2.95,4.25]
+});
+function bodyProfile(id){const [shoulder,chest,waist,thigh,sleeve]=bodyProfiles[id]||bodyProfiles.ranger;
+ const [pelvis,knee,calf,forearm,wrist,neck]=anatomyProfiles[id]||anatomyProfiles.ranger;
+ return {shoulder,chest,waist,thigh,sleeve,pelvis,knee,calf,forearm,wrist,neck};}
+function torsoOutline(id){const p=bodyProfile(id);
+ return [['M',-p.shoulder,-58],['Q',-p.shoulder*.60,-61,-p.neck,-61],['Q',0,-60,p.neck,-61],['Q',p.shoulder*.60,-61,p.shoulder,-58],['Q',p.chest,-55,p.chest*.91,-48],['Q',p.waist+1,-41,p.waist,-37],['Q',p.pelvis,-33,p.pelvis,-31],['Q',0,-27,-p.pelvis,-31],['Q',-p.pelvis,-33,-p.waist,-37],['Q',-p.waist-1,-41,-p.chest*.91,-48],['Q',-p.chest,-55,-p.shoulder,-58],['Z']];}
 // A7: each earned armor has its own forged silhouette and emblem, not a tint swap.
 const armorDesigns=Object.freeze({
  basic:[0,0,0,'plain'],phoenix:[2.5,2,1.5,'flame'],ocean:[1.2,-1,2.4,'wave'],titan:[3.8,1,3,'mountain'],tempest:[2.8,-1.7,.7,'bolt'],aurora:[1.5,2.8,1.2,'sun'],eclipse:[3.1,2.1,2.7,'eclipse'],insulator:[2,-.8,1.8,'circuit'],prism:[1.8,3.2,1.1,'prism'],alloy:[3.6,.2,2.2,'gear'],night:[1.1,1.7,2.6,'moon'],scribe:[.8,-1.4,1,'rune']
@@ -145,9 +156,9 @@ function hero(c,o={}){
   let leg=rig?.legs.find(l=>l.side===side),x=side*6,fx=leg?leg.fx:x+side*swing,ky=leg?leg.knee[1]:-18-(air?3:0),kx=leg?leg.knee[0]:x+side*swing*.48,fy=leg?leg.fy:air?-5:0;
   // Extend the trouser panel inside the waist, as in Astréon wardrobe.close_hips.
   const hipX=leg?.hip?.[0]??x,hipY=leg?.hip?.[1]??-34;
-  limb(hipX-side*2.7,hipY-3.4,hipX,hipY,4.1,5.5,shade(col,.76),shade(col,.63));
-  limb(hipX,hipY,kx,ky,shape.thigh,4.6,shade(col,.76));E(kx,ky,4.7,4.4,R(kx,ky,5.2,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
-  limb(kx,ky+1,fx,fy-7,4.5,3.8,kind==='knight'?shade(metal,.8):'#8e7358','#302c2c',kind!=='knight');
+  limb(hipX-side*2.7,hipY-3.4,hipX,hipY,Math.min(shape.thigh,4.5),shape.thigh,shade(col,.76),shade(col,.63));
+  limb(hipX,hipY,kx,ky,shape.thigh,shape.knee,shade(col,.76));E(kx,ky,shape.knee+.25,shape.knee,R(kx,ky,shape.knee+1,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
+  limb(kx,ky+1,fx,fy-7,shape.knee*.95,shape.calf,kind==='knight'?shade(metal,.8):'#8e7358','#302c2c',kind!=='knight');
   if(kind==='knight'){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
   else{for(let j=0;j<3;j++){line(kx-3,ky+5+j*3,kx+3,ky+6+j*3,'#bc9d76',.8)}}
   P([['M',fx-4,fy-9],['L',fx+4,fy-9],['L',fx+6,fy-4],['Q',fx+12,fy-3,fx+11,fy+1],['L',fx-6,fy+1],['Z']],G(fx-6,fy-9,fx+10,fy+1,'#b29573','#70543d','#493a31','#24282d'));line(fx-5,fy,fx+10,fy,'#bd9c6e',.75);line(fx-4,fy+1.5,fx+10,fy+1.5,'#182633',.8);for(let j=0;j<3;j++)line(fx-2+j*2,fy-5-j*.35,fx+j*2,fy-5-j*.35,'#c7ab8177',.55);
@@ -155,7 +166,7 @@ function hero(c,o={}){
  c.save();bodyTransform();
  // Sculpted chest, rounded ribs and layered collar; these planes wrap under the belt.
  // Torso, leather undersuit, embroidered tabard and individual equipment.
- P([['M',-shape.shoulder,-59],['Q',0,-63,shape.shoulder,-58],['Q',shape.chest+2,-53,shape.chest,-46],['Q',shape.waist+3,-38,shape.waist,-33],['Q',0,-29,-shape.waist,-33],['Q',-shape.waist-3,-40,-shape.chest,-47],['Q',-shape.chest-2,-55,-shape.shoulder,-59],['Z']],R(-2,-49,19,shade(col,1.5),shade(col,1.03),shade(col,.66),shade(col,.33)));
+ P(torsoOutline(o.character),R(-2,-49,19,shade(col,1.5),shade(col,1.03),shade(col,.66),shade(col,.33)));
  P([['M',-11,-57],['Q',0,-61,11,-57],['Q',14,-52,11,-46],['Q',9,-40,0,-38],['Q',-10,-40,-12,-47],['Q',-15,-53,-11,-57],['Z']],kind==='knight'?R(-2,-53,17,'#f1f3eb',shade(metal,1.3),shade(metal,.76),'#34495e'):R(-3,-53,17,shade(col,1.54),shade(col,1.07),shade(col,.63),shade(col,.38)));
  P([['M',-11,-54],['Q',-6,-57,-1,-55],['Q',0,-50,-1,-47],['Q',-7,-45,-11,-49],['Z']],G(-12,-55,0,-46,shade(kind==='knight'?metal:col,1.5)+'bb',shade(kind==='knight'?metal:col,.8)+'00'),null);
  P([['M',1,-55],['Q',7,-57,12,-53],['Q',13,-48,9,-46],['Q',5,-45,1,-47],['Z']],G(0,-55,13,-46,shade(kind==='knight'?metal:col,1.45)+'aa',shade(kind==='knight'?metal:col,.65)+'22'),null);
@@ -220,10 +231,10 @@ function hero(c,o={}){
   stud(side*17,-51);
   // Short, tapered sleeve overlap reaches under the chest without moving the joint.
   const shx=arm?.shoulder?.[0]??side*15,shy=arm?.shoulder?.[1]??-48;
-  limb(shx-side*4,shy-1.6,shx,shy,3.8,4.9,shade(col,.86),shade(col,.72));
-  limb(shx,shy,el,ely,shape.sleeve,3.7,shade(col,.86));
-  E(el,ely,3.9,3.7,R(el,ely,4.4,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
-  limb(el,ely,ex,ey,4.1,3.1,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
+  limb(shx-side*4,shy-1.6,shx,shy,Math.max(3.8,shape.sleeve*.78),shape.sleeve,shade(col,.86),shade(col,.72));
+  limb(shx,shy,el,ely,shape.sleeve,shape.forearm*.92,shade(col,.86));
+  E(el,ely,shape.forearm,shape.forearm*.94,R(el,ely,shape.forearm+.65,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
+  limb(el,ely,ex,ey,shape.forearm,shape.wrist,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
   const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||!delta&&kind==='knight'?arm.heldHand:arm.hand);
   if(hand?.digits?.length===5){
    c.save();c.translate(ex,ey);c.rotate(arm.angle-Math.PI/2);
@@ -263,6 +274,8 @@ function hero(c,o={}){
  else if(kind==='scout'){P([['M',-3,-26],['L',0,-29],['L',3,-26],['M',-3,-23],['L',0,-26],['L',3,-23]],null,'#e3c18a',.65);}
  // Collar inset remains attached to the torso, under the neck rotation.
  P([['M',-7,-59],['Q',-7,-64,0,-64],['Q',7,-64,7,-59],['L',5,-57],['Q',0,-59,-5,-57],['Z']],G(-7,-64,7,-57,shade(col,.55),shade(col,1.08),shade(col,.72)),shade(col,.60),.45);
+ // A14: bridge the torso collar to the head before its local rotation; the neckline cannot detach when nodding.
+ const neckBase=shape.neck;P([['M',-neckBase,-59],['Q',-neckBase-.4,-62,-neckBase*.87,-67],['L',neckBase*.87,-67],['Q',neckBase+.4,-62,neckBase,-59],['Q',0,-57,-neckBase,-59],['Z']],G(-neckBase,-65,neckBase,-59,shade(skin,.68),skin,shade(skin,.85)),shade(skin,.72),.35);
  // The neck base is the fixed rotation anchor. The 3D yaw is approximated by a small 2D tilt.
  const pitch=Number(rig?.headPitch??expressive?.headPitch)||0,yaw=Number(rig?.headYaw??expressive?.headYaw)||0;
  c.save();c.translate(0,-62);c.rotate(Math.max(-.11,Math.min(.11,Math.max(-1,Math.min(1,expressive?.nod||0))*.05+pitch*Math.PI/180*.55+yaw*Math.PI/180*.20)));c.translate(0,62);
@@ -294,7 +307,7 @@ function hero(c,o={}){
  // Face with natural proportions, hair strands, sculpted headgear.
  const front=Math.max(0,Math.min(1,Number(rig?.front??expressive?.front)||0)),sideView=1-front,features=portraitProfile(o.character);
  // A single continuous face geometry replaces the old extreme horizontal squeeze.
- const neck=5*faceProfile.neckWidth;P([['M',-neck,-59],['L',-neck,-66],['L',neck,-66],['L',neck+1,-59],['Z']],G(-neck,-66,neck+1,-59,shade(skin,.72),skin));
+ const neck=shape.neck/faceProfile.width;P([['M',-neck,-59],['L',-neck,-66],['L',neck,-66],['L',neck+1,-59],['Z']],G(-neck,-66,neck+1,-59,shade(skin,.72),skin));
  // The far ear belongs behind the face and must never overlap the cheek.
  if(front>.08){c.save();c.globalAlpha=front;E(faceProfile.temple+.4,-71,1.75,2.65,shade(skin,.8),'#6b5344');c.restore();}
  P(faceOutline(o.character,front),R(2,-74,15,shade(skin,1.31),shade(skin,1.1),shade(skin,.86),shade(skin,.61)),'#453a35',.45);
@@ -390,5 +403,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',facialProfile,faceOutline,bodyProfile,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A14',facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
