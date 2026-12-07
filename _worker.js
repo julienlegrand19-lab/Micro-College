@@ -537,10 +537,10 @@ async function freePage(req,env){
  const u=new URL(req.url),path=u.pathname.slice('/libre'.length);
  if(['/dnb','/dnb/','/dnb/index.html','/dnb/index'].includes(path))return Response.redirect(new URL('/libre/dnb/chronolithe.html',req.url),302);
  for(const kind of ['pyramides','alchimiste'])if([`/${kind}`,`/${kind}/index`].includes(path)){u.pathname=`/libre/${kind}/`;return Response.redirect(u,302);}
- const match=/^\/(dnb|pyramides|alchimiste)\/(.*)$/.exec(path);if(!match)return new Response('Introuvable',{status:404});
+ const match=/^\/(dnb|pyramides|alchimiste|shared)\/(.*)$/.exec(path);if(!match)return new Response('Introuvable',{status:404});
  const [,kind,name]=match;const dnb=kind==='dnb';
  if(dnb&&RPM_PAGES.has(name+'.html')){u.pathname='/libre'+path+'.html';return Response.redirect(u,302);}
- const page=dnb?RPM_PAGES.has(name):name===''||name==='index.html';
+ const page=kind==='shared'?false:dnb?RPM_PAGES.has(name):name===''||name==='index.html';
  const asset=/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.(?:js|mjs|svg|webp|css)$/.test(name);
  if(!page&&!asset)return new Response('Introuvable',{status:404});
  if(!['GET','HEAD'].includes(req.method))return new Response('Méthode refusée',{status:405});
