@@ -1,11 +1,13 @@
+import {replayWorld} from './temporal-replay-worlds.mjs';
 /* RPM V0.22 — Ptolemy's observatory, modern trigonometry in historical fiction. */
 export const alexKey='astreon-alexandrie-v22';
-export const instruments=[
+const originalinstruments=[
 {id:'sine',name:'Le mât de la vigie',x:200,y:315,ratio:'sin',angle:30,length:12,answer:6,unit:'m',scene:'Une corde tendue de 12 m relie un point du sol horizontal à un point d’un mât vertical. Elle forme un angle de 30° avec le sol.',question:'À quelle hauteur la corde est-elle fixée ?',hint:'Le côté recherché est opposé à l’angle, la corde est l’hypoténuse.',explain:'sin(30°) = h/12 ; h = 12 × sin(30°) = 6 m.'},
 {id:'cosine',name:'Le phare et la jetée',x:465,y:210,ratio:'cos',angle:60,length:20,answer:10,unit:'m',scene:'Une rampe de 20 m forme un angle de 60° avec le sol horizontal.',question:'Quelle est sa projection horizontale ?',hint:'La projection est le côté adjacent à l’angle, la rampe est l’hypoténuse.',explain:'cos(60°) = d/20 ; d = 20 × cos(60°) = 10 m.'},
 {id:'tangent',name:'La hauteur de la tour',x:750,y:310,ratio:'tan',angle:40,length:18,answer:15.1,unit:'m',scene:'Depuis un point du sol horizontal situé à 18 m du pied d’une tour verticale, on vise son sommet sous un angle de 40° avec l’horizontale.',question:'Calcule la hauteur de la tour, arrondie au dixième de mètre.',hint:'La hauteur est opposée à l’angle ; la distance au sol est adjacente.',explain:'tan(40°) = h/18 ; h = 18 × tan(40°) ≈ 15,1 m.'},
 {id:'angle',name:'Le cadran des étoiles',x:480,y:435,ratio:'tan',angle:37,length:8,answer:37,unit:'°',scene:'Le support forme un triangle rectangle dont le côté opposé à l’angle de visée mesure 6 unités et le côté adjacent 8 unités.',question:'Règle l’angle de visée, arrondi au degré.',hint:'Calcule tan(α) = 6/8 puis utilise la fonction tan⁻¹ (arctan) de la calculatrice.',explain:'α = arctan(6/8) ≈ 36,87°, soit 37°.'}
 ];
+export const instruments=replayWorld('alexandria',originalinstruments);
 export const mentor={id:'ptolemy',name:'Ptolémée',x:115,y:425,text:'Je travaille avec des cordes de cercle et des tables astronomiques. Dans cette aventure, tu utiliseras les fonctions trigonométriques modernes du collège pour réparer mes instruments.'};
 export const obstacles=[{x:60,y:145,w:110,h:65},{x:300,y:145,w:90,h:60},{x:665,y:145,w:145,h:65},{x:850,y:235,w:70,h:100},{x:310,y:360,w:80,h:55}];
 export function restoreAlex(raw){let count=0;if(Array.isArray(raw?.done))for(let q of instruments){if(raw.done[count]!==q.id)break;count++}return {done:instruments.slice(0,count).map(q=>q.id),rune:count===instruments.length&&raw?.rune===true,met:raw?.met===true}}
