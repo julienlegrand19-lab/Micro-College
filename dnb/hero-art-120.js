@@ -36,7 +36,7 @@ function shade(s,f){const key=s+'|'+f;if(shadeCache.has(key)){shadeHits++;return
 function cacheMetrics(){return {hits:shadeHits,misses:shadeMisses,size:shadeCache.size,limit:SHADE_LIMIT};}
 function hero(c,o={}){
  if(!o.personalPreview && globalThis.__RPM_AVATAR__)o={...o,...globalThis.__RPM_AVATAR__};
- const expressive=o.actorCue||null,delta=o.universe==='delta',victory=o.pose==='victory',shape=bodyProfile(o.character),garment=['classic','traveler','scholar','artisan'].includes(o.garment)?o.garment:'classic',trim=valid(o.trim,'#c6a575');
+ const expressive=o.actorCue||null,delta=o.universe==='delta',victory=o.pose==='victory',bare=o.headwear==='none',shape=bodyProfile(o.character),garment=['classic','traveler','scholar','artisan'].includes(o.garment)?o.garment:'classic',trim=valid(o.trim,'#c6a575');
  const light=o.localLighting;const tint=hex=>{if(!light||!Number.isFinite(light.amount)||!/^#[0-9a-f]{6}$/i.test(light.color)||!/^#[0-9a-f]{6}$/i.test(hex))return hex;const k=Math.max(0,Math.min(.42,light.amount))*.55;return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+parseInt(light.color.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')};
  const feminine=['ranger-f','knight-f','mage-f','scout-f'].includes(o.character),faceProfile=facialProfile(o.character);const role=feminine?o.character.slice(0,-2):o.character;
  let kind=Object.hasOwn(defaults,role)?role:'knight',[base,sk,ha]=defaults[kind],col=tint(valid(o.outfit,base)),skin=tint(valid(o.skin,sk)),hair=tint(valid(o.hair,ha)),metal=tint(valid(o.armor?.color,'#a9b5c5')),magic=delta?valid(o.magic,'#b3dcf0'):'#b3dcf0',ornament=valid(o.ornamentColor,valid(o.magic,'#b3dcf0')),t=o.time||0,run=o.pose==='run',air=o.pose==='jump'||o.pose==='fall',cast=o.pose==='cast',hurt=o.pose==='hurt',rig=o.rigPose,swing=rig?rig.swing:run?Math.sin(t/85)*11:air?5:0;
@@ -270,7 +270,8 @@ function hero(c,o={}){
  }else P([['M',cx-half,corner],['Q',cx,2*lipMid-corner,cx+half,corner]],null,shade(skin,.62),.55);
  P([['M',cx-half*.58,lipMid+.48+gap*.6],['Q',cx,lipMid+.8+gap*.85,cx+half*.58,lipMid+.48+gap*.6]],null,shade(skin,1.10),.35);
 
- if(kind==='knight'){
+ if(!bare){if(front>.12&&kind!=='mage'){P([['M',-13,-66],['Q',-17,-82,-8,-88],['Q',0,-93,9,-88],['Q',17,-82,13,-66],['L',10,-69],['L',8,-76],['Q',0,-80,-8,-76],['L',-10,-69],['Z']],kind==='knight'?steel:cloth,kind==='knight'?'#dce4e9':trim,.8);P([['M',-11,-79],['Q',0,-85,11,-79]],null,trim,.85);}
+ else if(kind==='knight'){
   P([['M',-13,-65],['L',-14,-78],['Q',-9,-90,2,-89],['Q',14,-86,14,-77],['L',12,-74],['L',-3-7*front,-75],['L',-4-7*front,-65],['Z']],G(-14,-87,14,-66,'#3b4e62','#dbe4e9','#8195a8','#354957'),'#223647',.7);
   P([['M',-13,-77],['Q',-1,-85,13,-77]],null,'#f0d7a2',1);line(-3,-75,12,-74,'#e5e9ec',.9);P([['M',-5,-86],['Q',-14,-94,-21,-88],['Q',-13,-88,-9,-82]],G(-21,-92,-5,-83,shade(col,1.4),col));
  }else if(kind==='mage'){
@@ -281,7 +282,8 @@ function hero(c,o={}){
  }else{
   P([['M',-12,-66],['Q',-17,-84,-5,-89],['Q',7,-89,13,-80],['L',8,-77],['L',-4,-78],['L',-6,-65],['Z']],cloth);P([['M',-12,-79],['Q',0,-84,13,-79]],null,'#dfc392',1);P([['M',-10,-65],['L',4,-64],['L',1,-59],['L',-9,-58],['Z']],G(-10,-65,4,-58,shade(col,1.35),shade(col,.55)));
  }
- if(feminine){
+ }
+ if(feminine&&front<.45){
   if(kind==='ranger'||kind==='mage'){P([['M',-4,-77],['Q',-9,-70,-6,-63],['Q',-5,-59,-7+hs,-54],['Q',-1+hs,-57,-2,-65],['Q',-4,-71,1,-77],['Z']],G(-9,-75,1,-55,hairDark,hairLight,hair));line(-5,-70,-4+hs,-59,hairLight,.55);}
   else if(kind==='scout'){P([['M',-5,-78],['Q',0,-82,8,-77],['Q',3,-75,-1,-72],['L',-3,-67],['Q',-7,-69,-5,-78],['Z']],G(-6,-79,8,-70,hairDark,hairLight,hair));}
   else{P([['M',-4,-74],['Q',-6,-69,-3,-64],['L',0,-65],['Q',-2,-70,0,-74],['Z']],hair);}
@@ -291,9 +293,10 @@ function hero(c,o={}){
  if(o.headItem==='diademe-batisseur'){P([['M',-12,-77],['L',-12,-83],['L',-4,-83],['L',-4,-86],['L',4,-86],['L',4,-83],['L',12,-83],['L',12,-77],['Z']],gold,'#f8e0a1',.8);gem(0,-82,2,'#f1c57b')}
  if(o.headItem==='diademe-cyber'){P([['M',-13,-78],['L',-9,-84],['L',9,-84],['L',13,-78],['L',7,-76],['L',-7,-76],['Z']],steel,'#e3b5ff',.8);line(-7,-80,7,-80,'#c095ef',1.8);gem(0,-80,2,'#c095ef')}
  // Final material accents on the visible headgear, without changing silhouette.
- if(kind==='knight'){P([['M',-11,-81],['Q',-7,-87,1,-87]],null,'#edf4f5',.7);for(let j=0;j<3;j++)E(-11,-75+j*3,.65,.65,'#c9d4db')}
+ if(!bare&&front<=.12){if(kind==='knight'){P([['M',-11,-81],['Q',-7,-87,1,-87]],null,'#edf4f5',.7);for(let j=0;j<3;j++)E(-11,-75+j*3,.65,.65,'#c9d4db')}
  else if(kind==='mage'){for(let j=0;j<3;j++){let x=-9+j*5,y=-80-Math.abs(j-1)*2;P([['M',x,y-1.6],['L',x+1.3,y],['L',x,y+1.6],['L',x-1.3,y],['Z']],null,'#e1cc91',.45)}}
  else{P([['M',-12,-79],['Q',-8,-85,-3,-86]],null,shade(col,1.45),.65);for(let j=0;j<3;j++)line(-10,-73+j*3,-9,-72+j*3,'#e2cb9188',.5)}
+ }
  c.restore();
  if(o.headItem==='amulette-valombre'){line(-5,-63,0,-55,'#eed5a0',1);line(0,-55,5,-63,'#eed5a0',1);gem(0,-55,2.4,'#75dfb1')}
  // Legacy earned crystals remain wearable, with no glow or gameplay power.

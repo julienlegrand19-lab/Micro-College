@@ -176,3 +176,6 @@ A7 validée (run 47862892991). Ancien champ magic de l'avatar conservé pour com
 
 ## Avatar A9 — synchronisation
 A8 validée (run 47864202887). Révision de l'avatar indépendante de la progression Delta, défaut 0 pour anciens comptes. Édition protégée contre écrasement par atelier périmé, et écriture SQL conditionnelle existante conservée. Rafraîchissement depuis le compte à l'ouverture de l'atelier et au retour au premier plan des RPM ; ne modifie pas les parties ni les sorts. Delta contrôle le scope, DNB rafraîchit l'apparence avec cookie. Un ancien onglet avant A9 devra être rechargé pour envoyer la révision. Tests simulés et inspection des chemins client ; vraie D1 et tests multi-tablette non exécutés, aucun déploiement.
+
+## Avatar A10 — audit artistique
+A9 validée (run 47865445900), ZIP 286 entrées CRC intact et commit vérifié. Six planches Chromium examinées : les coiffes masquaient parfois un œil en vue frontale, profils encore proches. A10 : ouverture frontale des couvre-chefs et choix tête découverte synchronisé, aperçu frontal des modèles. Valeur par défaut compatible anciens comptes. 48 vues testées et 16 portraits Chromium à produire ; la frontière entre vue profil et frontale reste une approximation 2D et le rendu n'est pas un atlas 3D. Aucune migration, aucune modification D1 réelle ni déploiement. Validation A10 à confirmer.
