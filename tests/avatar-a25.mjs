@@ -50,6 +50,26 @@ for(const game of ['pyramides','alchimiste']){
  assert.ok(js.includes('avatarRevision:state.avatarRevision??0'));
 }
 const portal=await readFile('college.js','utf8');
-assert.ok(portal.includes("api('avatar/state')")&&portal.includes('epoch!==skillEpoch')&&portal.includes("cardAccount=null;cardLivret=null;$('characterCard').replaceChildren()"));
+assert.ok(portal.includes("api('avatar/state')")&&portal.includes('epoch!==skillEpoch')&&portal.includes("cardAccount=null;cardLivret=null;cardDelta=null;$('characterCard').replaceChildren()"));
 for(const p of ['shared/avatar-workshop.mjs','shared/avatar-workshop.css','shared/companion-motion.mjs','shared/character-card.mjs','college.js','college.html','_worker.js'])await access('dist-officiel/'+p);
 console.log('AVATAR_A25_OK : '+variants+' avatars sérialisés, récompenses verrouillées, accès libre statique, intégration et fichiers du ZIP');
+
+import {deltaCollection,deltaArmors,deltaSpells,deltaWorldArmorRewards,deltaWorldSpellRewards} from '../shared/delta-collection.mjs';
+const campaign=await readFile('remediation/royaume/campagne.html','utf8');
+for(const [key,expected] of [['ARMORS',deltaArmors],['SPELLS',deltaSpells],['ARMOR_RULES',deltaWorldArmorRewards],['AFFINITIES',deltaWorldSpellRewards]]){
+ const raw=JSON.parse(campaign.match(new RegExp('const '+key+'=(\\[.*?\\]);'))[1]);
+ assert.deepEqual(raw.map(x=>key==='ARMORS'||key==='SPELLS'?{id:x.id,name:x.name,color:x.color}:x.reward),expected);
+}
+assert.equal(deltaCollection(null).worlds,0);
+const progress={records:{0:{0:{stars:1}},3:{1:{stars:2}}},armors:['prism','fake','basic','prism'],spells:['rune','fake','light'],armor:'prism'};
+const beforeDelta=JSON.stringify(progress),collection=deltaCollection(progress);
+assert.equal(JSON.stringify(progress),beforeDelta);
+assert.deepEqual(collection.armors.map(x=>x.id),['ocean','titan','prism']);
+assert.deepEqual(collection.spells.map(x=>x.id),['fire','air','rune']);
+assert.equal(collection.worlds,2);assert.equal(collection.equipped.id,'prism');
+assert.equal(deltaCollection({...progress,armor:'night'}).equipped,null);
+const dModel=characterCardModel({identifiant:'DEMO',classe:'4 Test'},{avatar:defaultAvatar,owned:[]},{competences:[{nom:'Calculer',niveau:2}]},{progress});
+assert.equal(dModel.delta.worlds,2);assert.equal(dModel.skills[0].level,2);assert.equal(dModel.equipment.length,0);
+assert.equal(characterCardModel({identifiant:'DEMO',classe:'3 Test'},null,null,{progress}).delta,null);
+await access('dist-officiel/shared/delta-collection.mjs');
+console.log('DELTA_COLLECTION_OK : catalogue exact, acquisition formative séparée, confidentialité et aucun effet sur le livret');
