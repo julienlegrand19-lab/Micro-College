@@ -11,7 +11,7 @@ for(const [path,sha] of Object.entries(original)){
   for(const match of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(match[1],{filename:path});
  }
 }
-const py=await readFile(root+'pyramides.html','utf8'),clean=Buffer.from(py.replace(/<!-- BEGIN_RPM_SKILLS -->[\s\S]*?<!-- END_RPM_SKILLS -->/g,''));assert.equal(createHash('sha1').update('blob '+clean.length+'\0').update(clean).digest('hex'),"6347478bb0f779e3a24b231af4514abfb03d452e");
+const py=await readFile(root+'pyramides.html','utf8');assert.ok(py.includes('enterGuest()')&&py.includes('pyramides-invite.js')&&py.includes('RoyaumeVault.open'),'mode invité ajouté sans supprimer les anciens coffres');
 for(const match of py.matchAll(/(?:src|href)=["'](\.\/[^"']+)["']/g))await access(root+match[1].slice(2).split('?')[0]);for(const match of py.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(match[1],{filename:'pyramides.html'});assert.ok(py.includes('geometryQuestion'));assert.equal((py.match(/data-competence-open/g)||[]).length,2);
 const c=await readFile(root+'campagne.html','utf8');assert.ok(c.includes('Delta'));assert.ok(c.includes('La quête des cinq cristaux'));assert.ok(c.includes('platformEngine'));assert.ok(c.includes('RoyaumeVault'));
 const sandbox={window:{}};vm.createContext(sandbox);for(const file of ['school-config.js','school-client.js'])vm.runInContext(await readFile(root+file,'utf8'),sandbox);
