@@ -12,7 +12,7 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   q.prompt='Programme un trajet jusqu’au terminal sur cette grille.';q.help='Repère un chemin sans mur puis traduis chaque déplacement en instruction.';
  }else if(base.type==='bridge'||base.type==='scale'||base.type==='cargo'||base.type==='line'||base.type==='sign'){
   q={...base,...practiceStage(base,rng),name:base.name};
-  if(base.type==='sign'&&stage===2&&index===4){const a=signed(),b=signed(),c=signed();set('Quel est le signe de '+[a,b,0,c].map(fmt).join(' × ')+' ?', '0','Un facteur nul donne un produit nul.');}
+  if(base.type==='sign'&&stage===1&&index===4){const a=signed(),b=signed(),c=signed();set('Quel est le signe de '+[a,b,0,c].map(fmt).join(' × ')+' ?', '0','Un facteur nul donne un produit nul.');}
  }else if(id==='signes'){
   if(base.type==='number'){
    const a=signed(),b=signed(),c=n(2,9);
@@ -24,10 +24,10 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   }else if(index===4&&stage===0){const a=n(2,12),b=n(2,12);q.opts=[fmt(-a)+' × '+fmt(-b),a+' × '+b,fmt(-a)+' × '+b];set('Quel produit est négatif ?',q.opts[2],'Un seul facteur négatif donne un produit négatif.');}
   else if(index===4&&stage===2){const a=n(2,8),b=n(a,12);set('Un produit non nul de '+b+' facteurs dont '+a+' sont négatifs est…',a%2?'négatif':'positif','La parité du nombre de facteurs négatifs détermine le signe.');}
  }else if(id==='pythagore'){
-  const [a,b,c]=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41]][n(0,4)].map(x=>x*n(1,1));const k=n(1,3),A=a*k,B=b*k,C=c*k;
+  const [a,b,c]=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41]][n(0,4)];const k=n(1,3),A=a*k,B=b*k,C=c*k;
   if(base.type==='number'){
    if(stage===0&&index===4||stage===1&&index===1||stage===2&&index===2)set('Un triangle rectangle a une hypoténuse de '+C+' m et un côté de '+A+' m. Calcule l’autre côté (en m).',B,C+'² − '+A+'² = '+B**2+'.');
-   else if(stage===2&&index===3){const x=A/10,y=B/10,z=C/10;set('Les côtés de l’angle droit mesurent '+fr(x)+' m et '+fr(y)+' m. Calcule l’hypoténuse.',z,fr(x)+'² + '+fr(y)+'² = '+fr(z*z)+'.');}
+   else if(stage===2&&index===3){const x=A/10,y=B/10,z=C/10;set('Les côtés de l’angle droit mesurent '+fr(x)+' m et '+fr(y)+' m. Calcule l’hypoténuse.',z,fr(x)+'² + '+fr(y)+'² = '+fr(+(z*z).toFixed(2))+'.');}
    else set('Les côtés de l’angle droit mesurent '+A+' m et '+B+' m. Calcule l’hypoténuse.',C,A+'² + '+B+'² = '+C**2+'.');
   }else if(stage===1&&(index===2||index===4)){const yes=n(0,1)===1,z=C+(yes?0:1);set('Les longueurs '+A+', '+B+' et '+z+' forment-elles un triangle rectangle ?',yes?'Oui':'Non',A+'² + '+B+'² = '+C**2+' ; '+z+'² = '+z**2+'.');}
   else if(stage===2&&index===4){const i=n(0,2),sides=[A,B,C];if(i===0)sides.splice(0,3,A,B,C);else if(i===1)sides.splice(0,3,A,C,B);else sides.splice(0,3,C,A,B);set('ABC : AB = '+sides[0]+', AC = '+sides[1]+', BC = '+sides[2]+'. Où est l’angle droit ?',['A','B','C'][i],'L’angle droit est opposé au plus grand côté.');}
@@ -46,7 +46,7 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   if(base.type==='number'){
    if(index===1&&stage===1)set('Écris '+a+' unités et '+b+' centièmes.',a+b/100,b+' centièmes = '+fr(b/100)+'.');
    else if(stage===0&&index===2)set('Écris '+a+' unités et '+b+' dixièmes.',a+b/10,b+' dixièmes = '+fr(b/10)+'.');
-   else{let x=a+b/10,y=c/100,sub=stage===2&&index===2,mult=stage===2&&index===3;if(mult){set('Trois modules de '+fr(x+y)+' kg chacun : masse totale en kg ?',+(3*(x+y)).toFixed(2),'Multiplie la masse par trois.');}else set('Calcule '+fr(x)+(sub?' − ':' + ')+fr(y)+'.',+(sub?x-y:x+y).toFixed(2),'Aligne les virgules et calcule.');}
+   else{let x=a+b/10,y=c/100,sub=stage===2&&index===2,mult=stage===2&&index===3;if(mult){set('Trois modules de '+fr(+(x+y).toFixed(2))+' kg chacun : masse totale en kg ?',+(3*(x+y)).toFixed(2),'Multiplie la masse par trois.');}else set('Calcule '+fr(x)+(sub?' − ':' + ')+fr(y)+'.',+(sub?x-y:x+y).toFixed(2),'Aligne les virgules et calcule.');}
   }else if(stage===0&&index===1){q.opts=[String(a),String(b),String(c)];if(new Set(q.opts).size<3){q.opts=[String(b),String((b+1)%10),String((b+2)%10)];}set('Dans '+a+','+b+c+', quel est le chiffre des dixièmes ?',String(b),'Premier chiffre après la virgule.');}
   else if(stage===0&&index===3){q.opts=[a+',0'+b,a+','+b,a+',0'+c];if(q.opts[0]===q.opts[2])q.opts[2]=a+',0'+((c+1)%10);set('Quel nombre est le plus grand ?',q.opts[1],'Compare les chiffres en alignant les virgules.');}
   else if(stage===1&&index===2){q.opts=[a+',0'+b,a+','+b+'0',a+',00'+b];set('Quel nombre vaut '+a+','+b+' ?',q.opts[1],'Un zéro final ne change pas la valeur.');}
