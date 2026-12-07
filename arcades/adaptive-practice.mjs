@@ -16,7 +16,7 @@ export function arcadeTraining(id,stage,base,level,rng=Math.random){
  }else if(id==='decimaux'){
   q.start=n(0,easy?5:12);q.step=easy?.1:.01;q.answer=+(q.start+n(1,9)*q.step).toFixed(2);q.prompt='Place le vaisseau sur '+q.answer.toLocaleString('fr-FR')+'.';q.help='Chaque graduation vaut '+q.step.toLocaleString('fr-FR')+'.';
  }else if(id==='fractions'){
-  const d=n(2,easy?4:8),m=n(2,easy?3:Math.floor(36/d)),a=easy?1:n(2,Math.max(2,d-1));q.total=d*m;q.answer=a*m;q.prompt='Charge '+a+'/'+d+' des '+q.total+' caisses.';q.help=q.total+' ÷ '+d+' × '+a+' = '+q.answer+' caisses.';
+  const d=n(easy?2:3,easy?4:8),m=n(2,easy?3:Math.floor(36/d)),a=easy?1:n(2,Math.max(2,d-1));q.total=d*m;q.answer=a*m;q.prompt='Charge '+a+'/'+d+' des '+q.total+' caisses.';q.help=q.total+' ÷ '+d+' × '+a+' = '+q.answer+' caisses.';
  }else if(id==='scratch'){
   const v=variantQuestion(id,stage,0,base,rng);
   if(easy){v.walls=v.walls.slice(0,1);v.help='Repère la destination et évite le mur. Commence par quelques instructions.';}
