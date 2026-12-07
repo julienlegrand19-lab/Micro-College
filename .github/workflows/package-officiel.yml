@@ -85,9 +85,12 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1280,1000 --screenshot="$PWD/artifacts/avatar-a2/carte-a23.png" "file://$PWD/tests/fixtures/avatar-a23.html"
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1280,900 --dump-dom "file://$PWD/tests/fixtures/avatar-a24.html" > artifacts/avatar-a2/performance-a24.html
           grep 'id="result">AVATAR_A24_BROWSER_OK' artifacts/avatar-a2/performance-a24.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --window-size=1600,1400 --dump-dom "file://$PWD/tests/fixtures/avatar-s02.html" > artifacts/avatar-a2/portraits-s02.html
+          grep 'id="result">AVATAR_S02_BROWSER_OK' artifacts/avatar-a2/portraits-s02.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1600,1600 --screenshot="$PWD/artifacts/avatar-a2/portraits-s02.png" "file://$PWD/tests/fixtures/avatar-s02.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A25_Audit
+          name: Avatar_S02_Audit
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:
