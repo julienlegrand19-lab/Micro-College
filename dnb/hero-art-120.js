@@ -106,6 +106,8 @@ function armorDesign(id){const [shoulder,crest,hem,emblem]=armorDesigns[id]||arm
 const valid=(s,f)=>/^#[0-9a-f]{6}$/i.test(s||'')?s:f;
 const SHADE_LIMIT=2048,shadeCache=new Map();let shadeHits=0,shadeMisses=0;
 function shade(s,f){const key=s+'|'+f;if(shadeCache.has(key)){shadeHits++;return shadeCache.get(key);}shadeMisses++;let n=parseInt(s.slice(1),16);const value='#'+[16,8,0].map(k=>Math.round(Math.max(0,Math.min(255,((n>>k)&255)*f+(f>1?(f-1)*25:0)))).toString(16).padStart(2,'0')).join('');if(shadeCache.size>=SHADE_LIMIT)shadeCache.delete(shadeCache.keys().next().value);shadeCache.set(key,value);return value;}
+// A15: deterministic surface detail, anchored to local geometry, no texture image allocations.
+function materialDetail(scale=1,override){if([0,1,2].includes(override))return override;return Math.abs(finite(scale,1))>=2.5?2:Math.abs(finite(scale,1))>=1.35?1:0;}
 function cacheMetrics(){return {hits:shadeHits,misses:shadeMisses,size:shadeCache.size,limit:SHADE_LIMIT};}
 function hero(c,o={}){
  if(!o.personalPreview && globalThis.__RPM_AVATAR__)o={...o,...globalThis.__RPM_AVATAR__};
@@ -116,6 +118,17 @@ function hero(c,o={}){
  const G=(x,y,X,Y,...stops)=>{let g=c.createLinearGradient(x,y,X,Y);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g};
  const P=(d,fill,stroke='#182633',w=.55)=>{c.beginPath();for(let [op,...a] of d){if(op==='M')c.moveTo(...a);else if(op==='L')c.lineTo(...a);else if(op==='Q')c.quadraticCurveTo(...a);else if(op==='C')c.bezierCurveTo(...a);else c.closePath()}if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.stroke()}};
  const line=(x,y,X,Y,s,w=.65)=>P([['M',x,y],['L',X,Y]],null,s,w);
+ const detail=materialDetail(o.scale||1,o.materialDetail);
+ // Fine detail is intentionally sparse at gameplay resolution. No per-frame randomness.
+ function grain(x,y,X,Y,a,b,col,kind){
+  if(!detail)return;const l=Math.hypot(X-x,Y-y);if(l<.001)return;
+  const ux=(X-x)/l,uy=(Y-y)/l,nx=-uy,ny=ux,count=detail===2?9:4;
+  const light=shade(col,1.35)+'55',dark=shade(col,.55)+'45';
+  for(let i=0;i<count;i++){const k=.18+.64*(i+.5)/count,w=a+(b-a)*k,q=((i*5)%9-4)*.12*w,px=x+ux*l*k+nx*q,py=y+uy*l*k+ny*q;
+   const len=kind==='metal'?1.5:kind==='leather'?.72:.9;
+   line(px,py,px+ux*len+nx*(kind==='cloth'?.6:.16),py+uy*len+ny*(kind==='cloth'?.6:.16),i%2?light:dark,kind==='metal'?.27:.22);
+  }
+ }
  const E=(x,y,a,b,f,s=null)=>{c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=.55;c.stroke()}};
  // Local cross-section lighting, independent of limb rotation. Rounded silhouettes,
  // dark occlusion edges and broad highlights remain legible at actual gameplay size.
@@ -125,6 +138,7 @@ function hero(c,o={}){
   let l=Math.hypot(X-x,Y-y);if(l<.001)return;
   let ux=(X-x)/l,uy=(Y-y)/l,nx=-uy,ny=ux,A=[x+nx*a,y+ny*a],B=[X+nx*b,Y+ny*b],C=[X-nx*b,Y-ny*b],D=[x-nx*a,y-ny*a];
   P([['M',...A],['C',A[0]+ux*l*.34,A[1]+uy*l*.34,B[0]-ux*l*.27,B[1]-uy*l*.27,...B],['Q',X+ux*b*.55,Y+uy*b*.55,...C],['C',C[0]-ux*l*.27,C[1]-uy*l*.27,D[0]+ux*l*.34,D[1]+uy*l*.34,...D],['Q',x-ux*a*.42,y-uy*a*.42,...A],['Z']],material(x,y,X,Y,Math.max(a,b),col),edge,.55);
+  grain(x,y,X,Y,a,b,col,seam?'leather':'cloth');
   // Rim lighting, cut short at the joints so it follows the actual segment.
   P([['M',x-nx*a*.63+ux*1.6,y-ny*a*.63+uy*1.6],['Q',(x+X)/2-nx*(a+b)*.34,(y+Y)/2-ny*(a+b)*.34,X-nx*b*.55-ux,Y-ny*b*.55-uy]],null,shade(col,1.52)+'99',.7);
   if(seam)for(let k of [.28,.58,.82]){let cx=x+ux*l*k,cy=y+uy*l*k,w=a+(b-a)*k;P([['M',cx+nx*w*.8,cy+ny*w*.8],['Q',cx+ux*1.2,cy+uy*1.2,cx-nx*w*.8,cy-ny*w*.8]],null,shade(col,.56)+'bb',.65)}
@@ -193,6 +207,11 @@ function hero(c,o={}){
   if(kind==='mage'){for(let j=0;j<4;j++){let x=-6+j*4;P([['M',x,-45],['L',x+1,-43],['L',x,-41],['L',x-1,-43],['Z']],null,'#dfc99a88',.45)}}
   if(kind==='scout'){line(-8,-47,8,-47,'#d7bc8888',.8);for(let j=0;j<4;j++)line(-7+j*4,-47,-7+j*4,-45,'#d7bc8888',.5)}
  }
+ // A15: brushed steel versus cross-woven cloth on the base chest.
+ if(detail){for(let j=0;j<(detail===2?7:3);j++){const x=-6+j*(detail===2?2:6);
+  if(kind==='knight'){line(x,-52,x+.35,-45,shade(metal,1.48)+'55',.23);line(x+.55,-51,x+.9,-46,shade(metal,.55)+'44',.2);}
+  else for(let k=0;k<(detail===2?5:3);k++){const y=-52+k*1.6;line(x-.42,y,x+.42,y,shade(col,1.32)+'55',.24);line(x,y+.3,x,y+.95,shade(col,.55)+'44',.23);}
+ }}
  // Separate textile layers use the same torso transform; they never change rewards.
  if(garment==='traveler'){P([['M',-12,-56],['L',-5,-57],['L',1,-39],['L',-4,-35],['Z']],G(-12,-55,1,-35,shade(col,.58),shade(col,1.22)),trim,.65);P([['M',6,-56],['L',12,-53],['L',8,-37],['L',3,-36],['Z']],G(3,-55,12,-36,shade(col,1.25),shade(col,.62)),trim,.65);for(let n=0;n<3;n++)stud(7,-48+n*4);}
  else if(garment==='scholar'){P([['M',-9,-57],['Q',0,-61,9,-57],['L',8,-37],['L',-8,-37],['Z']],G(-9,-57,9,-37,shade(col,.7),shade(col,1.35),shade(col,.78)),trim,.85);for(let n=0;n<3;n++){P([['M',0,-53+n*5],['L',2.4,-51+n*5],['L',0,-49+n*5],['L',-2.4,-51+n*5],['Z']],null,trim,.65);}}
@@ -205,6 +224,7 @@ function hero(c,o={}){
   P([['M',-11,-53],['L',0,-57-r*.55],['L',11,-53],['M',-10,-42],['Q',0,-35+h*.2,10,-42]],null,'#f1d8a1',.9);
   for(const s of [-1,1]){for(let k=0;k<3;k++)stud(s*(8+k*.7),-49+k*3);line(s*3,-51,s*8,-46,shade(metal,.54),.65);P([['M',s*12,-51],['Q',s*(20+design.shoulder),-58-r,s*(22+design.shoulder),-49],['L',s*17,-44],['Z']],G(s*12,-56,s*24,-44,shade(metal,1.48),metal,shade(metal,.43)),'#d7c295',.75);}
   E(0,-45,6.6,6.6,R(0,-45,7.5,shade(metal,.54),shade(metal,.37),shade(metal,.24)),'#dcc598');
+  if(detail)for(const side of [-1,1])for(let j=0;j<(detail===2?6:3);j++){const x=side*(7+j*.85),y=-51+j*.7;line(x,y,x+side*1.45,y+2.1,shade(metal,1.44)+'66',.25);line(x,y+.7,x+side*1.1,y+2.5,shade(metal,.45)+'44',.22);}
   const emblem=design.emblem,ink='#f6e8b9';
   if(emblem==='flame')P([['M',0,-39],['Q',-7,-44,-1,-51],['Q',-3,-45,3,-48],['Q',8,-42,0,-39],['Z']],'#ffda91','#724f3c',.4);
   else if(emblem==='wave'){for(let i=0;i<2;i++)P([['M',-5,-46+i*3],['Q',-3,-49+i*3,0,-46+i*3],['Q',3,-43+i*3,5,-46+i*3]],null,'#e6f9ff',1.25);}
@@ -316,6 +336,8 @@ function hero(c,o={}){
  for(let j=0;j<7;j++){const x=-10+j*2.7,k=customHair?.kind??faceProfile.haircut;const bend=k==='waves'||k==='curl'?Math.sin(j*1.1)*2.6:k==='cropped'||k==='crop'?-.8:k==='swept'||k==='sweep'?3:1.2;P([['M',x,-82],['Q',x+bend+hairShift,-87, x+2.6+bend+hairShift,-79]],null,shade(hair,j%3===0?1.52:1.23),.46);}
  if(customHair?.kind==='loc'){for(let j=0;j<5;j++)P([['M',-9+j*4,-83],['Q',-6+j*3.4,-89, -4+j*3,-81]],null,hairDark,.9);}
  if((customHair?.kind??faceProfile.haircut)==='cropped'||(customHair?.kind??faceProfile.haircut)==='bob'||customHair?.kind==='crop'){for(let j=0;j<4;j++)line(-8+j*.9,-76,-8+j*.9,-71,shade(hair,.8+j*.11),.38);}
+ // A15: individual fine strands nested inside the crown, following hair motion.
+ if(detail)for(let j=0;j<(detail===2?10:4);j++){const x=-5.4+j*(detail===2?1.2:3.6),bend=customHair?.kind==='curl'?Math.sin(j)*.85:customHair?.kind==='sweep'?1.1:.35;P([['M',x,-85],['Q',x+bend+hs*.10,-84,x+.6+bend+hs*.15,-82.5]],null,shade(hair,j%3?1.2:.67)+'66',.22);}
  // A13: eyes follow the same target from frontal and profile views.
  const dynamics=faceDynamics({time:t,character:o.character,cue:expressive,rig,pose:o.pose});
  const brow=faceProfile.brow+(hurt?.55:cast?-.25:0)-dynamics.browLift;
@@ -354,6 +376,9 @@ function hero(c,o={}){
  P([['M',-3,-65],['Q',0,-61.5,4,-61.7]],null,shade(skin,.84),.5);
  line(9.4*sideView,-70,10.8*sideView+1.1*front,-68.7,shade(skin,1.15),.45);
  P([['M',-7,-72],['Q',-5,-74,-5,-70],['L',-6,-69]],null,shade(skin,.66),.48);
+ // A15: warm cheek and reflected chin tones, without noise over eyes or mouth.
+ if(detail){const cheekX=4.2+sideView*2;P([['M',cheekX-1.6,-68],['Q',cheekX,-69,cheekX+1.5,-68],['Q',cheekX,-66.4,cheekX-1.6,-68],['Z']],R(cheekX,-68,2.4,shade(skin,1.08)+'77',shade(skin,.91)+'22',skin+'00'),null);
+ if(detail===2)P([['M',-2,-63],['Q',0,-62.2,2,-63]],null,shade(skin,1.18)+'66',.28);}
  const mouthLevel=Number.isFinite(o.mouth)?o.mouth:Math.max(0,Math.min(1,expressive?.mouth||0));
  const smile=dynamics.expression;
  const aperture=Math.max(0,Math.min(1,mouthLevel)),half=features.lipWidth*faceProfile.mouthWidth*Math.max(.45,Math.min(1,expressive?.mouthWidth??.8));
@@ -403,5 +428,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
