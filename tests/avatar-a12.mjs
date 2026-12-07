@@ -198,3 +198,19 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   a22++;
  }
  console.log('AVATAR_A22_OK : '+a22+' réglages du miroir, cinq espaces et verrouillage des objets');
+
+ // A23: only authentic account equipment and recorded skill levels, no fabricated data.
+ import {characterCardModel} from '../shared/character-card.mjs';
+ const cardProfile={identifiant:'Élève test',classe:'4 Test'};
+ const emptyCard=characterCardModel(cardProfile,null,null);
+ assert.equal(emptyCard.avatar,null);assert.equal(emptyCard.skills,null);assert.equal(emptyCard.collection,null);assert.equal(emptyCard.mastered,null);
+ let a23=0;
+ for(const character of choices.character)for(const level of [0,1,2,3,4]){
+  const account={avatar:{...defaultAvatar,character,pet:'dragon-emeraude'},owned:['dragon-emeraude','dragon-emeraude','not-a-reward'],customized:true};
+  const book={competences:[{nom:'Calculer',niveau:level},{nom:'Raisonner',niveau:4},{nom:'Invalid',niveau:7}]};
+  const model=characterCardModel(cardProfile,account,book);
+  assert.equal(model.avatar.character,character);assert.equal(model.equipment.length,1);assert.equal(model.collection.length,1);
+  assert.equal(model.skills.length,2);assert.equal(model.skills[0].level,level);assert.equal(model.mastered,1+Number(level===4));
+  assert.equal(characterCardModel(cardProfile,{...account,owned:[]},book).equipment.length,0);a23++;
+ }
+ console.log('AVATAR_A23_OK : '+a23+' profils, niveaux authentiques, objets acquis, données indisponibles');
