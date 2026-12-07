@@ -179,3 +179,22 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
  }
  assert.equal(speciesDraws.size,6);
  console.log('AVATAR_A21_OK : '+a21+' poses, six espèces, suivi, réaction et mouvement réduit');
+
+ // A22: room mapping, acquisition boundaries and finite deterministic mirror options.
+ import {workshopRooms,workshopRoom,galleryItems,mirrorOptions} from '../shared/avatar-workshop.mjs';
+ assert.equal(workshopRooms.length,5);
+ for(const key of Object.keys(choices))assert.equal(workshopRooms.filter(r=>r.keys.includes(key)).length,1);
+ assert.equal(workshopRoom('equipment'),'treasure');
+ const catalog={a:{label:'Acquis',slot:'head',color:'#112233'},b:{label:'Verrouillé',slot:'cape'},c:{label:'Libre',slot:'pet',description:'mode libre'}};
+ assert.equal(galleryItems(catalog,['a']).length,2);
+ assert.equal(galleryItems(catalog,['a'],true).length,3);
+ assert.equal(galleryItems(catalog,['a']).find(x=>x.id==='b').owned,false);
+ let a22=0;
+ for(const view of ['front','side','turn'])for(const light of ['daylight','torch','moonlight','crystal'])for(const reduced of [false,true])for(const t of [0,500,2000]){
+  const o=mirrorOptions(t,{view,light,reduced});
+  assert.ok(o.actorCue.front>=0&&o.actorCue.front<=1);assert.equal(o.sceneLighting,light);
+  if(reduced){assert.equal(o.time,0);assert.equal(o.actorCue.breath,0);}
+  if(view==='side')assert.equal(o.actorCue.front,0);
+  a22++;
+ }
+ console.log('AVATAR_A22_OK : '+a22+' réglages du miroir, cinq espaces et verrouillage des objets');
