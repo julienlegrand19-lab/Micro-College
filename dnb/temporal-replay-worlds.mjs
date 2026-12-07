@@ -11,6 +11,12 @@ function rngFor(seed,tag){let x=seed>>>0;for(const c of tag)x=Math.imul(x^c.char
 export function worldVariant(world,q,seed){
  if(!Number.isSafeInteger(seed)||seed<=0)return q;
  const n=rngFor(seed,world+':'+q.id);let a=n(2,7),b=n(2,9),c=n(2,5),d=n(2,9),k=n(2,8);
+ if(world==='crotone'){
+  const triples=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41]];
+  const t=triples[n(0,4)],scale=n(1,3),[A,B,H]=t.map(x=>x*scale),right=q.type==='length'||q.answer==='reciprocal',h=H+(right?0:1);
+  if(q.type==='length')return {...q,a:A,b:B,answer:H,min:1,max:H+8,intro:'Le support ABC est rectangle en A, avec AB = '+A+' et AC = '+B+' unités. La traverse relie B à C.',help:A+'² + '+B+'² = '+H*H+'. Quelle longueur a pour carré '+H*H+' ?'};
+  return {...q,a:A,b:B,h,intro:'Le cadre ABC a pour côtés AB = '+A+', AC = '+B+' et BC = '+h+'.',question:'Détermine si le triangle ABC est rectangle.',help:A+'² + '+B+'² = '+H*H+' ; '+h+'² = '+h*h+'.'};
+ }
  if(world==='baghdad'){
   if(q.id==='courtyard'){a=1;c=1;}if(q.id==='workshop')c=1;if(q.id==='archive'){a=1;c=1;b=-b;}if(q.id==='seal'){b=-b;d=-d;}
   const factors=[a,b,c,d],e=bin(a,b)+bin(c,d),result=poly(a*c,a*d+b*c,b*d);
