@@ -1,0 +1,7 @@
+(function(root){'use strict';
+const copy=v=>JSON.parse(JSON.stringify(v));
+function makeClient(fetcher=root.fetch.bind(root)){async function call(path,body){const res=await fetcher('/api/college/'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',...(body===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:JSON.stringify(body).length<48000})});if(!res.ok){const e=Error(res.status===409?'Une autre partie a été sauvegardée. Rouvre Delta.':res.status===401||res.status===403?'Reconnecte-toi à ton compte collège.':'Sauvegarde Delta indisponible.');e.code=res.status;throw e;}return res.json();}
+async function open(){const v=await call('delta/state');let revision=v.revision,queue=Promise.resolve(),failure=null,closed=false;
+return {school:true,id:'delta-college',name:v.identifiant,avatar:copy(v.avatar),appearance:copy(v.appearance),initial:v.progress?copy(v.progress):null,async read(ch){return ch==='relatifs'&&v.progress?copy(v.progress):null;},write(ch,p){if(closed||ch!=='relatifs')return Promise.reject(Error('Profil fermé'));const progress=copy(p);const task=queue.then(async()=>{if(failure)throw failure;const result=await call('delta/save',{scope:v.scope,revision,progress});revision=result.revision;});queue=task.catch(e=>{failure=e;});return task;},async flush(){await queue;if(failure)throw failure;},close(){closed=true;}};}
+return {open};}
+root.DeltaCollege=Object.freeze({makeClient});})(globalThis);

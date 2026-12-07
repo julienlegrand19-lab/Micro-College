@@ -12,3 +12,5 @@ body{background:#0e1426;color:var(--ink)}.topbar{background:#10182b;border-color
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.game{transition:none}}
 
 .rpm-feature .games{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.rpm-feature .game{border:1px solid #d8b97988;box-shadow:0 12px 32px #0005}.rpm-feature .game-visual{aspect-ratio:16/10}.rpm-feature .game-visual img{height:100%;object-fit:cover}.rpm-feature .game h3{font-size:clamp(1.2rem,2vw,1.65rem)}.rpm-feature .game-body{min-height:180px}.theme-catalog,.remediation-catalog{border-top:1px solid #ffffff20}.remediation-catalog .game-visual svg{display:block;width:100%;height:auto;aspect-ratio:16/9}.remediation-catalog .game{border-color:#6a9c8b66}.remediation-catalog .game .tag{color:#8ed2b4}@media(max-width:850px){.rpm-feature .games{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.rpm-feature .games{grid-template-columns:1fr}.rpm-feature .game-body{min-height:0}}
+
+@media(min-width:1050px){.rpm-feature .games{grid-template-columns:repeat(4,minmax(0,1fr))}}

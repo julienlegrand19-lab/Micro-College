@@ -285,3 +285,11 @@ console.log('V79_API_OK : migration additive, troisième et quatrième, isolatio
 
 const teacher=await api('admin/competences?classe=1',admin,undefined,true);assert.equal(teacher.status,200);assert.equal(teacher.eleves.length,12);assert.equal((await api('admin/competences?classe=1',tokens[0])).status,401);
 console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur, isolation, non-double-comptage, niveaux, priorités et tableau professeur');
+
+ // Delta: authenticated isolated save, cross-account rejection, stale revisions and history.
+ const delta=await api('delta/state',tokens[0]);assert.equal(delta.status,200);assert.equal(delta.revision,0);assert.equal(delta.progress,null);assert.equal((await api('delta/state',tokens[2])).status,403);
+ const progress={lastWorld:2,records:{0:{0:{stars:3}}},runs:{},questionHistory:{0:['abc:def','ghi:jkl']},spells:['fire'],armors:['basic'],avatar:{character:'mage'},niveau:4};
+ const savedDelta=await api('delta/save',tokens[0],{scope:delta.scope,revision:0,progress});assert.equal(savedDelta.status,200);assert.equal(savedDelta.revision,1);
+ const resumed=await api('delta/state',tokens[0]);assert.deepEqual(resumed.progress.questionHistory,progress.questionHistory);assert.deepEqual(resumed.progress.records,progress.records);assert.equal(resumed.progress.avatar,undefined);assert.equal(resumed.progress.niveau,undefined);assert.deepEqual(resumed.avatar,delta.avatar);
+ assert.equal((await api('delta/save',tokens[0],{scope:delta.scope,revision:0,progress})).status,409);assert.equal((await api('delta/save',tokens[1],{scope:delta.scope,revision:0,progress})).status,403);assert.equal((await api('delta/state',tokens[1])).progress,null);assert.equal((await api('delta/save',tokens[0],{scope:delta.scope,revision:1,progress:{...progress,lastWorld:12}})).status,400);
+ console.log('DELTA_COLLEGE_OK : compte, avatar, historique, isolation, conflits, aucune validation issue de la sauvegarde');

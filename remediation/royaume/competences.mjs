@@ -7,7 +7,7 @@ export function makeSkillClient(game,fetcher=globalThis.fetch){
   if(!response.ok){const err=Error(response.status===401?'Connecte-toi à ton espace collège.':response.status===403?'Validation indisponible ou défi expiré. Ferme et rouvre les défis.':response.status===409?'Défi déjà évalué. Passe au suivant.':'Suivi indisponible.');err.code=response.status;throw err;}
   return response.json();
  }
- return {overview:()=>request('competences'),question:()=>request('competences/defi?jeu='+encodeURIComponent(game)),answer:(id,answer,ticket)=>request('competences/reponse',{jeu:game,id,answer,...(ticket?{ticket}:{})})};
+ return {overview:()=>request('competences'),question:(random=false)=>request('competences/defi?jeu='+encodeURIComponent(game)+(random?'&variante=1':'')),answer:(id,answer,ticket)=>request('competences/reponse',{jeu:game,id,answer,...(ticket?{ticket}:{})})};
 }
 export function attachSkillPanel(game,doc=document,fetcher=globalThis.fetch){
  const api=makeSkillClient(game,fetcher);
@@ -19,7 +19,7 @@ export function attachSkillPanel(game,doc=document,fetcher=globalThis.fetch){
  let q=null,epoch=0,busy=false,controls=[];
  function updateLevels(v){
   levels.replaceChildren();const g=v.jeux.find(x=>x.id===game);if(!g)return;
-  for(const s of v.competences.filter(c=>g.skills.includes(c.code))){const p=el('p',s.nom+' : '+s.niveau+'/4'+(s.recentes?' · Récent : '+s.recentes_reussies+'/'+s.recentes:'')+(s.niveau===3?' · Confirmations : '+s.confirmations+'/2':'')+(s.consolider?' · À consolider':''));levels.append(p);}
+  for(const s of v.competences.filter(c=>g.skills.includes(c.code))){const p=el('p',s.nom+' : '+s.niveau+'/4'+(s.recentes?' · Récent : '+s.recentes_reussies+'/'+s.recentes:'')+(s.niveau===3?' · Confirmations : '+s.confirmations+'/2':'')+(s.consolider?' · À consolider':''));const n=Number(s.niveau)||0,colors=['#e6eaf0','#fce0e0','#ffdfa8','#d7f0d7','#14532d'],ink=['#475569','#991b1b','#8a3d08','#195c33','#fff'];p.style.cssText='padding:10px;border-radius:8px;background:'+colors[n]+';color:'+ink[n];levels.append(p);}
  }
  function unavailable(e){status.textContent=e.message;form.hidden=true;login.hidden=e.code!==401;next.hidden=![403,409].includes(e.code);}
  function draw(q0){
@@ -30,7 +30,7 @@ export function attachSkillPanel(game,doc=document,fetcher=globalThis.fetch){
   if(q.fields)q.fields.forEach(f=>add(f.label));else if(q.choices){for(const choice of q.choices){const l=el('label'),input=el('input');input.type='radio';input.name='deltaSkillChoice';input.value=choice;input.required=true;l.append(input,doc.createTextNode(choice));l.style.display='block';fields.append(l);controls.push(input);}}else add('Ta réponse');
   form.hidden=false;submit.disabled=false;
  }
- async function load(){const mine=++epoch;busy=true;form.hidden=true;next.hidden=true;login.hidden=true;review.hidden=true;status.textContent='Chargement des défis…';try{const v=await api.overview();if(epoch!==mine)return;updateLevels(v);const data=await api.question();if(epoch!==mine)return;draw(data.question);}catch(e){if(epoch===mine)unavailable(e);}finally{if(epoch===mine)busy=false;}}
+ async function load(){const mine=++epoch;busy=true;form.hidden=true;next.hidden=true;login.hidden=true;review.hidden=true;status.textContent='Chargement des défis…';try{const v=await api.overview();if(epoch!==mine)return;updateLevels(v);const data=await api.question(game==='signes');if(epoch!==mine)return;draw(data.question);}catch(e){if(epoch===mine)unavailable(e);}finally{if(epoch===mine)busy=false;}}
  for(const button of doc.querySelectorAll('[data-competence-open]'))button.addEventListener('click',()=>{if(!dialog.open){dialog.showModal();load();}});
  close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{epoch++;busy=false;q=null;});
  next.onclick=()=>{if(!busy)load();};
