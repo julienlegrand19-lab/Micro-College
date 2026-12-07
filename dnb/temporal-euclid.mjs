@@ -1,11 +1,13 @@
+import {replayWorld} from './temporal-replay-worlds.mjs';
 /* RPM V0.28 — geometric inspiration from Euclid, modern algebraic notation. */
 export const euclidKey='astreon-euclide-v28';
-export const instruments=[
+const originalinstruments=[
 {id:'sum',name:'Le carré agrandi',x:200,y:305,kind:'expand',shape:'sum',a:1,b:4,scene:'Un carré a pour côté x + 4, avec x positif.',expression:'(x + 4)²',question:'Développe et réduis son aire.',hint:'Il y a un carré de côté x, deux rectangles de dimensions x et 4, et un carré de côté 4.',explain:'(x + 4)² = x² + 8x + 16.'},
 {id:'difference',name:'Le carré réduit',x:470,y:220,kind:'expand',shape:'difference',a:2,b:3,scene:'Un carré de côté 2x est réduit de 3 unités sur chaque dimension, avec 2x > 3.',expression:'(2x − 3)²',question:'Développe et réduis son aire.',hint:'On retire deux bandes de largeur 3 ; leur intersection a été soustraite deux fois.',explain:'(2x − 3)² = 4x² − 12x + 9.'},
 {id:'conjugate',name:'La mosaïque recomposée',x:750,y:310,kind:'expand',shape:'conjugate',a:3,b:2,scene:'Un carré de côté 3x est privé d’un carré de côté 2, avec 3x > 2.',expression:'(3x + 2)(3x − 2)',question:'Développe et réduis l’aire restante.',hint:'Le produit de deux expressions conjuguées est une différence de carrés.',explain:'(3x + 2)(3x − 2) = 9x² − 4.'},
 {id:'factor',name:'Le sceau des formes',x:480,y:435,kind:'factor',shape:'sum',a:1,b:5,scene:'Le sceau porte l’expression x² + 10x + 25.',expression:'x² + 10x + 25',question:'Factorise sous la forme (ax + b)², avec a strictement positif.',hint:'25 = 5² et 10x = 2 × x × 5.',explain:'x² + 10x + 25 = (x + 5)².'}
 ];
+export const instruments=replayWorld('euclid',originalinstruments);
 export const mentor={id:'euclid',name:'Euclide',x:120,y:430,text:'Dans les Éléments, je présente des relations géométriques entre aires. Ici, ton Chronolithe les traduit dans l’écriture algébrique moderne du collège. Ces formules symboliques ne sont pas celles de mon époque.'};
 export const obstacles=[{x:60,y:145,w:125,h:75},{x:350,y:145,w:86,h:55},{x:655,y:145,w:145,h:65},{x:850,y:235,w:70,h:100},{x:295,y:365,w:100,h:55}];
 export function coefficients(shape,a,b){if(shape==='sum')return [a*a,2*a*b,b*b];if(shape==='difference')return [a*a,-2*a*b,b*b];if(shape==='conjugate')return [a*a,0,-b*b];return null}
