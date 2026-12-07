@@ -2,6 +2,7 @@
 import {french} from './atelier-moteur.mjs';
 import {solidScene} from './scene3d.mjs';
 import {atmosphere} from './atmosphere3d.mjs';
+import {scenicLayer} from './atelier-decor.mjs';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rect=(x,y,w,h,fill,more='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" '+more+'/>';
 const path=(d,fill,more='')=>'<path d="'+d+'" fill="'+fill+'" '+more+'/>';
@@ -33,7 +34,7 @@ export function backdrop(w){
   if(w.kind==='mirror'){for(let i=0;i<7;i++)s+=path('M'+(36+i*27)+' 263l12 -22 12 22 -12 22Z',i%2?light:trim,'opacity=".7"');}
   if(w.kind==='solid'){for(let i=0;i<4;i++)s+=path('M'+(775+i*34)+' 300l22 -13 22 13 -22 13Z',trim)+path('M'+(775+i*34)+' 300l22 13v23l-22 -13Z',mid);}
  }
- return s+rect(12,12,936,516,'none','rx="15" stroke="'+trim+'" stroke-opacity=".65" stroke-width="2"')+path('M25 67V25H67M893 25H935V67M25 473V515H67M893 515H935V473','none','stroke="'+light+'" stroke-width="3" opacity=".65"');
+ return s+scenicLayer(w)+rect(12,12,936,516,'none','rx="15" stroke="'+trim+'" stroke-opacity=".65" stroke-width="2"')+path('M25 67V25H67M893 25H935V67M25 473V515H67M893 515H935V473','none','stroke="'+light+'" stroke-width="3" opacity=".65"');
 }
 function panel(w){return rect(192,42,576,446,'#111f2a','rx="24" fill-opacity=".92" stroke="'+w.palette[2]+'" stroke-opacity=".65" stroke-width="2" filter="'+url(w,'shadow')+'"');}
 function slice(cx,cy,r,i,n){const a=-Math.PI/2+i*Math.PI*2/n,b=a+Math.PI*2/n;return 'M'+cx+' '+cy+'L'+(cx+r*Math.cos(a))+' '+(cy+r*Math.sin(a))+'A'+r+' '+r+' 0 0 1 '+(cx+r*Math.cos(b))+' '+(cy+r*Math.sin(b))+'Z';}
