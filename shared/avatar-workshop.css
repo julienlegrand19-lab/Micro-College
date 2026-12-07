@@ -1,0 +1,23 @@
+/* A22 — responsive workshop, scoped to the existing dialog. */
+#avatar.avatarWorkshop22 .avatarLayout{grid-template-columns:minmax(210px,.95fr) minmax(0,1.35fr);grid-template-rows:auto 1fr;gap:12px}
+#avatar.avatarWorkshop22 .heroStage{grid-column:1;grid-row:1 / 3;border:1px solid #bca577;border-radius:20px;padding:12px;background:radial-gradient(ellipse at 50% 30%,#52646b,#192d3e 68%);box-shadow:inset 0 0 0 4px #bca57724}
+#avatar.avatarWorkshop22 #portrait{width:100%;max-width:290px;aspect-ratio:260/280;height:auto;border:3px double #bca577;border-radius:45% 45% 14px 14px;background:radial-gradient(ellipse at 50% 38%,#788b83,#304451 55%,#111f31);display:block;margin:auto}
+#avatar.avatarWorkshop22 .workshopNav{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#avatar.avatarWorkshop22 .workshopRoom{min-height:44px;padding:8px;white-space:normal;line-height:1.15;background:#142b3c;color:#eedfc3;border:1px solid #bca57766;border-radius:9px}
+#avatar.avatarWorkshop22 .workshopRoom[aria-pressed=true]{background:#e5c992;color:#1c2934;font-weight:800;border-color:#fff0bf}
+#avatar.avatarWorkshop22 #options{grid-column:2;grid-row:2;min-width:0}
+#avatar.avatarWorkshop22 [hidden]{display:none!important}
+#avatar.avatarWorkshop22 .mirrorControls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;text-align:left}
+#avatar.avatarWorkshop22 .mirrorControls label{font-size:12px;color:#e9d8b7;min-width:0}
+#avatar.avatarWorkshop22 .mirrorControls select{width:100%;min-height:44px;font:inherit;color:#fff4db;background:#17283a;border:1px solid #bca577;border-radius:8px}
+#avatar.avatarWorkshop22 .workshopGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#avatar.avatarWorkshop22 .workshopGallery h3{grid-column:1/-1;color:#eed5a3;margin:10px 0 4px;font-size:16px}
+#avatar.avatarWorkshop22 .workshopPet,#avatar.avatarWorkshop22 .workshopTreasure{border:1px solid #bca57766;border-radius:10px;padding:8px;background:#102234;min-width:0}
+#avatar.avatarWorkshop22 .workshopPet{text-align:center}
+#avatar.avatarWorkshop22 .workshopPet canvas{width:100%;height:auto;max-width:128px;border:0;background:transparent}
+#avatar.avatarWorkshop22 .workshopPet strong,#avatar.avatarWorkshop22 .workshopGallery small{display:block;overflow-wrap:anywhere}
+#avatar.avatarWorkshop22 .workshopGallery small{color:#d5c6a9;font-size:11px;line-height:1.4;margin-top:4px}
+#avatar.avatarWorkshop22 .workshopTreasure{display:flex;align-items:flex-start;gap:9px}
+#avatar.avatarWorkshop22 .workshopGem{display:block;flex:0 0 23px;height:23px;margin-top:5px;border:2px solid #ecd7a8;border-radius:6px;transform:rotate(12deg)}
+#avatar.avatarWorkshop22 button:focus-visible,#avatar.avatarWorkshop22 select:focus-visible{outline:3px solid #ffd782;outline-offset:2px}
+@media(max-width:640px){#avatar.avatarWorkshop22 .avatarLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}#avatar.avatarWorkshop22 .heroStage{grid-column:1;grid-row:1;position:relative;top:auto}#avatar.avatarWorkshop22 #portrait{width:min(190px,100%)}#avatar.avatarWorkshop22 .workshopNav{grid-column:1;grid-row:2}#avatar.avatarWorkshop22 #options{grid-column:1;grid-row:3}#avatar.avatarWorkshop22 .workshopRoom{font-size:12px}}
