@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs && node tests/delta-motion-a5.mjs && node tests/delta-motion-a6.mjs && node tests/avatar-a7.mjs && node tests/avatar-a8.mjs && node tests/avatar-a9.mjs && node tests/avatar-a10.mjs && node tests/avatar-a11.mjs && node tests/avatar-a12.mjs && node tests/avatar-a25.mjs && node tests/replay-r01.mjs && node tests/replay-r02.mjs && node tests/replay-r03.mjs
+      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs && node tests/delta-motion-a5.mjs && node tests/delta-motion-a6.mjs && node tests/avatar-a7.mjs && node tests/avatar-a8.mjs && node tests/avatar-a9.mjs && node tests/avatar-a10.mjs && node tests/avatar-a11.mjs && node tests/avatar-a12.mjs && node tests/avatar-a25.mjs && node tests/replay-r01.mjs && node tests/replay-r02.mjs && node tests/replay-r03.mjs && node tests/replay-r04.mjs
       - name: Audit Canvas réel des huit avatars
         shell: bash
         run: |
