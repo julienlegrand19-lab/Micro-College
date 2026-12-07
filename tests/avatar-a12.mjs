@@ -62,3 +62,21 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   a15+=3;
  }
  console.log('AVATAR_A15_OK : '+a15+' vues, trois niveaux déterministes, maximum '+maxExtra+' opérations supplémentaires');
+
+ // A16: validate all legacy garments, identity-specific tailoring and wardrobe overlays.
+ let a16=0;
+ for(const character of choices.character){
+  const designs=new Set(choices.garment.map(g=>JSON.stringify(art.wardrobeProfile(g,character))));
+  assert.equal(designs.size,4);assert.equal(JSON.stringify(art.wardrobeProfile('invalid',character)),JSON.stringify(art.wardrobeProfile('classic',character)));
+  for(const garment of choices.garment){
+   const profile=art.wardrobeProfile(garment,character);
+   assert.ok(profile.width>0&&profile.length>=4&&profile.length<=10);
+   assert.equal(profile.waist,art.bodyProfile(character).waist);
+   for(const pose of ['idle','run','jump','cast'])for(const universe of ['dnb','delta'])for(const materialDetail of [0,2]){
+    const opts={character,garment,pose,universe,materialDetail,actorCue:{front:.7},armor:{id:'phoenix',color:'#a9b5c5'}};
+    assert.ok(draw(opts).length>0);a16++;
+   }
+  }
+  assert.equal(new Set(choices.garment.map(garment=>draw({character,garment,materialDetail:2}))).size,4);
+ }
+ console.log('AVATAR_A16_OK : '+a16+' vues, quatre constructions vestimentaires, compatibilité et silhouettes distinctes');
