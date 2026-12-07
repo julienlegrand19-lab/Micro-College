@@ -1,11 +1,13 @@
+import {replayWorld} from './temporal-replay-worlds.mjs';
 /* RPM V0.26 — fractions in a fictional medieval trading town. */
 export const pisaKey='astreon-pise-v26';
-export const instruments=[
+const originalinstruments=[
 {id:'cloth',name:'Le marchand de tissus',x:200,y:305,op:'add',parts:[[1,3],[1,4]],scene:'Deux clients commandent respectivement un tiers et un quart d’une même pièce de tissu.',question:'Quelle fraction de la pièce est commandée au total ?',hint:'Cherche un dénominateur commun à 3 et 4.',explain:'1/3 + 1/4 = 4/12 + 3/12 = 7/12.'},
 {id:'grain',name:'Le grenier du port',x:470,y:220,op:'subtract',parts:[[5,6],[1,4]],scene:'Un grenier contient cinq sixièmes de sa capacité. On retire un quart de sa capacité totale.',question:'Quelle fraction de sa capacité reste remplie ?',hint:'Exprime les deux fractions en douzièmes.',explain:'5/6 − 1/4 = 10/12 − 3/12 = 7/12.'},
 {id:'cargo',name:'La cargaison des épices',x:750,y:310,op:'multiply',parts:[[3,5],[2,3]],scene:'Trois cinquièmes de la cargaison sont réservés au marché. Deux tiers de cette part sont des épices.',question:'Quelle fraction de toute la cargaison représente les épices réservées au marché ?',hint:'Pour prendre une fraction d’une fraction, multiplie.',explain:'3/5 × 2/3 = 6/15 = 2/5.'},
 {id:'oil',name:'Les jarres du négociant',x:480,y:435,op:'divide',parts:[[3,4],[1,8]],scene:'Il reste trois quarts d’une jarre d’huile. Chaque petite fiole contient un huitième de la capacité de cette jarre.',question:'Combien de fioles entières peut-on remplir ?',hint:'Divise 3/4 par 1/8, en multipliant par l’inverse.',explain:'3/4 ÷ 1/8 = 3/4 × 8/1 = 6.'}
 ];
+export const instruments=replayWorld('pisa',originalinstruments);
 export const mentor={id:'fibonacci',name:'Fibonacci',x:120,y:430,text:'Mon Liber abaci présente des méthodes de calcul utiles aux marchands. Dans cette aventure fictive, tu retrouveras les règles modernes du calcul fractionnaire. Je ne suis pas l’inventeur des fractions.'};
 export const obstacles=[{x:60,y:145,w:125,h:75},{x:350,y:145,w:86,h:55},{x:655,y:145,w:145,h:65},{x:850,y:235,w:70,h:100},{x:295,y:365,w:100,h:55}];
 export function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){let r=a%b;a=b;b=r}return a}
