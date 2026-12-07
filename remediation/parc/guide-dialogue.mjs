@@ -1,5 +1,5 @@
 // Narrative staging uses the imported Astréon timing, gaze and rig.
-// No speech synthesis: the transcript is the authoritative dialogue.
+// The transcript remains authoritative; optional local voice is handled separately.
 import {pulse,behavior} from './astreon-core/behavior_v161.mjs';
 import {targetGaze} from './astreon-core/core.mjs';
 import {guidePose,applyGuidePose} from './guide-rig.mjs';
@@ -26,7 +26,7 @@ export function dialoguePose(speaker,time){
  return {guide:{...(speaker==='guide'?active:quiet),gaze:1.2+Math.abs(gazeRight)*.3},guest:{...(speaker==='guest'?active:quiet),gaze:-1.2-Math.abs(gazeLeft)*.3}};
 }
 export function applyDialoguePose(root,pose){
- for(const role of ['guide','guest']){const actor=root?.querySelector('[data-dialogue-actor="'+role+'"]');if(!actor)continue;applyGuidePose(actor,pose[role]);for(const mouth of actor.querySelectorAll('[data-dialogue-mouth]'))mouth.setAttribute('ry',String(.7+pose[role].mouth*3));}
+ for(const role of ['guide','guest']){const actor=root?.querySelector('[data-dialogue-actor="'+role+'"]');if(!actor)continue;applyGuidePose(actor,pose[role]);for(const mouth of actor.querySelectorAll('[data-dialogue-mouth]')){mouth.setAttribute('ry',String(.7+pose[role].mouth*3));mouth.setAttribute('rx','6');}}
 }
 export function makeDialogue({draw,request,cancel,now,reduced}){
  let h=null,generation=0;function stop(){generation++;if(h!==null)cancel(h);h=null;}
