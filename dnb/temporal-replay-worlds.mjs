@@ -58,7 +58,8 @@ export function worldVariant(world,q,seed){
    ratio='tan';const N=n(3,18);given='AC = '+N+' et AB = '+N;sub='tan(ABC) = '+N+'/'+N;calc='∠ABC = arctan('+N+'/'+N+')';display='45° : étoile B';op=String(N);adj=String(N);angle='?';scene='Dans le triangle ABC rectangle en A, '+given+'.';answer='b';
   }
   const spec={ratio,given,sub,calc,answer:display,op,adj,hyp,angle};
-  return {...q,ratio,answer,scene,...(Number.isFinite(length)?{length}:{}),...(Number.isFinite(angleValue)?{angle:angleValue}:{}),trigSpec:spec,hint:'Identifie le côté opposé, adjacent ou l’hypoténuse, puis choisis la relation.',explain:sub+' ; '+calc+' ; '+display+'.'};
+  const question=q.id==='sine'||q.id==='guardian'?'Calcule AC'+(q.id==='guardian'?', arrondie au dixième.':'.'):q.id==='cosine'?'Calcule AB.':q.id==='tangent'?'Calcule AC, arrondie au dixième.':q.id==='angle'||q.id==='dial'?'Calcule la mesure de l’angle ABC, arrondie au degré.':q.question;
+  return {...q,ratio,answer,scene,question,...(Number.isFinite(length)?{length}:{}),...(Number.isFinite(angleValue)?{angle:angleValue}:{}),trigSpec:spec,hint:'Identifie le côté opposé, adjacent ou l’hypoténuse, puis choisis la relation.',explain:sub+' ; '+calc+' ; '+display+'.'};
  }
  if(world==='baghdad'){
   if(q.id==='courtyard'){a=1;c=1;}if(q.id==='workshop')c=1;if(q.id==='archive'){a=1;c=1;b=-b;}if(q.id==='seal'){b=-b;d=-d;}
