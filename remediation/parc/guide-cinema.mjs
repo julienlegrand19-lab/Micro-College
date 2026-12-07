@@ -1,6 +1,7 @@
 // Multi-plane compositor for optional opening shots. Astréon's original pulse curve
 // drives camera transitions; the interactive mathematical SVG is never touched.
 import {pulse} from './astreon-core/behavior_v161.mjs';
+import {stationModel} from './guide-scenography.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const fmt=x=>x.toFixed(3);
 const p=(d,f,a='')=>'<path d="'+d+'" fill="'+f+'" '+a+'/>';
@@ -10,12 +11,13 @@ const g=(s,a='')=>'<g '+a+'>'+s+'</g>';
 const ellipse=(x,y,rx,ry,f,a='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+a+'/>';
 export const shots=Object.freeze([{name:'Plan d’ensemble',x:480,y:270,zoom:1.04},{name:'Dialogue',x:552,y:267,zoom:1.17},{name:'Préparation de la mission',x:548,y:258,zoom:1.12}]);
 const planeDepth={far:.25,middle:.58,actors:1,near:1.35};
-export function cameraPose(from,to,time){
- const a=shots[clamp(Math.trunc(from)||0,0,2)],b=shots[clamp(Math.trunc(to)||0,0,2)],u=clamp(Number.isFinite(time)?time/.85:0,0,1);
+export function blendCamera(a,b,time){
+ const u=clamp(Number.isFinite(time)?time/.85:0,0,1);
  // First half of Astréon's raised-cosine pulse = monotonic easing.
  const e=u===1?1:pulse(u,0,1,2);
  return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,zoom:a.zoom+(b.zoom-a.zoom)*e};
 }
+export function cameraPose(from,to,time){return blendCamera(shots[clamp(Math.trunc(from)||0,0,2)],shots[clamp(Math.trunc(to)||0,0,2)],time);}
 export function planeTransform(camera,plane){
  const depth=planeDepth[plane];if(depth===undefined)throw Error('Plan inconnu');
  const z=1+(camera.zoom-1)*depth;
@@ -46,17 +48,22 @@ export function nearArt(w){
  }
  return g(s,'data-cinema-occlusion="edges" pointer-events="none"');
 }
-export function cinemaArt(w,background,guide,guest){
- return g(background,'data-cinema-plane="far"')+g(middleArt(w),'data-cinema-plane="middle"')+g('<g data-dialogue-actor="guide">'+guide+'</g><g data-dialogue-actor="guest" transform="translate(635 313) scale(.91)">'+guest+'</g>','data-cinema-plane="actors"')+g(nearArt(w),'data-cinema-plane="near"');
+export function cinemaArt(w,background,guide,guest,station=null){
+ const location=Number.isInteger(station)&&station>=0&&station<5?g(stationModel(w,station),'data-cinema-location="'+station+'" transform="translate(210 459) scale(1.05)" opacity=".88"'):'';
+ return g(background,'data-cinema-plane="far"')+g(middleArt(w)+location,'data-cinema-plane="middle"')+g('<g data-dialogue-actor="guide">'+guide+'</g><g data-dialogue-actor="guest" transform="translate(675 332.46) scale(.91)">'+guest+'</g>','data-cinema-plane="actors"')+g(nearArt(w),'data-cinema-plane="near"');
 }
 export function applyCinemaPose(root,pose){
  if(!root)return;
  for(const el of root.querySelectorAll('[data-cinema-plane]')){const name=el.getAttribute('data-cinema-plane');el.setAttribute('transform',planeTransform(pose,name==='middle'?'actors':name));}
 }
 export function makeCinemaCamera({draw,request,cancel,now,reduced}){
- let h=null,generation=0,current=0;function stop(){generation++;if(h!==null)cancel(h);h=null;}
- function reset(){stop();current=0;draw(cameraPose(0,0,0));}
- function play(to){stop();const from=current;current=to;if(reduced()||from===to){draw(cameraPose(to,to,0));return;}const token=generation,start=now();const frame=()=>{h=null;if(token!==generation)return;if(reduced()){draw(cameraPose(to,to,0));return;}const t=(now()-start)/1000;draw(cameraPose(from,to,t));if(t<.85)h=request(frame);};draw(cameraPose(from,to,0));h=request(frame);}
- function finish(){stop();draw(cameraPose(current,current,0));}
+ let h=null,generation=0,target=0,current=cameraPose(0,0,0);
+ function stop(){generation++;if(h!==null)cancel(h);h=null;}
+ function render(p){current={...p};draw(current);}
+ function reset(){stop();target=0;render(cameraPose(0,0,0));}
+ function play(to){const next=clamp(Math.trunc(to)||0,0,2),from={...current},dest=shots[next];stop();target=next;
+ if(reduced()||from.x===dest.x&&from.y===dest.y&&from.zoom===dest.zoom){render(cameraPose(next,next,0));return;}
+ const token=generation,start=now();const frame=()=>{h=null;if(token!==generation)return;if(reduced()){render(cameraPose(next,next,0));return;}const t=(now()-start)/1000;render(blendCamera(from,dest,t));if(t<.85)h=request(frame);};render(from);h=request(frame);}
+ function finish(){stop();render(cameraPose(target,target,0));}
  return {reset,play,finish,stop};
 }

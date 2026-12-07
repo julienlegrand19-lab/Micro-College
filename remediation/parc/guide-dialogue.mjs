@@ -15,6 +15,7 @@ const scripts=Object.freeze({
  solides:['Noé','Les cubes sont prêts, mais il manque les dimensions de la construction.','Utilisons le volume et les dimensions du plan.']
 });
 export function scriptFor(id,mission){if(!Object.hasOwn(scripts,id))return [];const [name,problem,reply]=scripts[id];return [{speaker:'guest',name,text:problem},{speaker:'guide',text:reply},{speaker:'guide',text:mission.story}];}
+export function encounterScript(id,mission,site){const lines=scriptFor(id,mission);if(lines.length&&site&&typeof site.name==='string')lines[0]={...lines[0],text:'Lieu : '+site.name+'. '+lines[0].text};return lines;}
 export function dialoguePose(speaker,time){
  const t=Math.max(0,Math.min(2.4,Number.isFinite(time)?time:0));
  const actor=speaker==='guest'?'eleve_vert':'Artisan',b=behavior(actor,t+2);
