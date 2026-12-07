@@ -1,3 +1,4 @@
+import {pyramidSeries} from './replay-variants.mjs';
 import {missions,alchemyMissions,correct} from './rules.mjs';
 const q=(text,answer,unit,help,skill='CA')=>({text,answer,unit,help,skill});
 const data={
@@ -54,7 +55,9 @@ const data={
 };
 export function miniQuestions(m){return [{...m,skill:'CA'},...data[m.id]].map((a,i)=>({...a,key:m.id+':'+i}));}
 export const sourceFor=kind=>kind==='pyramides'?missions:alchemyMissions;
-export function miniIndex(s,m){return miniQuestions(m).findIndex(q=>!s.passed.includes(q.key));}
+export function activeMiniQuestions(s,m){return Array.isArray(s.generated?.[m.id])&&s.generated[m.id].length===5?s.generated[m.id]:miniQuestions(m);}
+export function restartPyramids(s,rng=Math.random){const history=Array.isArray(s.history)?s.history.slice():[];if(s.passed?.length||Object.keys(s.firstQuestions||{}).length)history.push({done:[...s.done],firstQuestions:{...s.firstQuestions},generated:s.generated||null,endedAt:new Date().toISOString()});return {...s,history,earnedDone:[...new Set([...(s.earnedDone||[]),...s.done])],done:[],passed:[],firstQuestions:{},first:{},attempts:0,generated:pyramidSeries(missions,miniQuestions,history,rng)};}
+export function miniIndex(s,m){return activeMiniQuestions(s,m).findIndex(q=>!s.passed.includes(q.key));}
 export function normalizeMini(kind,raw={}){
  const source=sourceFor(kind),v=raw&&typeof raw==='object'?raw:{},valid=new Set(source.flatMap(m=>miniQuestions(m).map(q=>q.key)));
  const old=Array.isArray(v.done)?v.done.filter(id=>source.some(m=>m.id===id)):[];
@@ -67,11 +70,11 @@ export function normalizeMini(kind,raw={}){
 export function submitMini(kind,s,m,answer){
  const source=sourceFor(kind);if(source[s.done.length]?.id!==m.id)return {accepted:false};
  const i=miniIndex(s,m);if(i<0)return {accepted:false};
- const question=miniQuestions(m)[i],good=correct(question,answer);s.attempts=(s.attempts||0)+1;
+ const question=activeMiniQuestions(s,m)[i],good=correct(question,answer);s.attempts=(s.attempts||0)+1;
  if(!Object.hasOwn(s.firstQuestions,question.key))s.firstQuestions[question.key]=good;
  if(good)s.passed.push(question.key);
  const complete=good&&miniIndex(s,m)<0;
  if(complete){s.done.push(m.id);if(!s.earnedDone.includes(m.id))s.earnedDone.push(m.id)}
  return {accepted:true,good,complete,question};
 }
-export function miniRows(kind,first={}){return sourceFor(kind).filter(m=>m.id!=='secret').flatMap(m=>miniQuestions(m).map(q=>{const points=typeof first[q.key]==='boolean'?(first[q.key]?1:0):null;return {topic:m.name+' · '+q.text,points,max:1,details:[{skill:q.skill,points,max:1}]}}))}
+export function miniRows(kind,first={},state={}){return sourceFor(kind).filter(m=>m.id!=='secret').flatMap(m=>activeMiniQuestions(state,m).map(q=>{const points=typeof first[q.key]==='boolean'?(first[q.key]?1:0):null;return {topic:m.name+' · '+q.text,points,max:1,details:[{skill:q.skill,points,max:1}]}}))}
