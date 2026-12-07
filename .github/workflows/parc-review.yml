@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs && node tests/parc-audit.mjs && node tests/remediation-royaume.mjs && node tests/parc-attractions.mjs && node tests/parc-atelier-coach.mjs && node tests/parc-atelier-variantes.mjs && node tests/parc-atelier-decor.mjs && node tests/parc-atelier-immersion.mjs && node tests/parc-scene3d.mjs && node tests/parc-material3d.mjs && node tests/parc-camera-motion.mjs && node tests/parc-layer-motion.mjs && node tests/parc-render-budget.mjs && node tests/parc-construction.mjs
+      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs && node tests/parc-audit.mjs && node tests/remediation-royaume.mjs && node tests/parc-attractions.mjs && node tests/parc-atelier-coach.mjs && node tests/parc-atelier-variantes.mjs && node tests/parc-atelier-decor.mjs && node tests/parc-atelier-immersion.mjs && node tests/parc-atelier-access.mjs && node tests/parc-scene3d.mjs && node tests/parc-material3d.mjs && node tests/parc-camera-motion.mjs && node tests/parc-layer-motion.mjs && node tests/parc-render-budget.mjs && node tests/parc-construction.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
       - name: Rendus Chromium
         shell: bash
@@ -33,6 +33,8 @@ jobs:
           grep 'id="result">PARC_VARIANTES_BROWSER_OK' artifacts/parc/variantes-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=25000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-attractions-review.html > artifacts/parc/attractions-test.html
           grep 'id="result">PARC_ATTRACTIONS_BROWSER_OK' artifacts/parc/attractions-test.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-final-review.html > artifacts/parc/final-test.html
+          grep 'id="result">PARC_FINAL_BROWSER_OK' artifacts/parc/final-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-scene3d-review.html > artifacts/parc/scene3d-test.html
           grep 'id="result">PARC_SCENE3D_BROWSER_OK' artifacts/parc/scene3d-test.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --autoplay-policy=no-user-gesture-required --virtual-time-budget=12000 --dump-dom http://127.0.0.1:8766/tests/fixtures/parc-son-review.html > artifacts/parc/audio-test.html
@@ -57,5 +59,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V144alpha_Rendus
+          name: Parc_V150candidate_Rendus
           path: artifacts/parc/

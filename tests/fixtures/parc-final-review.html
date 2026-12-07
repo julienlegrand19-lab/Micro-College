@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><p id="result">RUNNING</p><iframe id="game" width="390" height="844"></iframe><script type="module">
+const frame=document.getElementById('game'),res=document.getElementById('result');let d;
+const check=(x,m)=>{if(!x)throw Error(m);};
+async function load(path){const wait=new Promise(r=>frame.addEventListener('load',r,{once:true}));frame.src=path;await wait;d=frame.contentDocument;}
+function stageClick(x,y){const stage=d.getElementById('stage'),win=frame.contentWindow,p=new win.DOMPoint(x,y).matrixTransform(stage.getScreenCTM());stage.dispatchEvent(new win.MouseEvent('click',{bubbles:true,clientX:p.x,clientY:p.y}));}
+try{
+await load('/remediation/parc/');check(d.querySelectorAll('#districtMap a').length===11,'districts');check(d.querySelectorAll('.worldCard').length===11,'cards');d.getElementById('assignWorld').value='city';d.getElementById('assignValue').value='5';d.getElementById('assignValue').dispatchEvent(new frame.contentWindow.Event('change'));const link=d.getElementById('assignLink').href;check(link.endsWith('jeu=city&mission=5'),'teacher link');
+await load(link);check(d.getElementById('missionProgress').value===0,'direct link not fake progress');check(d.getElementById('step').textContent==='MISSION 5 / 5','direct mission');check(!d.getElementById('accessibleFacts').hidden,'facts');
+stageClick(304+2.5*39,91+1.5*39);check(d.getElementById('state').textContent.includes('3 × 2'),'city zoom touch');d.getElementById('zoom').click();stageClick(304+4.5*39,91+3.5*39);check(d.getElementById('state').textContent.includes('5 × 4'),'city full touch');
+await load('/remediation/parc/atelier.html?jeu=miroirs&defi=1&niveau=3');check(d.getElementById('variantLevel').value==='3','direct challenge');check(d.getElementById('missionProgress').hidden,'challenge not score');stageClick(304+4*34,429-6*34);check(d.getElementById('state').textContent.includes('A′ (4 ; 6)'),'mirror touch');check(d.getElementById('accessibleFacts').textContent.includes('Sommets de départ'),'source accessible');
+await load('/remediation/parc/atelier.html?jeu=__proto__');check(d.getElementById('verify').disabled&&d.getElementById('variantStart').disabled,'unknown safe');
+res.textContent='PARC_FINAL_BROWSER_OK';}catch(e){res.textContent='FAIL '+e.message;}
+</script></html>
