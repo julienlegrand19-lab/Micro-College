@@ -17,6 +17,25 @@ export function worldVariant(world,q,seed){
   if(q.type==='length')return {...q,a:A,b:B,answer:H,min:1,max:H+8,intro:'Le support ABC est rectangle en A, avec AB = '+A+' et AC = '+B+' unités. La traverse relie B à C.',help:A+'² + '+B+'² = '+H*H+'. Quelle longueur a pour carré '+H*H+' ?'};
   return {...q,a:A,b:B,h,intro:'Le cadre ABC a pour côtés AB = '+A+', AC = '+B+' et BC = '+h+'.',question:'Détermine si le triangle ABC est rectangle.',help:A+'² + '+B+'² = '+H*H+' ; '+h+'² = '+h*h+'.'};
  }
+ if(world==='thales'||world==='thales-temple'){
+  const p=n(2,5),den=p+n(2,5),scale=n(2,6),other=n(2,6),m=p*scale,M=den*scale,u=p*other,V=den*other;
+  if(q.id==='shadow'){
+   const height=p,shadow=den,big=den*scale,answer=p*scale;
+   return {...q,answer,min:1,max:answer+10,replayData:{height,shadow,big},scene:'Au même instant, un bâton vertical de '+height+' m projette une ombre de '+shadow+' m et la pyramide une ombre de '+big+' m, depuis le pied de sa hauteur. Le sol est horizontal, les rayons solaires parallèles et les hauteurs verticales.',help:'h/'+big+' = '+height+'/'+shadow+' ; h = '+answer+' m.'};
+  }
+  if(q.id==='bridge'){
+   const oa=p*scale,ob=den*scale,ac=p*other,answer=den*other;
+   return {...q,answer,min:1,max:answer+10,replayData:{oa,ob,ac},scene:'A, O, B sont alignés dans cet ordre, de même que C, O, D. Les droites (AC) et (BD) sont parallèles. OA = '+oa+', OB = '+ob+' et AC = '+ac+'.',help:'OA/OB = AC/BD ; '+oa+'/'+ob+' = '+ac+'/BD, donc BD = '+answer+'.'};
+  }
+  if(q.id==='measure'){
+   const ad=p*scale,ab=den*scale,bc=den*other,answer=p*other;
+   return {...q,answer,replayData:{ad,ab,bc},scene:'D appartient à [AB], E appartient à [AC], et (DE) est parallèle à (BC). AD = '+ad+', AB = '+ab+' et BC = '+bc+'.',hint:'Compare AD/AB et DE/BC.',explain:'DE/'+bc+' = '+ad+'/'+ab+' ; DE = '+answer+'.'};
+  }
+  const parallel=q.id==='gate'||q.id==='alignment',z=V+(parallel?0:1),bow=q.id==='alignment',names=bow?['OA','OB','OC','OD']:['AD','AB','AE','AC'];
+  const scene=(bow?'A, O, B et C, O, D sont alignés dans cet ordre. ':'Dans le triangle ABC, D appartient à [AB] et E à [AC]. ')+names.map((name,i)=>name+' = '+[m,M,u,z][i]).join(', ')+'.';
+  const explanation=names[0]+' × '+names[3]+' = '+m*z+' ; '+names[2]+' × '+names[1]+' = '+u*M+'.';
+  return {...q,scene,replayData:{values:[m,M,u,z],parallel,bow},help:explanation,hint:explanation,explain:explanation};
+ }
  if(world==='baghdad'){
   if(q.id==='courtyard'){a=1;c=1;}if(q.id==='workshop')c=1;if(q.id==='archive'){a=1;c=1;b=-b;}if(q.id==='seal'){b=-b;d=-d;}
   const factors=[a,b,c,d],e=bin(a,b)+bin(c,d),result=poly(a*c,a*d+b*c,b*d);
