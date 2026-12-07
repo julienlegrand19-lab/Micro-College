@@ -6,6 +6,7 @@ const fr=x=>String(x).replace('.',',').replace('-','−');
 const fmt=x=>'('+fr(x)+')';
 export function variantQuestion(id,stage,index,base,rng=Math.random){
  const n=(a,b)=>a+Math.floor(rng()*(b-a+1)),signed=()=>n(2,12)*(n(0,1)?1:-1);
+ const randomLabels=count=>{const pool=[...'ABCDEFGHJKLMNPQRSTUVWXYZ'];return Array.from({length:count},()=>pool.splice(n(0,pool.length-1),1)[0]);};
  let q={...base};const set=(prompt,answer,help)=>Object.assign(q,{prompt,answer,help});
  if(base.type==='robot'){
   const rot=n(0,3),mirror=n(0,1),point=([x,y])=>{if(mirror)x=4-x;for(let i=0;i<rot;i++)[x,y]=[4-y,x];return [x,y]};
@@ -45,7 +46,7 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
    else if(stage===2&&index===3){const x=A/10,y=B/10,z=C/10;set('Les côtés de l’angle droit mesurent '+fr(x)+' m et '+fr(y)+' m. Calcule l’hypoténuse.',z,fr(x)+'² + '+fr(y)+'² = '+fr(+(z*z).toFixed(2))+'.');}
    else set('Les côtés de l’angle droit mesurent '+A+' m et '+B+' m. Calcule l’hypoténuse.',C,A+'² + '+B+'² = '+C**2+'.');
   }else if(stage===0&&(index===1||index===2)){
-   const labels=['ABC','DEF','GHI','JKL','MNP','RST','UVW','XYZ'][n(0,7)].split(''),[x,y,z]=labels,ab=x+y,ac=x+z,bc=y+z;
+   const labels=randomLabels(3),[x,y,z]=labels,ab=x+y,ac=x+z,bc=y+z;
    q.diagram='rightA';q.triangleLabels=labels;
    if(index===1){q.opts=[ab,ac,bc];set('Dans un triangle '+labels.join('')+' rectangle en '+x+', quelle est l’hypoténuse ?',bc,'Le côté opposé à l’angle droit est '+bc+'.');}
    else{q.opts=[ab+'² = '+ac+'² + '+bc+'²',bc+'² = '+ab+'² + '+ac+'²',ac+'² = '+ab+'² + '+bc+'²'];set(labels.join('')+' est un triangle rectangle en '+x+'. Quelle égalité traduit le théorème de Pythagore ?',q.opts[1],'Le carré de '+bc+' est égal à la somme des carrés de '+ab+' et '+ac+'.');}
@@ -65,7 +66,7 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
    else if(stage===2&&index===3)set('En nœud papillon, B, A, M sont alignés dans cet ordre, de même que C, A, N, et (BC) ∥ (MN). AM = '+am+', AB = '+ab+', AC = '+ac+'. Calcule AN.',an,ac+' × '+am+' ÷ '+ab+' = '+an+'.');
    else{const mn=stage===0&&index===3||stage===1&&index===1;set(intro+'AM = '+am+', AB = '+ab+', '+(mn?'BC':'AC')+' = '+ac+'. Calcule '+(mn?'MN':'AN')+'.',an,ac+' × '+am+' ÷ '+ab+' = '+an+'.');}
   }else if((stage===0&&index===1)||(stage===2&&index===2)){
-  const [A,B,C,M,N]=['ABCMN','DEFPQ','GHIRST','JKLUV','MNPXY'][n(0,4)].slice(0,5).split('');
+  const [A,B,C,M,N]=randomLabels(5);
   const a=A+M,b=A+B,c=A+N,d=A+C;
   const intro=stage===0?'Dans '+A+B+C+', '+M+' ∈ ['+b+'], '+N+' ∈ ['+d+'] et ('+M+N+') ∥ ('+B+C+').':'En nœud papillon, '+B+', '+A+', '+M+' sont alignés dans cet ordre, de même que '+C+', '+A+', '+N+'. ('+B+C+') ∥ ('+M+N+').';
   q.opts=[c+'/'+d,d+'/'+c,b+'/'+a];set(intro+' Quel rapport est égal à '+a+'/'+b+' ?',q.opts[0],'Compare les longueurs correspondantes.');
@@ -93,8 +94,8 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   else if(stage===2&&index===2){const b=n(2,5),d=2*b;q.opts=[(b+1)+'/'+d,'2/'+(d+2),'1/'+d];set('Calcule 1/2 + 1/'+d+'.',q.opts[0],'Mets les fractions au même dénominateur.');}
  }else if(id==='scratch'&&base.type==='choice'){
   const a=n(2,5);if(stage===0){const right=n(0,1)===1,x=n(1,3),y=n(0,4);q.opts=['Droite','Haut','Gauche'];set('Sur une grille où x augmente vers la droite, le robot est en ('+x+' ; '+y+'). Quelle instruction le mène en ('+(x+(right?1:-1))+' ; '+y+') ?',right?'Droite':'Gauche','Un déplacement horizontal modifie x.');}
-  if(stage===1){const dir=n(0,1)?'R':'L';q.opts=[dir.repeat(a),(dir==='R'?'L':'R').repeat(a),dir+'U'+dir.repeat(a-1)];set('Quelle suite déplace le robot de '+a+' cases vers la '+(dir==='R'?'droite':'gauche')+', sans changer de ligne ? (R : droite, L : gauche, U : haut)',q.opts[0],'Répète la même instruction '+a+' fois.');}
-  if(stage===2){q.opts=['Avance de '+a+' cases','Avance de 1 case','Avance de '+(a+1)+' cases'];set('Que fait une boucle « répéter '+a+' fois : avancer de 1 case » ?',q.opts[0],'La même instruction est répétée '+a+' fois.');}
+  if(stage===1){const dir=n(0,1)?'R':'L',steps=n(2,4),y=n(0,4),x=dir==='R'?0:4;q.opts=[dir.repeat(steps),(dir==='R'?'L':'R').repeat(steps),dir+'U'+dir.repeat(steps-1)];set('Le robot est en ('+x+' ; '+y+'). Quelle suite le déplace de '+steps+' cases vers la '+(dir==='R'?'droite':'gauche')+', sans changer de ligne ? (R : droite, L : gauche, U : haut)',q.opts[0],'Répète la même instruction '+steps+' fois.');}
+  if(stage===2){const count=n(2,12),step=n(1,4),total=count*step;q.opts=['Avance de '+total+' cases','Avance de '+step+' case(s)','Avance de '+(total+1)+' cases'];set('Sur un parcours suffisamment long, que fait une boucle « répéter '+count+' fois : avancer de '+step+' case(s) » ?',q.opts[0],'La même instruction est répétée '+count+' fois : '+count+' × '+step+' = '+total+'.');}
  }
  // Preserve the original bank's identifiers and skill mapping.
  if(Array.isArray(q.opts)){q.opts=q.opts.slice();for(let i=q.opts.length-1;i>0;i--){const j=n(0,i);[q.opts[i],q.opts[j]]=[q.opts[j],q.opts[i]];}}
