@@ -64,9 +64,12 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a18.html" > artifacts/avatar-a2/lumieres-a18.html
           grep 'id="result">AVATAR_A18_BROWSER_OK' artifacts/avatar-a2/lumieres-a18.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,1260 --screenshot="$PWD/artifacts/avatar-a2/lumieres-a18.png" "file://$PWD/tests/fixtures/avatar-a18.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --dump-dom "file://$PWD/tests/fixtures/avatar-a19.html" > artifacts/avatar-a2/locomotion-a19.html
+          grep 'id="result">AVATAR_A19_BROWSER_OK' artifacts/avatar-a2/locomotion-a19.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --allow-file-access-from-files --virtual-time-budget=5000 --hide-scrollbars --window-size=1440,2400 --screenshot="$PWD/artifacts/avatar-a2/locomotion-a19.png" "file://$PWD/tests/fixtures/avatar-a19.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A18_Comparatif
+          name: Avatar_A19_Comparatif
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:
