@@ -244,3 +244,19 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   const frame=draw(opts);assert.equal(frame,draw(opts));s02++;
  }
  console.log('AVATAR_S02_OK : '+s02+' portraits déterministes, huit identités et 25 choix de coiffure');
+
+ // S03: tailored silhouettes, eight anatomies, two universes, seven poses.
+ assert.equal(art.silhouetteRevision,'S03');
+ assert.equal(new Set(choices.character.map(id=>JSON.stringify(art.silhouetteFinish(id)))).size,8);
+ let s03=0;
+ for(const character of choices.character){
+  const f=art.silhouetteFinish(character),p=art.bodyProfile(character);
+  assert.ok(Object.values(f).every(x=>Number.isFinite(x)&&x>0));
+  assert.equal(f.chestScale,p.chest/17.1);assert.equal(f.waistScale,p.waist/10.8);
+  assert.ok(f.bootToe<11&&f.bootWidth>p.calf);
+  for(const garment of choices.garment)for(const pose of ['idle','run','jump','fall','cast','hurt','victory'])for(const universe of ['dnb','delta'])for(const front of [0,1]){
+   const opts={character,garment,pose,universe,actorCue:{front},armor:{id:'phoenix',color:'#a9b5c5'},materialDetail:1};
+   assert.equal(draw(opts),draw(opts));s03++;
+  }
+ }
+ console.log('AVATAR_S03_OK : '+s03+' silhouettes déterministes, proportions et raccords');
