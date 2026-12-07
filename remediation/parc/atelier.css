@@ -38,3 +38,6 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 
 /* Astréon locomotion: independent cinematic actor; no CSS body bob or camera zoom that would slide the stance foot. */
 .astreonWalking .guideBodyV123{animation:none!important;transform:none!important}#introArt:has([data-astreon-walk]){animation:none!important}.introText{position:static;background:#182a36;padding:12px 16px}.introPoster svg{max-height:min(53vh,460px)}
+
+/* Qualité 7: two actors, explicit readable transcript, no audio requirement. */
+.introDialogue{border-top:1px solid #72818b;margin-top:8px;padding-top:8px}.introDialogue p{margin:4px 0;color:#f4ead5}.introDialogue strong{color:#f5d399}.introDialogue #introLineCount{color:#b4c8cb;font-size:.8rem;margin-left:8px}.dialogueActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.dialogueActions button{flex:1;min-height:44px}.introDialogue[hidden]{display:none}#introArt [data-dialogue-actor] .guideBodyV123{animation:none!important}@media(max-height:700px){.introPoster svg{max-height:34vh}.introText{padding:9px 12px}}

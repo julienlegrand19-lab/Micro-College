@@ -8,13 +8,13 @@ const p=(d,fill,attr='')=>'<path d="'+d+'" fill="'+fill+'" '+attr+'/>';
 const c=(x,y,r,fill,attr='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+attr+'/>';
 const accessories={chef:['#f5e8ca','M-27 21H27L22 74H-22Z','M-15 30h30m-20 21h10'],robot:['#263e4d','M-22 18H22V67H-22Z','M-13 30h26m-26 12h26m-26 12h26'],diver:['#253a4a','M-29 12L-14 8 -8 75H-24ZM29 12L14 8 8 75H24Z','M-18 25h10m16 0h10'],detective:['#524255','M-31 13L-7 32 -19 78 -34 75ZM31 13L7 32 19 78 34 75Z','M-29 52h15m28 0h15'],space:['#c6cddd','M-27 12H27L23 73H-23Z','M-16 31h32m-32 12h32m-32 12h32'],planner:['#d8b576','M-28 10L-15 10 -8 77H-22ZM28 10L15 10 8 77H22Z','M-23 42h46m-46 12h46'],host:['#e4be84','M-28 10L0 28 28 10 23 68 0 77 -23 68Z','M0 33v35'],artist:['#d4c0dc','M-28 17L-10 9 23 68 6 79Z','M-9 33l20 -9m-15 19l21 -9'],builder:['#d7ad66','M-29 12H-17V73H-29ZM17 12H29V73H17Z','M-27 41h54m-23 15h15']};
 const label=(x,y,value,size)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="#fff1d2" font-family="system-ui,sans-serif">'+escape(value)+'</text>';
-export function guideArt(id,phase='idle',portrait=false,walking=false){
+export function guideArt(id,phase='idle',portrait=false,walking=false,guest=false){
  const g=Object.hasOwn(guides,id)?guides[id]:null;if(!g)return '';
- const {coat,skin,hair,style}=g,win=phase==='success',hint=phase==='hint',pose=win?'success':hint?'hint':'idle';
+ const {coat,skin,hair,style}=guest?{coat:'#658b78',skin:'#bd8b69',hair:'#483b31',style:'guest'}:g,win=phase==='success',hint=phase==='hint',pose=win?'success':hint?'hint':'idle';
  let body='<ellipse cx="0" cy="139" rx="66" ry="12" fill="#081521" opacity=".5"/>';
  body+='<g class="guideBodyV123">'+(walking?walkArt():p('M-34 74L-39 130Q-31 139 -10 133L-2 86 8 86 16 133Q36 139 42 129L33 72Z','#263747')+p('M-40 127Q-50 132 -52 140H-10L-7 130M15 130L18 140H58Q56 130 40 127Z','#162530'));
  body+=p('M-21 -12Q-44 -9 -52 18L-35 86Q0 99 35 86L52 18Q44 -9 21 -12Z',coat,'stroke="#172b39" stroke-width="2"')+p('M-18 -7L0 19 18 -7 11 46 -11 46Z','#efe2c4')+p('M-34 73Q0 83 34 73V83Q0 94 -34 83Z','#243746')+p('M-30 4L-18 17 -24 45M30 4L18 17 24 45','none','stroke="#fff" stroke-opacity=".23" stroke-width="3"');
- const acc=accessories[style];body+=p(acc[1],acc[0],'stroke="#26313a" stroke-width="1.5" opacity=".92"')+p(acc[2],'none','stroke="#fff4d6" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"');
+ const acc=accessories[style]??['#d8be93','M-18 12H18V60H-18Z','M-13 30h26'];body+=p(acc[1],acc[0],'stroke="#26313a" stroke-width="1.5" opacity=".92"')+p(acc[2],'none','stroke="#fff4d6" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"');
  body+=p('M-46 6Q-66 16 -61 44L-49 61 -39 53 -47 33 -34 20Z',coat,'stroke="#172b39" stroke-width="2"')+c(-47,60,8,skin)+p('M-52 59q4 5 10 1','none','stroke="#735044" stroke-opacity=".65" stroke-width="1.2"');
  const rig=guidePose(pose),arm=armPath(rig);
  body+='<g class="guideArmV123 '+pose+' astreonArm" data-astreon-rig="true">'+p(arm,'none','data-astreon-arm="outline" stroke="#172b39" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"')+p(arm,'none','data-astreon-arm="sleeve" stroke="'+coat+'" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"')+p(arm,'none','data-astreon-arm="light" stroke="#fff1d2" stroke-opacity=".15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"')+'<g data-astreon-hand="true" transform="translate('+rig.arm.ankle.join(' ')+')">'+p('M-7 -3q4 -9 11 -7l6 7 -2 9 -9 7 -7 -8Z',skin,'stroke="#735044" stroke-width="1.1"')+p('M-3 -5l5 8m-1 -11l5 8','none','stroke="#735044" stroke-opacity=".6" stroke-width="1.1"')+'</g></g>';
@@ -32,6 +32,7 @@ export function guideArt(id,phase='idle',portrait=false,walking=false){
  if(style==='builder'||style==='planner')body+=p('M-47 -81H47L34 -91Q34 -119 0 -120Q-34 -119 -34 -91Z','#e1b45b','stroke="#805c37" stroke-width="2"')+p('M0 -119V-91','none','stroke="#ffe3a2" stroke-width="5"');
  if(style==='artist')body+=p('M-39 -90Q-35 -123 13 -112Q41 -109 36 -82L-3 -86Z',coat,'stroke="#d7c6de" stroke-width="2"');
  }
+ if(guest||portrait||walking)body+='<ellipse data-dialogue-mouth="true" cx="0" cy="-29" rx="6" ry=".7" fill="'+(style==='robot'?'#d4eeee':'#633f3a')+'"/>';
  body+='</g></g>';
  const start=walkPose();return '<g data-guide="'+id+'" class="guideV123 '+pose+(walking?' astreonWalking':'')+'" '+(walking?'data-astreon-walk="true" data-walk-progress="0.000" ':'')+'pointer-events="none" transform="'+(walking?'translate('+start.x+' '+start.y+') scale('+start.scale+')':portrait?'translate(0 0)':'translate(88 342) scale(.86)')+'">'+body+(portrait||walking?'':label(0,164,g.name,17))+'</g>';
 }

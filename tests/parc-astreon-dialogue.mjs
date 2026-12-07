@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {scriptFor,dialoguePose,makeDialogue} from '../remediation/parc/guide-dialogue.mjs';import {attractions} from '../remediation/parc/attractions.mjs';import {guideArt} from '../remediation/parc/guides.mjs';
+let scripts=0,poses=0;
+for(const w of attractions)for(const m of w.missions){const script=scriptFor(w.id,m);assert.equal(script.length,3);assert.equal(script[0].speaker,'guest');assert.ok(script[0].name);assert.equal(script.at(-1).text,m.story);assert.equal(script[1].speaker,'guide');scripts++;}
+for(const speaker of ['guide','guest'])for(let i=0;i<=240;i++){const p=dialoguePose(speaker,i/100),quiet=speaker==='guide'?'guest':'guide';assert.equal(p[quiet].mouth,0);assert.ok(p[speaker].mouth>=0&&p[speaker].mouth<=1);assert.ok(p.guide.gaze>0&&p.guest.gaze<0);assert.ok(p.guide.arm.error<.001&&p.guest.arm.error<.001);poses++;}
+for(const w of attractions){assert.ok(guideArt(w.id,'idle',true,false,true).includes('data-dialogue-mouth'));assert.ok(guideArt(w.id,'idle',false,true).includes('data-dialogue-mouth'));}
+let cb=null,t=0,last,calm=false;const c=makeDialogue({draw:p=>last=p,request:f=>(cb=f,1),cancel:()=>cb=null,now:()=>t,reduced:()=>calm});c.play('guest');assert.ok(cb);t=240;cb();assert.ok(last.guest.mouth>0&&last.guide.mouth===0);c.stop();assert.equal(cb,null);calm=true;c.play('guide');assert.equal(cb,null);
+console.log('PARC_ASTREON_DIALOGUE_OK : '+scripts+' scénarios, '+poses+' poses, interlocuteur silencieux, arrêt et mode calme');
