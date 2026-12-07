@@ -130,3 +130,29 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   assert.notEqual(draw(opts),draw({...opts,localLighting:{color:'#ffad62',amount:.3}}));
  }
  console.log('AVATAR_A18_OK : '+a18+' vues, quatre ambiances, direction, symétrie et compatibilité');
+
+ // A20: positive pedagogical reactions, no movement override in combat or accessibility mode.
+ import {CharacterLife,emotionFrame,emotionRig} from '../shared/character-life.mjs';
+ import {HeroMotion} from '../dnb/temporal-core/hero-motion.mjs';
+ const emotions=['success','retry','thinking','surprise','reward','mastery'];
+ let a20=0;
+ for(const mood of emotions){
+  assert.equal(emotionFrame(mood,-1).weight,0);assert.equal(emotionFrame(mood,3000).weight,0);
+  const mid=emotionFrame(mood,500),less=emotionFrame(mood,500,{reduced:true});
+  assert.ok(mid.weight>.9&&mid.expression>=0);assert.equal(less.gesture,0);assert.equal(less.headPitch,0);
+  for(const character of choices.character){
+   const life=new CharacterLife();life.react('hero',mood,1000);
+   const motion=new HeroMotion();
+   for(let i=0;i<8;i++){
+    const t=1000+i*100,rig=motion.sample({world:'a20',zone:'test',t,x:0,y:0,face:1,moving:false});
+    const cue=life.sample('hero',t,{rigged:true}),before=JSON.stringify(rig);
+    const result=emotionRig(rig,cue);assert.equal(JSON.stringify(rig),before);
+    assert.equal(result.legs,rig.legs);assert.equal(result.body,rig.body);
+    assert.equal(emotionRig(rig,cue,{blocked:true}),rig);assert.equal(emotionRig(rig,cue,{reduced:true}),rig);
+    if(cue.emotion.weight>0){assert.notEqual(result,rig);assert.equal(result.arms[1],rig.arms[1]);}
+    draw({character,actorCue:cue,rigPose:result,headwear:'none'});a20++;
+   }
+  }
+ }
+ assert.ok(emotionFrame('success',500).expression>emotionFrame('retry',500).expression);
+ console.log('AVATAR_A20_OK : '+a20+' poses expressives, six réactions, priorités du rig et accessibilité');
