@@ -1,4 +1,5 @@
 // RC4: scrolling landscape, deterministic scenery and world-space camera.
+import {lightDefs,themedBackdrop,groundMaterial,screenLight} from './guide-lighting.mjs';
 export const WORLD_WIDTH=2400,VIEW_WIDTH=960,START_X=220,STATION_SPACING=480,END_X=2140;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function cameraX(x){return clamp(Number.isFinite(x)?x-480:0,0,WORLD_WIDTH-VIEW_WIDTH);}
@@ -24,11 +25,10 @@ function object(kind,x,i,w){
  return g(s,'data-zone-object="'+i+'" transform="translate('+x+' 438)"');
 }
 export function landscapeArt(w,sites){
- const [dark,mid,light,trim]=w.palette;let far=r(0,0,WORLD_WIDTH,540,dark);
- for(let i=0;i<20;i++){const x=i*128;far+=p('M'+x+' 320q64 -'+(110+i%3*35)+' 128 0V438H'+x+'Z',mid,'opacity=".68"');}
- let floor=r(0,438,WORLD_WIDTH,102,'#26383e')+p('M0 438H2400','none','stroke="'+trim+'" stroke-width="4"');
+ const [dark,mid,light,trim]=w.palette;let far=themedBackdrop(w,WORLD_WIDTH);
+ let floor=groundMaterial(w,WORLD_WIDTH,sites)+p('M0 438H2400','none','stroke="'+trim+'" stroke-width="4"');
  for(let i=0;i<41;i++)floor+=p('M'+(i*60)+' 540l30 -102','none','stroke="'+light+'" stroke-opacity=".14" stroke-width="2"');
  for(const [i,s] of sites.entries())floor+=object(w.kind,s.x,i,w);
- return {far:g(far,'data-landscape-far="true"'),floor};
+ return {far:lightDefs(w)+g(far,'data-landscape-far="true"'),floor,light:screenLight(w)};
 }
 export function scrollScene(root,x){const offset=cameraX(x);root?.querySelector('[data-explore-world]')?.setAttribute('transform','translate('+(-offset)+' 0)');root?.querySelector('[data-landscape-far]')?.setAttribute('transform','translate('+(-offset*.35)+' 0)');return offset;}
