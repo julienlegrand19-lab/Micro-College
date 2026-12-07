@@ -47,7 +47,7 @@ jobs:
           done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --virtual-time-budget=2000 --window-size=1366,900 --screenshot="$PWD/artifacts/parc/parc.png" http://127.0.0.1:8766/remediation/parc/
           for jeu in cuisine robots abyssia enquetes andromede city hasards miroirs solides; do
-            for size in 1366,900 820,1180; do
+            for size in 1366,900 820,1180 390,844; do
               "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=1500 --window-size="$size" --screenshot="$PWD/artifacts/parc/$jeu-${size/,/x}.png" "http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=$jeu"
             done
           done
@@ -57,5 +57,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V116alpha_Rendus
+          name: Parc_V124alpha_Rendus
           path: artifacts/parc/
