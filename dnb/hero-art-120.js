@@ -113,6 +113,11 @@ const wardrobeLayers=Object.freeze({
 });
 function wardrobeProfile(id,character){const [length,width,split,style]=wardrobeLayers[id]||wardrobeLayers.classic,p=bodyProfile(character);
  return {length,width:width*p.waist/11,split,style,collar:p.neck,waist:p.waist};}
+// S03: scale visible garment construction to each anatomy, leaving solved joints alone.
+function silhouetteFinish(id){
+ const p=bodyProfile(id);
+ return {chestScale:p.chest/17.1,waistScale:p.waist/10.8,shoulderWidth:p.sleeve*1.12,shoulderHeight:p.sleeve*.84,bootWidth:p.calf*1.12,bootToe:p.calf*2.65};
+}
 function torsoOutline(id){const p=bodyProfile(id);
  return [['M',-p.shoulder,-58],['Q',-p.shoulder*.60,-61,-p.neck,-61],['Q',0,-60,p.neck,-61],['Q',p.shoulder*.60,-61,p.shoulder,-58],['Q',p.chest,-55,p.chest*.91,-48],['Q',p.waist+1,-41,p.waist,-37],['Q',p.pelvis,-33,p.pelvis,-31],['Q',0,-27,-p.pelvis,-31],['Q',-p.pelvis,-33,-p.waist,-37],['Q',-p.waist-1,-41,-p.chest*.91,-48],['Q',-p.chest,-55,-p.shoulder,-58],['Z']];}
 // A7: each earned armor has its own forged silhouette and emblem, not a tint swap.
@@ -235,7 +240,7 @@ function hero(c,o={}){
   // Extend the trouser panel inside the waist, as in Astréon wardrobe.close_hips.
   const hipX=leg?.hip?.[0]??x,hipY=leg?.hip?.[1]??-34;
   limb(hipX-side*2.7,hipY-3.4,hipX,hipY,Math.min(shape.thigh,4.5),shape.thigh,shade(col,.76),shade(col,.63));
-  limb(hipX,hipY,kx,ky,shape.thigh,shape.knee,shade(col,.76));E(kx,ky,shape.knee+.25,shape.knee,R(kx,ky,shape.knee+1,shade(col,1.12),shade(col,.65),shade(col,.38)),'#25323a');
+  limb(hipX,hipY,kx,ky,shape.thigh,shape.knee,shade(col,.76));E(kx,ky,shape.knee*.96,shape.knee*.97,R(kx,ky,shape.knee+1,shade(col,1.08),shade(col,.76),shade(col,.58)),shade(col,.61));
   limb(kx,ky+1,fx,fy-7,shape.knee*.95,shape.calf,kind==='knight'?shade(metal,.8):'#8e7358','#302c2c',kind!=='knight');
   if(kind==='knight'&&!equipped){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
   else{for(let j=0;j<3;j++){line(kx-3,ky+5+j*3,kx+3,ky+6+j*3,'#bc9d76',.8)}}
@@ -245,7 +250,7 @@ function hero(c,o={}){
  c.save();bodyTransform();
  // A16: inner shirt and split lower panels follow the pelvis/secondary motion,
  // behind the outer costume and belt. Existing reward IDs and rig unchanged.
- const wardrobe=wardrobeProfile(garment,o.character),tail=Math.max(-2.2,Math.min(2.2,(secondary?.tip??0)*.13)),hemY=-30+wardrobe.length;
+ const finish=silhouetteFinish(o.character),wardrobe=wardrobeProfile(garment,o.character),tail=Math.max(-2.2,Math.min(2.2,(secondary?.tip??0)*.13)),hemY=-30+wardrobe.length;
  for(const side of [-1,1]){
   const w=wardrobe.width, x=side*w,edge=side*(w+1)+tail;
   P([['M',side*2,-34],['L',x,-34],['Q',x+tail*.4,-27,edge,hemY],['Q',side*5+tail,hemY+1,side*1.1+tail*.5,hemY-2-wardrobe.split*.45],['Z']],G(side*2,-33,edge,hemY,shade(col,.52),shade(col,.91),shade(col,.62)),shade(col,.42),.46);
@@ -254,10 +259,12 @@ function hero(c,o={}){
  // Sculpted chest, rounded ribs and layered collar; these planes wrap under the belt.
  // Torso, leather undersuit, embroidered tabard and individual equipment.
  P(torsoOutline(o.character),R(-2,-49,19,shade(col,1.5),shade(col,1.03),shade(col,.66),shade(col,.33)));
+ c.save();c.scale(finish.chestScale,1);
  P([['M',-11,-57],['Q',0,-61,11,-57],['Q',14,-52,11,-46],['Q',9,-40,0,-38],['Q',-10,-40,-12,-47],['Q',-15,-53,-11,-57],['Z']],kind==='knight'?R(-2,-53,17,'#f1f3eb',shade(metal,1.3),shade(metal,.76),'#34495e'):R(-3,-53,17,shade(col,1.54),shade(col,1.07),shade(col,.63),shade(col,.38)));
  P([['M',-11,-54],['Q',-6,-57,-1,-55],['Q',0,-50,-1,-47],['Q',-7,-45,-11,-49],['Z']],G(-12,-55,0,-46,shade(kind==='knight'?metal:col,1.5)+'bb',shade(kind==='knight'?metal:col,.8)+'00'),null);
  P([['M',1,-55],['Q',7,-57,12,-53],['Q',13,-48,9,-46],['Q',5,-45,1,-47],['Z']],G(0,-55,13,-46,shade(kind==='knight'?metal:col,1.45)+'aa',shade(kind==='knight'?metal:col,.65)+'22'),null);
  P([['M',-13,-43],['Q',0,-35,12,-43],['Q',7,-34,0,-34],['Q',-7,-34,-13,-43],['Z']],G(0,-43,0,-34,'#18263300','#18263388'),null);
+ c.restore();
  if(kind==='knight'){
   P([['M',-10,-55],['Q',0,-58,10,-55],['L',7,-42],['L',0,-38],['L',-7,-42],['Z']],null,'#e2c491',.85);line(0,-55,0,-40,'#e9edf0',.7);
   for(let i=0;i<4;i++){P([['M',-9,-44+i*2],['Q',0,-39+i*2,9,-44+i*2]],null,'#253744',.75)}
@@ -267,8 +274,10 @@ function hero(c,o={}){
   P([['M',-8,-34],['L',8,-34],['L',12,-18],['L',0,-22],['L',-12,-18],['Z']],cloth);
   for(let j=0;j<3;j++)line(-8+j*4,-33,-11+j*5,-20,shade(col,1.2),.7);
  }
+ c.save();c.scale(finish.waistScale,1);
  P([['M',-13,-36],['L',13,-36],['L',12,-30],['L',-12,-30],['Z']],G(-12,-36,12,-30,'#7b593d','#48362c','#2b2626'));P([['M',-4,-37],['L',4,-37],['L',4,-30],['L',-4,-30],['Z']],null,'#e3c18a',1.1);line(0,-37,0,-30,'#e3c18a',.8);
  for(let i of [-9,-6,6,9])stud(i,-33);
+ c.restore();
  if(kind==='ranger'||kind==='scout'){P([['M',-12,-55],['L',-8,-58],['L',12,-34],['L',9,-31],['Z']],G(-11,-55,12,-34,'#af906a','#4c3629'));for(let i=0;i<4;i++)stud(-8+i*5,-53+i*6);c.save();c.translate(-10,-35);c.rotate(secondary?.pouch??0);c.translate(10,35);P([['M',-14,-34],['L',-5,-35],['L',-5,-24],['L',-13,-23],['Z']],G(-14,-35,-5,-23,'#a18158','#473b2d'));c.restore()}
  if(kind==='mage'){gem(0,-48,2.4);for(let i=-1;i<=1;i++)P([['M',i*4,-29],['L',i*4+2,-25],['L',i*4,-21],['L',i*4-2,-25],['Z']],null,'#e3c18a',.6)}
  // V52.5: individual cloth folds, material highlights and role emblems.
@@ -341,14 +350,15 @@ function hero(c,o={}){
  for(let side of [-1,1]){
   let arm=arms?.find(a=>a.side===side),ex=side===1?hx:lhx,ey=side===1?hy:lhy,el=arm?arm.elbow[0]:side*19,ely=arm?arm.elbow[1]:-40;
   const shoulder=kind==='knight'||equipped?metal:col;
-  if(!equipped){P([['M',side*9,-57],['Q',side*15,-62,side*20,-57],['Q',side*25,-53,side*22,-49],['Q',side*20,-44,side*16,-44],['L',side*8,-48],['Z']],R(side*15,-54,11,shade(shoulder,1.55),shade(shoulder,1.12),shade(shoulder,.72),shade(shoulder,.38)));
-  P([['M',side*11,-55],['Q',side*18,-57,side*20,-51],['L',side*16,-47]],null,'#d8bd83',.9);
-  stud(side*17,-51);}
+  if(!equipped){const sx=arm?.shoulder?.[0]??side*15,sy=arm?.shoulder?.[1]??-48,w=finish.shoulderWidth*(kind==='knight'?1.17:1),h=finish.shoulderHeight;
+  P([['M',sx-side*w,sy-h],['Q',sx,sy-h*2.1,sx+side*w,sy-h],['Q',sx+side*w*1.45,sy-1,sx+side*w*.85,sy+3],['Q',sx,sy+4,sx-side*w*.65,sy+1],['Z']],R(sx,sy-h,w*1.7,shade(shoulder,1.4),shade(shoulder,1.06),shade(shoulder,.78),shade(shoulder,.52)),shade(shoulder,.56),.48);
+  P([['M',sx-side*w*.6,sy-h],['Q',sx+side*w*.35,sy-h*1.4,sx+side*w*.8,sy-.8]],null,'#d8bd83',.7);
+  stud(sx+side*w*.45,sy-1);}
   // Short, tapered sleeve overlap reaches under the chest without moving the joint.
   const shx=arm?.shoulder?.[0]??side*15,shy=arm?.shoulder?.[1]??-48;
   limb(shx-side*4,shy-1.6,shx,shy,Math.max(3.8,shape.sleeve*.78),shape.sleeve,shade(col,.86),shade(col,.72));
   limb(shx,shy,el,ely,shape.sleeve,shape.forearm*.92,shade(col,.86));
-  E(el,ely,shape.forearm,shape.forearm*.94,R(el,ely,shape.forearm+.65,shade(col,1.15),shade(col,.55),shade(col,.37)),'#25313c');
+  E(el,ely,shape.forearm*.96,shape.forearm*.92,R(el,ely,shape.forearm+.65,shade(col,1.08),shade(col,.76),shade(col,.57)),shade(col,.61));
   limb(el,ely,ex,ey,shape.forearm,shape.wrist,kind==='knight'?metal:'#987a59','#23303a',kind!=='knight');
   if(equipped){jointPlate(el,ely,ex,ey,shape.forearm+.5,'bracer');E(el,ely,shape.forearm*.77,shape.forearm*.72,R(el,ely,shape.forearm,shade(metal,1.45),metal,shade(metal,.52)),'#d7c295');articulatedShoulder(shx,shy,el,ely,side);}
   const hand=arm&&(rig?.pickupSide===side?arm.hand:side===1||!delta&&kind==='knight'?arm.heldHand:arm.hand);
@@ -525,5 +535,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,portraitFinish:'S02',crownStrand,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',armorRevision:'A17',lightingRevision:'A18',lightingFrame,armorJointFrame,wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
+root.AstreonHero120={hero,portraitFinish:'S02',silhouetteRevision:'S03',silhouetteFinish,crownStrand,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',anatomyRevision:'A14',materialRevision:'A15',wardrobeRevision:'A16',armorRevision:'A17',lightingRevision:'A18',lightingFrame,armorJointFrame,wardrobeProfile,materialDetail,facialProfile,faceOutline,bodyProfile,torsoOutline,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,faceDynamics,cacheMetrics};
 })(globalThis);
