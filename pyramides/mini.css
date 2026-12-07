@@ -41,3 +41,6 @@ dialog{background:linear-gradient(145deg,#394035,#14252c)}
 
 /* A4 — distinct garment previews, tactile controls. */
 .garmentChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.garmentChoices .roleChoice{min-width:0;min-height:44px}.garmentChoices canvas{width:62px;max-width:100%;height:auto}.swatch.trim-0{background:#c6a575}.swatch.trim-1{background:#c3d1db}.swatch.trim-2{background:#775e49}.swatch.trim-3{background:#95b3a5}@media(max-width:480px){.garmentChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* A12 salon: compact native select for tablets, no 24 expensive live canvases */
+#options .hairSelect{display:block;width:100%;min-height:44px;font:inherit;padding:8px}#options .hairNote{font-size:12px;line-height:1.35;color:#e5d4ba;margin:6px 0 0}

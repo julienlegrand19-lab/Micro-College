@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs && node tests/delta-motion-a5.mjs && node tests/delta-motion-a6.mjs && node tests/avatar-a7.mjs && node tests/avatar-a8.mjs && node tests/avatar-a9.mjs && node tests/avatar-a10.mjs && node tests/avatar-a11.mjs
+      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs && node tests/delta-motion-a5.mjs && node tests/delta-motion-a6.mjs && node tests/avatar-a7.mjs && node tests/avatar-a8.mjs && node tests/avatar-a9.mjs && node tests/avatar-a10.mjs && node tests/avatar-a11.mjs && node tests/avatar-a12.mjs
       - name: Audit Canvas réel des huit avatars
         shell: bash
         run: |
@@ -43,9 +43,12 @@ jobs:
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a11.html" > artifacts/avatar-a2/portraits-a11.html
           grep 'id="result">AVATAR_A11_BROWSER_OK' artifacts/avatar-a2/portraits-a11.html
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,840 --screenshot="$PWD/artifacts/avatar-a2/portraits-a11.png" "file://$PWD/tests/fixtures/avatar-a11.html"
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --dump-dom "file://$PWD/tests/fixtures/avatar-a12.html" > artifacts/avatar-a2/salon-a12.html
+          grep 'id="result">AVATAR_A12_BROWSER_OK' artifacts/avatar-a2/salon-a12.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --window-size=1440,1000 --screenshot="$PWD/artifacts/avatar-a2/salon-a12.png" "file://$PWD/tests/fixtures/avatar-a12.html"
       - uses: actions/upload-artifact@v4
         with:
-          name: Avatar_A11_Comparatif
+          name: Avatar_A12_Comparatif
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:

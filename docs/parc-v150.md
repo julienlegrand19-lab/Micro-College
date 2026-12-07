@@ -182,3 +182,6 @@ A9 validée (run 47865445900), ZIP 286 entrées CRC intact et commit vérifié. 
 
 ## Avatar A11 — refonte des repères faciaux
 A10 validée (run 47872171921). A11 : huit contours de cheveux dessinés séparément, repères propres pour espacement et hauteur des yeux, inclinaison, paupières, nez et bouche. Comparatif face/trois-quarts sans couvre-chef avec même peau et cheveux ; 240 configurations et 16 portraits prévus. Toujours rendu vectoriel articulé : aucun sprite HD externe n'est encore intégré. A12 préparera une bibliothèque de coiffures indépendantes. CI à confirmer, aucun déploiement.
+
+## Avatar A12 — salon de coiffure
+A11 validée (run 47873515549). A12 : 24 coiffures indépendantes en 8 familles de 3, couches frontales et arrière avec inertie, accessibles aux huit personnages. Le mode rôle conserve l'apparence ancienne ; champ hairstyle validé et enregistré dans le JSON d'avatar existant, aucun changement de table. Sélecteur compact en français, aperçu tête découverte lors du choix. DNB, Pyramides, Alchimiste, Delta connecté utilisent le même champ. 576 vues et 48 portraits prévus. La garde-robe locale historique de Delta n'offre pas ce sélecteur. Les coiffures restent vectorielles ; qualité visuelle et CI à confirmer. Aucun déploiement.

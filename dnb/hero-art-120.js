@@ -42,6 +42,22 @@ const hairPaths=Object.freeze({
  'scout-f':[['M',-12,-68],['Q',-16,-81,-9,-86],['Q',-2,-92,8,-87],['Q',15,-82,13,-68],['L',9,-71],['L',9,-78],['Q',2,-80,-2,-83],['Q',-7,-78,-8,-70],['Z']]
 });
 function hairOutline(id){return (hairPaths[id]||hairPaths.ranger).map(p=>p.slice());}
+// A12: 24 freely selectable designs; role and facial landmarks stay independent.
+const salon=Object.freeze({"crop":["crop",0],"crew":["crop",1],"undercut":["crop",2],"sidepart":["sweep",0],"quiff":["sweep",1],"slick":["sweep",2],"curly":["curl",0],"ringlets":["curl",1],"afro":["curl",2],"twists":["loc",0],"locs":["loc",1],"cornrows":["loc",2],"bob":["bob",0],"lob":["bob",1],"asymbob":["bob",2],"longstraight":["long",0],"longwaves":["long",1],"layered":["long",2],"braid":["braid",0],"twinbraids":["braid",1],"sidebraid":["braid",2],"bun":["tie",0],"lowbun":["tie",1],"ponytail":["tie",2]});
+function salonProfile(id){const spec=salon[id];return Array.isArray(spec)?{kind:spec[0],variant:spec[1]}:null;}
+function salonOutline(id){
+ const h=salonProfile(id);if(!h)return null;const v=h.variant;
+ switch(h.kind){
+ case 'crop':return [['M',-11,-72],['Q',-14,-80,-9,-84-v],['Q',0,-87-v*1.5,9,-84-v],['Q',13,-82,12,-78+v],['L',6,-81-v*.4],['L',-5,-80],['L',-9,-74+v],['Z']];
+ case 'sweep':return [['M',-11,-71],['Q',-17,-81,-7,-87],['Q',1,-91-v*2,11+v,-86],['Q',16,-81,11,-77],['Q',5-v*2,-87,-2,-81-v],['L',-8,-74],['Z']];
+ case 'curl':{const r=1+v*.65;return [['M',-11-r,-70],['Q',-17-r,-73,-13-r,-78],['Q',-18-r,-83,-10-r,-85],['Q',-12,-92-r,-5,-89],['Q',0,-96-r,5,-90],['Q',12,-94-r,13+r,-86],['Q',19+r,-81,13+r,-76],['Q',15+r,-70,9,-73],['Q',9,-82,4,-80],['Q',0,-84,-4,-80],['Q',-9,-81,-10,-72],['Z']];}
+ case 'loc':return [['M',-12,-70],['Q',-17,-82,-8,-88],['Q',0,-92+v,9,-88],['Q',15,-84,13,-73-v],['L',8,-75-v],['Q',4,-86,-1,-83],['Q',-8,-84,-8,-75],['Z']];
+ case 'bob':return [['M',-14,-67+v],['Q',-19,-81,-10,-87],['Q',0,-93,10,-87],['Q',16,-80,15,-67-v*2],['L',9,-64-v*2],['L',9,-77],['Q',3+v,-79,-2+v,-84],['Q',-8,-78,-8,-67],['Z']];
+ case 'long':return [['M',-12,-69],['Q',-17,-83,-8,-88],['Q',0,-92-v,10,-87],['Q',15,-82,12,-70],['Q',8,-77,4,-83-v],['Q',0,-86,-2,-81],['Q',-7,-78,-8,-71],['Z']];
+ case 'braid':return [['M',-11,-70],['Q',-16,-82,-7,-88],['Q',0,-92,9,-87],['Q',14,-82,12,-75],['Q',6,-79,1+v*2,-85],['Q',-2,-81,-8,-76],['Z']];
+ case 'tie':return [['M',-11,-72],['Q',-16,-83,-7,-88],['Q',1,-92,10,-86],['Q',14,-82,12,-77],['Q',4,-86-v,-2,-82],['L',-8,-75],['Z']];
+ }return null;
+}
 function faceOutline(character,front=0){const f=facialProfile(character),v=Math.max(0,Math.min(1,front)),s=1-v;
  const left=-f.temple-v*.7,right=f.temple,tip=right+s*(2.2+f.noseDepth),chinX=s*3.1,chinY=-60+(5-f.chin)*.17;
  return [['M',left,-72],['Q',left-1,-82,0,-84],['Q',right,-82,right,-73],['L',tip,-69.4],['Q',right+.4,-68.3,right,-67],['Q',f.jawWidth+s*1.1,-62.2,chinX+f.chin*.52,chinY],['Q',chinX,chinY+.65,chinX-f.chin*.52,chinY],['Q',-f.jawWidth-v*.55,-62.5,-f.cheek,-67],['Q',left-.5,-69,left,-72],['Z']];
@@ -231,8 +247,14 @@ function hero(c,o={}){
  // Scale around the neck anchor, which remains attached to the collar.
  c.translate(0,-62);c.scale(faceProfile.width,faceProfile.height);c.translate(0,62);
  // V41 — four equally equipped heroines. Hair layers follow the secondary-motion rig.
- const hairLight=shade(hair,1.35),hairDark=shade(hair,.54),hs=hairShift*.7;
- if(feminine){
+ const hairLight=shade(hair,1.35),hairDark=shade(hair,.54),hs=hairShift*.7,customHair=salonProfile(o.hairstyle);
+ if(customHair){const {kind:k,variant:v}=customHair;
+  // Hair back layers are attached to the existing articulated head transform.
+  if(k==='long'||k==='bob'){const length=k==='bob'? -61-v*3:-47-v*3;for(const s of [-1,1]){P([['M',s*9,-84],['Q',s*18,-77,s*(14+v),-64],['Q',s*(18+v)+hs,length-6,s*10+hs,length],['Q',s*6+hs,length+2,s*8,-66],['Z']],G(-15,-84,15,length,hairDark,hairLight,hair),hairDark,.35);for(let n=0;n<3;n++)P([['M',s*(10+n*1.2),-77],['Q',s*(14+n)+hs,-65,s*(9+n)+hs,length+2]],null,n===1?hairLight:hairDark,.45);}}
+  if(k==='braid'){const sides=v===1?[-1,1]:[v===2?1:-1];for(const s of sides){for(let j=0;j<8;j++){let x=s*(12+(v===2?2:0))+hs*j/7+(j%2?1:-1),y=-70+j*3;E(x,y,3.8-j*.21,3.15,hair,j%2?hairLight:hairDark);}line(s*12+hs-2,-48,s*12+hs+2,-48,'#d7bd85',1.25);}}
+  if(k==='loc'&&v!==2){const n=v===1?7:4;for(let j=0;j<n;j++){let x=-14+j*4.6,y=-76+j%2;P([['M',x,y],['Q',x-3+hs,y+9,x+hs,y+(v===1?25:13)]],null,hairDark,3.8);P([['M',x-.5,y],['Q',x-2.5+hs,y+8,x-.5+hs,y+(v===1?25:13)]],null,hairLight,1.25);}}
+  if(k==='tie'){if(v===2){P([['M',-11,-83],['Q',-23,-79,-19+hs,-65],['Q',-27+hs,-54,-16+hs,-44],['Q',-12+hs,-54,-13+hs,-65],['Z']],G(-25,-80,-12,-44,hairDark,hairLight,hair),hairDark,.45);line(-16,-77,-11,-78,'#d7bd85',1.3);}else{let x=v===0?-8:-14,y=v===0?-91:-73;E(x,y,6,5,G(x-6,y-5,x+6,y+5,hairDark,hairLight,hair),hairDark);P([['M',x-4,y],['Q',x,y-6,x+4,y]],null,hairLight,.6);}}
+ }else if(feminine){
   if(kind==='knight'){ // tied back, articulated braid emerges behind the helmet
    P([['M',-9,-80],['Q',-21,-76,-18,-65],['Q',-20+hs,-56,-16+hs,-46],['L',-11+hs,-49],['Q',-12,-62,-6,-70],['Z']],G(-22,-78,-8,-46,hairLight,hair,hairDark));
    for(let j=0;j<6;j++)E(-16+hs*j/6+(j%2?1.2:-1.2),-67+j*3.1,3.8-j*.23,3.3,hair,j%2?hairLight:hairDark);line(-16+hs,-49,-11+hs,-49,'#d7bd85',1.8);
@@ -255,9 +277,10 @@ function hero(c,o={}){
  if(front>.08){c.save();c.globalAlpha=front;E(faceProfile.temple+.4,-71,1.75,2.65,shade(skin,.8),'#6b5344');c.restore();}
  P(faceOutline(o.character,front),R(2,-74,15,shade(skin,1.31),shade(skin,1.1),shade(skin,.86),shade(skin,.61)),'#453a35',.45);
  E(-faceProfile.temple+.7,-71,1.8,2.6,shade(skin,.85),'#6b5344');
- P(hairOutline(o.character),G(-12,-89,10,-70,shade(hair,1.45),hair,shade(hair,.56)),shade(hair,.52),.32);
- for(let j=0;j<7;j++){const x=-10+j*2.7,k=faceProfile.haircut;const bend=k==='waves'?Math.sin(j*1.1)*2.6:k==='cropped'?-.8:k==='swept'?3:1.2;P([['M',x,-82],['Q',x+bend+hairShift,-87, x+2.6+bend+hairShift,-79]],null,shade(hair,j%3===0?1.52:1.23),.46);}
- if(faceProfile.haircut==='cropped'||faceProfile.haircut==='bob'){for(let j=0;j<4;j++)line(-8+j*.9,-76,-8+j*.9,-71,shade(hair,.8+j*.11),.38);}
+ P(customHair?salonOutline(o.hairstyle):hairOutline(o.character),G(-12,-89,10,-70,shade(hair,1.45),hair,shade(hair,.56)),shade(hair,.52),.32);
+ for(let j=0;j<7;j++){const x=-10+j*2.7,k=customHair?.kind??faceProfile.haircut;const bend=k==='waves'||k==='curl'?Math.sin(j*1.1)*2.6:k==='cropped'||k==='crop'?-.8:k==='swept'||k==='sweep'?3:1.2;P([['M',x,-82],['Q',x+bend+hairShift,-87, x+2.6+bend+hairShift,-79]],null,shade(hair,j%3===0?1.52:1.23),.46);}
+ if(customHair?.kind==='loc'){for(let j=0;j<5;j++)P([['M',-9+j*4,-83],['Q',-6+j*3.4,-89, -4+j*3,-81]],null,hairDark,.9);}
+ if((customHair?.kind??faceProfile.haircut)==='cropped'||(customHair?.kind??faceProfile.haircut)==='bob'||customHair?.kind==='crop'){for(let j=0;j<4;j++)line(-8+j*.9,-76,-8+j*.9,-71,shade(hair,.8+j*.11),.38);}
  // V44: expressive profile, deterministic blink and pose-aware brow.
  const blinkPhase=((t+(feminine?730:0))%3900+3900)%3900;
  const blink=expressive?Math.max(.12,1-Math.max(0,Math.min(1,expressive.blink||0))*.88):(blinkPhase>3740?Math.max(.12,Math.abs(blinkPhase-3820)/80):1);
@@ -308,7 +331,7 @@ function hero(c,o={}){
   P([['M',-12,-66],['Q',-17,-84,-5,-89],['Q',7,-89,13,-80],['L',8,-77],['L',-4,-78],['L',-6,-65],['Z']],cloth);P([['M',-12,-79],['Q',0,-84,13,-79]],null,'#dfc392',1);P([['M',-10,-65],['L',4,-64],['L',1,-59],['L',-9,-58],['Z']],G(-10,-65,4,-58,shade(col,1.35),shade(col,.55)));
  }
  }
- if(feminine&&front<.45){
+ if(!customHair&&feminine&&front<.45){
   if(kind==='ranger'||kind==='mage'){P([['M',-4,-77],['Q',-9,-70,-6,-63],['Q',-5,-59,-7+hs,-54],['Q',-1+hs,-57,-2,-65],['Q',-4,-71,1,-77],['Z']],G(-9,-75,1,-55,hairDark,hairLight,hair));line(-5,-70,-4+hs,-59,hairLight,.55);}
   else if(kind==='scout'){P([['M',-5,-78],['Q',0,-82,8,-77],['Q',3,-75,-1,-72],['L',-3,-67],['Q',-7,-69,-5,-78],['Z']],G(-6,-79,8,-70,hairDark,hairLight,hair));}
   else{P([['M',-4,-74],['Q',-6,-69,-3,-64],['L',0,-65],['Q',-2,-70,0,-74],['Z']],hair);}
@@ -333,5 +356,5 @@ function hero(c,o={}){
  c.restore(); // torso transform
  c.restore()
 }
-root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',facialProfile,faceOutline,bodyProfile,armorDesign,portraitProfile,hairOutline,cacheMetrics};
+root.AstreonHero120={hero,artVersion:'52.5',renderStyle:'sculpted-materials',avatarRevision:'A4',facialProfile,faceOutline,bodyProfile,armorDesign,portraitProfile,hairOutline,salonProfile,salonOutline,cacheMetrics};
 })(globalThis);
