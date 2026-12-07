@@ -1,6 +1,7 @@
 // RC4: scrolling landscape, deterministic scenery and world-space camera.
 import {lightDefs,themedBackdrop,groundMaterial,screenLight} from './guide-lighting.mjs';
 import {stationModel,midScenery} from './guide-scenography.mjs';
+import {setAttr} from './guide-render-budget.mjs';
 export const WORLD_WIDTH=2400,VIEW_WIDTH=960,START_X=220,STATION_SPACING=480,END_X=2140;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function cameraX(x){return clamp(Number.isFinite(x)?x-480:0,0,WORLD_WIDTH-VIEW_WIDTH);}
@@ -18,4 +19,4 @@ export function landscapeArt(w,sites){
  floor+=midScenery(w,sites);for(const [i,s] of sites.entries())floor+=object(w.kind,s.x,i,w);
  return {far:lightDefs(w)+g(far,'data-landscape-far="true"'),floor,light:screenLight(w)};
 }
-export function scrollScene(root,x){const offset=cameraX(x);root?.querySelector('[data-explore-world]')?.setAttribute('transform','translate('+(-offset)+' 0)');root?.querySelector('[data-landscape-far]')?.setAttribute('transform','translate('+(-offset*.35)+' 0)');return offset;}
+export function scrollScene(root,x){const offset=cameraX(x);setAttr(root?.querySelector('[data-explore-world]'),'transform','translate('+(-offset).toFixed(3)+' 0)');setAttr(root?.querySelector('[data-landscape-far]'),'transform','translate('+(-offset*.35).toFixed(3)+' 0)');return offset;}

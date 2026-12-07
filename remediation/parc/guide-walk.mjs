@@ -2,6 +2,7 @@
 // A short, non-blocking establishing shot. The mathematical stage is never moved.
 import {footGeometry} from './astreon-core/gait_v160.mjs';
 import {solveLeg} from './astreon-core/core.mjs';
+import {setAttr} from './guide-render-budget.mjs';
 export const WALK_DURATION=3.2;
 const profile={stride:44,stance_fraction:.68,swing_height:9,heel_roll_deg:7,toe_roll_deg:-10,roll_fraction:.08};
 const scale=1.05,initialCycle=.08,cyclesTotal=2;
@@ -24,9 +25,9 @@ export function footTransform(leg){return 'translate('+coords(leg.ankle)+') rota
 export function walkArt(anatomy={leg:19,trouser:'#304451',highlight:'#a9b5b3'}){const pose=walkPose();return pose.legs.map((leg,i)=>'<g data-walk-leg="'+i+'"><path data-walk-segment="outline" d="'+legPath(leg)+'" fill="none" stroke="#152832" stroke-width="'+(anatomy.leg+4)+'" stroke-linecap="round" stroke-linejoin="round"/><path data-walk-segment="cloth" d="'+legPath(leg)+'" fill="none" stroke="'+(i?anatomy.highlight:anatomy.trouser)+'" stroke-width="'+anatomy.leg+'" stroke-linecap="round" stroke-linejoin="round"/><path data-walk-segment="seam" d="'+legPath(leg)+'" fill="none" stroke="#a9b5b3" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/><g data-walk-foot transform="'+footTransform(leg)+'"><path d="M-5 -2Q1 -6 8 0L17 4Q20 5 18 10H-5Q-8 9 -5 -2Z" fill="#192a35" stroke="#101c27" stroke-width="1.4"/><path d="M-5 9H18" stroke="#738584" stroke-width="2" stroke-linecap="round"/></g></g>').join('');}
 export function applyWalkPose(root,pose){
  const actor=root?.querySelector('[data-astreon-walk]');if(!actor)return;
- actor.setAttribute('transform','translate('+fmt(pose.x)+' '+fmt(pose.y)+') scale('+pose.scale+')');
- for(const [i,leg] of pose.legs.entries()){const g=actor.querySelector('[data-walk-leg="'+i+'"]');if(!g)continue;for(const p of g.querySelectorAll('[data-walk-segment]'))p.setAttribute('d',legPath(leg));g.querySelector('[data-walk-foot]')?.setAttribute('transform',footTransform(leg));}
- actor.setAttribute('data-walk-progress',pose.progress.toFixed(3));
+ setAttr(actor,'transform','translate('+fmt(pose.x)+' '+fmt(pose.y)+') scale('+((pose.sign??1)*pose.scale)+' '+pose.scale+')');
+ for(const [i,leg] of pose.legs.entries()){const g=actor.querySelector('[data-walk-leg="'+i+'"]');if(!g)continue;const d=legPath(leg);for(const p of g.querySelectorAll('[data-walk-segment]'))setAttr(p,'d',d);setAttr(g.querySelector('[data-walk-foot]'),'transform',footTransform(leg));}
+ setAttr(actor,'data-walk-progress',pose.progress.toFixed(3));
 }
 export function makeWalkMotion({draw,request,cancel,now,reduced}){
  let handle=null,serial=0;

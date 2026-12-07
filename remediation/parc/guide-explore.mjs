@@ -5,7 +5,8 @@ import {solveLeg} from './astreon-core/core.mjs';
 import {guideArt,guides} from './guides.mjs';
 import {scriptFor} from './guide-dialogue.mjs';
 import {START_X,STATION_SPACING,WORLD_WIDTH,landscapeArt,scrollScene} from './guide-landscape.mjs';
-import {livingArt,updateLivingArt} from './guide-living-world.mjs';
+import {livingArt} from './guide-living-world.mjs';
+import {setAttr} from './guide-render-budget.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const topics={
  cuisine:['La réserve','Le four','Le comptoir','La table du banquet','La pâtisserie'],
@@ -44,9 +45,9 @@ export function explorePose(from,to,time){
  return {x,y,scale,sign,legs,progress:u};
 }
 export function drawExplore(root,p){
- const actor=root?.querySelector('[data-explore-player]');if(!actor)return;scrollScene(root,p.x);const shadow=root.querySelector('[data-explore-shadow]'),height=Math.max(0,326.8-p.y);shadow?.setAttribute('cx',String(p.x));shadow?.setAttribute('rx',String(Math.max(19,37-height*.12)));shadow?.setAttribute('opacity',String(Math.max(.12,.55-height*.004)));actor.setAttribute('data-explore-pose',p.airborne?'airborne':'grounded');
+ const actor=root?.querySelector('[data-explore-player]');if(!actor)return;scrollScene(root,p.x);const shadow=root.querySelector('[data-explore-shadow]'),height=Math.max(0,326.8-p.y);setAttr(shadow,'cx',p.x.toFixed(3));setAttr(shadow,'rx',Math.max(19,37-height*.12).toFixed(3));setAttr(shadow,'opacity',Math.max(.12,.55-height*.004).toFixed(3));setAttr(actor,'data-explore-pose',p.airborne?'airborne':'grounded');
  applyWalkPose(actor,p);
- const inner=actor.querySelector('[data-astreon-walk]');inner?.setAttribute('transform','translate('+p.x.toFixed(3)+' '+p.y+') scale('+(p.sign*p.scale)+' '+p.scale+')');
+ const inner=actor.querySelector('[data-astreon-walk]');setAttr(inner,'transform','translate('+p.x.toFixed(3)+' '+p.y.toFixed(3)+') scale('+(p.sign*p.scale)+' '+p.scale+')');
 }
 export function placeNpc(root,site){root?.querySelector('[data-explore-npc]')?.setAttribute('transform','translate('+(site.x+116)+' 326.8) scale(.8)');}
 export function makeExploreMotion({draw,request,cancel,now,reduced}){

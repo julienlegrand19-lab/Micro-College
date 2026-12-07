@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs && node tests/parc-audit.mjs && node tests/remediation-royaume.mjs && node tests/parc-attractions.mjs && node tests/parc-atelier-coach.mjs && node tests/parc-atelier-variantes.mjs && node tests/parc-atelier-decor.mjs && node tests/parc-atelier-immersion.mjs && node tests/parc-atelier-access.mjs && node tests/parc-atelier-world.mjs && node tests/parc-astreon-rig.mjs && node tests/parc-astreon-walk.mjs && node tests/parc-astreon-dialogue.mjs && node tests/parc-astreon-cinema.mjs && node tests/parc-astreon-voice.mjs && node tests/parc-explore.mjs && node tests/parc-freewalk.mjs && node tests/parc-obstacles.mjs && node tests/parc-landscape.mjs && node tests/parc-platforms.mjs && node tests/parc-restoration.mjs && node tests/parc-lighting.mjs && node tests/parc-scenography.mjs && node tests/parc-anatomy.mjs && node tests/parc-living-world.mjs && node tests/parc-encounters.mjs && node tests/parc-scene3d.mjs && node tests/parc-material3d.mjs && node tests/parc-camera-motion.mjs && node tests/parc-layer-motion.mjs && node tests/parc-render-budget.mjs && node tests/parc-construction.mjs
+      - run: node --check remediation/parc/jeu.mjs && node tests/parc-remediation.mjs && node tests/parc-son.mjs && node tests/parc-cinema.mjs && node tests/parc-coach.mjs && node tests/parc-variantes.mjs && node tests/parc-matieres.mjs && node tests/parc-audit.mjs && node tests/remediation-royaume.mjs && node tests/parc-attractions.mjs && node tests/parc-atelier-coach.mjs && node tests/parc-atelier-variantes.mjs && node tests/parc-atelier-decor.mjs && node tests/parc-atelier-immersion.mjs && node tests/parc-atelier-access.mjs && node tests/parc-atelier-world.mjs && node tests/parc-astreon-rig.mjs && node tests/parc-astreon-walk.mjs && node tests/parc-astreon-dialogue.mjs && node tests/parc-astreon-cinema.mjs && node tests/parc-astreon-voice.mjs && node tests/parc-explore.mjs && node tests/parc-freewalk.mjs && node tests/parc-obstacles.mjs && node tests/parc-landscape.mjs && node tests/parc-platforms.mjs && node tests/parc-restoration.mjs && node tests/parc-lighting.mjs && node tests/parc-scenography.mjs && node tests/parc-anatomy.mjs && node tests/parc-living-world.mjs && node tests/parc-encounters.mjs && node tests/parc-render-budget-explore.mjs && node tests/parc-scene3d.mjs && node tests/parc-material3d.mjs && node tests/parc-camera-motion.mjs && node tests/parc-layer-motion.mjs && node tests/parc-render-budget.mjs && node tests/parc-construction.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
       - name: Rendus Chromium
         shell: bash
@@ -67,7 +67,7 @@ jobs:
           for lieu in 1 2 3 4; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=5000 --window-size=1440,1000 --screenshot="$PWD/artifacts/parc/rc9-city-lieu-$lieu.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=city&lieu=$lieu"
           done
-          for size in 820,1180 390,844; do
+          for size in 820,1180 1180,820 390,844 844,390; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --hide-scrollbars --virtual-time-budget=4500 --window-size="$size" --screenshot="$PWD/artifacts/parc/rc8-explore-city-${size/,/x}.png" "http://127.0.0.1:8766/tests/fixtures/parc-visual-audit.html?mode=explore&jeu=city"
           done
           for original in campagne pyramides; do
@@ -76,5 +76,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Parc_V150_RC12_Rencontres_Rendus
+          name: Parc_V150_RC13_Tablette_Rendus
           path: artifacts/parc/
