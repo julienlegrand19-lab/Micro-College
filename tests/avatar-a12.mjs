@@ -214,3 +214,17 @@ let n=0;for(const character of choices.character){const variants=new Set();for(c
   assert.equal(characterCardModel(cardProfile,{...account,owned:[]},book).equipment.length,0);a23++;
  }
  console.log('AVATAR_A23_OK : '+a23+' profils, niveaux authentiques, objets acquis, données indisponibles');
+
+ // A24: bounded thumbnails and zero mirror-animation demand when static or hidden.
+ import {createThumbnailCache,shouldAnimateWorkshop,thumbnailLimit} from '../shared/avatar-workshop.mjs';
+ const cache=createThumbnailCache(3);let paints=0;const paint=()=>++paints;
+ assert.equal(cache.get('a',paint),1);assert.equal(cache.get('b',paint),2);assert.equal(cache.get('c',paint),3);
+ assert.equal(cache.get('a',paint),1);assert.equal(cache.get('d',paint),4);assert.equal(cache.get('a',paint),1);
+ assert.equal(cache.get('b',paint),5);assert.equal(cache.metrics().size,3);
+ assert.equal(cache.metrics().hits,2);assert.equal(cache.metrics().misses,5);cache.clear();assert.equal(cache.metrics().size,0);
+ const bounded=createThumbnailCache();for(let i=0;i<200;i++)bounded.get(String(i),paint);assert.equal(bounded.metrics().size,thumbnailLimit);
+ let a24=0;
+ for(const open of [false,true])for(const visible of [false,true])for(const reduced of [false,true])for(const view of ['front','side','turn'])for(const light of ['daylight','torch','moonlight','crystal']){
+  assert.equal(shouldAnimateWorkshop({open,visible,reduced,view,light}),open&&visible&&!reduced&&(view==='turn'||light==='torch'));a24++;
+ }
+ console.log('AVATAR_A24_OK : '+a24+' états du miroir, cache LRU limité à '+thumbnailLimit+' vignettes, réutilisation et libération');
