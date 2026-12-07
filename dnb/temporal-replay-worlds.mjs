@@ -36,6 +36,30 @@ export function worldVariant(world,q,seed){
   const explanation=names[0]+' × '+names[3]+' = '+m*z+' ; '+names[2]+' × '+names[1]+' = '+u*M+'.';
   return {...q,scene,replayData:{values:[m,M,u,z],parallel,bow},help:explanation,hint:explanation,explain:explanation};
  }
+ if(world==='alexandria'||world==='celestial'){
+  let ratio=q.ratio||'sin',given,sub,calc,answer,display,op='',adj='',hyp='',angle='',scene,length,angleValue;
+  const fr=x=>String(x).replace('.',',');
+  if(q.id==='sine'||q.id==='cosine'||q.id==='tangent'||q.id==='guardian'){
+   ratio=q.id==='cosine'?'cos':q.id==='tangent'?'tan':'sin';
+   angleValue=q.id==='sine'?30:q.id==='cosine'?60:n(25,50);length=q.id==='sine'||q.id==='cosine'?2*n(4,18):n(8,28);
+   const side=ratio==='tan'?'AB':'BC',target=ratio==='cos'?'AB':'AC',fn=Math[ratio];
+   answer=q.id==='sine'||q.id==='cosine'?length/2:Math.round(length*fn(angleValue*Math.PI/180)*10)/10;
+   angle=angleValue+'°';given=side+' = '+length+' et ∠ABC = '+angle;
+   sub=ratio+'('+angle+') = '+target+'/'+length;calc=target+' = '+length+' × '+ratio+'('+angle+')';display=fr(answer)+(q.id==='guardian'?' unités':' m');
+   if(ratio==='tan'){adj=String(length);op='?';}else {hyp=String(length);if(ratio==='cos')adj='?';else op='?';}
+   scene='Dans le triangle ABC rectangle en A, '+given+'.';
+  }else if(q.id==='angle'){
+   ratio='tan';const A=n(4,17),B=n(5,20);length=B;answer=Math.round(Math.atan(A/B)*180/Math.PI);angleValue=answer;
+   given='AC = '+A+' et AB = '+B;sub='tan(ABC) = '+A+'/'+B;calc='∠ABC = arctan('+A+'/'+B+')';display=answer+'°';op=String(A);adj=String(B);angle='?';scene='Dans le triangle ABC rectangle en A, '+given+'.';
+  }else if(q.id==='dial'){
+   ratio='cos';const A=n(3,10),B=A*n(2,3);answer=Math.round(Math.acos(A/B)*180/Math.PI);
+   given='AB = '+A+' et BC = '+B;sub='cos(ABC) = '+A+'/'+B;calc='∠ABC = arccos('+A+'/'+B+')';display=answer+'°';adj=String(A);hyp=String(B);angle='?';scene='Dans le triangle ABC rectangle en A, '+given+'.';
+  }else{
+   ratio='tan';const N=n(3,18);given='AC = '+N+' et AB = '+N;sub='tan(ABC) = '+N+'/'+N;calc='∠ABC = arctan('+N+'/'+N+')';display='45° : étoile B';op=String(N);adj=String(N);angle='?';scene='Dans le triangle ABC rectangle en A, '+given+'.';answer='b';
+  }
+  const spec={ratio,given,sub,calc,answer:display,op,adj,hyp,angle};
+  return {...q,ratio,answer,scene,...(Number.isFinite(length)?{length}:{}),...(Number.isFinite(angleValue)?{angle:angleValue}:{}),trigSpec:spec,hint:'Identifie le côté opposé, adjacent ou l’hypoténuse, puis choisis la relation.',explain:sub+' ; '+calc+' ; '+display+'.'};
+ }
  if(world==='baghdad'){
   if(q.id==='courtyard'){a=1;c=1;}if(q.id==='workshop')c=1;if(q.id==='archive'){a=1;c=1;b=-b;}if(q.id==='seal'){b=-b;d=-d;}
   const factors=[a,b,c,d],e=bin(a,b)+bin(c,d),result=poly(a*c,a*d+b*c,b*d);
