@@ -234,6 +234,7 @@ function hero(c,o={}){
  // Deep cape folds with alternating lit ridges and occlusion troughs.
  for(let j=0;j<3;j++){let x=-13+j*6,end=hem+5+j*8;P([['M',x,-57],['C',x-5+mid,-41,end-4+mid,-20,end,-10],['Q',end+3,-8,end+5,-10],['C',end+1+mid,-25,x+3,-43,x,-57],['Z']],G(x-5,-45,x+5,-30,shade(capeCol,.36)+'99',shade(capeCol,1.18)+'88',shade(capeCol,.43)+'66'),null)}
  c.restore();
+ const finish=silhouetteFinish(o.character);
  // Layered boots, greaves, straps and knee guards.
  for(let side of [-1,1]){
   let leg=rig?.legs.find(l=>l.side===side),x=side*6,fx=leg?leg.fx:x+side*swing,ky=leg?leg.knee[1]:-18-(air?3:0),kx=leg?leg.knee[0]:x+side*swing*.48,fy=leg?leg.fy:air?-5:0;
@@ -245,12 +246,13 @@ function hero(c,o={}){
   if(kind==='knight'&&!equipped){P([['M',kx-5,ky-4],['L',kx+5,ky-4],['L',kx+6,ky+1],['L',kx,ky+5],['L',kx-5,ky+1],['Z']],steel);P([['M',kx-3,ky+4],['L',kx+3,ky+4],['L',fx+3,fy-8],['L',fx-3,fy-8],['Z']],steel);line(kx,ky+5,fx,fy-9,'#eff2f5',.7)}
   else{for(let j=0;j<3;j++){line(kx-3,ky+5+j*3,kx+3,ky+6+j*3,'#bc9d76',.8)}}
   if(equipped){jointPlate(kx,ky,fx,fy-7,shape.calf+1,'shin');const w=shape.knee+.65;E(kx,ky,w,w*.82,R(kx,ky,w+1,shade(metal,1.5),metal,shade(metal,.45)),'#d7c295');}
-  P([['M',fx-4,fy-9],['L',fx+4,fy-9],['L',fx+6,fy-4],['Q',fx+12,fy-3,fx+11,fy+1],['L',fx-6,fy+1],['Z']],G(fx-6,fy-9,fx+10,fy+1,'#b29573','#70543d','#493a31','#24282d'));line(fx-5,fy,fx+10,fy,'#bd9c6e',.75);line(fx-4,fy+1.5,fx+10,fy+1.5,'#182633',.8);for(let j=0;j<3;j++)line(fx-2+j*2,fy-5-j*.35,fx+j*2,fy-5-j*.35,'#c7ab8177',.55);
+  const bw=finish.bootWidth,bt=finish.bootToe;
+  P([['M',fx-bw,fy-9],['L',fx+bw,fy-9],['Q',fx+bw*1.12,fy-5,fx+bw*1.48,fy-4],['Q',fx+bt+1.6,fy-3,fx+bt,fy+1],['L',fx-bw*1.45,fy+1],['Z']],G(fx-bw*1.45,fy-9,fx+bt,fy+1,'#b29573','#70543d','#493a31','#24282d'));line(fx-bw*1.2,fy,fx+bt-.6,fy,'#bd9c6e',.65);line(fx-bw,fy+1.4,fx+bt-.6,fy+1.4,'#182633',.65);for(let j=0;j<3;j++)line(fx-2+j*2,fy-5-j*.35,fx+j*2,fy-5-j*.35,'#c7ab8177',.55);
  }
  c.save();bodyTransform();
  // A16: inner shirt and split lower panels follow the pelvis/secondary motion,
  // behind the outer costume and belt. Existing reward IDs and rig unchanged.
- const finish=silhouetteFinish(o.character),wardrobe=wardrobeProfile(garment,o.character),tail=Math.max(-2.2,Math.min(2.2,(secondary?.tip??0)*.13)),hemY=-30+wardrobe.length;
+ const wardrobe=wardrobeProfile(garment,o.character),tail=Math.max(-2.2,Math.min(2.2,(secondary?.tip??0)*.13)),hemY=-30+wardrobe.length;
  for(const side of [-1,1]){
   const w=wardrobe.width, x=side*w,edge=side*(w+1)+tail;
   P([['M',side*2,-34],['L',x,-34],['Q',x+tail*.4,-27,edge,hemY],['Q',side*5+tail,hemY+1,side*1.1+tail*.5,hemY-2-wardrobe.split*.45],['Z']],G(side*2,-33,edge,hemY,shade(col,.52),shade(col,.91),shade(col,.62)),shade(col,.42),.46);
