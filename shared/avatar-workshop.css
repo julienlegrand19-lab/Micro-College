@@ -21,3 +21,9 @@
 #avatar.avatarWorkshop22 .workshopGem{display:block;flex:0 0 23px;height:23px;margin-top:5px;border:2px solid #ecd7a8;border-radius:6px;transform:rotate(12deg)}
 #avatar.avatarWorkshop22 button:focus-visible,#avatar.avatarWorkshop22 select:focus-visible{outline:3px solid #ffd782;outline-offset:2px}
 @media(max-width:640px){#avatar.avatarWorkshop22 .avatarLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}#avatar.avatarWorkshop22 .heroStage{grid-column:1;grid-row:1;position:relative;top:auto}#avatar.avatarWorkshop22 #portrait{width:min(190px,100%)}#avatar.avatarWorkshop22 .workshopNav{grid-column:1;grid-row:2}#avatar.avatarWorkshop22 #options{grid-column:1;grid-row:3}#avatar.avatarWorkshop22 .workshopRoom{font-size:12px}}
+
+
+/* S10 — match the cinematic portrait framing while keeping the entire costume visible. */
+#avatar.avatarWorkshop22 .heroStage{border-radius:16px;background:linear-gradient(145deg,var(--rpm-surface,#253b45),var(--rpm-deep,#16273a));box-shadow:inset 0 0 0 3px #d6bd8520}
+#avatar.avatarWorkshop22 #portrait{border:1px solid #d6bd85;border-radius:12px;box-shadow:none}
+#avatar.avatarWorkshop22 .workshopRoom[aria-pressed=true]{background:var(--s10-accent,#e5c992);border-color:var(--s10-accent,#e5c992);color:#152331}
