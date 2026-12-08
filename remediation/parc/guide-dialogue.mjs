@@ -3,6 +3,7 @@
 import {pulse,behavior} from './astreon-core/behavior_v161.mjs';
 import {targetGaze} from './astreon-core/core.mjs';
 import {guidePose,applyGuidePose} from './guide-rig.mjs';
+import {speechCues,mouthAt} from '../../dnb/temporal-core/face-director.mjs';
 const scripts=Object.freeze({
  cuisine:['Tao','Le banquet approche et les clients attendent. Comment partager sans se tromper ?','Nous allons respecter les portions et les quantités.'],
  robots:['Ada','La chaîne est arrêtée. Un calcul incorrect pourrait produire la mauvaise pièce.','Programmons les instructions dans le bon ordre et vérifions le résultat.'],
@@ -26,11 +27,41 @@ export function dialoguePose(speaker,time){
  const active={...speaking,nod:b.nod*4,mouth, gaze:0},quiet={...listening,nod:pulse(t,.9,1.6,2.3)*3,mouth:0,gaze:0};
  return {guide:{...(speaker==='guide'?active:quiet),gaze:1.2+Math.abs(gazeRight)*.3},guest:{...(speaker==='guest'?active:quiet),gaze:-1.2-Math.abs(gazeLeft)*.3}};
 }
+// S07: text-driven performance. The written line stays authoritative;
+// actual audio synchronization is still handled separately by local voice.
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+export function dialogueTrack(text){const track=speechCues(text);return {...track,seconds:Math.max(.4,track.duration/1000+.32)};}
+function blinkAt(t,role){
+ const intervals=role==='guide'?[3.1,4.7,3.8,5.2]:[2.4,4.1,5.3,3.5];
+ const cycle=intervals.reduce((a,b)=>a+b,0);let phase=((t%cycle)+cycle)%cycle;
+ for(const interval of intervals){if(phase<interval){const d=interval-phase;return d<.16?(d>.10?smooth((.16-d)/.06):smooth(d/.10)):0;}phase-=interval;}
+ return 0;
+}
+export function textDialoguePose(speaker,time,track,{reduced=false}={}){
+ const t=Math.max(0,Math.min(track.seconds,Number.isFinite(time)?time:0));
+ const resting=reduced||t>=track.seconds;
+ const base=dialoguePose(speaker,2.4);
+ const mouth=resting?{open:0,width:.8}:mouthAt(track,t*1000);
+ // Ease out near the end. Offset alternate gesture phrases to avoid metronomic motion.
+ const block=Math.floor(t/2.4),phase=t-block*2.4;
+ const strength=resting?0:smooth(t/.20)*smooth((track.seconds-t)/.32);
+ const gestural=guidePose('hint',phase);
+ const activePose=strength>0?gestural:guidePose('idle',0);
+ for(const role of ['guide','guest']){
+  const talking=role===speaker,sign=role==='guide'?1:-1;
+  const nod=resting?0:talking?strength*(block%2===0?1:-.65)*pulse(phase,.12,.65,1.55)*3:strength*pulse(phase,.9,1.55,2.3)*2;
+  base[role]={...(talking?activePose:guidePose('idle',0)),nod,
+   gaze:sign*(1.35+(resting?0:.15*Math.sin(t*1.7+(role==='guide'?0:2)))),
+   mouth:talking?mouth.open:0,mouthWidth:talking?mouth.width:.8,
+   blink:resting?0:blinkAt(t,role)};
+ }
+ return base;
+}
 export function applyDialoguePose(root,pose){
- for(const role of ['guide','guest']){const actor=root?.querySelector('[data-dialogue-actor="'+role+'"]');if(!actor)continue;applyGuidePose(actor,pose[role]);for(const mouth of actor.querySelectorAll('[data-dialogue-mouth]')){mouth.setAttribute('ry',String(.7+pose[role].mouth*3));mouth.setAttribute('rx','6');}}
+ for(const role of ['guide','guest']){const actor=root?.querySelector('[data-dialogue-actor="'+role+'"]');if(!actor)continue;applyGuidePose(actor,pose[role]);for(const eyes of actor.querySelectorAll('.guideEyesV123')){const scale=1-.92*(pose[role].blink??0);eyes.setAttribute('transform','translate(0 -52) scale(1 '+scale.toFixed(3)+') translate(0 52)');}for(const mouth of actor.querySelectorAll('[data-dialogue-mouth]')){mouth.setAttribute('ry',String(.7+pose[role].mouth*3));mouth.setAttribute('rx',String(6*(pose[role].mouthWidth??1)));}}
 }
 export function makeDialogue({draw,request,cancel,now,reduced}){
  let h=null,generation=0;function stop(){generation++;if(h!==null)cancel(h);h=null;}
- function play(speaker){stop();const token=generation,start=now();draw(dialoguePose(speaker,0));if(reduced())return;const frame=()=>{h=null;if(token!==generation)return;if(reduced()){draw(dialoguePose(speaker,2.4));return;}const t=(now()-start)/1000;draw(dialoguePose(speaker,t));if(t<2.4)h=request(frame);};h=request(frame);}
+ function play(speaker,text){stop();const token=generation,start=now(),track=typeof text==='string'?dialogueTrack(text):null,duration=track?.seconds??2.4;const pose=(t,calm=false)=>track?textDialoguePose(speaker,t,track,{reduced:calm}):dialoguePose(speaker,calm?2.4:t);draw(pose(0,reduced()));if(reduced())return;const frame=()=>{h=null;if(token!==generation)return;if(reduced()){draw(pose(duration,true));return;}const t=Math.max(0,(now()-start)/1000);draw(pose(t));if(t<duration)h=request(frame);};h=request(frame);}
  return {play,stop};
 }
