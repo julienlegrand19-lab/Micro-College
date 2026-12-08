@@ -1176,9 +1176,45 @@ async function itemChallengeRoute(req,env,path,b){
   const details=q.fields.map((field,i)=>fourthFieldCorrect(field,b.answer[i])),good=details.every(Boolean);
   const result=await stmt(env,`INSERT OR IGNORE INTO rpm_item_evidence(eleve_id,item_code,question_code,correcte) SELECT ?,?,?,? WHERE ${AUTH}`,s.eleve_id,code,q.id,good?1:0,...authArgs(s)).run();
   if(result.meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');
-  return json({correct:good,details,explain:q.explain,livret:detailedLedger(await detailedRows(env,s))});
+  return json({correct:good,details,explain:q.explain,livret:await studentDetailedLedger(env,s)});
  }
  fail(404,'Route inconnue.');
+}
+
+
+async function teacherItemsReady(env){return !!await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_item_teacher'").first();}
+function teacherItemOverlay(ledger,rows,{teacher=false,available=false}={}){
+ const by=new Map();for(const r of rows)if(!by.has(r.item_code))by.set(r.item_code,r);
+ return {...ledger,validation_professeur_disponible:available,sous_competences:ledger.sous_competences.map(s=>{
+  const r=by.get(s.code);
+  return {...s,niveau_automatique:s.niveau,niveau_professeur:r?.niveau??null,niveau_affiche:r?.niveau??s.niveau,source_niveau:r?.niveau!=null?'professeur':'indice-automatique',...(r?{date_observation:r.date_creation}:{}),...(teacher?{version_observation:r?.id??0,justification:r?.justification??null}:{})};
+ })};
+}
+async function studentDetailedLedger(env,s,rows=null){
+ const available=await teacherItemsReady(env);
+ const decisions=available?(await stmt(env,'SELECT id,item_code,niveau,date_creation FROM rpm_item_teacher WHERE eleve_id=? ORDER BY id DESC',s.eleve_id).all()).results:[];
+ return teacherItemOverlay(detailedLedger(rows??await detailedRows(env,s)),decisions,{available});
+}
+async function teacherItemRoute(req,env,b){
+ const auth=await admin(req,env);
+ if(!await teacherItemsReady(env))fail(503,'La validation professeur attend la migration 011.');
+ const read=req.method==='GET',params=new URL(req.url).searchParams;
+ const classe=read?Number(params.get('classe')):b.classe,identifiant=read?params.get('identifiant'):b.identifiant,item=read?params.get('item'):b.item;
+ if(!Number.isSafeInteger(classe)||classe<1||!/^E\d{2}$/.test(identifiant||'')||!SUBSKILL_CODES.some(s=>s.code===item))fail(400,'Classe, élève ou item invalide.');
+ const e=await stmt(env,'SELECT id FROM eleves WHERE classe_id=? AND identifiant=? AND actif=1',classe,identifiant).first();
+ if(!e)fail(404,'Élève actif introuvable dans cette classe.');
+ if(read){
+  const events=(await stmt(env,'SELECT id,niveau,justification,date_creation FROM rpm_item_teacher WHERE eleve_id=? AND item_code=? ORDER BY id DESC LIMIT 20',e.id,item).all()).results;
+  return json({item,events});
+ }
+ const niveau=b.niveau,version=b.version,reason=typeof b.justification==='string'?b.justification.trim():'';
+ if(!(niveau===null||Number.isInteger(niveau)&&niveau>=0&&niveau<=4)||!Number.isSafeInteger(version)||version<0||reason.length<1||reason.length>500)fail(400,'Niveau, version ou justification invalide.');
+ const result=await stmt(env,`INSERT INTO rpm_item_teacher(eleve_id,item_code,niveau,justification)
+ SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM admin_sessions WHERE token_hash=? AND expiration>?)
+ AND EXISTS(SELECT 1 FROM eleves WHERE id=? AND classe_id=? AND actif=1)
+ AND COALESCE((SELECT MAX(id) FROM rpm_item_teacher WHERE eleve_id=? AND item_code=?),0)=?`,e.id,item,niveau,reason,auth.token_hash,now(),e.id,classe,e.id,item,version).run();
+ if(result.meta.changes!==1)fail(409,'Observation modifiée ou session expirée. Actualise le suivi.');
+ return json({ok:true});
 }
 
 async function detailedLedgerRoute(req,env){
@@ -1186,7 +1222,7 @@ async function detailedLedgerRoute(req,env){
  if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
  const available=await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_competence_evidence'").first();
  if(!available)fail(503,'Le suivi détaillé attend la mise à jour de la base.');
- return json({...detailedLedger(await detailedRows(env,s)),defis_disponibles:await itemTableReady(env)});
+ return json({...await studentDetailedLedger(env,s),defis_disponibles:await itemTableReady(env)});
 }
 
 async function teacherHistory(req,env){
@@ -1204,7 +1240,9 @@ async function teacherHistory(req,env){
  const grouped=new Map();for(const e of evidence.results){if(!grouped.has(e.eleve_id))grouped.set(e.eleve_id,[]);grouped.get(e.eleve_id).push(e);}
  for(const l of levels.results){const e=by.get(l.eleve_id);if(!e)continue;const rows=(grouped.get(l.eleve_id)||[]).filter(r=>r.code===l.code);e.competences.push({code:l.code,nom:l.nom,niveau:l.niveau,observations:rows.length,...fourthRecent(rows,l.niveau)});}
  const itemGroup=new Map();if(await itemTableReady(env)){const rows=(await stmt(env,"SELECT ev.eleve_id,'item-competences' AS jeu,ev.question_code,substr(ev.item_code,1,2) AS code,ev.correcte,'constructed' AS nature,ev.date_creation FROM rpm_item_evidence ev JOIN eleves e ON e.id=ev.eleve_id WHERE e.classe_id=? ORDER BY ev.id DESC",id).all()).results;for(const row of rows){if(!itemGroup.has(row.eleve_id))itemGroup.set(row.eleve_id,[]);itemGroup.get(row.eleve_id).push(row);}}
- for(const [key,e] of by){const rows=grouped.get(key)||[];e.notions=r14Notions(rows);e.livret_detaille=detailedLedger(mergeItemEvidence(rows,itemGroup.get(key)||[]));}
+ const teacherAvailable=await teacherItemsReady(env),teacherGroup=new Map();
+ if(teacherAvailable){const decisions=(await stmt(env,"SELECT t.id,t.eleve_id,t.item_code,t.niveau,t.justification,t.date_creation FROM rpm_item_teacher t JOIN eleves e ON e.id=t.eleve_id WHERE e.classe_id=? AND t.id=(SELECT MAX(x.id) FROM rpm_item_teacher x WHERE x.eleve_id=t.eleve_id AND x.item_code=t.item_code) ORDER BY t.id DESC",id).all()).results;for(const row of decisions){if(!teacherGroup.has(row.eleve_id))teacherGroup.set(row.eleve_id,[]);teacherGroup.get(row.eleve_id).push(row);}}
+ for(const [key,e] of by){const rows=grouped.get(key)||[];e.notions=r14Notions(rows);e.livret_detaille=teacherItemOverlay(detailedLedger(mergeItemEvidence(rows,itemGroup.get(key)||[])),teacherGroup.get(key)||[],{teacher:true,available:teacherAvailable});}
  for(const p of progress.results){const e=by.get(p.eleve_id),g=rpmParse(p.sauvegarde_json)||{};if(!e)continue;let report,source='serveur-formatif';
   if(p.code==='rpm-pyramides'||p.code==='rpm-alchimiste')report=replayBilans(p.code.slice(4),g);
   else if(p.code==='rpm-delta'){report=r09Delta(g.progress);source='jeu-formatif';}
@@ -1614,6 +1652,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='admin/login'&&method==='POST'){await limit(env,'admin',8,900);if(typeof b.password!=='string'||b.password.length>128||!eq(await digest(b.password),await digest(env.COLLEGE_ADMIN_PASSWORD)))fail(401,'Identifiants incorrects.');const t=rand();await env.DB.batch([stmt(env,'DELETE FROM admin_sessions WHERE expiration<=?',now()),stmt(env,'INSERT INTO admin_sessions(token_hash,expiration) VALUES(?,?)',await digest(t),now()+7200),stmt(env,'DELETE FROM auth_limits WHERE cle=? OR expiration<=?','admin',now())]);return json({ok:true},200,{'Set-Cookie':cookie('college_admin',t,7200)});}
  if(path==='admin/logout'&&method==='POST'){const t=token(req,'college_admin');if(t)await stmt(env,'DELETE FROM admin_sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_admin','',0)});}
  if(path.startsWith('admin/')){await admin(req,env);
+  if(path==='admin/items/validation'&&(method==='GET'||method==='POST'))return teacherItemRoute(req,env,b);
   if(path==='admin/historique'&&method==='GET')return teacherHistory(req,env);
   if(path==='admin/competences'&&method==='GET')return fourthTeacher(req,env);
   if(path==='admin/pyramides'&&method==='GET')return miniTeacher(req,env);
