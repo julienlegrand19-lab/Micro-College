@@ -1,3 +1,4 @@
+import {arcadeItem} from '../shared/item-competencies.mjs';
 import {games,executeRobot} from './data.mjs';
 import {chooseVariant,questionFingerprint} from './replay-variants.mjs';
 export const FIVE=5;
@@ -46,7 +47,7 @@ export function createAttempt(id,state,rng=Math.random){
  }));
  return state.generated;
 }
-export function questionRows(id,first,state){return [0,1,2].flatMap(stage=>attemptQuestions(id,stage,state).map(q=>({topic:q.name+' · '+q.prompt,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1,details:[{skill:q.skill,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1}]})))}
+export function questionRows(id,first,state){return [0,1,2].flatMap(stage=>attemptQuestions(id,stage,state).map(q=>({topic:q.name+' · '+q.prompt,item:arcadeItem(id,q,stage,Number(q.id.split(':')[1])),points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1,details:[{skill:q.skill,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1}]})))}
 export function nextIndex(state,stage){for(let i=0;i<FIVE;i++)if(!state.passed.includes(stage+':'+i))return i;return FIVE;}
 export function freshState(raw){const v=raw&&typeof raw==='object'?raw:{};let history=Array.isArray(v.history)?v.history.slice():[];const first=v.first&&typeof v.first==='object'?v.first:{};
  if(v.schema!==2){if((v.done?.length||Object.keys(first).length))history.push({schema:1,done:v.done||[],first:{...first},earned:v.earned===true});return {schema:2,done:[],passed:[],earned:v.earned===true,first:{},history}}
