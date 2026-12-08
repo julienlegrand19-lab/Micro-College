@@ -1,0 +1,45 @@
+name: P08 — jeux ciblés
+on:
+  push:
+    branches: [rpm-p08-jeux-cibles]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check college.js
+          node tests/p08-jeux-cibles.mjs
+          node tests/p06-remediation.mjs
+          node tests/defis-items.mjs
+          node tests/fourth-competencies.mjs
+          node tests/item-competencies.mjs
+          node scripts/build-officiel.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
+      - name: Vérifier trois missions directes dans Chromium
+        run: |
+          mkdir -p artifacts/p08
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/p08.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          for pair in enquetes:4 robots:4 miroirs:2; do
+            world="${pair%:*}"; mission="${pair#*:}"
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom "http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=$world&mission=$mission" > "artifacts/p08/$world.html"
+            grep -q "MISSION $mission / 5" "artifacts/p08/$world.html"
+            grep -q 'data-item-competencies="true"' "artifacts/p08/$world.html"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: P08-missions
+          path: artifacts/p08/
