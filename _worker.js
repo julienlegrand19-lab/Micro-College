@@ -1401,7 +1401,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='formative/bilans'&&method==='GET')return formativeBilansRoute(req,env);
  if(path==='replay/bilans'&&method==='GET')return replayBilansRoute(req,env);
  if(path==='remediation'||path==='remediation/save')return remediationRoute(req,env,path,b);
- if(path==='delta/state'||path==='delta/save')return deltaRoute(req,env,path,b);
+ if(path.startsWith('delta/'))return deltaRoute(req,env,path,b);
  if(path==='livret'&&method==='GET'){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');const rows=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;if(rows.length!==6)fail(503,'Référentiel de compétences incomplet.');const by=new Map(rows.map(r=>[r.code,r]));return json({competences:Object.keys(FOURTH_SKILLS).map(code=>({code,nom:FOURTH_SKILLS[code],niveau:by.get(code).niveau}))});}
  if(path==='competences'||path.startsWith('competences/'))return fourthRoute(req,env,path,b);
  if(path.startsWith('alchimiste/'))return alchemyRoute(req,env,path,b);
