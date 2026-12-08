@@ -22,3 +22,5 @@
 .rpg-card-portrait canvas{border-radius:inherit}
 
 .subskill-ledger{margin:18px 0;padding-top:12px;border-top:1px solid #8799a155}.subskill-group{margin:9px 0;padding:8px 10px;border:1px solid #8799a155;border-radius:10px}.subskill-group summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}.subskill-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.subskill-grid .skill-card{min-width:0;overflow-wrap:anywhere}.subskill-grid h4{font-size:.92rem;line-height:1.45}.subskill-grid p{font-size:.83rem}
+
+.subskill-challenge{border:2px solid #8799a155;border-radius:12px;padding:14px;margin:12px 0}.subskill-challenge form{display:grid;gap:12px}.subskill-challenge label{display:grid;gap:4px}.subskill-challenge input{min-width:0;width:100%;max-width:440px}.subskill-challenge button,.subskill-grid button{min-height:44px;margin-top:8px;white-space:normal}
