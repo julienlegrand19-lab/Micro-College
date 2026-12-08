@@ -7,7 +7,7 @@ import {resolve,join,extname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const workerSource=await readFile('dist-officiel/_worker.js','utf8');
-const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(workerSource).toString('base64'));
+const {default:worker,arcadeNew}=await import('data:text/javascript;base64,'+Buffer.from(workerSource+'\nexport {arcadeNew};').toString('base64'));
 const root=resolve('dist-officiel'),types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const assets={async fetch(req){
  const path=decodeURIComponent(new URL(req.url).pathname),file=resolve(root,'.'+path);
@@ -16,7 +16,16 @@ const assets={async fetch(req){
  for(const p of candidates){try{const bytes=await readFile(p);return new Response(req.method==='HEAD'?null:bytes,{headers:{'Content-Type':types[extname(p)]||'application/octet-stream'}});}catch{}}
  return new Response('Not found',{status:404});
 }};
+const mockAccounts=new Map();
 const server=createServer(async(req,res)=>{try{
+ const u=new URL(req.url,'http://127.0.0.1');
+ if(u.pathname.startsWith('/api/college/expeditions/')){
+  const data=req.method==='POST'?JSON.parse(await new Promise(resolve=>{let b='';req.on('data',x=>b+=x);req.on('end',()=>resolve(b));})):{};
+  const id=u.searchParams.get('jeu')||data.jeu;let g=mockAccounts.get(id)||{};
+  if(u.pathname.endsWith('/start')||u.pathname.endsWith('/restart')){g=arcadeNew(g,id);mockAccounts.set(id,g);}
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({scope:'mock-scope',revision:g.revision||0,attempt:g.attempt||null,state:g.state||null,appearance:{}}));return;
+ }
+
  const request=new Request('http://127.0.0.1:'+server.address().port+req.url,{method:req.method,headers:req.headers});
  const answer=await worker.fetch(request,{ASSETS:assets});
  res.writeHead(answer.status,Object.fromEntries(answer.headers));res.end(Buffer.from(await answer.arrayBuffer()));
@@ -76,5 +85,16 @@ try{
  await go('/remediation/royaume/campagne.html?libre=1','!!document.getElementById("deltaRestart") && !!document.getElementById("again")');
  checkErrors('Delta');games++;
  assert.equal(games,10);
+ for(const id of ['signes','pythagore','thales','decimaux','fractions','scratch']){
+  const path='/arcades/?jeu='+id+'&compte=1',key='rpm-libre-v1:expedition:'+id;
+  await go(path,'document.querySelector(".fine")?.textContent.includes("Mode collège") && !!document.getElementById("reset")?.onclick');
+  const local=await ev('localStorage.getItem('+JSON.stringify(key)+')'),old=mockAccounts.get(id).attempt;
+  await ev('document.getElementById("reset").click()');
+  await wait(()=>mockAccounts.get(id).attempt!==old,'compte '+id+' restart');
+  await wait(()=>ev('document.getElementById("status")?.textContent==="Nouvelle expédition."'),'compte '+id+' saved');
+  assert.equal(await ev('localStorage.getItem('+JSON.stringify(key)+')'),local);checkErrors(path);
+ }
+ console.log('R12_CHROMIUM_OK : six modes collège ouverts et redémarrés sans écrire dans le stockage libre (API simulée)');
+
  console.log('REPLAY_R08_CHROMIUM_OK : '+games+' jeux ouverts, 9 redémarrages et reprise, Delta chargé, aucun module JS manquant ni exception non gérée');
 }finally{ws?.close();browser.kill();server.close();await sleep(500);await rm(temp,{recursive:true,force:true}).catch(()=>{});}
