@@ -2,6 +2,7 @@
 import {items,appearance,validateAvatar} from '../pyramides/rules.mjs';
 import {deltaCollection} from './delta-collection.mjs';
 import {drawCompanion} from './companion-motion.mjs';
+import {drawCinematicPortrait} from './cinematic-portrait.mjs';
 const roleNames={ranger:'Arpenteur',knight:'Gardien',mage:'Mage',scout:'Éclaireur','ranger-f':'Arpenteuse','knight-f':'Gardienne','mage-f':'Magicienne','scout-f':'Éclaireuse'};
 const levelNames=['Non évaluée','Maîtrise fragile','En progrès','Maîtrise satisfaisante','Très bonne maîtrise'];
 export function characterCardModel(profile,account,livret,deltaAccount=null){
@@ -19,7 +20,7 @@ export function renderCharacterCard(root,model,art=globalThis.AstreonHero120){
  const doc=root.ownerDocument,el=(tag,cls,txt)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
  const h=el('h3','','Ma carte de héros'),header=el('div','rpg-card-top'),visual=el('div','rpg-card-portrait'),info=el('div','rpg-card-info');
  if(model.avatar&&art?.hero){const cv=el('canvas');cv.width=240;cv.height=260;cv.setAttribute('role','img');cv.setAttribute('aria-label','Portrait du personnage '+model.role);
-  const c=cv.getContext('2d');if(c){art.hero(c,{...appearance(model.avatar),x:120,y:242,scale:2.55,time:0,materialDetail:2,sceneLighting:'daylight',actorCue:{front:.82,expression:.26,blink:0},personalPreview:true});if(model.avatar.pet==='dragon-emeraude')drawCompanion(c,{x:46,y:210,face:1,species:'dragon',reduced:true},1.6);}visual.append(cv);
+  const c=cv.getContext('2d');if(c){drawCinematicPortrait(c,art,appearance(model.avatar),{mode:'bust',companion:model.avatar.pet==='dragon-emeraude'?(ctx,p)=>drawCompanion(ctx,{x:p.width*.19,y:p.height*.88,face:1,species:'dragon',reduced:true},1.6):null});}visual.append(cv);
  }else visual.append(el('p','','Portrait indisponible'));
  info.append(el('p','eyebrow','CARTE PERSONNELLE'),el('h4','',model.name||'Mon personnage'),el('p','',model.classe),el('strong','',model.role));
  if(model.avatar&&!model.customized)info.append(el('p','','Personnage de départ'));
