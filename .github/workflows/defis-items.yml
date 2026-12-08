@@ -1,0 +1,26 @@
+name: Défis des 22 items
+on:
+  push:
+    branches: [rpm-defis-22-items]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check college.js
+          node tests/defis-items.mjs
+          node tests/livret-detaille.mjs
+          node tests/fourth-competencies.mjs
+          node tests/item-competencies.mjs
+          node tests/competences-visibles.mjs
+          node scripts/build-officiel.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
