@@ -2,7 +2,7 @@
 export function mountSkillPanel(game,scope){
  const $=id=>document.getElementById(id),root=$('expeditionSkillPanel'),form=$('expeditionSkillForm'),status=$('expeditionSkillStatus'),start=$('expeditionSkillStart'),submit=$('expeditionSkillSubmit');
  if(!root||!scope)return;root.hidden=false;let q=null,busy=false;
- const names={CA:'Calculer',RA:'Raisonner',RE:'Représenter',CH:'Chercher'};
+ const names={CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'};
  const request=async(action,body)=>{
   const response=await fetch('/api/college/expeditions/'+action+(body===undefined?'?jeu='+encodeURIComponent(game)+'&scope='+encodeURIComponent(scope):''),{credentials:'same-origin',cache:'no-store',...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jeu:game,scope,...body})})});
   const data=await response.json();if(!response.ok)throw Error(data.error||data.message||'Défi indisponible.');return data;
