@@ -1010,6 +1010,80 @@ const SUBSKILL_LABELS={
 };
 
 const SUBSKILL_CODES=Object.entries(SUBSKILL_LABELS).flatMap(([family,list])=>list.map((nom,i)=>({code:family+(i+1),famille:family,nom})));
+
+const ITEM_MANUAL=Object.freeze({
+ CH2:{text:'Une feuille de papier pliée plusieurs fois semble doubler son épaisseur à chaque pli. Formule une conjecture, propose une expérience ou une simulation, relève les mesures et indique si elles soutiennent ta conjecture.',criteria:['Formule une question et une conjecture','Propose une démarche vérifiable','Relève des résultats et les interprète']},
+ RA2:{text:'En groupe, trouvez plusieurs rectangles de périmètre 32 cm. Cherchez lequel a la plus grande aire, comparez vos méthodes, répartissez les tâches et présentez une conclusion commune.',criteria:['Participe aux recherches','Écoute et confronte les méthodes','Contribue à une conclusion collective']},
+ CO2:{text:'Explique à un camarade, oralement ou par écrit, comment vérifier si un triangle de côtés 9, 12 et 15 cm est rectangle. Justifie chaque étape puis réponds à une question de ton camarade.',criteria:['Organise les étapes','Justifie les calculs et la propriété','Utilise un vocabulaire adapté']}
+});
+function itemQuestion(code,n){
+ if(!SUBSKILL_CODES.some(s=>s.code===code)||Object.hasOwn(ITEM_MANUAL,code)||!Number.isInteger(n)||n<0||n>=128)return null;
+ const k=n+3,j=2+n%7,h=3+n%5,odd=n%2===1, f=(label,answer)=>({label,answer});
+ let text,fields,explain;
+ switch(code){
+ case 'CH1':
+ text='Fiche d’un trajet : distance '+(k*j)+' km, durée '+j+' h, prix '+(k+5)+' €, '+h+' voyageurs. Relève uniquement les données nécessaires pour déterminer la vitesse moyenne.';
+ fields=[f('Distance (km)',k*j),f('Durée (h)',j)];explain='La distance et la durée sont utiles ; ni le prix ni le nombre de voyageurs ne sont nécessaires.';break;
+ case 'CH3':
+ text='On cherche deux entiers positifs de somme '+(k+j)+' et de produit '+k*j+'. Teste les couples ('+(k-1)+' ; '+(j+1)+') et ('+k+' ; '+j+').';
+ fields=[f('Produit du premier couple',(k-1)*(j+1)),f('Produit du second couple',k*j),f('Numéro d’un couple qui convient',((k-1)*(j+1)===k*j)?['1','2']:'2')];explain='Les deux sommes conviennent ; il faut aussi vérifier le produit.';break;
+ case 'CH4':
+ text='On peint '+j+' murs rectangulaires identiques de '+k+' m sur '+h+' m. Un litre couvre 6 m². Décompose le problème : aire d’un mur, aire totale, quantité minimale de pots d’un litre.';
+ fields=[f('Aire d’un mur en m²',k*h),f('Aire totale en m²',j*k*h),f('Nombre minimal de pots',Math.ceil(j*k*h/6))];explain='Calcule une aire, multiplie par le nombre de murs, puis divise par 6 et arrondis au supérieur.';break;
+ case 'MO1':
+ text='Un tarif facture '+k+' € de forfait fixe et '+j+' € par heure. Parmi les modèles ax et ax+b, lequel convient ? Donne a et b.';
+ fields=[f('Modèle (ax ou ax+b)','ax+b'),f('Coefficient a',j),f('Constante b',k)];explain='Le forfait fixe rend le modèle affine, non proportionnel.';break;
+ case 'MO2':
+ text='Un carnet coûte '+k+' € et un stylo '+j+' €. On achète x carnets et 2 stylos. Traduis le prix total par ax+b.';
+ fields=[f('Coefficient a',k),f('Constante b',2*j)];explain='Le prix se modélise par '+k+'x + '+2*j+'.';break;
+ case 'MO3':
+ text='Simulation d’un robot : compteur initial '+k+'. À chaque tour, le programme ajoute '+j+' puis double le compteur. Simule deux tours.';
+ fields=[f('Compteur après le premier tour',2*(k+j)),f('Compteur après le second tour',2*(2*(k+j)+j))];explain='Applique le même modèle de simulation à la valeur obtenue au tour précédent.';break;
+ case 'MO4':
+ text='Un modèle prévoit y = '+j+'x. Mesures : x = '+k+', y = '+(j*k+(odd?1:0))+' ; x = '+(k+1)+', y = '+j*(k+1)+'. Les mesures sont exactes. Vérifie le modèle sur les deux mesures.';
+ fields=[f('Valeur prédite pour la première mesure',j*k),f('Valeur prédite pour la seconde',j*(k+1)),f('Le modèle convient-il aux deux mesures ? (oui/non)',odd?'non':'oui')];explain='Une seule mesure incompatible suffit à invalider ce modèle exact pour ces données.';break;
+ case 'RE1':
+ text='Un point A a pour coordonnées ('+k+' ; '+j+'). La translation déplace de '+h+' unités à gauche et de 2 vers le haut. Donne les coordonnées de son image.';
+ fields=[f('Abscisse',k-h),f('Ordonnée',j+2)];explain='Le déplacement horizontal se traduit par une soustraction, le vertical par une addition.';break;
+ case 'RE2':
+ text='Écris '+k+','+j+' sous forme de fraction de dénominateur 10, puis donne sa décomposition en unités et dixièmes.';
+ fields=[f('Numérateur de la fraction sur 10',10*k+j),f('Nombre d’unités',k),f('Nombre de dixièmes',j)];explain='Chaque dixième vaut 1/10.';break;
+ case 'RE3':
+ text='Un diagramme en bâtons représente '+(2*k)+' votes A, '+(2*j)+' votes B et '+(2*h)+' votes C. Une graduation verticale correspond à 2 votes. Donne les hauteurs des trois bâtons en graduations.';
+ fields=[f('A',k),f('B',j),f('C',h)];explain='Divise chaque effectif par la valeur d’une graduation.';break;
+ case 'RE4':
+ text='Un pavé droit est formé de cubes unités : longueur '+k+', largeur '+j+', hauteur '+h+'. On dessine ses vues de dessus et de face (face de longueur × hauteur). Indique leurs dimensions.';
+ fields=[f('Dessus : longueur',k),f('Dessus : largeur',j),f('Face : longueur',k),f('Face : hauteur',h)];explain='La vue de dessus montre longueur et largeur, celle de face longueur et hauteur.';break;
+ case 'RA1':
+ text='Un rectangle a une aire de '+(k*j)+' cm² et une largeur de '+j+' cm. On double sa longueur et on conserve sa largeur. Calcule la nouvelle aire et le nouveau périmètre.';
+ fields=[f('Nouvelle aire en cm²',2*k*j),f('Nouveau périmètre en cm',2*(2*k+j))];explain='Retrouve la longueur initiale, double-la et utilise les deux formules.';break;
+ case 'RA3':{
+ const c=5*k+(odd?1:0),a=3*k,b=4*k;
+ text='ABC : AB = '+a+' cm, AC = '+b+' cm, BC = '+c+' cm. Détermine si ABC est rectangle en A.';
+ fields=[f('BC²',c*c),f('AB² + AC²',a*a+b*b),f('Propriété (réciproque ou contraposée)',odd?['contraposée','contraposée de Pythagore']:['réciproque','réciproque de Pythagore']),f('Rectangle en A ? (oui/non)',odd?'non':'oui')];explain='Compare les deux membres et utilise la propriété appropriée.';break;}
+ case 'RA4':
+ text='Deux élèves affirment que les offres A et B sont les moins chères pour '+k+' articles : A coûte '+j+' € par article, B coûte '+(j-1)+' € par article et '+(k+(odd?1:-1))+' € de frais fixes. Vérifie les deux coûts puis conclus.';
+ fields=[f('Prix A en euros',k*j),f('Prix B en euros',k*j+(odd?1:-1)),f('Offre réellement moins chère (A/B)',odd?'A':'B')];explain='La comparaison des coûts établis permet de justifier le choix.';break;
+ case 'CA1':
+ text='Calcule (−'+k+') × '+j+' + '+h+'.';fields=[f('Résultat',-k*j+h)];explain='Le produit est prioritaire et négatif.';break;
+ case 'CA2':
+ text='Un élève annonce '+(k*j+(odd?10000:0))+' comme résultat de '+k+' × '+j+'. Encadre le produit entre les deux multiples de 10 consécutifs de la forme 10m × '+j+' (borne supérieure stricte).';
+ fields=[f('Borne inférieure',Math.floor(k/10)*10*j),f('Borne supérieure',(Math.floor(k/10)+1)*10*j),f('Résultat annoncé dans cet intervalle ? (oui/non)',odd?'non':'oui')];explain='Un encadrement simple permet de contrôler l’ordre de grandeur.';break;
+ case 'CA3':
+ text='Développe et réduis '+j+'('+k+'x − '+h+') sous la forme ax+b.';
+ fields=[f('a',j*k),f('b',-j*h)];explain='Distribue '+j+' à chacun des deux termes.';break;
+ case 'CO1':
+ text='Traduis en expression algébrique : le triple du nombre x augmenté de '+k+' (on ajoute '+k+' après avoir triplé). Écris sous la forme ax+b.';
+ fields=[f('a',3),f('b',k)];explain='Le langage naturel se traduit par 3x + '+k+'.';break;
+ case 'CO3':
+ text='Un sondage interroge '+(k+j)+' personnes : '+k+' préfèrent A et '+j+' préfèrent B. Un article affirme « exactement '+(odd?k+1:k)+' personnes préfèrent A » puis « A est le meilleur choix ». Vérifie la donnée et distingue fait vérifiable et opinion.';
+ fields=[f('Effectif réel de A',k),f('Première affirmation exacte ? (oui/non)',odd?'non':'oui'),f('La seconde affirmation est-elle un fait ou une opinion ?', 'opinion')];explain='Un effectif est vérifiable ; « meilleur » est un jugement sans critère explicite.';break;
+ default:return null;
+ }
+ return {id:'item1-'+code+'-'+n,code,skill:code.slice(0,2),text,fields,explain,confirmation:n>=64};
+}
+function itemById(id){const m=/^item1-([A-Z]{2}[1-4])-(0|[1-9][0-9]{0,2})$/.exec(id||'');return m?itemQuestion(m[1],Number(m[2])):null;}
+
 function subskillTarget(e){
  if(!e||e.nature!=='constructed'||![0,1].includes(e.correcte))return null;
  let q=null,code=null;
