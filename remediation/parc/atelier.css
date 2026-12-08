@@ -86,3 +86,9 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 @media(max-width:600px){#exploreDialog{max-height:97dvh}#exploreDialog .exploreHeader{gap:4px}#exploreDialog .exploreHeader h2{font-size:1.04rem}#exploreDialog .exploreLayout{gap:5px}#exploreDialog .exploreBrief .exploreTalk{margin-top:4px}#exploreDialog .exploreMissionActions button{flex:1 1 110px}}
 
 @media (min-width:740px) and (orientation:landscape) and (max-height:520px){#exploreDialog .exploreHeader .eyebrow{display:none}#exploreDialog .exploreTrack{margin:3px 0}#exploreDialog #exploreStatus{margin:3px 0;font-size:.76rem}#exploreDialog .freeWalkControls{margin:3px 0}}
+
+
+/* S10 — JS owns dialogue eye transforms; CSS must not override S07 blink poses. */
+#introArt [data-dialogue-actor] .guideEyesV123{animation:none!important;transform-box:view-box;transform-origin:0 0}
+body[data-world] .guideMessage{border-left-color:var(--s10-accent)}
+body[data-world] .guideMessage strong,body[data-world] .introDialogue strong{color:var(--s10-accent)}
