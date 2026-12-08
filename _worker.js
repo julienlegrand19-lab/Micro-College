@@ -313,10 +313,75 @@ async function deltaRuneRoute(req,env,s,scope,path,b){
  fail(404,'Route inconnue.');
 }
 
+// R13 — independent written assessment for each of the six Delta worlds.
+function deltaSkillQuestion(world,n){
+ if(!Number.isInteger(world)||world<0||world>5||!Number.isInteger(n)||n<0||n>=128)return null;
+ const a=2+n%16,b=2+Math.floor(n/16),k=n+2,odd=n%2===1,confirmation=n>=64;
+ const fmt=v=>String(v).replace('-','−'),term=v=>'('+fmt(v)+')',f=(label,answer,notion)=>({label,answer,notion});
+ const sign=v=>v<0?['−','négatif']:v>0?['+','positif']:['0','nul'];
+ let text,fields,notion,explain;
+ if(world===0){
+  notion='relatifs-add';const x=-a,y=odd?-b:b;
+  text='Calcule '+term(x)+' + '+term(y)+'.';fields=[f('Signe du résultat (+, − ou 0)',sign(x+y),notion),f('Somme',x+y,notion)];
+  explain=term(x)+' + '+term(y)+' = '+fmt(x+y)+'.';
+ }else if(world===1){
+  notion='relatifs-add';const x=odd?-a:a,y=-b;
+  text='Calcule '+term(x)+' − '+term(y)+'.';fields=[f('Opposé du nombre soustrait',-y,notion),f('Différence',x-y,notion)];
+  explain='Soustraire '+fmt(y)+' revient à ajouter '+fmt(-y)+' : résultat '+fmt(x-y)+'.';
+ }else if(world===2){
+  notion='relatifs-mult';const x=-a,y=odd?-b:b;
+  text='Calcule '+term(x)+' × '+term(y)+'.';fields=[f('Signe du produit (+ ou −)',sign(x*y),notion),f('Produit des valeurs absolues',a*b,notion),f('Produit',x*y,notion)];
+  explain='Valeurs absolues : '+a+' × '+b+' = '+a*b+'. '+(odd?'Même signe : positif.':'Signes contraires : négatif.');
+ }else if(world===3){
+  notion='relatifs-mult';const x=-a*b,y=odd?-b:b;
+  text='Calcule '+term(x)+' ÷ '+term(y)+'.';fields=[f('Signe du quotient (+ ou −)',sign(x/y),notion),f('Quotient des valeurs absolues',a,notion),f('Quotient',x/y,notion)];
+  explain='Valeurs absolues : '+a*b+' ÷ '+b+' = '+a+'. '+(odd?'Même signe : positif.':'Signes contraires : négatif.');
+ }else if(world===4){
+  notion='priorites';const x=odd?-a:a,y=-b,z=-2,product=y*z,result=x+product;
+  text='Le compteur d’énergie indique '+fmt(x)+'. Ajoute le produit '+term(y)+' × '+term(z)+'.';
+  fields=[f('Produit',product,'relatifs-mult'),f('Nouvelle valeur du compteur',result,'relatifs-add')];
+  explain=term(y)+' × '+term(z)+' = '+product+' ; '+term(x)+' + '+product+' = '+fmt(result)+'.';
+ }else{
+  notion='priorites';const x=-k,y=b,z=odd?-3:3,d=4,inside=x-y,product=inside*z,result=product+d;
+  text='Calcule ['+term(x)+' − '+term(y)+'] × '+term(z)+' + '+d+'.';
+  fields=[f('Résultat entre crochets',inside,'relatifs-add'),f('Produit prioritaire',product,'relatifs-mult'),f('Résultat final',result,notion)];
+  explain='Crochets : '+fmt(inside)+' ; produit : '+fmt(product)+' ; somme finale : '+fmt(result)+'.';
+ }
+ return {id:(confirmation?'r13c-':'r13-')+world+'-'+n,world,skill:'CA',text,fields,notion,explain,confirmation,nature:'constructed'};
+}
+function deltaSkillById(id){const m=/^r13(c?)-([0-5])-(\d{1,3})$/.exec(id||'');if(!m)return null;const q=deltaSkillQuestion(Number(m[2]),Number(m[3]));return q?.id===id?q:null;}
+async function deltaSkillRoute(req,env,s,scope,path,b){
+ const schema=await stmt(env,"SELECT sql FROM sqlite_master WHERE type='table' AND name='rpm_competence_evidence'").first();
+ if(!schema?.sql?.includes("'delta-competences'"))fail(503,'Les défis Delta attendent la migration 009.');
+ const url=new URL(req.url),world=req.method==='GET'?Number(url.searchParams.get('world')):b.world;
+ if(!Number.isInteger(world)||world<0||world>5||(req.method==='GET'&&!url.searchParams.has('world')))fail(400,'Monde inconnu.');
+ if((req.method==='GET'?url.searchParams.get('scope'):b.scope)!==scope)fail(403,'Compte modifié. Rouvre Delta.');
+ const view=await brevetSkillView(env,s),level=view.find(c=>c.code==='CA').niveau;
+ if(path==='delta/defi'&&req.method==='GET'){
+  if(level>=4)return json({question:null,level});
+  const seen=new Set((await fourthReadEvidence(env,s,false)).filter(e=>e.jeu==='delta-competences').map(e=>e.question_code)),start=level===3?64:0,end=level===3?128:64;
+  const pool=Array.from({length:end-start},(_,i)=>deltaSkillQuestion(world,start+i)).filter(q=>!seen.has(q.id));
+  const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];if(!q)return json({question:null,level});
+  return json({question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'delta-competences',q)},level});
+ }
+ if(path==='delta/defi-answer'&&req.method==='POST'){
+  await limit(env,'delta-skills:'+s.eleve_id,100,3600);const q=deltaSkillById(b.id);
+  if(!q||q.world!==world||!Array.isArray(b.answer)||b.answer.length!==q.fields.length||!b.answer.every(v=>typeof v==='string'&&v.trim()&&v.length<=180))fail(400,'Réponses invalides.');
+  if(!await fourthTicketValid(env,s,'delta-competences',q,b.ticket))fail(403,'Défi expiré ou non délivré.');
+  if(level>=4||q.confirmation!==(level===3))fail(409,'Le niveau a changé. Recharge un défi.');
+  const details=q.fields.map((f,i)=>fourthFieldCorrect(f,b.answer[i])),good=details.every(Boolean);
+  const result=await env.DB.batch([fourthEvidence(env,s,'delta-competences',q.id,'CA',good,'constructed'),fourthStepWrite(env,s,'delta-competences',q,details),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+  if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué.');
+  return json({correct:good,details,explain:q.explain,competences:await brevetSkillView(env,s)});
+ }
+ fail(404,'Route inconnue.');
+}
+
 async function deltaRoute(req,env,path,b){
  const s=await student(req,env);if(s.changement_obligatoire||!s.classe.startsWith('4 '))fail(403,'Delta est réservé aux comptes de quatrième activés.');
  const scope=await digest('delta:'+s.token_hash);
  if(path==='delta/rune'||path==='delta/rune-answer')return deltaRuneRoute(req,env,s,scope,path,b);
+ if(path==='delta/defi'||path==='delta/defi-answer')return deltaSkillRoute(req,env,s,scope,path,b);
  if(path==='delta/state'&&req.method==='GET'){const row=await miniRead(env,s,'delta'),a=await miniState(env,s);return json({identifiant:s.identifiant,scope,avatar:a.avatar,appearance:a.appearance,avatarRevision:a.avatarRevision,progress:row.data.progress??null,revision:row.data.revision??0});}
  if(path==='delta/save'&&req.method==='POST'){if(b.scope!==scope)fail(403,'Session Delta modifiée. Rouvre le jeu.');const clean=deltaProgress(b.progress);if(!clean||!Number.isSafeInteger(b.revision)||b.revision<0)fail(400,'Sauvegarde Delta invalide.');const row=await miniRead(env,s,'delta');if((row.data.revision??0)!==b.revision)fail(409,'Une autre partie a été sauvegardée. Rouvre Delta depuis ton compte.');const revision=b.revision+1;await miniWrite(env,s,row,{revision,progress:clean},0);return json({ok:true,revision});}
  fail(404,'Route Delta inconnue.');
@@ -733,7 +798,7 @@ FOURTH_CONFIRMATIONS.add('v6342-pyr-ra3');FOURTH_CONFIRMATIONS.add('v6342-pyr-ra
 const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices)
  WITH ranked AS (
  SELECT ev.*,ROW_NUMBER() OVER(PARTITION BY competence_id ORDER BY rowid DESC) AS rang,
- CASE WHEN nature='constructed' AND (question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) OR question_code GLOB 'v66c-*' OR (jeu='brevet-competences' AND question_code GLOB 'r11c-*') OR (jeu='expeditions-competences' AND question_code GLOB 'r12c-*')) THEN 1 ELSE 0 END AS confirmation
+ CASE WHEN nature='constructed' AND (question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) OR question_code GLOB 'v66c-*' OR (jeu='brevet-competences' AND question_code GLOB 'r11c-*') OR (jeu='expeditions-competences' AND question_code GLOB 'r12c-*') OR (jeu='delta-competences' AND question_code GLOB 'r13c-*')) THEN 1 ELSE 0 END AS confirmation
  FROM rpm_competence_evidence ev WHERE eleve_id=? AND ${AUTH}
  ), stats AS (
  SELECT eleve_id,competence_id,COUNT(*) AS total,
@@ -781,7 +846,7 @@ async function fourthContext(env,s){
  return {pd,ad,evidence,steps};
 }
 function fourthRecent(rows,level){
- const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation||(e.jeu==='brevet-competences'&&!!brevetSkillById(e.question_code)?.confirmation)||(e.jeu==='expeditions-competences'&&!!arcadeSkillById(e.question_code)?.confirmation));
+ const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation||(e.jeu==='brevet-competences'&&!!brevetSkillById(e.question_code)?.confirmation)||(e.jeu==='expeditions-competences'&&!!arcadeSkillById(e.question_code)?.confirmation)||(e.jeu==='delta-competences'&&!!deltaSkillById(e.question_code)?.confirmation));
  let streak=0;for(const e of rows.slice(0,2)){if(!confirm(e))break;streak++;}
  return {recentes:last.length,recentes_reussies:last.filter(e=>e.correcte===1).length,confirmations:level>=3?streak:0,consolider:level>=3&&last.length===5&&last.filter(e=>e.correcte===1).length<4};
 }
@@ -807,11 +872,11 @@ function fourthPick(game,competences,answered){
  return fourthCandidates(game,levels,answered).sort((a,b)=>fourthPriority(by[b.skill])-fourthPriority(by[a.skill])||by[a.skill].observees-by[b.skill].observees)[0];
 }
 const R07_NOTIONS={atelier:'aires',rive:'volumes',scribe:'pyramide-hauteur',sanctuaire:'conversion-volume',boutique:'relatifs-add',forge:'relatifs-mult',foret:'priorites',laboratoire:'priorites',golem:'priorites',secret:'relatifs-mult'};
-function fourthNotionFor(e){const replay=/^r07:([a-z]+):[a-f0-9]{64}$/.exec(e.question_code);return (e.jeu==='expeditions-competences'?arcadeSkillById(e.question_code)?.notion:null)||(replay&&R07_NOTIONS[replay[1]])||FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
+function fourthNotionFor(e){const replay=/^r07:([a-z]+):[a-f0-9]{64}$/.exec(e.question_code);return (e.jeu==='delta-competences'?deltaSkillById(e.question_code)?.notion:null)||(e.jeu==='expeditions-competences'?arcadeSkillById(e.question_code)?.notion:null)||(replay&&R07_NOTIONS[replay[1]])||FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
 // Aggregate fields within a single exercise: a failed field is a signal, never proof of a diagnosis.
 function fourthNotionObservations(e){
  const primary=fourthNotionFor(e);if(!primary)return [];
- const q=FOURTH_BANK[e.jeu]?.find(q=>q.id===e.question_code)||fourthGeneratedById(e.jeu,e.question_code);
+ const q=(e.jeu==='delta-competences'?deltaSkillById(e.question_code):null)||FOURTH_BANK[e.jeu]?.find(q=>q.id===e.question_code)||fourthGeneratedById(e.jeu,e.question_code);
  const d=typeof e.details_json==='string'?rpmParse(e.details_json):null;
  if(!q?.fields||!Array.isArray(d)||d.length!==q.fields.length||!d.every(x=>typeof x==='boolean')||Number(d.every(Boolean))!==e.correcte)return [{...e,notion:primary,precision:'exercice'}];
  const grouped=new Map();
