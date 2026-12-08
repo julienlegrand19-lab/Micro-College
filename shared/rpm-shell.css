@@ -36,3 +36,21 @@ body.rpm-shell.rpm-dnb{--rpm-surface:#303a50;--rpm-deep:#10192b;--rpm-accent:#b2
 
 /* Opt-in audio controls, independent of gameplay. */
 .rpm-expedition-audio{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid #bfd0d233;border-radius:10px;background:#10213277}.rpm-expedition-audio button{min-height:44px}.rpm-expedition-audio #audioStatus{font-size:12px;color:#d9c7ab}.rpm-expedition-audio #audioStatus:empty,.rpm-audio-volume[hidden]{display:none!important}.rpm-audio-volume label{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12px;color:inherit}.rpm-audio-volume input{width:clamp(72px,15vw,150px);min-height:36px;accent-color:var(--accent,#e0bd85)}.rpm-audio-volume output{min-width:32px;text-align:right;font-variant-numeric:tabular-nums}.headActions:has(#sound[hidden]) .rpm-audio-volume{display:none!important}
+
+
+/* S10 — shared visual grammar; world identity remains local. */
+body.rpm-shell{--s10-accent:var(--rpm-accent);--s10-frame:#b9a17c;--s10-panel:var(--rpm-surface);--s10-deep:var(--rpm-deep);--s10-title:#f8e6bf;--s10-radius:16px}
+body.rpm-arcades{--s10-accent:var(--accent,#f6cb79);--rpm-surface:#253247;--rpm-deep:#101827}
+body.rpm-arcades[data-world="signes"]{--rpm-surface:#40305d;--rpm-deep:#1c1835}
+body.rpm-arcades[data-world="pythagore"]{--rpm-surface:#523b30;--rpm-deep:#211e29}
+body.rpm-arcades[data-world="thales"]{--rpm-surface:#234850;--rpm-deep:#102431}
+body.rpm-arcades[data-world="decimaux"]{--rpm-surface:#244469;--rpm-deep:#141c35}
+body.rpm-arcades[data-world="fractions"]{--rpm-surface:#32534b;--rpm-deep:#172a2c}
+body.rpm-arcades[data-world="scratch"]{--rpm-surface:#56304b;--rpm-deep:#25192e}
+.rpm-shell main>header,.rpm-shell .intro,.rpm-shell .rpm-intro{border-radius:var(--s10-radius);border-top:2px solid var(--s10-accent);background:linear-gradient(125deg,var(--s10-panel),var(--s10-deep))}
+.rpm-shell .game,.rpm-shell .world,.rpm-shell .panel{border-radius:var(--s10-radius);border-color:var(--s10-frame)}
+.rpm-shell #talk,.rpm-shell #mission,.rpm-shell #avatar{border-top:2px solid var(--s10-accent)}
+.rpm-shell .hud strong,.rpm-shell .meter b,.rpm-shell #avatar h2{color:var(--s10-accent)}
+.rpm-shell #question,.rpm-shell #prompt{overflow-wrap:anywhere}
+.rpm-shell button:focus-visible,.rpm-shell a:focus-visible,.rpm-shell select:focus-visible,.rpm-shell input:focus-visible,.rpm-shell canvas:focus-visible{outline:3px solid var(--s10-title);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.rpm-shell main>header,.rpm-shell .intro,.rpm-shell #avatar,.rpm-shell #talk,.rpm-shell #mission{animation:none!important;transition:none!important}}
