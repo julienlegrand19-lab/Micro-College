@@ -43,7 +43,33 @@ async function loadReplayBilans(){
  }
  }catch{if(epoch===skillEpoch&&currentStudent)root.textContent='Bilans momentanément indisponibles.';}
 }
-function profile(p){currentStudent=p;skillEpoch++;$('replayBilans').hidden=true;$('replayBilansContent').replaceChildren();cardAccount=null;cardLivret=null;cardDelta=null;$('characterCard').replaceChildren();challenge=null;$('validationChallenge').hidden=true;$('fourthSkills').hidden=true;$('studentWelcome').hidden=true;$('studentSpotlight').replaceChildren();$('skillSummary').textContent='';$('skillLevels').replaceChildren();$('recommendedGames').replaceChildren();$('studentLogin').hidden=!!p;$('studentProfile').hidden=!p;if(!p)return;$('profileTitle').textContent=p.identifiant+' — '+p.classe;$('profileInfo').textContent=p.changement_obligatoire?'Première connexion : tu dois changer ton mot de passe.':'Compte actif. Bienvenue !';$('changeTitle').textContent=p.changement_obligatoire?'Choisis ton mot de passe personnel':'Modifier mon mot de passe';$('gameInfo').hidden=true;$('passwordPanel').open=!!p.changement_obligatoire;$('studentWelcome').hidden=p.changement_obligatoire;$('dnbLink').hidden=!p.classe.startsWith('3 ');$('fourthInfo').hidden=p.classe.startsWith('3 ')||!p.pyramides_pilot;$('alchemyInfo').hidden=!p.classe.startsWith('4 ')||!p.alchimiste_pilot;if(!p.changement_obligatoire){loadCharacterAccount();loadDeltaCollection();loadReplayBilans();drawSpotlight(p);$('fourthSkills').hidden=false;const fourth=p.classe.startsWith('4 ');$('nextLearning').hidden=!fourth;$('moreGames').hidden=!fourth;$('skillSummary').textContent='Chargement de ton livret…';if(fourth)loadFourthSkills();else loadGeneralSkills();}}
+async function loadFormativeBilans(){
+ const epoch=skillEpoch,root=$('formativeBilansContent');if(!currentStudent)return;
+ $('formativeBilans').hidden=false;root.textContent='Chargement de ta progression…';
+ const element=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
+ const summary=a=>a.complete&&Number.isFinite(a.score)?a.score.toLocaleString('fr-FR')+'/20':a.answered+'/'+a.total+' exercices renseignés';
+ try{
+  const data=await api('formative/bilans');if(epoch!==skillEpoch||!currentStudent)return;root.replaceChildren();
+  for(const game of data.games||[]){
+   const section=element('section','');
+   if(game.game==='dnb'){
+    section.append(element('h4','Les Gardiens du Temps'),element('p',game.fragments+'/6 fragments de la première aventure'));
+    if(game.original)section.append(element('p','Premier combat final : '+summary(game.original)));
+    for(const [title,attempts] of [['Nouvelles campagnes',game.attempts],['Combats finaux rejoués',game.finals]]){
+     if(!attempts?.length)continue;section.append(element('h5',title));const list=element('ol','');for(const a of attempts)list.append(element('li',summary(a)+(a.active?' · en cours ou dernière partie':'')));section.append(list);
+    }
+   }else if(game.game==='delta'){
+    section.append(element('h4','Delta — La quête des cinq cristaux'),element('p',game.completedWorlds+'/6 mondes terminés'));
+    const levels=['Consolidation','Entraînement','Approfondissement'];
+    for(const w of game.worlds||[])section.append(element('p','Monde '+(w.world+1)+' · '+levels[w.level]+' · '+w.stars+'/3 étoiles'+(w.answered?' · '+w.correct+'/'+w.answered+' réponses au premier essai':'')));
+   }
+   if(section.childNodes.length)root.append(section);
+  }
+  if(!root.childNodes.length)root.textContent='Aucun bilan de jeu disponible.';
+ }catch{if(epoch===skillEpoch&&currentStudent)root.textContent='Progression momentanément indisponible.';}
+}
+
+function profile(p){currentStudent=p;skillEpoch++;$('formativeBilans').hidden=true;$('formativeBilansContent').replaceChildren();$('replayBilans').hidden=true;$('replayBilansContent').replaceChildren();cardAccount=null;cardLivret=null;cardDelta=null;$('characterCard').replaceChildren();challenge=null;$('validationChallenge').hidden=true;$('fourthSkills').hidden=true;$('studentWelcome').hidden=true;$('studentSpotlight').replaceChildren();$('skillSummary').textContent='';$('skillLevels').replaceChildren();$('recommendedGames').replaceChildren();$('studentLogin').hidden=!!p;$('studentProfile').hidden=!p;if(!p)return;$('profileTitle').textContent=p.identifiant+' — '+p.classe;$('profileInfo').textContent=p.changement_obligatoire?'Première connexion : tu dois changer ton mot de passe.':'Compte actif. Bienvenue !';$('changeTitle').textContent=p.changement_obligatoire?'Choisis ton mot de passe personnel':'Modifier mon mot de passe';$('gameInfo').hidden=true;$('passwordPanel').open=!!p.changement_obligatoire;$('studentWelcome').hidden=p.changement_obligatoire;$('dnbLink').hidden=!p.classe.startsWith('3 ');$('fourthInfo').hidden=p.classe.startsWith('3 ')||!p.pyramides_pilot;$('alchemyInfo').hidden=!p.classe.startsWith('4 ')||!p.alchimiste_pilot;if(!p.changement_obligatoire){loadCharacterAccount();loadDeltaCollection();loadReplayBilans();loadFormativeBilans();drawSpotlight(p);$('fourthSkills').hidden=false;const fourth=p.classe.startsWith('4 ');$('nextLearning').hidden=!fourth;$('moreGames').hidden=!fourth;$('skillSummary').textContent='Chargement de ton livret…';if(fourth)loadFourthSkills();else loadGeneralSkills();}}
 function adminPanel(on){$('adminLogin').hidden=on;$('adminPanel').hidden=!on;if(!on){dashboardEpoch++;$('initialPw').value='';$('rows').replaceChildren();$('rpgRows').replaceChildren();$('miniRows').replaceChildren();$('miniDashboard').hidden=true;$('alchemyDashboard').hidden=true;$('alchemyRows').replaceChildren();$('skillRows').replaceChildren();$('skillDashboard').hidden=true;rpgData=null;selectedId=null;hideReset();$('rpgDetail').hidden=true;$('rpgDetail').replaceChildren();$('metrics').replaceChildren();$('lastRefresh').textContent='';}}
 function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o;}
 function td(row,v){const cell=row.insertCell();cell.textContent=v;return cell;}
