@@ -1,0 +1,25 @@
+name: S07 — vérification des dialogues
+on:
+  push:
+    branches: [rpm-s07-dialogues-naturels]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check remediation/parc/guide-dialogue.mjs
+          node --check remediation/parc/atelier.mjs
+          node tests/parc-s07-dialogues.mjs
+          node tests/parc-astreon-dialogue.mjs
+          node tests/parc-astreon-rig.mjs
+          node tests/parc-astreon-voice.mjs
+          node tests/parc-astreon-cinema.mjs
+          node tests/character-life.mjs
+      - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
