@@ -7,4 +7,9 @@ for(const [klass,world,name] of rpm){body.className='rpm-shell '+klass;body.data
 if(themes.size!==rpm.length)throw Error('Duplicate RPM palettes');
 body.className='';const link=document.createElement('link');link.rel='stylesheet';link.href='../../remediation/parc/parc.css';await new Promise((ok,fail)=>{link.onload=ok;link.onerror=fail;document.head.append(link);});
 themes=new Set();for(const [world,name] of worlds){body.dataset.world=world;themes.add(sample(name));}if(themes.size!==worlds.length)throw Error('Duplicate Parc palettes');
+const css=document.createElement('link');css.rel='stylesheet';css.href='../../remediation/parc/atelier.css';await new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail;document.head.append(css);});
+const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),actor=document.createElementNS(ns,'g'),eyes=document.createElementNS(ns,'g');
+svg.id='introArt';actor.setAttribute('data-dialogue-actor','guide');eyes.setAttribute('class','guideEyesV123');actor.append(eyes);svg.append(actor);svg.style.position='absolute';svg.style.width='1px';svg.style.height='1px';body.append(svg);
+if(getComputedStyle(eyes).animationName!=='none')throw Error('CSS still overrides S07 blink');
+svg.remove();
 delete body.dataset.world;document.querySelector('#result').textContent='S10_BROWSER_OK : 18 palettes distinctes';
