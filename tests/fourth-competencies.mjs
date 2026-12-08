@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 const source=await readFile('_worker.js','utf8');
-const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK};').toString('base64'));
+const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion};').toString('base64'));
 const db=new DatabaseSync(':memory:');
 db.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE classes(id INTEGER PRIMARY KEY,nom TEXT,annee_scolaire TEXT);
@@ -362,3 +362,50 @@ console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur
  assert.equal((await api('formative/bilans?eleve_id=3',tokens[1])).games[0].game,'delta');
  assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),baseline9);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence9);
  console.log('R09_FORMATIVE_OK : historiques DNB et Delta, isolation, scores cohérents, aucune validation issue du client');
+
+ // R10: a server-scored assessment on a dedicated mission, independent of the RPG.
+ db.exec("CREATE TABLE notes(id INTEGER PRIMARY KEY,eleve_id INTEGER,mission_id INTEGER,mode TEXT,statut TEXT DEFAULT 'en_cours',note REAL); CREATE TABLE reponses(id INTEGER PRIMARY KEY,note_id INTEGER,question_code TEXT,competence_id INTEGER,reponse_eleve TEXT,correcte INTEGER,points_obtenus REAL,points_max REAL,UNIQUE(note_id,question_code));");
+ assert.equal((await api('brevet/state',tokens[0])).status,403);
+ assert.equal((await api('brevet/state',admin,undefined,true)).status,401);
+ assert.equal((await api('dnb/state',tokens[2])).status,410);
+ assert.equal((await api('brevet/state',tokens[2])).partie,null);
+ let exam=await api('brevet/start',tokens[2],{});assert.equal(exam.status,200);const originalId=exam.partie,originalText=exam.question.text;
+ assert.equal((await api('brevet/start',tokens[2],{})).partie,originalId);
+ assert.deepEqual((await api('brevet/state',tokens[2])).question,exam.question);
+ assert.ok(!JSON.stringify(exam.question).includes('"answer"'));
+ const baseline10=db.prepare("SELECT COUNT(*) AS n FROM rpm_competence_evidence WHERE eleve_id=3").get().n;
+ for(let i=0;i<10;i++){
+  const q=brevetQuestion(originalId,i),code=exam.question.code;
+  assert.equal(exam.question.text,q.text);assert.equal(exam.fait,i);
+  const input={partie:originalId,code,reponses:q.fields.map(f=>f.answer)};
+  assert.equal((await api('brevet/answer',tokens[0],input)).status,403);
+  const result=await api('brevet/answer',tokens[2],input);assert.equal(result.status,200);assert.equal(result.bilan.points,2);
+  assert.equal((await api('brevet/answer',tokens[2],input)).status,409);
+  exam=result.etat;
+ }
+ assert.equal(exam.terminee,true);assert.equal(exam.note,20);
+ assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rpm_competence_evidence WHERE eleve_id=3").get().n-baseline10,3);
+ assert.ok((await api('livret',tokens[2])).competences.every(c=>c.niveau<4));
+ let next10=await api('brevet/start',tokens[2],{});assert.notEqual(next10.partie,originalId);
+ assert.equal((await api('brevet/history',tokens[2])).attempts.length,2);
+ assert.equal((await api('brevet/history',tokens[2])).attempts.find(a=>a.id===originalId).score,20);
+ assert.equal((await api('brevet/history',tokens[1])).status,403);
+ let changed10=0;
+ for(let i=0;i<10;i++)changed10+=Number(brevetQuestion(originalId,i).text!==brevetQuestion(next10.partie,i).text);
+ assert.ok(changed10>=7);
+ // Independent algebra and geometry checks over 1000 attempt ids.
+ for(let id=1;id<=1000;id++)for(let i=0;i<10;i++){
+  const q=brevetQuestion(id,i);assert.deepEqual(q,brevetQuestion(id,i));
+  for(const f of q.fields){assert.equal(typeof f.answer,'string');if(f.choices)assert.ok(f.choices.includes(f.answer));}
+  const v=[...q.text.matchAll(/\d+/g)].map(m=>Number(m[0]));
+  if(i===0){const [a,b,c,d]=v,[n,e]=q.fields[0].answer.split('/').map(Number);assert.equal(n*b*d,e*(a*d-b*c));}
+  if(i===1){const [a,b]=v;assert.equal(Number(q.fields[2].answer),a*a+b*b);assert.equal(Number(q.fields[3].answer)**2,a*a+b*b);}
+  if(i===2||i===9){const [a,b,c]=v;assert.equal(Number(q.fields[0].answer),c*c);assert.equal(Number(q.fields[1].answer),a*a+b*b);assert.equal(c*c===a*a+b*b,i===2);}
+  if(i===3){const [a,b,c]=v;assert.equal(Number(q.fields[2].answer)*b,a*c);}
+  if(i===4){const [a,b,c,d]=v;assert.notEqual(a*d,b*c);}
+  if(i===5){const [a,b]=v;assert.equal(Number(q.fields[2].answer),a/b);}
+  if(i===6){assert.equal(Number(q.fields[2].answer),-v[0]*v[0]);}
+  if(i===7){const [a,b,k]=v;assert.deepEqual(q.fields.map(f=>Number(f.answer)),[a,a*k-b,-b*k]);}
+  if(i===8){const [a,n,b]=v;assert.equal(Number(q.fields[0].answer),a+n*b);}
+ }
+ console.log('R10_BREVET_OK : 10000 exercices déterministes, note sur 20, historique, première réponse atomique et preuves Calculer vérifiées');
