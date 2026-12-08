@@ -7,7 +7,7 @@ import {resolve,join,extname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 const workerSource=await readFile('dist-officiel/_worker.js','utf8');
-const {default:worker,arcadeNew}=await import('data:text/javascript;base64,'+Buffer.from(workerSource+'\nexport {arcadeNew};').toString('base64'));
+const {default:worker,arcadeNew,deltaSkillQuestion}=await import('data:text/javascript;base64,'+Buffer.from(workerSource+'\nexport {arcadeNew,deltaSkillQuestion};').toString('base64'));
 const root=resolve('dist-officiel'),types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const assets={async fetch(req){
  const path=decodeURIComponent(new URL(req.url).pathname),file=resolve(root,'.'+path);
@@ -26,6 +26,16 @@ const server=createServer(async(req,res)=>{try{
   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({scope:'mock-scope',revision:g.revision||0,attempt:g.attempt||null,state:g.state||null,appearance:{}}));return;
  }
 
+ if(u.pathname.startsWith('/api/college/delta/')){
+  const data=req.method==='POST'?JSON.parse(await new Promise(resolve=>{let b='';req.on('data',x=>b+=x);req.on('end',()=>resolve(b));})):{};
+  let result;
+  if(u.pathname.endsWith('/state'))result={identifiant:'E13',scope:'delta-browser-scope',avatar:{character:'ranger'},appearance:{outfit:'#577151',skin:'#e0ac68',hair:'#302a32'},avatarRevision:0,progress:null,revision:0};
+  else if(u.pathname.endsWith('/defi')){const q=deltaSkillQuestion(Number(u.searchParams.get('world')),0);result={level:2,question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:false,ticket:'mock-delta-ticket'}};}
+  else if(u.pathname.endsWith('/defi-answer')){const q=deltaSkillQuestion(data.world,0),expected=q.fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer));assert.equal(data.scope,'delta-browser-scope');assert.equal(data.ticket,'mock-delta-ticket');assert.deepEqual(data.answer,expected);result={correct:true,details:expected.map(()=>true),explain:q.explain,competences:[{code:'CA',niveau:3,confirmations:0}]};}
+  else if(u.pathname.endsWith('/save'))result={ok:true,revision:data.revision+1};
+  else{res.writeHead(404);res.end('{}');return;}
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(result));return;
+ }
  const request=new Request('http://127.0.0.1:'+server.address().port+req.url,{method:req.method,headers:req.headers});
  const answer=await worker.fetch(request,{ASSETS:assets});
  res.writeHead(answer.status,Object.fromEntries(answer.headers));res.end(Buffer.from(await answer.arrayBuffer()));
@@ -95,6 +105,18 @@ try{
   assert.equal(await ev('localStorage.getItem('+JSON.stringify(key)+')'),local);checkErrors(path);
  }
  console.log('R12_CHROMIUM_OK : six modes collège ouverts et redémarrés sans écrire dans le stockage libre (API simulée)');
+ const deltaPath='/remediation/royaume/campagne.html?compte=1';
+ await go(deltaPath,'!!document.getElementById("deltaSkillStart")?.onclick && !document.getElementById("deltaSkillPanel")?.hidden');
+ await ev('if(!document.getElementById("story").hidden)document.getElementById("storySkip").click()');
+ await wait(()=>ev('!document.getElementById("intro").hidden'),'Delta intro');
+ await ev('document.getElementById("deltaSkillWorld").value="3";document.getElementById("deltaSkillStart").click()');
+ await wait(()=>ev('!document.getElementById("deltaSkillForm").hidden'),'Delta défi ouvert');
+ const q13=deltaSkillQuestion(3,0),answers13=q13.fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer));
+ await ev('(()=>{const a='+JSON.stringify(answers13)+';[...document.querySelectorAll("#deltaSkillFields input")].forEach((el,i)=>el.value=a[i]);document.getElementById("deltaSkillForm").requestSubmit();})()');
+ await wait(()=>ev('document.getElementById("deltaSkillStatus").textContent.startsWith("Réussi !")'),'Delta défi corrigé');
+ assert.ok(await ev('document.getElementById("deltaSkillTitle").textContent.includes("3/4")'));checkErrors(deltaPath);
+ console.log('R13_CHROMIUM_OK : Delta collège, formulaire de division, réponses envoyées et niveau affiché (API simulée)');
+
 
  console.log('REPLAY_R08_CHROMIUM_OK : '+games+' jeux ouverts, 9 redémarrages et reprise, Delta chargé, aucun module JS manquant ni exception non gérée');
 }finally{ws?.close();browser.kill();server.close();await sleep(500);await rm(temp,{recursive:true,force:true}).catch(()=>{});}
