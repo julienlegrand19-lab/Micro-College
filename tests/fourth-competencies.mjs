@@ -590,3 +590,25 @@ assert.deepEqual(third14.eleves.map(e=>e.identifiant),['E03']);assert.ok(third14
 for(const data of [class14,third14])for(const key of ['mot_de_passe_hash','token_hash','sauvegarde_json','details_json','generated','reponse_eleve','ticket'])assert.ok(!JSON.stringify(data).includes('"'+key+'"'));
 assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),snap14);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence14);
 console.log('R14_TEACHER_OK : deux classes, historique des notes, six expéditions, remédiations, isolation et aucune modification');
+
+
+// Read-only detailed ledger: the 22 codes do not inherit family mastery.
+const d15=await api('livret/detaille',token13);
+assert.equal(d15.status,200);assert.equal(d15.indicatif,true);
+assert.equal(d15.sous_competences.length,22);
+assert.equal(new Set(d15.sous_competences.map(s=>s.code)).size,22);
+const ca15=d15.sous_competences.find(s=>s.code==='CA1');
+assert.equal(ca15.niveau,4);assert.equal(ca15.observations,9);assert.equal(ca15.reussies,8);
+assert.equal(d15.sous_competences.find(s=>s.code==='CA3').niveau,0);
+assert.equal(d15.sous_competences.find(s=>s.code==='RA3').observations,0);
+assert.deepEqual(d15.sous_competences,d14.livret_detaille.sous_competences);
+const scratch15=await api('livret/detaille',newToken12);
+assert.equal(scratch15.sous_competences.find(s=>s.code==='CH4').niveau,4);
+assert.equal(scratch15.sous_competences.find(s=>s.code==='CH3').niveau,0);
+assert.equal(scratch15.sous_competences.find(s=>s.code==='CA1').observations,2);
+assert.equal((await api('livret/detaille','0'.repeat(64))).status,401);
+assert.equal((await api('admin/historique?classe=1',token13)).status,401);
+for(const data of [d15,scratch15])for(const key of ['mot_de_passe_hash','token_hash','details_json','question_code','answer','ticket'])assert.ok(!JSON.stringify(data).includes('"'+key+'"'));
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),snap14);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence14);
+console.log('LIVRET_DETAILLE_API_OK : 22 items, deux élèves indépendants, vues professeur/élève identiques, aucun niveau hérité, aucune écriture');
