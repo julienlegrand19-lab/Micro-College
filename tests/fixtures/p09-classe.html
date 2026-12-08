@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/college.css"><title>P09 — test classe fictive</title></head><body><main id="historyDashboard"><h1>Classe fictive — P09</h1><div id="matrix"></div><p id="result">TEST EN COURS</p></main><script type="module">
+import {renderClassItems} from '/shared/class-items-ui.mjs';
+import {codes} from '/shared/class-items.mjs';
+const root=document.querySelector('#matrix'),result=document.querySelector('#result');
+const data={eleves:Array.from({length:22},(_,i)=>({identifiant:'E'+String(i+1).padStart(2,'0'),actif:true,livret_detaille:{sous_competences:codes.map((code,j)=>({code,niveau:(i+j)%5,niveau_affiche:(i+j)%5,source_niveau:i===0&&j===0?'professeur':'indice-automatique'}))}}))};
+let selected=null;
+renderClassItems(root,data,{},(id,code)=>selected=id+':'+code);
+const buttons=root.querySelectorAll('.item-class-cell');
+if(buttons.length!==484)throw Error('Matrice incomplète');
+buttons[0].click();if(selected!=='E01:CH1')throw Error('Clic incorrect');
+if(buttons[0].textContent!=='0 P')throw Error('Source manuelle absente');
+renderClassItems(root,data,{item:'RA3',filter:'fragile'});
+if(root.querySelectorAll('.item-class-cell').length!==8&&root.querySelectorAll('.item-class-cell').length!==9)throw Error('Filtre incorrect');
+renderClassItems(root,data,{});
+result.textContent='P09_BROWSER_OK : 484 cellules, clic, filtre, 22 élèves';
+</script></body></html>
