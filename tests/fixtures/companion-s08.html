@@ -1,0 +1,17 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>S08 — galerie des compagnons</title>
+<style>body{background:#172a38;color:#f5e8cb;font:20px system-ui;margin:28px}h1{font-size:30px}canvas{width:100%;max-width:1050px;height:auto;display:block}#result{font:14px monospace}</style><h1>Compagnons du héros — S08</h1><canvas width="1050" height="630" id="gallery"></canvas><p id="result">En cours</p><script type="module">
+import {CompanionMotion,companionSpecies,companionProfile,drawCompanion} from '../../shared/companion-motion.mjs';
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
+for(const [i,species] of companionSpecies.entries()){
+ const x=(i%3)*350,y=Math.floor(i/3)*315,p=companionProfile(species),motion=new CompanionMotion();
+ const g=c.createLinearGradient(x,y,x+330,y+295);g.addColorStop(0,'#2b4954');g.addColorStop(1,'#172a38');
+ c.fillStyle=g;c.fillRect(x+8,y+8,334,299);c.strokeStyle='#718f98';c.strokeRect(x+8,y+8,334,299);
+ c.fillStyle='#f8e9c9';c.font='bold 22px system-ui';c.fillText(p.name,x+24,y+37);c.font='16px system-ui';c.fillText(p.trait,x+24,y+61);
+ motion.sample({x:x+205,y:y+188,t:0,species,zone:'gallery'});motion.react('success',0);
+ let frame;for(let t=16;t<900;t+=16)frame=motion.sample({x:x+205,y:y+188,t,species,zone:'gallery',dialog:true});
+ drawCompanion(c,frame,5);
+ c.fillStyle='#c9dcd5';c.font='14px system-ui';c.fillText('Réaction à une réussite',x+24,y+280);
+ const colors=new Set();const pixels=c.getImageData(x+100,y+80,150,155).data;for(let j=0;j<pixels.length;j+=4)colors.add(pixels[j]+','+pixels[j+1]+','+pixels[j+2]);if(colors.size<40)throw Error('Rendu incomplet : '+species);
+}
+document.querySelector('#result').textContent='S08_BROWSER_OK';
+</script></html>
