@@ -75,7 +75,64 @@ function brevetQuestion(attempt,i){
 async function brevetMission(env){await env.DB.batch([stmt(env,"INSERT OR IGNORE INTO jeux(code,titre,niveau,version) VALUES('brevet-verifie','Défis du Brevet — correction serveur','3e','R10')"),stmt(env,"INSERT OR IGNORE INTO missions(jeu_id,code,titre,chapitre,points_max) SELECT id,'r10','Dix défis du Brevet','Révisions DNB',20 FROM jeux WHERE code='brevet-verifie'")]);return (await stmt(env,"SELECT m.id FROM missions m JOIN jeux j ON j.id=m.jeu_id WHERE j.code='brevet-verifie' AND m.code='r10'").first()).id;}
 const brevetCode=i=>'r10-q'+(i+1);
 async function brevetState(env,s,id,attempt){const n=await stmt(env,'SELECT id,note,statut FROM notes WHERE id=? AND eleve_id=? AND mission_id=?',attempt,s.eleve_id,id).first();if(!n)fail(404,'Partie introuvable.');const r=(await stmt(env,'SELECT question_code,points_obtenus FROM reponses WHERE note_id=? ORDER BY id',n.id).all()).results;const i=r.length;if(i>Q.length)fail(409,'Partie incohérente.');const q=brevetQuestion(n.id,i);return {partie:n.id,terminee:n.statut==='terminee',note:n.note,fait:i,total:Q.length,question:q?{code:brevetCode(i),world:q.world,story:q.story,text:q.text,fields:q.fields.map(({label,choices})=>({label,...(choices?{choices}:{})}))}:null};}
-async function brevetRoute(req,env,path,b){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');if(!s.classe.startsWith('3 '))fail(403,'Ce parcours est réservé aux troisièmes.');const m=await brevetMission(env);const method=req.method;
+// R11: a schema guard prevents losing observations silently on older deployments.
+async function brevetEvidenceReady(env){
+ const row=await stmt(env,"SELECT sql FROM sqlite_master WHERE type='table' AND name='rpm_competence_evidence'").first();
+ if(!row?.sql?.includes("'brevet-competences'")||!row.sql.includes("'brevet-verifie'"))fail(503,'Le suivi du Brevet attend la mise à jour de la base par le professeur.');
+}
+const R11_SKILLS=['CA','RA','MO'];
+function brevetSkillQuestion(skill,n){
+ if(!R11_SKILLS.includes(skill)||!Number.isInteger(n)||n<0||n>=128)return null;
+ const k=n+2,j=2+n%7,odd=n%2===1,confirmation=n>=64;
+ const f=(label,answer,notion)=>({label,answer,notion});
+ let text,fields,notion,explain;
+ if(skill==='CA'){
+  if(odd){notion='developper';text='Développe et réduis ('+j+'x − '+k+')(x + 3). Complète les coefficients de ax² + bx + c.';fields=[f('a',j,notion),f('b',3*j-k,notion),f('c',-3*k,notion)];explain='Les quatre produits donnent '+j+'x² + '+3*j+'x − '+k+'x − '+3*k+'.';}
+  else{notion='fractions';const d=2*k+1;text='Calcule 2/'+d+' + '+j+'/'+(2*d)+'.';fields=[f('Dénominateur commun (le plus petit)',2*d,notion),f('Numérateur de la somme avant simplification',4+j,notion)];explain='2/'+d+' = 4/'+(2*d)+' ; somme = '+(4+j)+'/'+(2*d)+'.';}
+ }else if(skill==='RA'){
+  if(odd){notion='pythagore';const a=3*k,b=4*k,c=5*k+(n%4===1?0:1),yes=n%4===1;text='ABC : AB = '+a+', AC = '+b+', BC = '+c+'. Démontre si ABC est rectangle en A.';fields=[f('D’une part BC²',c*c,notion),f('D’autre part AB² + AC²',a*a+b*b,notion),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Pythagore','réciproque du théorème de Pythagore']:['contraposée de Pythagore','contraposée du théorème de Pythagore'],notion),f('ABC est-il rectangle en A ? (oui/non)',yes?'oui':'non',notion)];explain='Compare les carrés : '+c*c+' '+(yes?'=':'≠')+' '+(a*a+b*b)+'. Utilise la '+(yes?'réciproque':'contraposée')+' de Pythagore.';}
+  else{notion='thales';const a=k,b=3*k,c=j,d=3*j+(n%4===0?0:1),yes=n%4===0;text='M ∈ [AB], N ∈ [AC]. AM = '+a+', AB = '+b+', AN = '+c+', AC = '+d+'. Démontre si (MN) et (BC) sont parallèles.';fields=[f('Produit AM × AC',a*d,notion),f('Produit AN × AB',c*b,notion),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Les droites sont-elles parallèles ? (oui/non)',yes?'oui':'non',notion)];explain='Les alignements sont donnés. '+a*d+' '+(yes?'=':'≠')+' '+c*b+' : les rapports '+(yes?'sont égaux':'diffèrent')+'.';}
+ }else{
+  if(odd){notion='trigo-longueurs';text='Le triangle ABC est rectangle en A. BC = '+2*k+' m et ∠ABC = 30°. Détermine AC en modélisant la situation.';fields=[f('Nom de la fonction (sin, cos ou tan)',['sin','sinus'],notion),f('Rapport de longueurs (lettres)','AC/BC',notion),f('AC en m',k,notion)];explain='AC est opposé à ∠ABC ; BC est l’hypoténuse. sin(30°) = AC/BC = 1/2.';}
+  else{notion='fonctions';const fee=j+1,unit=2+j,total=fee+unit*k;text='Un service coûte '+fee+' € de forfait fixe et '+unit+' € par unité. Pour un total de '+total+' €, on note x le nombre d’unités.';fields=[f('Coefficient de x dans le prix ax + b',unit,notion),f('Terme constant b',fee,notion),f('Nombre d’unités',k,notion)];explain='Le prix est '+unit+'x + '+fee+'. Résoudre '+unit+'x + '+fee+' = '+total+' donne x = '+k+'.';}
+ }
+ return {id:(confirmation?'r11c-':'r11-')+skill+'-'+n,skill,n,text,fields,notion,explain,confirmation,nature:'constructed'};
+}
+function brevetSkillById(id){const m=/^r11(c?)-(CA|RA|MO)-(\d{1,3})$/.exec(id||'');if(!m)return null;const q=brevetSkillQuestion(m[2],Number(m[3]));return q?.id===id?q:null;}
+async function brevetSkillView(env,s){
+ const evidence=await fourthReadEvidence(env,s,false);
+ const rows=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=?",s.eleve_id).all()).results;
+ return Object.entries(FOURTH_SKILLS).map(([code,nom])=>{const level=rows.find(r=>r.code===code)?.niveau||0,obs=evidence.filter(e=>e.code===code);return {code,nom,niveau:level,observees:obs.length,reussies:obs.filter(e=>e.correcte===1).length,...fourthRecent(obs,level),available:R11_SKILLS.includes(code)};});
+}
+async function brevetSkillRoute(req,env,path,b){
+ const s=await student(req,env);if(s.changement_obligatoire||!s.classe.startsWith('3 '))fail(403,'Défis réservés aux troisièmes.');
+ await brevetEvidenceReady(env);
+ if(path==='brevet/skills'&&req.method==='GET')return json({competences:await brevetSkillView(env,s)});
+ const skill=req.method==='GET'?new URL(req.url).searchParams.get('skill'):b.skill;
+ if(!R11_SKILLS.includes(skill))fail(400,'Compétence non disponible en correction automatique.');
+ const view=await brevetSkillView(env,s),level=view.find(c=>c.code===skill).niveau;
+ if(path==='brevet/skills/challenge'&&req.method==='GET'){
+  if(level>=4)return json({question:null});
+  const seen=new Set((await fourthReadEvidence(env,s,false)).filter(e=>e.jeu==='brevet-competences').map(e=>e.question_code)),start=level===3?64:0,end=level===3?128:64;
+  const pool=Array.from({length:end-start},(_,i)=>brevetSkillQuestion(skill,start+i)).filter(q=>!seen.has(q.id));
+  const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];
+  if(!q)return json({question:null});
+  return json({question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'brevet-competences',q)}});
+ }
+ if(path==='brevet/skills/answer'&&req.method==='POST'){
+  await limit(env,'brevet-skills:'+s.eleve_id,100,3600);const q=brevetSkillById(b.id);
+  if(!q||q.skill!==skill||!Array.isArray(b.answer)||b.answer.length!==q.fields.length||!b.answer.every(v=>typeof v==='string'&&v.trim()&&v.length<=180))fail(400,'Réponses invalides.');
+  if(!await fourthTicketValid(env,s,'brevet-competences',q,b.ticket))fail(403,'Défi expiré ou non délivré.');
+  if(level>=4||q.confirmation!==(level===3))fail(409,'Le niveau a changé. Recharge un défi.');
+  const details=q.fields.map((f,i)=>fourthFieldCorrect(f,b.answer[i])),good=details.every(Boolean);
+  const result=await env.DB.batch([fourthEvidence(env,s,'brevet-competences',q.id,skill,good,'constructed'),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+  if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué.');
+  return json({correct:good,details,explain:q.explain,competences:await brevetSkillView(env,s)});
+ }
+ fail(404,'Route inconnue.');
+}
+
+async function brevetRoute(req,env,path,b){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');if(!s.classe.startsWith('3 '))fail(403,'Ce parcours est réservé aux troisièmes.');await brevetEvidenceReady(env);const m=await brevetMission(env);const method=req.method;
  if(path==='brevet/history'&&method==='GET'){const rows=(await stmt(env,"SELECT id,note,statut FROM notes WHERE eleve_id=? AND mission_id=? ORDER BY id DESC",s.eleve_id,m).all()).results;return json({attempts:rows.map(r=>({id:r.id,score:r.note,complete:r.statut==='terminee'}))});}
  if(method==='POST')await limit(env,'brevet:'+s.eleve_id,180,3600);
  if(path==='brevet/state'&&method==='GET'){const n=await stmt(env,"SELECT id FROM notes WHERE eleve_id=? AND mission_id=? ORDER BY id DESC LIMIT 1",s.eleve_id,m).first();return json(n?await brevetState(env,s,m,n.id):{partie:null,fait:0,total:Q.length});}
@@ -589,7 +646,7 @@ FOURTH_CONFIRMATIONS.add('v6342-pyr-ra3');FOURTH_CONFIRMATIONS.add('v6342-pyr-ra
 const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices)
  WITH ranked AS (
  SELECT ev.*,ROW_NUMBER() OVER(PARTITION BY competence_id ORDER BY rowid DESC) AS rang,
- CASE WHEN nature='constructed' AND (question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) OR question_code GLOB 'v66c-*') THEN 1 ELSE 0 END AS confirmation
+ CASE WHEN nature='constructed' AND (question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) OR question_code GLOB 'v66c-*' OR (jeu='brevet-competences' AND question_code GLOB 'r11c-*')) THEN 1 ELSE 0 END AS confirmation
  FROM rpm_competence_evidence ev WHERE eleve_id=? AND ${AUTH}
  ), stats AS (
  SELECT eleve_id,competence_id,COUNT(*) AS total,
@@ -637,7 +694,7 @@ async function fourthContext(env,s){
  return {pd,ad,evidence,steps};
 }
 function fourthRecent(rows,level){
- const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation);
+ const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation||(e.jeu==='brevet-competences'&&!!brevetSkillById(e.question_code)?.confirmation));
  let streak=0;for(const e of rows.slice(0,2)){if(!confirm(e))break;streak++;}
  return {recentes:last.length,recentes_reussies:last.filter(e=>e.correcte===1).length,confirmations:level>=3?streak:0,consolider:level>=3&&last.length===5&&last.filter(e=>e.correcte===1).length<4};
 }
@@ -866,6 +923,7 @@ async function route(req,env,path){const method=req.method;
  if(path.startsWith('alchimiste/'))return alchemyRoute(req,env,path,b);
  if(path.startsWith('avatar/')||path.startsWith('pyramides/'))return miniRoute(req,env,path,b);
  if(path==='rpm/save'&&method==='POST')return rpmSave(req,env,b);
+ if(path==='brevet/skills'||path.startsWith('brevet/skills/'))return brevetSkillRoute(req,env,path,b);
  if(path.startsWith('brevet/'))return brevetRoute(req,env,path,b);
  if(path.startsWith('dnb/'))fail(410,'Ancien parcours V28 retiré. Utilise le RPG.');
  if(path==='me'&&method==='GET')return json({profil:profile(await student(req,env),env)});
