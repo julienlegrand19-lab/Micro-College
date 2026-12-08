@@ -21,6 +21,7 @@ jobs:
           node tests/character-life.mjs
           node tests/parc-s07-dialogues.mjs
           node tests/parc-astreon-dialogue.mjs
+          node scripts/build-officiel.mjs
           node tests/avatar-a25.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
       - name: Galerie Chromium
