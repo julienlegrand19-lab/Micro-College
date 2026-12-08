@@ -91,7 +91,7 @@ try{
   const local=await ev('localStorage.getItem('+JSON.stringify(key)+')'),old=mockAccounts.get(id).attempt;
   await ev('document.getElementById("reset").click()');
   await wait(()=>mockAccounts.get(id).attempt!==old,'compte '+id+' restart');
-  await wait(()=>ev('document.getElementById("status")?.textContent==="Nouvelle expédition."'),'compte '+id+' saved');
+  await wait(()=>ev('document.getElementById("count")?.textContent==="0/3" && document.getElementById("progress")?.value===0'),'compte '+id+' saved');await sleep(250);
   assert.equal(await ev('localStorage.getItem('+JSON.stringify(key)+')'),local);checkErrors(path);
  }
  console.log('R12_CHROMIUM_OK : six modes collège ouverts et redémarrés sans écrire dans le stockage libre (API simulée)');
