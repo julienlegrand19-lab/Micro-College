@@ -1,0 +1,10 @@
+const root=document.querySelector('main'),body=document.body;
+const rpm=[['rpm-pyramides','','Pyramides'],['rpm-alchimiste','','Alchimiste'],['rpm-dnb','','Chronolithe'],['rpm-arcades','signes','Signes'],['rpm-arcades','pythagore','Pythagore'],['rpm-arcades','thales','Thalès'],['rpm-arcades','decimaux','Décimaux'],['rpm-arcades','fractions','Fractions'],['rpm-arcades','scratch','Scratch']];
+const worlds=[['cuisine','Cuisine'],['robots','Robots'],['abyssia','Abyssia'],['enquetes','Enquêtes'],['andromede','Andromède'],['city','Cité'],['hasards','Hasards'],['miroirs','Miroirs'],['solides','Solides']];
+function sample(name){const s=getComputedStyle(body),panel=s.getPropertyValue('--s10-panel').trim(),deep=s.getPropertyValue('--s10-deep').trim(),accent=s.getPropertyValue('--s10-accent').trim();if(![panel,deep,accent].every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw Error('Missing palette '+name+': '+[panel,deep,accent]);const el=document.createElement('article');el.className='sample';el.style.background='linear-gradient(125deg,'+panel+','+deep+')';el.style.borderTop='3px solid '+accent;const h=document.createElement('h2');h.textContent=name;h.style.color=accent;const p=document.createElement('p');p.textContent='Exploration · défi mathématique';const b=document.createElement('button');b.textContent='Continuer';b.style.background=accent;el.append(h,p,b);root.append(el);return panel;}
+let themes=new Set();
+for(const [klass,world,name] of rpm){body.className='rpm-shell '+klass;body.dataset.world=world;themes.add(sample(name));}
+if(themes.size!==rpm.length)throw Error('Duplicate RPM palettes');
+body.className='';const link=document.createElement('link');link.rel='stylesheet';link.href='../../remediation/parc/parc.css';await new Promise((ok,fail)=>{link.onload=ok;link.onerror=fail;document.head.append(link);});
+themes=new Set();for(const [world,name] of worlds){body.dataset.world=world;themes.add(sample(name));}if(themes.size!==worlds.length)throw Error('Duplicate Parc palettes');
+delete body.dataset.world;document.querySelector('#result').textContent='S10_BROWSER_OK : 18 palettes distinctes';
