@@ -347,3 +347,18 @@ console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur
  final7=await api('replay/bilans',tokens[0]);assert.equal(final7.games[0].attempts[0].score,19);assert.equal(final7.games[0].attempts[1].score,null);
  assert.ok((await api('competences',tokens[0])).notions.some(n=>n.id==='aires'));
  console.log('R07_BILANS_OK : première aventure, nouvelle note sur 20, archive, compte isolé et remédiation ciblée');
+
+ // R09: reports read from the authenticated account, never from supplied IDs.
+ const baseline9=JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),evidence9=db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n;
+ const delta9=await api('formative/bilans',tokens[0]);assert.equal(delta9.status,200);assert.equal(delta9.games[0].game,'delta');assert.equal(delta9.games[0].verified,false);assert.equal(delta9.games[0].worlds.length,1);assert.equal(delta9.games[0].worlds[0].stars,3);assert.equal(delta9.games[0].completedWorlds,1);
+ assert.equal((await api('formative/bilans',tokens[1])).games[0].worlds.length,0);
+ assert.equal((await api('formative/bilans',admin,undefined,true)).status,401);
+ const first9={format:'mixed-v53',stage:6,defeated:true,first:{pyth:[true,true,true],thales:[true,true,true],trig:[true,true,true,true],distrib:[true,true,false],fraction:[true,true],identity:[true,true,true]}};
+ const pack9={ 'astreon-time-v01':{v:'true',t:1},'astreon-vesper-v30':{v:JSON.stringify(first9),t:1},'astreon-campaign-replay-r04':{v:JSON.stringify({seed:321,active:true,history:[{seed:123,points:17},{seed:124,points:99}],state:{'astreon-vesper-v30':JSON.stringify({...first9,stage:1,defeated:false,first:{pyth:[true,false,true]}})}}),t:1},'astreon-vesper-replay-r04':{v:JSON.stringify({history:[{seed:42,points:18}],active:first9}),t:1}};
+ let dnb9=await api('formative/bilans',tokens[2]);assert.equal(dnb9.status,200);assert.equal(dnb9.games[0].original,null);
+ const mid9=db.prepare("SELECT m.id FROM missions m JOIN jeux j ON j.id=m.jeu_id WHERE j.code='astreon-rpm'").get().id;
+ db.prepare("INSERT INTO progression(eleve_id,mission_id,statut,sauvegarde_json) VALUES(3,?,'en_cours',?) ON CONFLICT(eleve_id,mission_id) DO UPDATE SET sauvegarde_json=excluded.sauvegarde_json").run(mid9,JSON.stringify(pack9));
+ dnb9=await api('formative/bilans',tokens[2]);const report9=dnb9.games[0];assert.equal(report9.verified,false);assert.equal(report9.fragments,1);assert.equal(report9.original.score,19);assert.equal(report9.attempts.length,2);assert.equal(report9.attempts[0].score,17);assert.equal(report9.attempts[1].score,null);assert.equal(report9.finals[0].score,18);assert.equal(report9.finals[1].score,19);assert.ok(!JSON.stringify(report9).includes('"first"'));
+ assert.equal((await api('formative/bilans?eleve_id=3',tokens[1])).games[0].game,'delta');
+ assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),baseline9);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence9);
+ console.log('R09_FORMATIVE_OK : historiques DNB et Delta, isolation, scores cohérents, aucune validation issue du client');
