@@ -682,3 +682,35 @@ assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence14);
 assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
 console.log('P05_PROFESSEUR_OK : attribution, correction, retrait, journal, niveau automatique conservé, isolation et conflit de version');
+
+
+// P07 — synthetic video IDs are fixtures, not a verified public inventory.
+const capsule18={action:'approve',item:'CA2',url:'https://youtu.be/TEST0000001',title:'Capsule fictive de test',confirmed:true};
+assert.equal((await api('admin/capsules',admin,undefined,true)).available,false);
+assert.equal((await api('livret/capsules?item=CA2',token13)).available,false);
+assert.equal((await api('admin/capsules',admin,capsule18,true)).status,503);
+const migration18=await readFile('migrations/012-rpm-capsules.sql','utf8');db.exec(migration18);db.exec(migration18);
+assert.equal((await api('admin/capsules',admin,undefined,true)).items.length,22);
+assert.equal((await api('admin/capsules',token13,capsule18)).status,401);
+assert.equal((await api('livret/capsules?item=CA2','0'.repeat(64))).status,401);
+assert.equal((await api('livret/capsules?item=ZZ9',token13)).status,400);
+for(const url of ['https://youtube.com.evil.example/watch?v=TEST0000001','http://youtu.be/TEST0000001','https://user@youtu.be/TEST0000001','https://youtube.com/watch?v=TEST0000001&v=TEST0000002','javascript:alert(1)']){
+ assert.equal((await api('admin/capsules',admin,{...capsule18,url},true)).status,400);
+}
+assert.equal((await api('admin/capsules',admin,{...capsule18,confirmed:false},true)).status,400);
+assert.equal((await api('admin/capsules',admin,capsule18,true)).status,200);
+assert.equal((await api('admin/capsules',admin,{...capsule18,item:'RA3'},true)).status,200);
+const videos18=await api('livret/capsules?item=CA2',token13);
+assert.equal(videos18.videos.length,1);assert.equal(videos18.videos[0].url,'https://www.youtube.com/watch?v=TEST0000001');
+assert.deepEqual((await api('livret/capsules?item=CA1',token13)).videos,[]);
+assert.deepEqual((await api('livret/capsules?item=CA2',tokens[0])).videos,videos18.videos);
+assert.equal((await api('admin/capsules',admin,{...capsule18,action:'remove'},true)).status,200);
+assert.deepEqual((await api('livret/capsules?item=CA2',token13)).videos,[]);
+assert.equal((await api('livret/capsules?item=RA3',token13)).videos.length,1);
+assert.equal((await api('admin/capsules',admin,capsule18,true)).status,200);
+assert.equal((await api('livret/capsules?item=CA2',token13)).videos.length,1);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_item_video').get().n,2);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_item_teacher').get().n,4);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_item_evidence').get().n,7);
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),snap14);
+console.log('P07_CAPSULES_OK : 22 items, approbation, retrait, réactivation, liens sûrs, filtrage et aucun impact sur les compétences');
