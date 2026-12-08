@@ -1217,6 +1217,45 @@ async function teacherItemRoute(req,env,b){
  return json({ok:true});
 }
 
+
+async function itemVideosReady(env){return !!await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_item_video'").first();}
+function capsuleId(value){
+ if(typeof value!=='string'||value.length>500)return null;
+ const s=value.trim();if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;
+ let u;try{u=new URL(s);}catch{return null;}
+ if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
+ let id=null;
+ if(u.hostname==='youtu.be')id=/^\/([A-Za-z0-9_-]{11})\/?$/.exec(u.pathname)?.[1];
+ else if(['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)){
+  if(u.pathname==='/watch'&&u.searchParams.getAll('v').length===1)id=u.searchParams.get('v');
+  else id=/^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/.exec(u.pathname)?.[1];
+ }
+ return /^[A-Za-z0-9_-]{11}$/.test(id||'')?id:null;
+}
+async function itemVideoRoute(req,env,path,b){
+ const available=await itemVideosReady(env);
+ if(path==='livret/capsules'){
+  const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
+  const item=new URL(req.url).searchParams.get('item');
+  if(!SUBSKILL_CODES.some(x=>x.code===item))fail(400,'Item inconnu.');
+  const rows=available?(await stmt(env,'SELECT video_id,title,checked_at FROM rpm_item_video WHERE item_code=? AND active=1 ORDER BY checked_at DESC,video_id',item).all()).results:[];
+  return json({available,videos:rows.filter(r=>capsuleId(r.video_id)===r.video_id).map(r=>({id:r.video_id,title:r.title,url:'https://www.youtube.com/watch?v='+r.video_id,checkedAt:r.checked_at,source:'professeur'}))});
+ }
+ const auth=await admin(req,env);
+ if(req.method==='GET'){
+  const rows=available?(await stmt(env,'SELECT item_code,video_id,title,active,checked_at FROM rpm_item_video ORDER BY item_code,title,video_id').all()).results:[];
+  return json({available,items:SUBSKILL_CODES,videos:rows});
+ }
+ if(!available)fail(503,'Le catalogue attend la migration 012.');
+ const item=b.item,id=capsuleId(b.url),title=typeof b.title==='string'?b.title.trim():'';
+ if(!SUBSKILL_CODES.some(x=>x.code===item)||!id||!['approve','remove'].includes(b.action))fail(400,'Item, vidéo ou action invalide.');
+ if(b.action==='approve'&&(b.confirmed!==true||!title||title.length>200))fail(400,'Confirme avoir contrôlé le contenu et l’accès à cette capsule.');
+ const gate='EXISTS(SELECT 1 FROM admin_sessions WHERE token_hash=? AND expiration>?)';
+ const result=b.action==='approve'?await stmt(env,`INSERT INTO rpm_item_video(item_code,video_id,title,active,checked_at) SELECT ?,?,?,1,CURRENT_TIMESTAMP WHERE ${gate} ON CONFLICT(item_code,video_id) DO UPDATE SET title=excluded.title,active=1,checked_at=CURRENT_TIMESTAMP`,item,id,title,auth.token_hash,now()).run():await stmt(env,`UPDATE rpm_item_video SET active=0,checked_at=CURRENT_TIMESTAMP WHERE item_code=? AND video_id=? AND ${gate}`,item,id,auth.token_hash,now()).run();
+ if(result.meta.changes!==1)fail(409,'Association introuvable ou session expirée.');
+ return json({ok:true});
+}
+
 async function detailedLedgerRoute(req,env){
  const s=await student(req,env);
  if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
@@ -1653,6 +1692,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='admin/logout'&&method==='POST'){const t=token(req,'college_admin');if(t)await stmt(env,'DELETE FROM admin_sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_admin','',0)});}
  if(path.startsWith('admin/')){await admin(req,env);
   if(path==='admin/items/validation'&&(method==='GET'||method==='POST'))return teacherItemRoute(req,env,b);
+  if(path==='admin/capsules'&&(method==='GET'||method==='POST'))return itemVideoRoute(req,env,path,b);
   if(path==='admin/historique'&&method==='GET')return teacherHistory(req,env);
   if(path==='admin/competences'&&method==='GET')return fourthTeacher(req,env);
   if(path==='admin/pyramides'&&method==='GET')return miniTeacher(req,env);
@@ -1673,6 +1713,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='remediation'||path==='remediation/save')return remediationRoute(req,env,path,b);
  if(path.startsWith('delta/'))return deltaRoute(req,env,path,b);
  if((path==='livret/defi'&&method==='GET')||(path==='livret/reponse'&&method==='POST'))return itemChallengeRoute(req,env,path,b);
+ if(path==='livret/capsules'&&method==='GET')return itemVideoRoute(req,env,path,b);
  if(path==='livret/detaille'&&method==='GET')return detailedLedgerRoute(req,env);
  if(path==='livret'&&method==='GET'){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');const rows=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;if(rows.length!==6)fail(503,'Référentiel de compétences incomplet.');const by=new Map(rows.map(r=>[r.code,r]));return json({competences:Object.keys(FOURTH_SKILLS).map(code=>({code,nom:FOURTH_SKILLS[code],niveau:by.get(code).niveau}))});}
  if(path==='competences'||path.startsWith('competences/'))return fourthRoute(req,env,path,b);
