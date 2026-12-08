@@ -997,6 +997,77 @@ function r14Notions(rows){
  }
  return [...groups].map(([id,list])=>{const recent=list.slice(0,5),success=recent.filter(Boolean).length;return {id,observations:list.length,recentes:recent.length,reussies:success,fragile:recent.length>=2&&success/recent.length<0.6,dernier_echec:!recent[0],remediation:R14_REVIEW[id]||null};}).sort((a,b)=>Number(b.fragile)-Number(a.fragile)||Number(b.dernier_echec)-Number(a.dernier_echec)||a.reussies/a.recentes-b.reussies/b.recentes);
 }
+
+// Detailed ledger: only known, server-corrected, constructed challenges.
+// No expansion from family levels or from local / assisted formative saves.
+const SUBSKILL_LABELS={
+ CH:['Extraire les informations utiles d’un document','S’engager dans une démarche scientifique','Tester plusieurs pistes de résolution','Décomposer un problème en sous-problèmes'],
+ MO:['Reconnaître un modèle mathématique','Traduire une situation réelle en langage mathématique','Comprendre et utiliser une simulation numérique ou géométrique','Valider ou invalider un modèle'],
+ RE:['Choisir et mettre en relation des cadres adaptés','Produire et utiliser plusieurs représentations des nombres','Représenter des données statistiques','Utiliser, produire et mettre en relation des représentations de solides'],
+ RA:['Résoudre des problèmes impliquant des grandeurs variées','Mener collectivement une investigation','Démontrer : utiliser un raisonnement logique et des règles établies','Fonder et défendre ses jugements sur des résultats établis'],
+ CA:['Calculer avec des nombres rationnels, exactement ou approximativement','Contrôler la vraisemblance de ses résultats','Calculer en utilisant le langage algébrique'],
+ CO:['Faire le lien entre langage naturel et langage algébrique','Expliquer sa démarche à l’oral ou à l’écrit','Vérifier la validité d’une information et distinguer objectif et subjectif']
+};
+
+const SUBSKILL_CODES=Object.entries(SUBSKILL_LABELS).flatMap(([family,list])=>list.map((nom,i)=>({code:family+(i+1),famille:family,nom})));
+function subskillTarget(e){
+ if(!e||e.nature!=='constructed'||![0,1].includes(e.correcte))return null;
+ let q=null,code=null;
+ if(e.jeu==='brevet-competences'){
+  q=brevetSkillById(e.question_code);
+  if(q?.skill==='CA')code=q.notion==='developper'?'CA3':'CA1';
+  else if(q?.skill==='RA')code='RA3';
+  else if(q?.skill==='MO')code='MO2';
+ }else if(e.jeu==='delta-competences'){
+  q=deltaSkillById(e.question_code);if(q)code='CA1';
+ }else if(e.jeu==='expeditions-competences'){
+  q=arcadeSkillById(e.question_code);
+  code=q?({signes:'CA1',pythagore:'RA3',thales:'RA3',decimaux:'RE2',fractions:'CA1',scratch:'CH4'})[q.game]:null;
+ }else if(Object.hasOwn(FOURTH_GAMES,e.jeu)){
+  q=fourthGeneratedById(e.jeu,e.question_code);
+  if(q){
+   const game=e.jeu;
+   if(q.skill==='CA')code='CA1';
+   else if(q.skill==='RA')code=game==='pythagore'||game==='thales'?'RA3':'RA1';
+   else if(q.skill==='MO')code='MO2';
+   else if(q.skill==='CH')code='CH1';
+   else if(q.skill==='RE')code=game==='pyramides'?'RE4':'RE1';
+   // Short guided conclusion is not evidence of independent communication.
+   else if(q.skill==='CO')code=null;
+  }
+ }
+ if(!q||!code||q.skill!==e.code||!code.startsWith(e.code))return null;
+ return {code,confirmation:q.confirmation===true};
+}
+function detailedLedger(evidence){
+ const buckets=new Map(),seen=new Set();let ignored=0;
+ // Input is in descending database rowid order. Never double count a challenge.
+ for(const e of evidence){
+  const key=e.jeu+':'+e.question_code;
+  if(seen.has(key))continue;seen.add(key);
+  const target=subskillTarget(e);
+  if(!target){ignored++;continue;}
+  const rows=buckets.get(target.code)||[];
+  rows.push({good:e.correcte===1,confirmation:target.confirmation});buckets.set(target.code,rows);
+ }
+ const count=(arr)=>arr.filter(r=>r.good).length;
+ return {sous_competences:SUBSKILL_CODES.map(s=>{
+  const list=buckets.get(s.code)||[],recent=list.slice(0,5),prior=list.slice(2,7);
+  const final2=list.slice(0,2),confirmations=final2.findIndex(r=>!r.confirmation||!r.good);
+  const streak=confirmations<0?final2.length:confirmations;
+  const n=list.length;
+  const niveau=n>=7&&streak===2&&count(prior)>=4?4:n>=5&&count(recent)>=4?3:n>=3&&count(list.slice(0,3))>=2?2:n?1:0;
+  return {...s,niveau,observations:n,reussies:count(list),recentes:recent.length,recentes_reussies:count(recent),confirmations:streak,dernier_echec:n>0&&!list[0].good};
+ }),non_attribuees:ignored,source:'indices-recents-serveur',indicatif:true};
+}
+async function detailedLedgerRoute(req,env){
+ const s=await student(req,env);
+ if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
+ const available=await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_competence_evidence'").first();
+ if(!available)fail(503,'Le suivi détaillé attend la mise à jour de la base.');
+ return json(detailedLedger(await fourthReadEvidence(env,s,false)));
+}
+
 async function teacherHistory(req,env){
  const id=Number(new URL(req.url).searchParams.get('classe'));if(!Number.isSafeInteger(id)||id<1)fail(400,'Classe invalide.');
  const cl=await stmt(env,'SELECT id,nom FROM classes WHERE id=?',id).first();if(!cl)fail(404,'Classe inconnue.');
@@ -1011,7 +1082,7 @@ async function teacherHistory(req,env){
  ]);
  const grouped=new Map();for(const e of evidence.results){if(!grouped.has(e.eleve_id))grouped.set(e.eleve_id,[]);grouped.get(e.eleve_id).push(e);}
  for(const l of levels.results){const e=by.get(l.eleve_id);if(!e)continue;const rows=(grouped.get(l.eleve_id)||[]).filter(r=>r.code===l.code);e.competences.push({code:l.code,nom:l.nom,niveau:l.niveau,observations:rows.length,...fourthRecent(rows,l.niveau)});}
- for(const [key,e] of by)e.notions=r14Notions(grouped.get(key)||[]);
+ for(const [key,e] of by){const rows=grouped.get(key)||[];e.notions=r14Notions(rows);e.livret_detaille=detailedLedger(rows);}
  for(const p of progress.results){const e=by.get(p.eleve_id),g=rpmParse(p.sauvegarde_json)||{};if(!e)continue;let report,source='serveur-formatif';
   if(p.code==='rpm-pyramides'||p.code==='rpm-alchimiste')report=replayBilans(p.code.slice(4),g);
   else if(p.code==='rpm-delta'){report=r09Delta(g.progress);source='jeu-formatif';}
@@ -1440,6 +1511,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='replay/bilans'&&method==='GET')return replayBilansRoute(req,env);
  if(path==='remediation'||path==='remediation/save')return remediationRoute(req,env,path,b);
  if(path.startsWith('delta/'))return deltaRoute(req,env,path,b);
+ if(path==='livret/detaille'&&method==='GET')return detailedLedgerRoute(req,env);
  if(path==='livret'&&method==='GET'){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');const rows=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;if(rows.length!==6)fail(503,'Référentiel de compétences incomplet.');const by=new Map(rows.map(r=>[r.code,r]));return json({competences:Object.keys(FOURTH_SKILLS).map(code=>({code,nom:FOURTH_SKILLS[code],niveau:by.get(code).niveau}))});}
  if(path==='competences'||path.startsWith('competences/'))return fourthRoute(req,env,path,b);
  if(path.startsWith('alchimiste/'))return alchemyRoute(req,env,path,b);
