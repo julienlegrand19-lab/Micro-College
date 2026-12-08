@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {skills} from '../dnb/temporal-competencies.mjs';
+const source=await readFile('_worker.js','utf8');
+const {detailedLedger,subskillTarget}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {detailedLedger,subskillTarget};').toString('base64'));
+const empty=detailedLedger([]);
+assert.deepEqual(empty.sous_competences.map(s=>s.code),Object.keys(skills));
+for(const s of empty.sous_competences){assert.equal(s.nom,skills[s.code].label);assert.equal(s.niveau,0);assert.equal(s.observations,0);}
+const ev=(n,good=1)=>({jeu:'delta-competences',question_code:'r13'+(n>=64?'c':'')+'-0-'+n,code:'CA',nature:'constructed',correcte:good});
+const report=rows=>detailedLedger(rows).sous_competences.find(x=>x.code==='CA1');
+assert.equal(report([ev(1)]).niveau,1);
+assert.equal(report([ev(3),ev(2,0),ev(1)]).niveau,2);
+const five=[5,4,3,2,1].map(n=>ev(n));
+assert.equal(report(five).niveau,3);
+assert.equal(report([ev(65),ev(64),...five]).niveau,4);
+assert.equal(report([ev(65,0),ev(64),...five]).niveau,3);
+assert.equal(report([ev(65),ev(65),...five]).observations,6);
+assert.equal(report([ev(65),ev(65),...five]).niveau,3);
+for(const row of [{...ev(1),nature:'recognition'},{...ev(1),code:'RA'},{...ev(1),question_code:'fake'},{...ev(1),correcte:true},{...ev(1),jeu:'delta'}])assert.equal(subskillTarget(row),null);
+assert.equal(subskillTarget({jeu:'brevet-competences',question_code:'r11-CA-1',code:'CA',nature:'constructed',correcte:1}).code,'CA3');
+assert.equal(subskillTarget({jeu:'brevet-competences',question_code:'r11-CA-0',code:'CA',nature:'constructed',correcte:1}).code,'CA1');
+assert.equal(subskillTarget({jeu:'brevet-competences',question_code:'r11-RA-1',code:'RA',nature:'constructed',correcte:1}).code,'RA3');
+assert.equal(subskillTarget({jeu:'expeditions-competences',question_code:'r12-scratch-0',code:'CH',nature:'constructed',correcte:1}).code,'CH4');
+assert.equal(subskillTarget({jeu:'pyramides',question_code:'mission:atelier',code:'CA',nature:'constructed',correcte:1}),null);
+console.log('LIVRET_DETAILLE_UNIT_OK : 22 libellés, niveaux 0 à 4, confirmations distinctes et exclusions');
