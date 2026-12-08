@@ -1,0 +1,25 @@
+name: S08 — validation des compagnons
+on:
+  push:
+    branches: [rpm-s08-compagnons]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  companions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check shared/companion-motion.mjs
+          node --check pyramides/mini.mjs
+          node --check alchimiste/mini.mjs
+          node tests/companion-s08.mjs
+          node tests/character-life.mjs
+          node tests/parc-s07-dialogues.mjs
+          node tests/parc-astreon-dialogue.mjs
+          node tests/avatar-a25.mjs
+      - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
