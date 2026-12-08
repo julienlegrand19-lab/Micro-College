@@ -1,0 +1,5 @@
+.game-competencies{margin:8px 0 14px;padding:10px 12px;border:1px solid #9ba9ad77;border-radius:9px;line-height:1.55;font:inherit;overflow-wrap:anywhere}
+.game-competencies summary{cursor:pointer;font-weight:650;min-height:44px;display:list-item;padding:8px 0}
+.game-competencies p{margin:4px 0;font-size:.88rem}.game-competencies ul{margin:6px 0 10px;padding-left:22px}.game-competencies li{margin:6px 0;font-size:.9rem}
+.game-competencies summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.student-game-card .game-competencies{border:0;padding:0;margin:6px 0}.student-game-card .game-competencies p{font-size:.83rem}
