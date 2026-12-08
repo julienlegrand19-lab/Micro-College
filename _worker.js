@@ -755,6 +755,44 @@ function replayBilans(kind,g){
  const original=originalDone?{id:'original',complete:true,active:false,answered:count,total:count,score:20*missions.filter(m=>g.first[m.id]).length/count}:null;
  return {game:kind,original,attempts:[...(Array.isArray(g.replayHistory)?g.replayHistory:[]).map(h=>result(h)),...(g.replay?[result(g.replay,true)]:[])]};
 }
+// R09 — private formative history, distinct from server-verified validation evidence.
+const R09_WEIGHTS={pyth:[1,1,1],thales:[1,1,1],trig:[1,1,1,1],distrib:[1,1,1],fraction:[2,2],identity:[1,1,1]};
+function r09Final(f){
+ if(!f||f.format!=='mixed-v53'||!Number.isInteger(f.stage)||f.stage<0||f.stage>6)return null;
+ let answered=0,score=0;
+ for(const [id,w] of Object.entries(R09_WEIGHTS)){const a=f.first?.[id];if(!Array.isArray(a)||a.length!==w.length||!a.every(x=>typeof x==='boolean'))continue;answered++;score+=w.reduce((n,p,i)=>n+(a[i]?p:0),0);}
+ const complete=f.stage===6&&f.defeated===true&&answered===6;
+ return {answered,total:6,complete,score:complete?score:null};
+}
+function r09Archive(rows){
+ return (Array.isArray(rows)?rows:[]).filter(h=>h&&Number.isSafeInteger(h.seed)&&Number.isInteger(h.points)&&h.points>=0&&h.points<=20).map(h=>({complete:true,answered:6,total:6,score:h.points}));
+}
+function r09Dnb(state){
+ const read=k=>rpmParse(state[k]?.v),campaign=read('astreon-campaign-replay-r04'),replay=read('astreon-vesper-replay-r04');
+ const original=r09Final(read('astreon-vesper-v30')),attempts=r09Archive(campaign?.history),finals=r09Archive(replay?.history);
+ const latest=r09Final(rpmParse(campaign?.state?.['astreon-vesper-v30']));if(latest)attempts.push({...latest,active:campaign.active===true});
+ const extra=r09Final(replay?.active);if(extra)finals.push({...extra,active:true});
+ const nested=rpmParse(campaign?.state?.['astreon-vesper-replay-r04']);
+ finals.push(...r09Archive(nested?.history));const nestedFinal=r09Final(nested?.active);if(nestedFinal)finals.push({...nestedFinal,active:campaign.active===true});
+ return {game:'dnb',verified:false,fragments:rpmSummary(state).fragments,original,attempts,finals};
+}
+function r09Delta(progress){
+ const records=progress?.records||{},worlds=[];
+ const count=v=>Number.isSafeInteger(v)&&v>=0&&v<=100000000?v:0;
+ for(let world=0;world<6;world++)for(let level=0;level<3;level++){
+  const r=records[world]?.[level];if(!r||!Number.isInteger(r.stars)||r.stars<1||r.stars>3)continue;
+  const answered=count(r.answered),correct=count(r.correct);
+  worlds.push({world,level,stars:r.stars,answered,correct:Math.min(answered,correct)});
+ }
+ return {game:'delta',verified:false,worlds,completedWorlds:new Set(worlds.map(w=>w.world)).size};
+}
+async function formativeBilansRoute(req,env){
+ const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
+ if(s.classe.startsWith('3 '))return json({games:[r09Dnb(await rpmRead(env,s))]});
+ if(s.classe.startsWith('4 ')){const d=await miniRead(env,s,'delta');return json({games:[r09Delta(d.data.progress)]});}
+ return json({games:[]});
+}
+
 async function replayBilansRoute(req,env){
  const s=await fourthStudent(req,env),[p,a]=await Promise.all([miniRead(env,s,'pyramides'),miniRead(env,s,'alchimiste')]);
  return json({games:[replayBilans('pyramides',p.data),replayBilans('alchimiste',a.data)]});
@@ -783,6 +821,7 @@ async function route(req,env,path){const method=req.method;
   }fail(404,'Route inconnue.');}
  if(path==='login'&&method==='POST'){if(!Number.isSafeInteger(b.classe_id)||!/^E\d{2}$/.test(b.identifiant||'')||typeof b.password!=='string'||b.password.length>128)fail(400,'Identifiants invalides.');const ip=await mac(env.COLLEGE_PEPPER,'ip:'+ (req.headers.get('CF-Connecting-IP')||'unknown'));await limit(env,'ip:'+hex(ip),150,900);const e=await stmt(env,`SELECT c.id AS compte_id,c.mot_de_passe_hash,c.changement_obligatoire,e.id AS eleve_id,e.identifiant,cl.nom AS classe,cl.annee_scolaire FROM eleves e JOIN classes cl ON cl.id=e.classe_id JOIN comptes c ON c.eleve_id=e.id WHERE e.classe_id=? AND e.identifiant=? AND e.actif=1`,b.classe_id,b.identifiant).first();await limit(env,'eleve:'+b.classe_id+':'+b.identifiant,8,900);if(!await verify(env,b.password,e?.mot_de_passe_hash))fail(401,'Identifiants incorrects ou compte non activé.');const t=rand();const h=await digest(t);const result=await env.DB.batch([stmt(env,'DELETE FROM sessions WHERE expiration<=?',iso(now())),stmt(env,`INSERT INTO sessions(token_hash,compte_id,expiration) SELECT ?,c.id,? FROM comptes c JOIN eleves e ON e.id=c.eleve_id WHERE c.id=? AND c.mot_de_passe_hash=? AND e.actif=1`,h,iso(now()+14400),e.compte_id,e.mot_de_passe_hash),stmt(env,'UPDATE comptes SET derniere_connexion=CURRENT_TIMESTAMP WHERE id=? AND mot_de_passe_hash=?',e.compte_id,e.mot_de_passe_hash),stmt(env,'DELETE FROM auth_limits WHERE cle=? OR expiration<=?','eleve:'+b.classe_id+':'+b.identifiant,now())]);if(result[1].meta.changes!==1)fail(409,'Compte modifié, reconnecte-toi.');return json({ok:true,profil:profile(e,env)},200,{'Set-Cookie':cookie('college_eleve',t,14400)});}
  if(path==='logout'&&method==='POST'){const t=token(req,'college_eleve');if(t)await stmt(env,'DELETE FROM sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_eleve','',0)});}
+ if(path==='formative/bilans'&&method==='GET')return formativeBilansRoute(req,env);
  if(path==='replay/bilans'&&method==='GET')return replayBilansRoute(req,env);
  if(path==='remediation'||path==='remediation/save')return remediationRoute(req,env,path,b);
  if(path==='delta/state'||path==='delta/save')return deltaRoute(req,env,path,b);
