@@ -211,7 +211,7 @@ return {missions,alchemyMissions,items,defaultAvatar,choices,correct,rewards,val
 // Active by default; an explicit Cloudflare value other than true disables access.
 const miniEnabled=env=>(env?.COLLEGE_PYRAMIDES_PILOT??'true')==='true';
 const alchemyEnabled=env=>(env?.COLLEGE_ALCHIMISTE_PILOT??'true')==='true';
-async function miniMission(env,kind){const games={avatar:['rpm-avatar','Atelier du héros','tous','profil'],pyramides:['rpm-pyramides','Le Secret des pyramides','4e','nil'],alchimiste:['rpm-alchimiste','L’Alchimiste des nombres','4e','valombre'],delta:['rpm-delta','Delta — La quête des cinq cristaux','4e','relatifs']};const [code,titre,niveau,mission]=games[kind];await env.DB.batch([stmt(env,'INSERT OR IGNORE INTO jeux(code,titre,niveau,version) VALUES(?,?,?,?)',code,titre,niveau,'31'),stmt(env,'INSERT OR IGNORE INTO missions(jeu_id,code,titre,chapitre,points_max) SELECT id,?,?,?,20 FROM jeux WHERE code=?',mission,titre,kind,code)]);return (await stmt(env,'SELECT m.id FROM missions m JOIN jeux j ON j.id=m.jeu_id WHERE j.code=? AND m.code=?',code,mission).first()).id;}
+async function miniMission(env,kind){const games={avatar:['rpm-avatar','Atelier du héros','tous','profil'],pyramides:['rpm-pyramides','Le Secret des pyramides','4e','nil'],alchimiste:['rpm-alchimiste','L’Alchimiste des nombres','4e','valombre'],delta:['rpm-delta','Delta — La quête des cinq cristaux','4e','relatifs']};const arc=kind.startsWith('expedition-')?kind.slice(11):null;if(arc&&Object.hasOwn(ARCADE_R12.games,arc))games[kind]=['rpm-expedition-'+arc,ARCADE_R12.games[arc].title,'tous','r12'];const [code,titre,niveau,mission]=games[kind];await env.DB.batch([stmt(env,'INSERT OR IGNORE INTO jeux(code,titre,niveau,version) VALUES(?,?,?,?)',code,titre,niveau,'31'),stmt(env,'INSERT OR IGNORE INTO missions(jeu_id,code,titre,chapitre,points_max) SELECT id,?,?,?,20 FROM jeux WHERE code=?',mission,titre,kind,code)]);return (await stmt(env,'SELECT m.id FROM missions m JOIN jeux j ON j.id=m.jeu_id WHERE j.code=? AND m.code=?',code,mission).first()).id;}
 async function miniStudent(req,env,game=false){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');if(game&&(!miniEnabled(env)||!s.classe.startsWith('4 ')))fail(403,'Aventure non activée pour cette classe.');return s;}
 async function miniRead(env,s,kind){const id=await miniMission(env,kind);const row=await stmt(env,'SELECT sauvegarde_json FROM progression WHERE eleve_id=? AND mission_id=?',s.eleve_id,id).first();return {id,raw:row?.sauvegarde_json??null,data:rpmParse(row?.sauvegarde_json)||{}};}
 async function miniWrite(env,s,row,data,progress=0){const value=JSON.stringify(data);let r;if(row.raw===null)r=await stmt(env,`INSERT OR IGNORE INTO progression(eleve_id,mission_id,statut,pourcentage,sauvegarde_json) SELECT ?,?,?,?,? WHERE ${AUTH}`,s.eleve_id,row.id,progress===100?'terminee':'en_cours',progress,value,...authArgs(s)).run();else r=await stmt(env,`UPDATE progression SET sauvegarde_json=?,pourcentage=?,statut=?,date_modification=CURRENT_TIMESTAMP WHERE eleve_id=? AND mission_id=? AND sauvegarde_json=? AND ${AUTH}`,value,progress,progress===100?'terminee':'en_cours',s.eleve_id,row.id,row.raw,...authArgs(s)).run();if(r.meta.changes!==1)fail(409,'Modification concurrente ou session expirée. Actualise la page.');}
@@ -879,10 +879,266 @@ function r09Delta(progress){
  }
  return {game:'delta',verified:false,worlds,completedWorlds:new Set(worlds.map(w=>w.world)).size};
 }
+// R12 frozen copy of arcade rules and generators. Server is the authority for account attempts.
+const ARCADE_R12=(()=>{
+/* R05: prefer new exercises, then the least recently seen.
+ * Fingerprints exclude option order; repetition is explicit when the pool is exhausted. */
+function selectFresh(generate,fingerprint,history=[],used=[],limit=64){
+ const recent=new Map(history.map((k,i)=>[k,i])),current=new Set(used);
+ let best=null,bestCost=Infinity;
+ for(let i=0;i<limit;i++){
+  const question=generate(),key=fingerprint(question);
+  const cost=(current.has(key)?1000000:0)+(recent.has(key)?recent.get(key)+1:0);
+  if(cost<bestCost){best={question,key,repeated:cost>0};bestCost=cost;}
+  if(cost===0)break;
+ }
+ return best;
+}
+function normalizedText(value){return String(value??'').normalize('NFC').replace(/[−–]/g,'-').replace(/\s+/g,' ').trim();}
+
+const games={
+ signes:{title:'Les Royaumes de Logikron',tag:'4e · RÈGLES DE SIGNES',story:'Les trois portes de la faille ont perdu leur polarité. Oriente les cristaux pour rétablir l’équilibre.',accent:'#e5b46d',reward:'Cape de la faille',item:'cape-faille',stages:[{name:'Porte de braise',prompt:'Le cristal doit porter le signe du produit (−7) × (+4).',type:'sign',answer:'−',help:'Un produit de deux nombres de signes contraires est négatif.'},{name:'Porte de givre',prompt:'Choisis le signe du produit (−3) × (−8) × (+2).',type:'sign',answer:'+',help:'Deux facteurs négatifs donnent un produit positif.'},{name:'Faille de Logikron',prompt:'Choisis le signe du produit (−2) × (−5) × (−7).',type:'sign',answer:'−',help:'Un nombre impair de facteurs négatifs donne un produit négatif.'}]},
+ pythagore:{title:'Le Temple de Pythagore',tag:'4e / 3e · TRIANGLE RECTANGLE',story:'Trois ponts sont effondrés. Choisis les poutres qui permettent de traverser le canyon.',accent:'#f2ce90',reward:'Diadème du bâtisseur',item:'diademe-batisseur',stages:[{name:'Pont de pierre',prompt:'ABC est rectangle en A. AB = 6 m et AC = 8 m. Quelle longueur doit avoir la poutre BC ?',type:'bridge',a:6,b:8,opts:[9,10,12,14],answer:10,help:'BC² = 6² + 8² = 100 ; BC = 10 m.'},{name:'Passerelle suspendue',prompt:'ABC est rectangle en A. AB = 5 m et AC = 12 m. Quelle longueur doit avoir la poutre BC ?',type:'bridge',a:5,b:12,opts:[13,15,17,7],answer:13,help:'5² + 12² = 169, donc la longueur est 13 m.'},{name:'Porte du sanctuaire',prompt:'ABC est rectangle en A. AB = 9 m et AC = 12 m. Calcule la longueur BC de la dernière poutre.',type:'bridge',a:9,b:12,opts:[15,18,21,3],answer:15,help:'9² + 12² = 225 = 15².'}]},
+ thales:{title:'La Tour de Thalès',tag:'4e / 3e · PROPORTIONNALITÉ',story:'Reconstruis les étages de l’observatoire. Ajuste les modèles réduits pour que les traverses restent parallèles.',accent:'#86d9db',reward:'Cristal des proportions',item:'cristal-proportions',stages:[{name:'Premier étage',prompt:'Dans le triangle ABC, M appartient à [AB] et N appartient à [AC]. AM = 3, AB = 9 et AC = 12. Règle AN pour que (MN) soit parallèle à (BC).',type:'scale',am:3,ab:9,ac:12,answer:4,help:'AN / 12 = 3 / 9 ; AN = 4.'},{name:'Observatoire',prompt:'Dans le triangle ABC, M appartient à [AB] et N appartient à [AC]. AM = 4, AB = 10 et AC = 15. Règle AN pour que (MN) soit parallèle à (BC).',type:'scale',am:4,ab:10,ac:15,answer:6,help:'AN = 15 × 4 ÷ 10 = 6.'},{name:'Sommet',prompt:'Dans le triangle ABC, M appartient à [AB] et N appartient à [AC]. AM = 6, AB = 8 et AC = 12. Quelle longueur AN permet d’obtenir (MN) parallèle à (BC) ?',type:'scale',am:6,ab:8,ac:12,answer:9,help:'AN = 12 × 6 ÷ 8 = 9.'}]},
+ decimaux:{title:'Planète Décimale',tag:'6e · NOMBRES DÉCIMAUX',story:'Ton vaisseau dérive. Atterris sur les bonnes coordonnées puis répare ses balises de navigation.',accent:'#9dddfb',reward:'Cape des étoiles',item:'cape-etoiles',stages:[{name:'Balise Alpha',prompt:'Le signal se trouve à 2,3. Positionne le vaisseau sur la graduation.',type:'line',start:2,step:.1,answer:2.3,help:'2,3 correspond à 2 unités et 3 dixièmes.'},{name:'Champ d’astéroïdes',prompt:'Atteins 4,07 sans confondre dixièmes et centièmes.',type:'line',start:4,step:.01,answer:4.07,help:'0,07 représente sept centièmes.'},{name:'Station orbitale',prompt:'Calcule 1,2 + 0,35 puis positionne le vaisseau sur la graduation correspondant au résultat.',type:'line',start:1.5,step:.01,answer:1.55,help:'1,20 + 0,35 = 1,55.'}]},
+ fractions:{title:'L’Île des fractions',tag:'5e · FRACTIONS',story:'Le coffre des marées s’ouvre uniquement si tu partages les provisions à parts égales. Prépare le chargement du navire.',accent:'#f5ca74',reward:'Cristal du navigateur',item:'cristal-navigateur',stages:[{name:'Quai des pirates',prompt:'Charge les 3/4 des 12 caisses dans le bateau. Sélectionne les caisses.',type:'cargo',total:12,answer:9,help:'12 ÷ 4 × 3 = 9 caisses.'},{name:'Lagune des vivres',prompt:'Charge 2/3 des 15 caisses de provisions.',type:'cargo',total:15,answer:10,help:'15 ÷ 3 × 2 = 10.'},{name:'Coffre des marées',prompt:'Réserve 1/2 puis 1/4 des 16 caisses (les deux lots sont distincts). Combien en tout ?',type:'cargo',total:16,answer:12,help:'8 + 4 = 12 caisses, soit 3/4 du total.'}]},
+ scratch:{title:'Scratch — Code Rouge',tag:'3e · ALGORITHMIQUE',story:'Un robot de maintenance est bloqué dans une base. Écris une suite d’instructions pour atteindre chaque terminal sans heurter les murs.',accent:'#edacff',reward:'Diadème cybernétique',item:'diademe-cyber',stages:[{name:'Sas de sécurité',prompt:'Programme le robot pour atteindre l’étoile. Les murs sont infranchissables.',type:'robot',start:[0,4],goal:[3,2],walls:[[1,3],[2,3],[4,2]],help:'Avance vers la droite trois fois, puis remonte deux cases.'},{name:'Salle des serveurs',prompt:'Contourne le mur vertical. Construis ton programme avant de le lancer.',type:'robot',start:[0,4],goal:[4,0],walls:[[2,1],[2,2],[2,3],[2,4]],help:'Remonte jusqu’à la ligne du haut avant de traverser.'},{name:'Noyau central',prompt:'Atteins le dernier terminal. Tu peux effacer une instruction ou recommencer.',type:'robot',start:[0,4],goal:[4,1],walls:[[1,4],[1,3],[3,2],[3,1],[2,1]],help:'Remonte quatre cases jusqu’à la ligne 0, traverse de quatre cases vers la droite, puis descends d’une case.'}]}
+};
+const rewardIds=Object.values(games).map(g=>g.item);
+function executeRobot(stage,commands){let [x,y]=stage.start;let path=[[x,y]];for(let v of commands){const d={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[v];if(!d)return {ok:false,path};x+=d[0];y+=d[1];if(x<0||x>4||y<0||y>4||stage.walls.some(([a,b])=>a===x&&b===y))return {ok:false,path};path.push([x,y]);}return {ok:x===stage.goal[0]&&y===stage.goal[1],path};}
+
+function practiceStage(s, rng=Math.random){
+ const n=(a,b)=>a+Math.floor(rng()*(b-a+1));const signed=()=>n(1,9)*(n(0,1)?1:-1);let p={...s,name:'Atelier d’entraînement'};
+ if(s.type==='sign'){const a=signed(),b=signed(),c=signed();let values=[a,b,c];p.prompt='Choisis le signe du produit '+values.map(v=>'('+String(v).replace('-', '−')+')').join(' × ')+'.';p.answer=a*b*c<0?'−':'+';p.help='Compte les facteurs négatifs : '+values.filter(v=>v<0).length+'. Si leur nombre est pair, le produit est positif ; sinon il est négatif.';}
+ if(s.type==='bridge'){const trip=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]][n(0,3)];let f=n(1,3);p.a=trip[0]*f;p.b=trip[1]*f;p.answer=trip[2]*f;p.opts=[p.answer-1,p.answer+2,p.answer,p.answer+4].sort((a,b)=>a-b);p.prompt='Deux côtés de l’angle droit mesurent '+p.a+' m et '+p.b+' m. Choisis l’hypoténuse.';p.help=p.a+'² + '+p.b+'² = '+p.answer**2+' ; la racine carrée est '+p.answer+'.';}
+ if(s.type==='scale'){let d=n(2,5),k=n(2,5),l=n(2,4);p.ab=d*k;p.am=k;p.ac=d*l;p.answer=l;p.prompt='Dans le triangle ABC, M appartient à [AB] et N appartient à [AC]. AM = '+p.am+', AB = '+p.ab+', AC = '+p.ac+'. Règle AN pour obtenir (MN) parallèle à (BC).';p.help='AN = AC × AM ÷ AB = '+l+'.';}
+ if(s.type==='line'){p.start=n(0,8);p.step=n(0,1)?0.1:0.01;p.answer=+(p.start+n(1,9)*p.step).toFixed(2);p.prompt='Place le vaisseau sur '+p.answer.toLocaleString('fr-FR')+'.';p.help='Les graduations progressent de '+p.step.toLocaleString('fr-FR')+' en '+p.step.toLocaleString('fr-FR')+'.';}
+ if(s.type==='cargo'){let d=n(2,4),m=n(2,4),a=n(1,d-1);p.total=d*m;p.answer=a*m;p.prompt='Charge '+a+'/'+d+' des '+p.total+' caisses.';p.help=p.total+' ÷ '+d+' × '+a+' = '+p.answer+' caisses.';}
+ if(s.type==='robot'){p.start=[4-s.start[0],s.start[1]];p.goal=[4-s.goal[0],s.goal[1]];p.walls=s.walls.map(([x,y])=>[4-x,y]);p.prompt='Le plan de la salle est inversé. Programme un trajet jusqu’à l’étoile.';p.help='Repère un chemin sans mur, puis traduis chaque déplacement en instruction. Tu peux modifier et relancer ton programme.';}
+ return p;
+}
+
+/* R01 — varied formative questions, immutable during an attempt.
+ * Keep type/skill/mission identity; never alter the original bank or school mastery. */
+
+
+const fr=x=>String(x).replace('.',',').replace('-','−');
+const fmt=x=>'('+fr(x)+')';
+// Exact integer triples, limited to three-digit lengths and small multipliers.
+const TRIPLES=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41],[12,35,37],[20,21,29],[11,60,61],[28,45,53],[33,56,65],[16,63,65],[13,84,85],[36,77,85],[39,80,89],[48,55,73],[65,72,97]];
+function triple(n){const [a,b,c]=TRIPLES[n(0,TRIPLES.length-1)],k=n(1,Math.min(4,Math.floor(160/c)));return n(0,1)?[a*k,b*k,c*k]:[b*k,a*k,c*k];}
+function variantQuestion(id,stage,index,base,rng=Math.random){
+ const n=(a,b)=>a+Math.floor(rng()*(b-a+1)),signed=()=>n(2,12)*(n(0,1)?1:-1);
+ const randomLabels=count=>{const pool=[...'ABCDEFGHJKLMNPQRSTUVWXYZ'];return Array.from({length:count},()=>pool.splice(n(0,pool.length-1),1)[0]);};
+ let q={...base};const set=(prompt,answer,help)=>Object.assign(q,{prompt,answer,help});
+ if(base.type==='robot'){
+  const rot=n(0,3),mirror=n(0,1),point=([x,y])=>{if(mirror)x=4-x;for(let i=0;i<rot;i++)[x,y]=[4-y,x];return [x,y]};
+  q.start=point(base.start);q.goal=point(base.goal);q.walls=base.walls.map(point);
+  // Move obstacles while preserving a playable grid and an appropriate path length.
+  const key=p=>p.join(','),distance=(start,goal,walls)=>{
+   const blocked=new Set(walls.map(key)),seen=new Set([key(start)]),queue=[[start,0]];
+   for(let j=0;j<queue.length;j++){const [[x,y],d]=queue[j];if(x===goal[0]&&y===goal[1])return d;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const p=[x+dx,y+dy],k=key(p);if(p.every(v=>v>=0&&v<=4)&&!blocked.has(k)&&!seen.has(k)){seen.add(k);queue.push([p,d+1]);}}
+   }return Infinity;
+  };
+  const expected=distance(q.start,q.goal,q.walls);
+  for(let tries=0;tries<24;tries++){const cells=Array.from({length:25},(_,i)=>[i%5,Math.floor(i/5)]).filter(p=>key(p)!==key(q.start)&&key(p)!==key(q.goal));
+   const walls=[];while(walls.length<base.walls.length&&cells.length)walls.push(cells.splice(n(0,cells.length-1),1)[0]);
+   const length=distance(q.start,q.goal,walls);
+   if(Number.isFinite(length)&&Math.abs(length-expected)<=2){q.walls=walls;break;}
+  }
+
+  q.prompt='Programme un trajet jusqu’au terminal sur cette grille.';q.help='Repère un chemin sans mur puis traduis chaque déplacement en instruction.';
+ }else if(base.type==='bridge'||base.type==='scale'||base.type==='cargo'||base.type==='line'||base.type==='sign'){
+  q={...base,...practiceStage(base,rng),name:base.name};
+  if(base.type==='bridge'){const [a,b,h]=triple(n);q.a=a;q.b=b;q.opts=[h-1,h+2,h,h+4];set('Deux côtés de l’angle droit mesurent '+a+' m et '+b+' m. Choisis l’hypoténuse.',h,a+'² + '+b+'² = '+h*h+'.');}
+  if(base.type==='cargo'){const d=n(2,8),m=n(2,Math.floor(36/d)),a=n(1,d-1);q.total=d*m;set('Charge '+a+'/'+d+' des '+q.total+' caisses.',a*m,q.total+' ÷ '+d+' × '+a+' = '+a*m+' caisses.');}
+  if(base.type==='sign'&&stage===1&&index===4){const a=signed(),b=signed(),c=signed();set('Quel est le signe de '+[a,b,0,c].map(fmt).join(' × ')+' ?', '0','Un facteur nul donne un produit nul.');}
+ }else if(id==='signes'){
+  if(base.type==='number'){
+   const a=signed(),b=signed(),c=n(2,9);
+   if(stage===2&&index===2)set('Calcule '+fmt(a*b)+' ÷ '+fmt(b)+'.',a,fr(a*b)+' ÷ '+fr(b)+' = '+fr(a)+'.');
+   else if(stage===2&&index===3){const d=n(1,8),e=d+n(1,8);set('Calcule '+fmt(a)+' × ('+d+' − '+e+').',a*(d-e),'Calcule d’abord '+d+' − '+e+' = '+fr(d-e)+'.');}
+   else if(stage===0&&index===3){const d=n(2,9);set('La température baisse de '+d+' °C chaque heure pendant '+c+' heures. Quelle est la variation totale ?',-d*c,c+' × '+fmt(-d)+' = '+fr(-d*c)+'.');}
+   else if(stage===1&&index===3)set('Calcule '+fmt(a)+' × '+fmt(b)+' × '+c+'.',a*b*c,'Calcule d’abord '+fmt(a)+' × '+fmt(b)+'.');
+   else set('Calcule '+fmt(a)+' × '+fmt(b)+'.',a*b,'Applique la règle des signes puis multiplie les distances à zéro.');
+  }else if(index===4&&stage===0){const a=n(2,12),b=n(2,12);q.opts=[fmt(-a)+' × '+fmt(-b),a+' × '+b,fmt(-a)+' × '+b];set('Quel produit est négatif ?',q.opts[2],'Un seul facteur négatif donne un produit négatif.');}
+  else if(index===4&&stage===2){const a=n(2,8),b=n(a,12);set('Un produit non nul de '+b+' facteurs dont '+a+' sont négatifs est…',a%2?'négatif':'positif','La parité du nombre de facteurs négatifs détermine le signe.');}
+ }else if(id==='pythagore'){
+  const [A,B,C]=triple(n);
+  if(base.type==='number'){
+   if(stage===0&&index===4||stage===1&&index===1||stage===2&&index===2)set('Un triangle rectangle a une hypoténuse de '+C+' m et un côté de '+A+' m. Calcule l’autre côté (en m).',B,C+'² − '+A+'² = '+B**2+'.');
+   else if(stage===2&&index===3){const x=A/10,y=B/10,z=C/10;set('Les côtés de l’angle droit mesurent '+fr(x)+' m et '+fr(y)+' m. Calcule l’hypoténuse.',z,fr(x)+'² + '+fr(y)+'² = '+fr(+(z*z).toFixed(2))+'.');}
+   else set('Les côtés de l’angle droit mesurent '+A+' m et '+B+' m. Calcule l’hypoténuse.',C,A+'² + '+B+'² = '+C**2+'.');
+  }else if(stage===0&&(index===1||index===2)){
+   const labels=randomLabels(3),[x,y,z]=labels,ab=x+y,ac=x+z,bc=y+z;
+   q.diagram='rightA';q.triangleLabels=labels;
+   if(index===1){q.opts=[ab,ac,bc];set('Dans un triangle '+labels.join('')+' rectangle en '+x+', quelle est l’hypoténuse ?',bc,'Le côté opposé à l’angle droit est '+bc+'.');}
+   else{q.opts=[ab+'² = '+ac+'² + '+bc+'²',bc+'² = '+ab+'² + '+ac+'²',ac+'² = '+ab+'² + '+bc+'²'];set(labels.join('')+' est un triangle rectangle en '+x+'. Quelle égalité traduit le théorème de Pythagore ?',q.opts[1],'Le carré de '+bc+' est égal à la somme des carrés de '+ab+' et '+ac+'.');}
+  }else if(stage===2&&index===1){
+   const yes=n(0,1)===1,h=C+(yes?0:1);
+   q.opts=['Théorème de Pythagore direct','Réciproque de Pythagore','Contraposée de Pythagore'];
+   set('Dans un triangle de côtés '+A+', '+B+' et '+h+', quelle propriété permet de démontrer '+(yes?'qu’il est rectangle':'qu’il n’est pas rectangle')+' ?',q.opts[yes?1:2],A+'² + '+B+'² = '+C*C+' ; '+h+'² = '+h*h+'.');
+  }else if(stage===1&&(index===2||index===4)){const yes=n(0,1)===1,z=C+(yes?0:1);set('Les longueurs '+A+', '+B+' et '+z+' forment-elles un triangle rectangle ?',yes?'Oui':'Non',A+'² + '+B+'² = '+C**2+' ; '+z+'² = '+z**2+'.');}
+  else if(stage===2&&index===4){const i=n(0,2),sides=[A,B,C];if(i===0)sides.splice(0,3,A,B,C);else if(i===1)sides.splice(0,3,A,C,B);else sides.splice(0,3,C,A,B);set('ABC : AB = '+sides[0]+', AC = '+sides[1]+', BC = '+sides[2]+'. Où est l’angle droit ?',['A','B','C'][i],'L’angle droit est opposé au plus grand côté.');}
+ }else if(id==='thales'){
+  const d=n(2,5),k=n(2,7),l=n(2,8),am=k,ab=d*k,ac=d*l,an=l;
+  const intro='Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et (MN) ∥ (BC). ';
+  if(base.type==='number'){
+   if(stage===1&&index===2)set('Une tige verticale de '+k+' m projette une ombre de '+l+' m. Sur le même sol horizontal, une tour verticale projette au même instant une ombre de '+(d*l)+' m. Calcule sa hauteur (en m).',d*k,d*l+' × '+k+' ÷ '+l+' = '+d*k+'.');
+   else if(stage===1&&index===4)set(intro+'AM = '+am+', AN = '+an+', AC = '+ac+'. Calcule AB.',ab,am+' × '+ac+' ÷ '+an+' = '+ab+'.');
+   else if(stage===2&&index===1)set(intro+'AM = '+am+', AB = '+ab+', MN = '+an+'. Calcule BC.',ac,an+' × '+ab+' ÷ '+am+' = '+ac+'.');
+   else if(stage===2&&index===3)set('En nœud papillon, B, A, M sont alignés dans cet ordre, de même que C, A, N, et (BC) ∥ (MN). AM = '+am+', AB = '+ab+', AC = '+ac+'. Calcule AN.',an,ac+' × '+am+' ÷ '+ab+' = '+an+'.');
+   else{const mn=stage===0&&index===3||stage===1&&index===1;set(intro+'AM = '+am+', AB = '+ab+', '+(mn?'BC':'AC')+' = '+ac+'. Calcule '+(mn?'MN':'AN')+'.',an,ac+' × '+am+' ÷ '+ab+' = '+an+'.');}
+  }else if((stage===0&&index===1)||(stage===2&&index===2)){
+  const [A,B,C,M,N]=randomLabels(5);
+  const a=A+M,b=A+B,c=A+N,d=A+C;
+  const intro=stage===0?'Dans '+A+B+C+', '+M+' ∈ ['+b+'], '+N+' ∈ ['+d+'] et ('+M+N+') ∥ ('+B+C+').':'En nœud papillon, '+B+', '+A+', '+M+' sont alignés dans cet ordre, de même que '+C+', '+A+', '+N+'. ('+B+C+') ∥ ('+M+N+').';
+  q.opts=[c+'/'+d,d+'/'+c,b+'/'+a];set(intro+' Quel rapport est égal à '+a+'/'+b+' ?',q.opts[0],'Compare les longueurs correspondantes.');
+ }else if(stage===2&&index===4){
+  const yes=n(0,1)===1,z=an+(yes?0:1);q.opts=['Thalès direct','Réciproque de Thalès','Contraposée de Thalès'];
+  set('M ∈ [AB], N ∈ [AC]. AM/AB = '+am+'/'+ab+' et AN/AC = '+z+'/'+ac+'. Quelle propriété permet de conclure sur le parallélisme ?',q.opts[yes?1:2],yes?'Les rapports sont égaux.':'Les rapports sont différents.');
+ }else if((stage===0&&index===4)||(stage===1&&index===3)){const yes=n(0,1)===1,z=an+(yes?0:1);set('M ∈ [AB], N ∈ [AC]. AM/AB = '+am+'/'+ab+' et AN/AC = '+z+'/'+ac+'. Les droites (MN) et (BC) sont-elles parallèles ?',yes?'Oui':'Non',yes?'Les rapports sont égaux : réciproque de Thalès.':'Les rapports sont différents : contraposée.');}
+ }else if(id==='decimaux'){
+  const a=n(1,9),b=n(1,9),c=n(1,9);
+  if(base.type==='number'){
+   if(index===1&&stage===1)set('Écris '+a+' unités et '+b+' centièmes.',a+b/100,b+' centièmes = '+fr(b/100)+'.');
+   else if(stage===0&&index===2)set('Écris '+a+' unités et '+b+' dixièmes.',a+b/10,b+' dixièmes = '+fr(b/10)+'.');
+   else{let x=a+b/10,y=c/100,sub=stage===2&&index===2,mult=stage===2&&index===3;if(mult){set('Trois modules de '+fr(+(x+y).toFixed(2))+' kg chacun : masse totale en kg ?',+(3*(x+y)).toFixed(2),'Multiplie la masse par trois.');}else set('Calcule '+fr(x)+(sub?' − ':' + ')+fr(y)+'.',+(sub?x-y:x+y).toFixed(2),'Aligne les virgules et calcule.');}
+  }else if(stage===0&&index===1){q.opts=[String(a),String(b),String(c)];if(new Set(q.opts).size<3){q.opts=[String(b),String((b+1)%10),String((b+2)%10)];}set('Dans '+a+','+b+c+', quel est le chiffre des dixièmes ?',String(b),'Premier chiffre après la virgule.');}
+  else if(stage===0&&index===3){q.opts=[a+',0'+b,a+','+b,a+',0'+c];if(q.opts[0]===q.opts[2])q.opts[2]=a+',0'+((c+1)%10);set('Quel nombre est le plus grand ?',q.opts[1],'Compare les chiffres en alignant les virgules.');}
+  else if(stage===1&&index===2){q.opts=[a+',0'+b,a+','+b+'0',a+',00'+b];set('Quel nombre vaut '+a+','+b+' ?',q.opts[1],'Un zéro final ne change pas la valeur.');}
+ }else if(id==='fractions'){
+  const d=n(3,12),a=n(1,d-1),k=n(2,10),total=d*k;
+  if(base.type==='number'){
+   if(stage===2&&index>=3){const b=n(3,7),c=n(3,8),m=n(1,4),t=b*c*m,remain=index===4,u=c*m,v=b*m;set('Sur '+t+' caisses, on réserve 1/'+b+' puis 1/'+c+' du total, sans chevauchement. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?t-u-v:u+v,'1/'+b+' du total = '+u+' et 1/'+c+' = '+v+'.');}
+   else{const remain=index===4;set('Sur '+total+' caisses, '+a+'/'+d+' sont réservées. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?total-a*k:a*k,total+' ÷ '+d+' × '+a+' = '+a*k+'.');}
+  }else if(stage===0&&index===1)set('Dans la fraction '+a+'/'+d+', que représente '+d+' ?','Le dénominateur','Il indique le nombre de parts égales.');
+  else if(stage===1&&index===2){q.opts=[(a*k)+'/'+(d*k),(a*k+1)+'/'+(d*k),a+'/'+(d*k)];set('Quelle fraction est égale à '+a+'/'+d+' ?',q.opts[0],'Multiplie le numérateur et le dénominateur par le même nombre.');}
+  else if(stage===2&&index===1){const b=n(1,d-1);q.opts=[(a+b)+'/'+d,(a+b)+'/'+(2*d),(a+b+1)+'/'+d];set('Calcule '+a+'/'+d+' + '+b+'/'+d+'.',q.opts[0],'Les dénominateurs sont identiques.');}
+  else if(stage===2&&index===2){const b=n(2,9),v=n(2,5),d=v*b;q.opts=[(b+1)+'/'+d,'2/'+(d+v),'1/'+d];set('Calcule 1/'+v+' + 1/'+d+'.',q.opts[0],'Mets les fractions au même dénominateur.');}
+ }else if(id==='scratch'&&base.type==='choice'){
+  const a=n(2,5);if(stage===0){const right=n(0,1)===1,x=n(1,3),y=n(0,4);q.opts=['Droite','Haut','Gauche'];set('Sur une grille où x augmente vers la droite, le robot est en ('+x+' ; '+y+'). Quelle instruction le mène en ('+(x+(right?1:-1))+' ; '+y+') ?',right?'Droite':'Gauche','Un déplacement horizontal modifie x.');}
+  if(stage===1){const dir=n(0,1)?'R':'L',steps=n(2,4),y=n(0,4),x=dir==='R'?0:4;q.opts=[dir.repeat(steps),(dir==='R'?'L':'R').repeat(steps),dir+'U'+dir.repeat(steps-1)];set('Le robot est en ('+x+' ; '+y+'). Quelle suite le déplace de '+steps+' cases vers la '+(dir==='R'?'droite':'gauche')+', sans changer de ligne ? (R : droite, L : gauche, U : haut)',q.opts[0],'Répète la même instruction '+steps+' fois.');}
+  if(stage===2){const count=n(2,12),step=n(1,4),total=count*step;q.opts=['Avance de '+total+' cases','Avance de '+step+' case(s)','Avance de '+(total+1)+' cases'];set('Sur un parcours suffisamment long, que fait une boucle « répéter '+count+' fois : avancer de '+step+' case(s) » ?',q.opts[0],'La même instruction est répétée '+count+' fois : '+count+' × '+step+' = '+total+'.');}
+ }
+ // Preserve the original bank's identifiers and skill mapping.
+ if(Array.isArray(q.opts)){q.opts=q.opts.slice();for(let i=q.opts.length-1;i>0;i--){const j=n(0,i);[q.opts[i],q.opts[j]]=[q.opts[j],q.opts[i]];}}
+ return {...q,id:base.id,name:base.name,skill:base.skill};
+}
+function questionFingerprint(q){return JSON.stringify([normalizedText(q.prompt),q.type,q.start,q.goal,q.walls?.map(p=>p.join(',')).sort(),q.a,q.b,q.am,q.ab,q.ac,q.total,q.step,q.triangleLabels, q.opts?.map(normalizedText).sort()]);}
+function chooseVariant(id,stage,index,base,history=[],rng=Math.random,used=[]){
+ return selectFresh(()=>variantQuestion(id,stage,index,base,rng),questionFingerprint,history,used,64).question;
+}
+
+
+
+const FIVE=5;
+const num=(prompt,answer,help,skill='CA')=>({type:'number',prompt,answer,help,skill});
+const pick=(prompt,opts,answer,help,skill='RA')=>({type:'choice',prompt,opts,answer,help,skill});
+const sign=(values)=>({type:'sign',prompt:'Quel est le signe de '+values.map(n=>'('+String(n).replace('-','−')+')').join(' × ')+' ?',answer:values.includes(0)?'0':values.reduce((a,b)=>a*b,1)<0?'−':'+',help:'Un facteur nul donne zéro. Sinon, compte les facteurs négatifs.',skill:'CA'});
+const robot=(start,goal,walls)=>({type:'robot',start,goal,walls,prompt:'Programme le robot pour atteindre le terminal sans toucher les murs.',help:'Trace un chemin sur la grille puis traduis chaque déplacement en instruction.',skill:'CH'});
+const bank={
+signes:[
+ [sign([4,-2]),num('Calcule (−6) × 3.',-18,'Signes contraires : résultat négatif.'),num('La température baisse de 4 °C chaque heure pendant 3 heures. Quelle est la variation totale ?',-12,'3 × (−4) = −12.'),pick('Quel produit est négatif ?',['(−2) × (−3)','2 × 3','(−2) × 3'],'(−2) × 3','Un seul facteur négatif donne un produit négatif.')],
+ [sign([-3,-5,-2,4]),num('Calcule (−4) × (−6).',24,'Deux facteurs négatifs donnent un produit positif.'),num('Calcule (−2) × (−3) × 5.',30,'Le produit des deux premiers facteurs vaut 6.'),sign([-8,0,-7])],
+ [sign([-1,-2,-3,-4,-5]),num('Calcule (−48) ÷ (−6).',8,'Deux signes identiques donnent un quotient positif.'),num('Calcule (−3) × (2 − 7).',15,'Calcule d’abord 2 − 7 = −5.'),pick('Un produit non nul de 7 facteurs dont 4 sont négatifs est…',['positif','négatif','nul'],'positif','Quatre est pair.')]
+],
+pythagore:[
+ [{...pick('Dans un triangle ABC rectangle en A, quelle est l’hypoténuse ?',['AB','AC','BC'],'BC','Le côté opposé à l’angle droit est BC.','RE'),diagram:'rightA'},{...pick('ABC est un triangle rectangle en A. Quelle égalité traduit le théorème de Pythagore ?',['AB² = AC² + BC²','BC² = AB² + AC²','AC² = AB² + BC²'],'BC² = AB² + AC²','ABC est rectangle en A : le carré de l’hypoténuse BC est égal à la somme des carrés de AB et AC.'),diagram:'rightA',formulaOptions:true},num('Deux côtés de l’angle droit mesurent 8 m et 15 m. Calcule l’hypoténuse (en m).',17,'8² + 15² = 289.'),num('Une échelle de 10 m est appuyée contre un mur vertical, perpendiculaire au sol horizontal. Son sommet est à 8 m du sol. À quelle distance du mur se trouve son pied (en m) ?',6,'10² − 8² = 36.')],
+ [num('Un triangle rectangle a une hypoténuse de 13 cm et un côté de 5 cm. Calcule l’autre côté (en cm).',12,'13² − 5² = 144.'),pick('Les longueurs 7, 24 et 25 forment-elles un triangle rectangle ?',['Oui','Non'],'Oui','7² + 24² = 25².'),num('Une cour rectangulaire mesure 12 m sur 16 m. Calcule sa diagonale (en m).',20,'12² + 16² = 400.'),pick('Un triangle de côtés 6, 8 et 11 est-il rectangle ?',['Oui','Non'],'Non','6² + 8² = 100, différent de 121.')],
+ [pick('Quel théorème permet de prouver qu’un triangle est rectangle à partir de ses trois longueurs ?',['Théorème de Pythagore direct','Réciproque de Pythagore','Théorème de Thalès'],'Réciproque de Pythagore','La réciproque conclut à l’angle droit.'),num('Un rectangle de diagonale 25 m a une largeur de 7 m. Calcule sa longueur (en m).',24,'25² − 7² = 576.'),num('Un triangle rectangle a des côtés de l’angle droit de 1,5 m et 2 m. Calcule l’hypoténuse (en m).',2.5,'1,5² + 2² = 6,25.'),pick('ABC : AB = 9, AC = 12, BC = 15. Où est l’angle droit ?',['A','B','C'],'A','BC² = AB² + AC², donc l’angle droit est en A.')]
+],
+thales:[
+ [pick('Dans le triangle ABC, M ∈ [AB], N ∈ [AC] et (MN) ∥ (BC). Quel rapport est égal à AM/AB ?',['AN/AC','AC/AN','AB/AM'],'AN/AC','Compare les longueurs correspondantes.'),num('Dans le triangle ABC, M appartient à [AB], N appartient à [AC] et (MN) ∥ (BC). AM = 2, AB = 8 et AC = 20. Calcule AN.',5,'AN = 20 × 2 ÷ 8.'),num('Dans le triangle ABC, M appartient à [AB], N appartient à [AC] et (MN) ∥ (BC). AM = 3, AB = 6 et BC = 14. Calcule MN.',7,'MN = 14 × 3 ÷ 6.'),pick('Dans le triangle ABC, M appartient à [AB] et N à [AC]. AM/AB = 2/5 et AN/AC = 4/10. Les droites (MN) et (BC) sont-elles parallèles ?',['Oui','Non'],'Oui','Les deux rapports sont égaux : réciproque de Thalès.')],
+ [num('Dans le triangle ABC, M appartient à [AB], N appartient à [AC] et (MN) ∥ (BC). AM = 4, AB = 12 et BC = 18. Calcule MN.',6,'18 × 4 ÷ 12.'),num('Sur un sol horizontal, une tige verticale de 2 m projette une ombre de 3 m. Au même moment, une tour verticale projette une ombre de 18 m. Quelle est la hauteur de la tour (en m) ?',12,'Les rayons sont parallèles : 18 × 2 ÷ 3.','MO'),pick('Dans le triangle ABC, M appartient à [AB] et N à [AC]. AM/AB = 3/7 et AN/AC = 4/7. Les droites (MN) et (BC) peuvent-elles être parallèles ?',['Oui','Non'],'Non','Les rapports sont différents : contraposée.'),num('Dans le triangle ABC, M appartient à [AB], N appartient à [AC] et (MN) ∥ (BC). AM = 6, AN = 8 et AC = 20. Calcule AB.',15,'AB = 6 × 20 ÷ 8.')],
+ [num('Dans le triangle ABC, M appartient à [AB], N appartient à [AC] et (MN) ∥ (BC). AM = 2, AB = 5 et MN = 6. Calcule BC.',15,'BC = 6 × 5 ÷ 2.'),pick('Deux triangles en nœud papillon ont A pour sommet commun. Les points B, A, M sont alignés dans cet ordre, de même que C, A, N, et (BC) ∥ (MN). Quelle égalité est vraie ?',['AM/AB = AN/AC','AM/AB = AC/AN','AM/AN = AC/AB'],'AM/AB = AN/AC','Respecte les côtés correspondants.'),num('Dans une configuration en nœud papillon, B, A, M sont alignés dans cet ordre, de même que C, A, N. Les droites (BC) et (MN) sont parallèles. AM = 4, AB = 10 et AC = 15. Calcule AN.',6,'15 × 4 ÷ 10.'),pick('Quel énoncé permet de démontrer un parallélisme avec des rapports égaux et des points alignés dans le même ordre ?',['Thalès direct','Réciproque de Thalès','Contraposée'],'Réciproque de Thalès','On vérifie l’alignement et les rapports.')]
+],
+decimaux:[
+ [pick('Dans 7,34, quel est le chiffre des dixièmes ?',['7','3','4'],'3','Le premier chiffre après la virgule.','RE'),num('Écris 5 unités et 8 dixièmes sous forme décimale.',5.8,'8 dixièmes = 0,8.','RE'),pick('Quel nombre est le plus grand ?',['3,09','3,9','3,19'],'3,9','3,90 est plus grand que 3,19.'),num('La balise est à 2,4 km. Avance de 0,3 km. Nouvelle position ?',2.7,'2,4 + 0,3 = 2,7.')],
+ [num('Écris 6 unités et 7 centièmes.',6.07,'7 centièmes = 0,07.','RE'),pick('Quel nombre vaut 4,7 ?',['4,07','4,70','4,007'],'4,70','Un zéro final ne change pas la valeur.','RE'),num('Calcule 4,09 + 0,06.',4.15,'9 + 6 = 15 centièmes.'),num('Une sonde avance de 0,08 km depuis 3,97 km. Nouvelle position ?',4.05,'3,97 + 0,08 = 4,05.')],
+ [num('Calcule 2,4 + 1,08.',3.48,'Aligne les virgules.'),num('Calcule 5,2 − 0,75.',4.45,'5,20 − 0,75 = 4,45.'),num('Trois modules de 1,25 kg chacun : masse totale en kg ?',3.75,'3 × 1,25 = 3,75.'),num('Sur une trajectoire rectiligne, le vaisseau avance de 12,5 km puis de 0,75 km, et recule de 2,3 km. À quelle distance du point de départ se trouve-t-il (en km) ?',10.95,'12,50 + 0,75 − 2,30 = 10,95.')]
+],
+fractions:[
+ [pick('Dans la fraction 3/4, que représente 4 ?',['Le numérateur','Le dénominateur','Le nombre de parts prises'],'Le dénominateur','Le dénominateur indique le nombre de parts égales.','RE'),num('Calcule 1/4 de 20.',5,'20 ÷ 4 = 5.'),num('Calcule 3/5 de 25.',15,'25 ÷ 5 × 3 = 15.'),num('Sur 28 caisses, 3/7 sont réservées. Combien restent disponibles ?',16,'28 − 28 ÷ 7 × 3 = 16.')],
+ [num('Calcule 2/3 de 21.',14,'21 ÷ 3 × 2 = 14.'),pick('Quelle fraction est égale à 2/3 ?',['4/6','3/4','2/6'],'4/6','Multiplie numérateur et dénominateur par 2.'),num('Un équipage consomme 5/8 de 32 litres. Combien de litres ?',20,'32 ÷ 8 × 5 = 20.'),num('Sur 45 caisses de provisions, 2/5 sont données à un autre navire. Combien de caisses restent ?',27,'45 − 18 = 27.')],
+ [pick('Calcule 1/4 + 2/4.',['3/4','3/8','2/8'],'3/4','Les dénominateurs sont identiques.'),pick('Calcule 1/2 + 1/4.',['2/6','3/4','2/4'],'3/4','1/2 = 2/4.'),num('Sur 24 caisses, on réserve 1/3 puis 1/4 du total, sans chevauchement. Combien de caisses sont réservées au total ?',14,'8 + 6 = 14.'),num('On utilise 2/5 puis 1/10 de 40 litres (lots distincts). Combien de litres restent ?',20,'40 − 16 − 4 = 20.')]
+],
+scratch:[
+ [pick('Sur une grille où x augmente vers la droite, le robot est en (0, 0). Quelle instruction augmente x de 1 ?',['Droite','Haut','Bas'],'Droite','La droite augmente x.','RE'),robot([0,4],[2,2],[[1,3]]),robot([0,0],[4,2],[[2,0],[2,1]]),robot([4,4],[0,1],[[2,4],[2,3],[2,2]])],
+ [pick('Les instructions R, L et U signifient respectivement droite, gauche et haut, d’une case. Quelle suite déplace le robot de 3 cases vers la droite, sans changer de ligne ?',['RRR','RUR','LLL'],'RRR','Chaque R correspond à une case vers la droite.','CH'),robot([0,4],[4,4],[[2,4],[2,3]]),robot([4,0],[0,4],[[2,0],[2,1],[2,2],[2,3]]),robot([0,2],[4,2],[[1,2],[2,2],[3,2],[3,1]])],
+ [pick('Que fait une boucle « répéter 4 fois : avancer de 1 case » ?',['Avance de 4 cases','Avance de 1 case','Avance de 5 cases'],'Avance de 4 cases','La même instruction est répétée quatre fois.','CH'),robot([0,0],[4,4],[[1,0],[1,1],[3,3]]),robot([4,0],[0,3],[[3,0],[3,1],[2,2],[1,3]]),robot([0,4],[4,0],[[1,4],[1,3],[1,2],[3,0],[3,1],[3,2]])]
+]};
+function questions(id,stage){const base=games[id].stages[stage];return [{...base,skill:id==='scratch'?'CH':id==='decimaux'&&stage<2?'RE':'CA'},...bank[id][stage]].map((q,i)=>({...q,id:stage+':'+i,name:base.name}));}
+function attemptQuestions(id,stage,state){const stored=state?.generated?.[stage];return Array.isArray(stored)&&stored.length===FIVE?stored:questions(id,stage);}
+function createAttempt(id,state,rng=Math.random){
+ const recent=(state.history||[]).slice(-8),used=[];
+ const seen=recent.flatMap(old=>[0,1,2].flatMap(stage=>attemptQuestions(id,stage,old).map(questionFingerprint)));
+ state.generated=[0,1,2].map(stage=>questions(id,stage).map((base,index)=>{
+  const q=chooseVariant(id,stage,index,base,seen,rng,used);used.push(questionFingerprint(q));return q;
+ }));
+ return state.generated;
+}
+function questionRows(id,first,state){return [0,1,2].flatMap(stage=>attemptQuestions(id,stage,state).map(q=>({topic:q.name+' · '+q.prompt,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1,details:[{skill:q.skill,points:typeof first[q.id]==='boolean'?(first[q.id]?1:0):null,max:1}]})))}
+function nextIndex(state,stage){for(let i=0;i<FIVE;i++)if(!state.passed.includes(stage+':'+i))return i;return FIVE;}
+function freshState(raw){const v=raw&&typeof raw==='object'?raw:{};let history=Array.isArray(v.history)?v.history.slice():[];const first=v.first&&typeof v.first==='object'?v.first:{};
+ if(v.schema!==2){if((v.done?.length||Object.keys(first).length))history.push({schema:1,done:v.done||[],first:{...first},earned:v.earned===true});return {schema:2,done:[],passed:[],earned:v.earned===true,first:{},history}}
+ const passed=Array.isArray(v.passed)?[...new Set(v.passed.filter(k=>typeof k==='string'&&/^[0-2]:[0-4]$/.test(k)))]:[];
+ const generated=Array.isArray(v.generated)&&v.generated.length===3&&v.generated.every((row,s)=>Array.isArray(row)&&row.length===5&&row.every((q,i)=>q&&q.id===s+':'+i&&typeof q.prompt==='string'&&typeof q.type==='string'))?v.generated:null;
+ return {schema:2,passed,done:[0,1,2].filter(s=>Array.from({length:5},(_,i)=>s+':'+i).every(k=>passed.includes(k))),earned:v.earned===true,first:{...first},history,generated};
+}
+function answerQuestion(state,stage,index,ok){const key=stage+':'+index;if(!Number.isInteger(stage)||stage<0||stage>2||!Number.isInteger(index)||index<0||index>=5||index!==nextIndex(state,stage))return false;
+ if(!Object.hasOwn(state.first,key))state.first[key]=!!ok;
+ if(ok){state.passed.push(key);if(nextIndex(state,stage)===FIVE&&!state.done.includes(stage))state.done.push(stage);if(state.done.length===3)state.earned=true;}return true;}
+
+function parseAnswer(raw){const v=String(raw).trim().replace(/−/g,'-').replace(',','.');return /^[+-]?[0-9]+(?:[.][0-9]+)?$/.test(v)&&Number.isFinite(Number(v))?Number(v):null;}
+
+return {games,createAttempt,freshState,answerQuestion,executeRobot,parseAnswer,nextIndex};
+})();
+function arcadePublic(g){return {revision:g.revision||0,attempt:g.attempt||null,state:g.state||null};}
+function arcadeNew(g,id){
+ const st=ARCADE_R12.freshState(g.state);if(st.passed.length||Object.keys(st.first).length)st.history.push({schema:2,done:st.done.slice(),first:{...st.first},generated:st.generated,earned:st.earned,endedAt:new Date().toISOString()});
+ // Keep detailed questions for eight recent attempts, but retain every past score.
+ st.history=st.history.map((h,i)=>i<st.history.length-8?{...h,generated:null}:h);
+ st.passed=[];st.done=[];st.first={};ARCADE_R12.createAttempt(id,st);return {revision:(g.revision||0)+1,attempt:rand(16),state:st};
+}
+function arcadeAnswer(g,b){
+ const s=g.state,stage=b.stage,index=b.index;
+ if(!s||b.attempt!==g.attempt||!Number.isInteger(stage)||stage<0||stage>2||!Number.isInteger(index)||index<0||index>=5||ARCADE_R12.nextIndex(s,stage)!==index)return null;
+ const q=s.generated[stage][index];let ok;
+ if(q.type==='robot'){if(!Array.isArray(b.answer)||!b.answer.length||b.answer.length>40||!b.answer.every(x=>['U','D','L','R'].includes(x)))return null;ok=ARCADE_R12.executeRobot(q,b.answer).ok;}
+ else if(typeof q.answer==='number'){if(typeof b.answer!=='number'||!Number.isFinite(b.answer))return null;ok=Math.abs(b.answer-q.answer)<1e-8;}
+ else {if(typeof b.answer!=='string'||b.answer.length>180)return null;ok=b.answer===q.answer;}
+ if(!ARCADE_R12.answerQuestion(s,stage,index,ok))return null;
+ g.revision++;return {good:ok,help:ok?q.help:null};
+}
+async function arcadeRoute(req,env,path,b){
+ const s=await student(req,env);if(s.changement_obligatoire||!/^([34]) /.test(s.classe))fail(403,'Compte collège activé requis.');
+ const id=req.method==='GET'?new URL(req.url).searchParams.get('jeu'):b.jeu;
+ if(!Object.hasOwn(ARCADE_R12.games,id))fail(400,'Expédition inconnue.');
+ const scope=await digest('expedition:'+s.token_hash),row=await miniRead(env,s,'expedition-'+id);let g=row.data;
+ if(path==='expeditions/state'&&req.method==='GET'){const a=await miniState(env,s);return json({...arcadePublic(g),scope,appearance:a.appearance});}
+ if(req.method!=='POST')fail(405,'Méthode refusée.');
+ if(b.scope!==scope)fail(403,'Compte modifié. Rouvre ton expédition.');
+ if(!Number.isSafeInteger(b.revision)||b.revision!==(g.revision||0))fail(409,'Une autre partie a été enregistrée. Recharge la page.');
+ await limit(env,'expedition:'+s.eleve_id,250,3600);let result={};
+ if(path==='expeditions/start'){if(!g.state)g=arcadeNew(g,id);else return json({...arcadePublic(g),scope});}
+ else if(path==='expeditions/restart'){if(!g.state||b.attempt!==g.attempt)fail(409,'Tentative expirée.');g=arcadeNew(g,id);}
+ else if(path==='expeditions/answer'){result=arcadeAnswer(g,b);if(!result)fail(409,'Question ou réponse invalide.');}
+ else fail(404,'Route inconnue.');
+ await miniWrite(env,s,row,g,Math.round(100*g.state.passed.length/15));
+ return json({...arcadePublic(g),scope,...result});
+}
+function arcadeReport(id,g){
+ const summarize=(a,active)=>{const values=Object.entries(a.first||{}).filter(([k,v])=>/^[0-2]:[0-4]$/.test(k)&&typeof v==='boolean'),complete=a.done?.length===3&&values.length===15;return {active,complete,answered:values.length,total:15,score:complete?Math.round(values.filter(([,v])=>v).length*20/15*100)/100:null};};
+ return {game:id,verified:false,attempts:[...(g.state?.history||[]).map(h=>summarize(h,false)),...(g.state?[summarize(g.state,true)]:[])],earned:g.state?.earned===true};
+}
+
 async function formativeBilansRoute(req,env){
  const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
- if(s.classe.startsWith('3 '))return json({games:[r09Dnb(await rpmRead(env,s))]});
- if(s.classe.startsWith('4 ')){const d=await miniRead(env,s,'delta');return json({games:[r09Delta(d.data.progress)]});}
+ const arcs=await Promise.all(Object.keys(ARCADE_R12.games).map(async id=>arcadeReport(id,(await miniRead(env,s,'expedition-'+id)).data)));
+ if(s.classe.startsWith('3 '))return json({games:[r09Dnb(await rpmRead(env,s)),...arcs]});
+ if(s.classe.startsWith('4 ')){const d=await miniRead(env,s,'delta');return json({games:[r09Delta(d.data.progress),...arcs]});}
  return json({games:[]});
 }
 
@@ -923,6 +1179,7 @@ async function route(req,env,path){const method=req.method;
  if(path.startsWith('alchimiste/'))return alchemyRoute(req,env,path,b);
  if(path.startsWith('avatar/')||path.startsWith('pyramides/'))return miniRoute(req,env,path,b);
  if(path==='rpm/save'&&method==='POST')return rpmSave(req,env,b);
+ if(path.startsWith('expeditions/'))return arcadeRoute(req,env,path,b);
  if(path==='brevet/skills'||path.startsWith('brevet/skills/'))return brevetSkillRoute(req,env,path,b);
  if(path.startsWith('brevet/'))return brevetRoute(req,env,path,b);
  if(path.startsWith('dnb/'))fail(410,'Ancien parcours V28 retiré. Utilise le RPG.');
@@ -955,4 +1212,4 @@ async function freePage(req,env){
  return new Response(markup,{status:200,headers:h});
 }
 
-export default{async fetch(req,env){const path=new URL(req.url).pathname;if(path.startsWith('/libre/'))return freePage(req,env);if(['/arcades/','/arcades/index.html','/arcades'].includes(path)){if(!['GET','HEAD'].includes(req.method))return new Response('Méthode refusée',{status:405});const u=new URL(req.url);u.pathname='/arcades/';let res=await env.ASSETS.fetch(new Request(u,req));const h=new Headers(res.headers);h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");h.set('Referrer-Policy','no-referrer');return new Response(res.body,{status:res.status,headers:h});}if(!path.startsWith(PREFIX)){if(path==='/alchimiste'||path==='/alchimiste/index'){return Response.redirect(new URL('/alchimiste/',req.url),302);}if(['/alchimiste/','/alchimiste/index.html'].includes(path))return miniPage(req,env,'alchimiste');if(path==='/pyramides'||path==='/pyramides/index'){const u=new URL(req.url);u.pathname='/pyramides/';return Response.redirect(u,302);}if(['/pyramides/','/pyramides/index.html'].includes(path))return miniPage(req,env);if(path==='/'||path==='/index.html'||path==='/index')return env.ASSETS.fetch(new Request(new URL('/',req.url),req));if(['/dnb','/dnb/','/dnb/index.html','/dnb-classe','/dnb-classe.html'].includes(path))return Response.redirect(new URL('/dnb/chronolithe.html',req.url),302);if(path.startsWith('/dnb/')){const name=path.slice(5);if(RPM_PAGES.has(name))return rpmPage(req,env,path);if(RPM_PAGES.has(name+'.html'))return Response.redirect(new URL(path+'.html',req.url),302);if(!/\.(?:js|mjs|svg|webp)$/.test(name))return new Response('Introuvable',{status:404});}const res=await env.ASSETS.fetch(req);if(path==='/college'||path==='/college.html'||path==='/dnb-classe'||path==='/dnb-classe.html'){const h=new Headers(res.headers);h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");h.set('Cache-Control','no-store');h.set('Referrer-Policy','no-referrer');h.set('X-Content-Type-Options','nosniff');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h});}return res;}try{return await route(req,env,path.slice(PREFIX.length));}catch(e){if(e instanceof HttpError)return json({ok:false,erreur:e.message},e.status);return json({ok:false,erreur:'Service temporairement indisponible.'},503);}}};
+export default{async fetch(req,env){const path=new URL(req.url).pathname;if(path.startsWith('/libre/'))return freePage(req,env);if(['/arcades/','/arcades/index.html','/arcades'].includes(path)){if(!['GET','HEAD'].includes(req.method))return new Response('Méthode refusée',{status:405});const u=new URL(req.url);u.pathname='/arcades/';let res=await env.ASSETS.fetch(new Request(u,req));const h=new Headers(res.headers);h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src "+(u.searchParams.get('compte')==='1'?"'self'":"'none'")+"; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");h.set('Referrer-Policy','no-referrer');return new Response(res.body,{status:res.status,headers:h});}if(!path.startsWith(PREFIX)){if(path==='/alchimiste'||path==='/alchimiste/index'){return Response.redirect(new URL('/alchimiste/',req.url),302);}if(['/alchimiste/','/alchimiste/index.html'].includes(path))return miniPage(req,env,'alchimiste');if(path==='/pyramides'||path==='/pyramides/index'){const u=new URL(req.url);u.pathname='/pyramides/';return Response.redirect(u,302);}if(['/pyramides/','/pyramides/index.html'].includes(path))return miniPage(req,env);if(path==='/'||path==='/index.html'||path==='/index')return env.ASSETS.fetch(new Request(new URL('/',req.url),req));if(['/dnb','/dnb/','/dnb/index.html','/dnb-classe','/dnb-classe.html'].includes(path))return Response.redirect(new URL('/dnb/chronolithe.html',req.url),302);if(path.startsWith('/dnb/')){const name=path.slice(5);if(RPM_PAGES.has(name))return rpmPage(req,env,path);if(RPM_PAGES.has(name+'.html'))return Response.redirect(new URL(path+'.html',req.url),302);if(!/\.(?:js|mjs|svg|webp)$/.test(name))return new Response('Introuvable',{status:404});}const res=await env.ASSETS.fetch(req);if(path==='/college'||path==='/college.html'||path==='/dnb-classe'||path==='/dnb-classe.html'){const h=new Headers(res.headers);h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");h.set('Cache-Control','no-store');h.set('Referrer-Policy','no-referrer');h.set('X-Content-Type-Options','nosniff');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h});}return res;}try{return await route(req,env,path.slice(PREFIX.length));}catch(e){if(e instanceof HttpError)return json({ok:false,erreur:e.message},e.status);return json({ok:false,erreur:'Service temporairement indisponible.'},503);}}};
