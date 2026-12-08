@@ -46,7 +46,7 @@ async function openItemChallenge(code){
     const reply=await api('livret/reponse',{item:code,id:q.id,ticket:q.ticket,answer:fields.map(i=>i.value.trim())});if(!valid())return;
     fields.forEach(i=>i.disabled=true);feedback.textContent=(reply.correct?'Réussi ! ':'À consolider. ')+reply.details.filter(Boolean).length+'/'+reply.details.length+' réponses correctes. '+reply.explain;
     renderDetailedLedger($('detailedSkillLevels'),{...reply.livret,defis_disponibles:true},true);
-    const next=el('button','Défi suivant');next.type='button';next.onclick=()=>openItemChallenge(code);panel.append(next);
+    const next=el('button','Défi suivant');next.type='button';next.onclick=()=>openItemChallenge(code);panel.append(next);if(!reply.correct){const review=el('button','Revoir la méthode');review.type='button';review.onclick=()=>openItemSupport(code,true);panel.append(review);}
    }catch(e){if(valid()){feedback.textContent=e.message;submit.disabled=false;}}
   };
   fields[0]?.focus();
@@ -77,10 +77,45 @@ function teacherItemEditor(card,s,student){
  card.append(panel);
 }
 
+
+let itemSupportModule;
+const getItemSupport=()=>itemSupportModule??=import('/remediation/items.mjs');
+async function openItemSupport(code,canChallenge){
+ const panel=$('itemChallenge'),epoch=skillEpoch,sequence=++itemChallengeSequence;
+ if(!panel||!currentStudent)return;
+ const valid=()=>epoch===skillEpoch&&sequence===itemChallengeSequence&&!!currentStudent;
+ const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};
+ panel.hidden=false;panel.replaceChildren(el('h4','Remédiation · '+code),el('p','Chargement…'));
+ try{
+  const {supportFor,practiceCorrect}=await getItemSupport();if(!valid())return;
+  const s=supportFor(code);if(!s)throw Error('Ressource inconnue.');
+  panel.replaceChildren(el('h4','Remédiation · '+code),el('p','Entraînement sans note et sans validation automatique.'),el('h5','Méthode'),el('p',s.method),el('h5','Exemple expliqué'),el('p',s.example));
+  const links=el('div');links.className='item-support-links';
+  for(const notion of s.notions){const a=el('a','Revoir : '+notion.replaceAll('-',' '));a.href='/remediation/?notion='+encodeURIComponent(notion);a.target='_blank';a.rel='noopener';links.append(a);}
+  panel.append(links);
+  const close=el('button','Fermer');close.type='button';close.onclick=resetItemChallenge;
+  const next=el('button',s.practice?'Passer à un nouveau défi sans aide':'Consulter l’activité avec le professeur');next.type='button';next.hidden=!!s.practice;next.disabled=!!s.practice&&!canChallenge;next.onclick=()=>openItemChallenge(code);
+  if(s.practice){
+   const form=el('form'),fields=[];
+   for(const exercise of s.practice){const label=el('label',exercise.text),input=el('input');input.type='text';input.required=true;input.maxLength=80;input.autocomplete='off';label.append(input);form.append(label);fields.push(input);}
+   const check=el('button','Vérifier mon entraînement');check.type='submit';const feedback=el('div');feedback.setAttribute('role','status');form.append(check);panel.append(el('h5','À toi de jouer'),form,feedback);
+   form.onsubmit=e=>{e.preventDefault();if(!valid()||check.disabled)return;feedback.replaceChildren();let correct=0;for(const [i,exercise] of s.practice.entries()){const good=practiceCorrect(fields[i].value,exercise.answer);correct+=Number(good);feedback.append(el('p',(good?'✓ Réussi : ':'À revoir : ')+exercise.explain));}if(correct===fields.length){check.disabled=true;fields.forEach(f=>f.disabled=true);feedback.append(el('p','Entraînement réussi. Ferme les explications avant le défi indépendant.'));next.hidden=false;}else{feedback.append(el('p','Relis la méthode et réessaie.'));next.hidden=true;}};
+  }else panel.append(el('p','Cette compétence nécessite une observation en situation par le professeur.'));
+  panel.append(next,close);
+  panel.scrollIntoView({block:'nearest'});
+ }catch(e){if(valid()){panel.replaceChildren(el('p','Remédiation indisponible : '+e.message));const close=el('button','Fermer');close.type='button';close.onclick=resetItemChallenge;panel.append(close);}}
+}
+function appendItemRecommendations(root,data){
+ const epoch=skillEpoch;
+ const box=document.createElement('section');box.className='item-recommendations';root.append(box);
+ getItemSupport().then(({recommendations})=>{if(epoch!==skillEpoch||!box.isConnected||!currentStudent)return;const rows=recommendations(data.sous_competences);const h=document.createElement('h4');h.textContent='Mes priorités de travail';box.append(h);if(!rows.length){const p=document.createElement('p');p.textContent='Tous tes items sont au niveau maximal affiché.';box.append(p);return;}for(const r of rows){const b=document.createElement('button');b.type='button';b.textContent=r.code+' · '+r.reason;b.onclick=()=>openItemSupport(r.code,data.defis_disponibles&&data.sous_competences.find(s=>s.code===r.code)?.niveau!==4);box.append(b);}}).catch(()=>{if(box.isConnected)box.textContent='Priorités indisponibles.';});
+}
+
 function renderDetailedLedger(root,data,interactive=false,teacherStudent=null){
  root.replaceChildren();
  const label=document.createElement('p');label.className='small';label.textContent='Indices récents, calculés sur les défis écrits corrigés par le serveur. Une décision du professeur, lorsqu’elle existe, est affichée en priorité ; l’indice automatique reste visible.';root.append(label);
  const rows=data?.sous_competences||[];
+ if(interactive&&/^([34]) /.test(currentStudent?.classe||''))appendItemRecommendations(root,data);
  for(const family of ['CH','MO','RE','RA','CA','CO']){
   const group=document.createElement('details');group.className='subskill-group';const head=document.createElement('summary');const items=rows.filter(r=>r.famille===family);
   head.textContent=({CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'})[family]+' · '+items.filter(r=>r.observations>0||r.niveau_professeur!=null).length+'/'+items.length+' items observés';
@@ -93,7 +128,7 @@ function renderDetailedLedger(root,data,interactive=false,teacherStudent=null){
    const title=document.createElement('h4');title.textContent=s.code+' — '+s.nom;
    const value=document.createElement('strong');value.textContent=manualLevel?'Professeur : '+displayed+'/4 · '+skillLabels[displayed]:n===0?'Non évaluée séparément':'Indice '+n+'/4 · '+skillLabels[n];
    const p=document.createElement('p');p.textContent=s.observations?s.reussies+'/'+s.observations+' défis réussis · '+s.recentes_reussies+'/'+s.recentes+' récents'+(n===3?' · '+s.confirmations+'/2 confirmations':'')+(s.dernier_echec?' · dernier défi à revoir':''):'Pas encore de preuve ciblée.';
-   card.append(title,value,p);if(manualLevel){const info=document.createElement('p');info.textContent='Indice automatique : '+n+'/4 · décision du professeur distincte.';card.append(info);}if(teacherStudent?.actif&&data.validation_professeur_disponible)teacherItemEditor(card,s,teacherStudent);if(interactive&&/^([34]) /.test(currentStudent?.classe||'')){const manual=['CH2','RA2','CO2'].includes(s.code),b=document.createElement('button');b.type='button';b.textContent=manual?'Activité avec le professeur':n===4?'Indice maximal atteint':'Défi ciblé';b.disabled=!manual&&(n===4||!data.defis_disponibles);b.onclick=()=>openItemChallenge(s.code);card.append(b);}grid.append(card);
+   card.append(title,value,p);if(manualLevel){const info=document.createElement('p');info.textContent='Indice automatique : '+n+'/4 · décision du professeur distincte.';card.append(info);}if(teacherStudent?.actif&&data.validation_professeur_disponible)teacherItemEditor(card,s,teacherStudent);if(interactive&&/^([34]) /.test(currentStudent?.classe||'')){const manual=['CH2','RA2','CO2'].includes(s.code),b=document.createElement('button');b.type='button';b.textContent=manual?'Activité avec le professeur':n===4?'Indice maximal atteint':'Défi ciblé';b.disabled=!manual&&(n===4||!data.defis_disponibles);b.onclick=()=>openItemChallenge(s.code);card.append(b);const review=document.createElement('button');review.type='button';review.textContent='Revoir la méthode';review.onclick=()=>openItemSupport(s.code,!!data.defis_disponibles&&n!==4);card.append(review);}grid.append(card);
   }
   group.append(grid);root.append(group);
  }
