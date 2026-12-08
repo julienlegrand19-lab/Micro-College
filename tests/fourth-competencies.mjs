@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 const source=await readFile('_worker.js','utf8');
-const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion};').toString('base64'));
+const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion,brevetSkillById}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion,brevetSkillById};').toString('base64'));
 const db=new DatabaseSync(':memory:');
 db.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE classes(id INTEGER PRIMARY KEY,nom TEXT,annee_scolaire TEXT);
@@ -363,6 +363,14 @@ console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur
  assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),baseline9);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence9);
  console.log('R09_FORMATIVE_OK : historiques DNB et Delta, isolation, scores cohérents, aucune validation issue du client');
 
+ // R11 migration must preserve evidence order and step details, including old failures.
+ assert.equal((await api('brevet/state',tokens[2])).status,503);
+ const before11Evidence=JSON.stringify(db.prepare('SELECT rowid,* FROM rpm_competence_evidence ORDER BY rowid').all());
+ const before11Steps=JSON.stringify(db.prepare('SELECT * FROM rpm_competence_steps ORDER BY eleve_id,jeu,question_code').all());
+ db.exec('BEGIN');db.exec(await readFile('migrations/007-rpm-brevet.sql','utf8'));db.exec('COMMIT');
+ assert.equal(JSON.stringify(db.prepare('SELECT rowid,* FROM rpm_competence_evidence ORDER BY rowid').all()),before11Evidence);
+ assert.equal(JSON.stringify(db.prepare('SELECT * FROM rpm_competence_steps ORDER BY eleve_id,jeu,question_code').all()),before11Steps);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  // R10: a server-scored assessment on a dedicated mission, independent of the RPG.
  db.exec("CREATE TABLE notes(id INTEGER PRIMARY KEY,eleve_id INTEGER,mission_id INTEGER,mode TEXT,statut TEXT DEFAULT 'en_cours',note REAL); CREATE TABLE reponses(id INTEGER PRIMARY KEY,note_id INTEGER,question_code TEXT,competence_id INTEGER,reponse_eleve TEXT,correcte INTEGER,points_obtenus REAL,points_max REAL,UNIQUE(note_id,question_code));");
  assert.equal((await api('brevet/state',tokens[0])).status,403);
@@ -409,3 +417,28 @@ console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur
   if(i===8){const [a,n,b]=v;assert.equal(Number(q.fields[0].answer),a+n*b);}
  }
  console.log('R10_BREVET_OK : 10000 exercices déterministes, note sur 20, historique, première réponse atomique et preuves Calculer vérifiées');
+
+ // R11: actual authenticated skill challenges and 100% consecutive confirmations.
+ assert.equal((await api('brevet/skills',tokens[0])).status,403);
+ assert.equal((await api('brevet/skills/challenge?skill=CO',tokens[2])).status,400);
+ const correct11=q=>brevetSkillById(q.id).fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer));
+ for(const skill of ['CA','RA','MO']){
+  let view=await api('brevet/skills',tokens[2]),level=view.competences.find(c=>c.code===skill).niveau;
+  let previousIds=new Set(),n=0;
+  while(level<3&&n++<10){
+   const q=(await api('brevet/skills/challenge?skill='+skill,tokens[2])).question;assert.ok(q&&!q.confirmation);assert.ok(!previousIds.has(q.id));previousIds.add(q.id);assert.ok(!JSON.stringify(q).includes('"answer"'));
+   const body={skill,id:q.id,ticket:q.ticket,answer:correct11(q)};
+   assert.equal((await api('brevet/skills/answer',tokens[2],{...body,ticket:'invalid'})).status,403);
+   const v=await api('brevet/skills/answer',tokens[2],body);assert.equal(v.status,200);assert.equal(v.correct,true);level=v.competences.find(c=>c.code===skill).niveau;
+   assert.equal((await api('brevet/skills/answer',tokens[2],body)).status,409);
+  }
+  assert.equal(level,3);
+  const challenge=async()=>{const q=(await api('brevet/skills/challenge?skill='+skill,tokens[2])).question;assert.ok(q.confirmation&&!previousIds.has(q.id));previousIds.add(q.id);return {skill,id:q.id,ticket:q.ticket,answer:correct11(q)};};
+  let body=await challenge(),v=await api('brevet/skills/answer',tokens[2],body);assert.equal(v.competences.find(c=>c.code===skill).niveau,3);assert.equal(v.competences.find(c=>c.code===skill).confirmations,1);
+  body=await challenge();v=await api('brevet/skills/answer',tokens[2],{...body,answer:body.answer.map((a,i)=>i===0?'incorrect':a)});assert.equal(v.correct,false);assert.equal(v.competences.find(c=>c.code===skill).niveau,3);assert.equal(v.competences.find(c=>c.code===skill).confirmations,0);
+  body=await challenge();v=await api('brevet/skills/answer',tokens[2],body);assert.equal(v.competences.find(c=>c.code===skill).niveau,3);
+  body=await challenge();v=await api('brevet/skills/answer',tokens[2],body);assert.equal(v.competences.find(c=>c.code===skill).niveau,4);
+  assert.equal((await api('brevet/skills/challenge?skill='+skill,tokens[2])).question,null);
+ }
+ assert.equal((await api('livret',tokens[2])).competences.filter(c=>c.niveau===4).length,3);
+ console.log('R11_SKILLS_OK : migration sans perte, 3 compétences, réponses signées, deux confirmations consécutives à 100 %, échec interrompt la série');
