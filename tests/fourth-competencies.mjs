@@ -336,3 +336,14 @@ console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur
  assert.deepEqual(observed7(),[{correcte:0,nature:'constructed',code:'CA'}]);
  const after7=JSON.parse(gameRow(1,'rpm-pyramides').sauvegarde_json);assert.deepEqual(after7.done,complete7.done);assert.deepEqual(after7.first,complete7.first);
  console.log('R07_SQLITE_OK : entraînement authentifié, première réponse atomique, compte isolé, corrections sans incidence et ancien bilan conservé');
+
+ const bilans7=await api('replay/bilans',tokens[0]);assert.equal(bilans7.status,200);assert.equal(bilans7.games[0].original.score,20);assert.equal(bilans7.games[0].attempts.length,1);assert.equal(bilans7.games[0].attempts[0].answered,1);assert.equal(bilans7.games[0].attempts[0].score,null);
+ assert.equal((await api('replay/bilans',tokens[1])).games[0].attempts.length,0);assert.equal((await api('replay/bilans',tokens[2])).status,403);
+ assert.ok(!JSON.stringify(bilans7).includes('"generated"')&&!JSON.stringify(bilans7).includes('"answer"'));
+ const actual7=JSON.parse(gameRow(1,'rpm-pyramides').sauvegarde_json).replay.generated;
+ for(const qs of Object.values(actual7))for(const q of qs){if(q.key===generated7.key)continue;assert.equal((await api('pyramides/replay/answer',tokens[0],{attempt:replay7.replay.id,key:q.key,answer:String(q.answer)})).good,true);}
+ let final7=await api('replay/bilans',tokens[0]);assert.equal(final7.games[0].attempts[0].score,19);assert.equal(final7.games[0].attempts[0].complete,true);
+ assert.equal((await api('pyramides/replay/start',tokens[0],{})).status,200);
+ final7=await api('replay/bilans',tokens[0]);assert.equal(final7.games[0].attempts[0].score,19);assert.equal(final7.games[0].attempts[1].score,null);
+ assert.ok((await api('competences',tokens[0])).notions.some(n=>n.id==='aires'));
+ console.log('R07_BILANS_OK : première aventure, nouvelle note sur 20, archive, compte isolé et remédiation ciblée');
