@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/build-officiel.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs && node tests/delta-motion-a5.mjs && node tests/delta-motion-a6.mjs && node tests/avatar-a7.mjs && node tests/avatar-a8.mjs && node tests/avatar-a9.mjs && node tests/avatar-a10.mjs && node tests/avatar-a11.mjs && node tests/avatar-a12.mjs && node tests/avatar-a25.mjs && node tests/replay-r01.mjs && node tests/replay-r02.mjs && node tests/replay-r03.mjs && node tests/replay-r04.mjs && node tests/replay-r05.mjs && node tests/adaptive-r06.mjs
+      - run: node scripts/build-officiel.mjs && node tests/release-r15-http.mjs && node tests/portail-officiel.mjs && node tests/remediation-royaume.mjs && node tests/fourth-competencies.mjs && node tests/delta-college.mjs && node tests/delta-avatar-a2.mjs && node tests/hero-sculpted.mjs && node tests/hero-art-v52.mjs && node tests/avatar-a3.mjs && node tests/avatar-a4.mjs && node tests/delta-motion-a5.mjs && node tests/delta-motion-a6.mjs && node tests/avatar-a7.mjs && node tests/avatar-a8.mjs && node tests/avatar-a9.mjs && node tests/avatar-a10.mjs && node tests/avatar-a11.mjs && node tests/avatar-a12.mjs && node tests/avatar-a25.mjs && node tests/replay-r01.mjs && node tests/replay-r02.mjs && node tests/replay-r03.mjs && node tests/replay-r04.mjs && node tests/replay-r05.mjs && node tests/adaptive-r06.mjs
       - name: R08 — Audit navigateur des nouvelles aventures
         shell: bash
         run: |
@@ -102,7 +102,16 @@ jobs:
           path: artifacts/avatar-a2/
       - uses: actions/upload-artifact@v4
         with:
-          name: Fabrique_Jeux_Maths_V150_SITE_OFFICIEL
+          name: Fabrique_Jeux_Maths_V150_R15_SITE_OFFICIEL
           path: dist-officiel/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fabrique_Jeux_Maths_V150_R15_MIGRATIONS
+          path: |
+            migrations/007-rpm-brevet.sql
+            migrations/008-rpm-expeditions.sql
+            migrations/009-rpm-delta.sql
           if-no-files-found: error
           retention-days: 30
