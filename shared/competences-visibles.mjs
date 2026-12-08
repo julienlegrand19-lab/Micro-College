@@ -1,6 +1,8 @@
 /* Cartographie pédagogique : objectifs travaillés, jamais une preuve de maîtrise. */
 export const competencyNames=Object.freeze({CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'});
 const maps={
+ bat:{MO:'Modéliser un pont par un triangle rectangle.',RE:'Lire les longueurs et les côtés de la figure.',RA:'Choisir la relation de Pythagore adaptée.',CA:'Calculer la longueur manquante.'},
+ leo:{CH:'Choisir une construction et tester les points.',RE:'Construire une médiatrice avec le compas.',RA:'Vérifier la perpendicularité et le passage par le milieu.'},
  pyramides:{MO:'Choisir une formule d’aire ou de volume pour une situation concrète.',RE:'Lire les figures et identifier la base et la hauteur.',RA:'Retrouver une dimension à partir du volume.',CA:'Calculer les aires, volumes et conversions.'},
  alchimiste:{MO:'Traduire les dettes, variations de température et programmes en calculs.',RA:'Retrouver le nombre de départ d’un programme de calcul.',CA:'Calculer avec les relatifs et respecter les priorités.'},
  signes:{MO:'Traduire des variations de température en produits.',RA:'Déterminer le signe à partir du nombre de facteurs négatifs.',CA:'Effectuer les opérations sur les nombres relatifs.'},
@@ -22,7 +24,7 @@ const maps={
  solides:{CH:'Tester des dimensions respectant le volume demandé.',MO:'Utiliser un assemblage de cubes comme modèle de volume.',RE:'Construire et lire un pavé droit.',RA:'Retrouver une dimension et vérifier les contraintes.',CA:'Calculer les aires de base et volumes.'}
 };
 export const gameCompetencies=Object.freeze(Object.fromEntries(Object.entries(maps).map(([id,map])=>[id,Object.freeze({...map})])));
-export function competenciesFor(game){const map=gameCompetencies[game];return Object.entries(competencyNames).map(([code,name])=>({code,name,worked:!!map?.[code],objective:map?.[code]||null}));}
+export function competenciesFor(game){const map=Object.hasOwn(gameCompetencies,game)?gameCompetencies[game]:null;return Object.entries(competencyNames).map(([code,name])=>({code,name,worked:!!map?.[code],objective:map?.[code]||null}));}
 export function workedNames(game){return competenciesFor(game).filter(c=>c.worked).map(c=>c.name);}
 export function createCompetencyPanel(doc,game,{compact=false}={}){
  if(!Object.hasOwn(gameCompetencies,game))return null;
@@ -37,10 +39,10 @@ export function createCompetencyPanel(doc,game,{compact=false}={}){
 }
 export function pageGame(path,search=''){
  const query=new URLSearchParams(search);
- if(/\/arcades\//.test(path))return Object.hasOwn(gameCompetencies,query.get('jeu'))?query.get('jeu'):'signes';
- if(/\/remediation\/parc\/atelier\.html$/.test(path))return query.get('jeu');
+ if(/\/arcades\//.test(path))return ['signes','pythagore','thales','decimaux','fractions','scratch'].includes(query.get('jeu'))?query.get('jeu'):'signes';
+ if(/\/remediation\/parc\/(?:atelier|jeu)\.html$/.test(path))return query.get('jeu');
  if(/\/remediation\/royaume\/campagne\.html$/.test(path))return 'delta';
- if(/\/pyramides(?:\/|$)/.test(path))return 'pyramides';
+ if(/\/remediation\/royaume\/pyramides\.html$/.test(path)||/\/pyramides(?:\/|$)/.test(path))return 'pyramides';
  if(/\/alchimiste(?:\/|$)/.test(path))return 'alchimiste';
  if(/\/dnb\/chronolithe\.html$/.test(path))return 'dnb';
  return null;
