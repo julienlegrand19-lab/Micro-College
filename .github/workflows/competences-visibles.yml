@@ -1,0 +1,46 @@
+name: Compétences visibles — audit pédagogique
+on:
+  push:
+    branches: [rpm-competences-visibles]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check college.js
+          node --check shared/bilan.mjs
+          node --check shared/competences-page.mjs
+          node tests/competences-visibles.mjs
+          node scripts/build-officiel.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
+      - name: Vérifier les affichages réels
+        run: |
+          mkdir -p artifacts/competences
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/competences.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/ > artifacts/competences/catalogue.html
+          grep -q 'data-game-competencies="dnb"' artifacts/competences/catalogue.html
+          grep -q 'data-game-competencies="pyramides"' artifacts/competences/catalogue.html
+          grep -q 'data-game-competencies="delta"' artifacts/competences/catalogue.html
+          grep -q 'data-game-competencies="leo"' artifacts/competences/catalogue.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom 'http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=enquetes' > artifacts/competences/enquetes.html
+          grep -q 'data-game-competencies="enquetes"' artifacts/competences/enquetes.html
+          grep -q 'Communiquer — ' artifacts/competences/enquetes.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1100,900 --virtual-time-budget=3000 --screenshot="$PWD/artifacts/competences/catalogue.png" http://127.0.0.1:8766/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit-competences-visibles
+          path: artifacts/competences/
