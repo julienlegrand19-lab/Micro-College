@@ -227,9 +227,96 @@ function deltaProgress(input){
  const clean={lastWorld:input.lastWorld,records:input.records,runs:input.runs,questionHistory:history,spells:Array.isArray(input.spells)?input.spells.filter(x=>typeof x==='string'&&/^[a-z-]{1,24}$/.test(x)).slice(0,30):[],armors:Array.isArray(input.armors)?input.armors.filter(x=>typeof x==='string'&&/^[a-z-]{1,24}$/.test(x)).slice(0,30):[],armor:typeof input.armor==='string'&&/^[a-z-]{1,24}$/.test(input.armor)?input.armor:'basic'};
  if(JSON.stringify(clean).length>230000)return null;return clean;
 }
+// R13 — same mathematical generator as the Delta platform, isolated from combat.
+// Frozen for signed runes; no client-supplied result or executable expression is trusted.
+function deltaRuneQuestion(world,level,gate,index,operation,seed){
+ let x=seed>>>0;
+ const r=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
+ const rand=(a,b,rng=r)=>a+Math.floor(rng()*(b-a+1)),fmt=n=>n<0?'−'+Math.abs(n):String(n),signed=n=>n>0?'+'+n:fmt(n);
+ const opOrders=Array.from({length:4},()=>Array(4).fill(operation));
+  function priorityQuestion(level,gate,index,r=Math.random){
+  const limit=[5,8,12][level];
+  const nz=()=>{const a=rand(1,limit,r);return r()<.5?-a:a};
+  const a=nz(),b=nz(),c=nz(),d=nz(),e=nz(),f=nz();
+  const term=n=>n<0?'('+fmt(n)+')':String(n);
+  const A=term(a),B=term(b),C=term(c),D=term(d),F=term(f),Q=term(c*d);
+  const type=opOrders[gate][index],k=['+','−','×','÷'].indexOf(type);
+  let label,v,hint,alt=[];
+  const multiplication='Commence par la multiplication, puis effectue les additions et soustractions de gauche à droite.';
+  const parentheses='Effectue d’abord le calcul entre parenthèses, puis les multiplications ou divisions, avant les additions ou soustractions.';
+  const left='Les multiplications et divisions ont la même priorité : effectue-les de gauche à droite.';
+  if(level===0&&gate<2){
+   if(k===0){label=A+' + '+B+' × '+C;v=a+b*c;alt=[(a+b)*c,a-b*c,a+b+c];hint=multiplication}
+   else if(k===1){label=A+' − '+B+' × '+C;v=a-b*c;alt=[(a-b)*c,a+b*c,a-b-c];hint=multiplication}
+   else if(k===2){label='('+A+' + '+B+') × '+C;v=(a+b)*c;alt=[a+b*c,(a-b)*c,(a+b)+c];hint=parentheses}
+   else{label=A+' + '+Q+' ÷ '+D;v=a+c;alt=[a-c,(a+c*d)/d,a+c*d];hint='Effectue la division avant l’addition.'}
+  }else if(level===0||level===1&&gate<2){
+   if(k===0){label=A+' + '+B+' × '+C+' − '+D;v=a+b*c-d;alt=[(a+b)*c-d,a+b*(c-d),a-b*c-d];hint=multiplication}
+   else if(k===1){label=A+' − ('+B+' + '+C+') × '+D;v=a-(b+c)*d;alt=[(a-b+c)*d,a-b+c*d,a+(b+c)*d];hint=parentheses}
+   else if(k===2){label='('+A+' − '+B+') × '+C+' + '+D;v=(a-b)*c+d;alt=[a-b*c+d,(a-b)*(c+d),(a+b)*c+d];hint=parentheses}
+   else{label=Q+' ÷ '+D+' × '+B+' − '+A;v=c*b-a;alt=[(c*d)/(d*b)-a,c*(b-a),c*b+a];hint=left+' Termine par la soustraction.'}
+  }else{
+   if(k===0){label=A+' + '+B+' × '+C+' − '+term(d*e)+' ÷ '+term(e);v=a+b*c-d;alt=[(a+b)*c-d,a+b*c+d,a-b*c-d];hint='Calcule séparément le produit et le quotient, puis termine de gauche à droite.'}
+   else if(k===1){label='('+A+' − '+B+') × '+C+' + '+term(d*e)+' ÷ '+term(e);v=(a-b)*c+d;alt=[a-b*c+d,(a-b)*c-d,(a+b)*c+d];hint=parentheses}
+   else if(k===2){label=A+' − ('+B+' + '+C+') × '+D+' + '+term(e*f)+' ÷ '+F;v=a-(b+c)*d+e;alt=[a-b+c*d+e,a+(b+c)*d+e,(a-b-c)*d+e];hint=parentheses}
+   else{label='('+A+' + '+B+') × '+term(c*d)+' ÷ '+D+' − '+term(e);v=(a+b)*c-e;alt=[a+b*c-e,(a+b)*c+e,(a-b)*c-e];hint=parentheses+' Pour × et ÷, travaille de gauche à droite.'}
+  }
+  const choices=[v];for(const x of [...alt,-v,v+1,v-1,v+2,v-2])if(Number.isSafeInteger(x)&&!choices.includes(x)&&choices.length<4)choices.push(x);
+  for(let i=choices.length-1;i>0;i--){const j=rand(0,i,r);[choices[i],choices[j]]=[choices[j],choices[i]]}
+  return {v,op:'priority',choices,label,hint}
+ }
+
+ function question(level,gate,index,r=Math.random){
+  if(world===5)return priorityQuestion(level,gate,index,r);
+  const n=[5,10,20][level],m=[5,9,12][level];const op=world===5?opOrders[gate][index]:world===4?opOrders[Math.floor(gate/2)][(gate%2)*2+index]:['+','−','×','÷'][world];
+  let a=rand(-n,n,r),d=rand(-n,n,r),v;
+  if(op==='×'||op==='÷'){a=rand(-m,m,r);d=rand(-m,m,r);if(op==='÷'){if(!d)d=1;v=a;a*=d}else v=a*d}
+  else{if(index===0)d=Math.abs(d||1);else if(gate===3)d=0;else d=-Math.abs(d||1);v=op==='+'?a+d:a-d}
+  const choices=[v],alt=[-v,a+d,a-d,a*d,d?Math.trunc(a/d):0,a,d,v+1,v-1,v+2,v-2,0];for(const x of alt)if(Number.isSafeInteger(x)&&!choices.includes(x)&&choices.length<4)choices.push(x);
+  for(let i=choices.length-1;i>0;i--){const j=rand(0,i,r);[choices[i],choices[j]]=[choices[j],choices[i]]}
+  return {a,d,v,op,choices,label:'('+signed(a)+') '+op+' ('+signed(d)+')'}
+ }
+
+ return question(level,gate,index,r);
+}
+function deltaRuneParams(b){
+ const {world,level,gate,index,operation}=b||{};
+ if(![world,level,gate,index].every(Number.isInteger)||world<0||world>5||level<0||level>2||gate<0||gate>3||index<0||index>=(world===5?4:2))return null;
+ const op=world<4?['+','−','×','÷'][world]:operation;
+ if(!['+','−','×','÷'].includes(op))return null;
+ return {world,level,gate,index,operation:op};
+}
+function deltaRuneKey(q){
+ const source=[q.op,q.topic??'',q.label,q.figure||'',q.cards?q.cards[q.v]||'':String(q.v)].join('|');
+ let a=2166136261,b=0x9e3779b9;for(let i=0;i<source.length;i++){a=Math.imul(a^source.charCodeAt(i),16777619);b=Math.imul(b^source.charCodeAt(i),2246822519)}
+ return (a>>>0).toString(36)+':'+(b>>>0).toString(36);
+}
+async function deltaRuneSignature(env,s,p,seed){
+ return hex(await mac(env.COLLEGE_PEPPER,'delta-r13|'+s.eleve_id+'|'+[p.world,p.level,p.gate,p.index,p.operation,seed].join('|')));
+}
+async function deltaRuneRoute(req,env,s,scope,path,b){
+ if(req.method!=='POST')fail(405,'Méthode refusée.');
+ if(b.scope!==scope)fail(403,'Session Delta modifiée. Rouvre le jeu.');
+ const p=deltaRuneParams(b);if(!p)fail(400,'Rune invalide.');
+ await limit(env,'delta-runes:'+s.eleve_id,360,3600);
+ if(path==='delta/rune'){
+  const recent=new Set((Array.isArray(b.history)?b.history:[]).filter(k=>typeof k==='string'&&k.length<=32).slice(-128));
+  let seed,q;for(let i=0;i<64;i++){seed=crypto.getRandomValues(new Uint32Array(1))[0];q=deltaRuneQuestion(p.world,p.level,p.gate,p.index,p.operation,seed);if(!recent.has(deltaRuneKey(q)))break;}
+  return json({question:{...q,r13:{...p,seed,signature:await deltaRuneSignature(env,s,p,seed)}}});
+ }
+ if(path==='delta/rune-answer'){
+  if(!Number.isSafeInteger(b.seed)||b.seed<0||b.seed>4294967295||typeof b.signature!=='string'||!eq(b.signature,await deltaRuneSignature(env,s,p,b.seed)))fail(403,'Rune non délivrée à ce compte.');
+  const q=deltaRuneQuestion(p.world,p.level,p.gate,p.index,p.operation,b.seed);
+  if(!Number.isSafeInteger(b.answer)||!q.choices.includes(b.answer))fail(400,'Réponse invalide.');
+  return json({good:b.answer===q.v,expected:q.v,questionKey:deltaRuneKey(q),formative:true});
+ }
+ fail(404,'Route inconnue.');
+}
+
 async function deltaRoute(req,env,path,b){
  const s=await student(req,env);if(s.changement_obligatoire||!s.classe.startsWith('4 '))fail(403,'Delta est réservé aux comptes de quatrième activés.');
  const scope=await digest('delta:'+s.token_hash);
+ if(path==='delta/rune'||path==='delta/rune-answer')return deltaRuneRoute(req,env,s,scope,path,b);
  if(path==='delta/state'&&req.method==='GET'){const row=await miniRead(env,s,'delta'),a=await miniState(env,s);return json({identifiant:s.identifiant,scope,avatar:a.avatar,appearance:a.appearance,avatarRevision:a.avatarRevision,progress:row.data.progress??null,revision:row.data.revision??0});}
  if(path==='delta/save'&&req.method==='POST'){if(b.scope!==scope)fail(403,'Session Delta modifiée. Rouvre le jeu.');const clean=deltaProgress(b.progress);if(!clean||!Number.isSafeInteger(b.revision)||b.revision<0)fail(400,'Sauvegarde Delta invalide.');const row=await miniRead(env,s,'delta');if((row.data.revision??0)!==b.revision)fail(409,'Une autre partie a été sauvegardée. Rouvre Delta depuis ton compte.');const revision=b.revision+1;await miniWrite(env,s,row,{revision,progress:clean},0);return json({ok:true,revision});}
  fail(404,'Route Delta inconnue.');
