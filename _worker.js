@@ -206,7 +206,80 @@ async function pyramidReplayRoute(req,env,s,path,b){
  fail(404,'Route inconnue.');
 }
 
-async function miniRoute(req,env,path,b){const game=path.startsWith('pyramides/'),s=await miniStudent(req,env,game);if(path.startsWith('pyramides/replay/'))return pyramidReplayRoute(req,env,s,path,b);if(path==='avatar/state'&&req.method==='GET')return json(await miniState(env,s));if(path==='avatar/equip'&&req.method==='POST'){let state=await miniState(env,s),avatar=MINI.validateAvatar(b.avatar,state.owned);if(!avatar)fail(400,'Objet non acquis ou avatar invalide.');let row=await miniRead(env,s,'avatar');const revision=Number.isSafeInteger(row.data.revision)?row.data.revision:0;if(b.avatarRevision!==revision)fail(409,'Ton avatar a changé sur un autre écran. Ferme et rouvre l’atelier.');await miniWrite(env,s,row,{avatar,revision:revision+1});return json(await miniState(env,s));}
+// R07: server-owned formative sessions. A practice response never creates a competence evidence row.
+function makePractice(kind,id,rng=Math.random){const n=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1));let a,b,h,d,q,k,z;
+if(kind==='pyramides'){switch(id){case'atelier':a=n(3,19);return {text:`Une base carrée a un côté de ${a} m. Calcule son aire.`,answer:a*a,unit:'m²',explain:`${a} × ${a} = ${a*a} m².`};case'rive':a=n(3,12);b=n(2,10);h=3*n(2,7);return{text:`Une pyramide a une base rectangulaire de ${a} m sur ${b} m et une hauteur de ${h} m. Calcule son volume.`,answer:a*b*h/3,unit:'m³',explain:`Aire de base : ${a} × ${b} = ${a*b} m². Volume : ${a*b} × ${h} ÷ 3 = ${a*b*h/3} m³.`};case'scribe':a=3*n(4,30);h=n(3,20);return{text:`Une pyramide a un volume de ${a*h/3} m³ et une aire de base de ${a} m². Calcule sa hauteur.`,answer:h,unit:'m',explain:`${a*h/3} × 3 ÷ ${a} = ${h} m.`};default:a=n(2,12);h=3*n(1,5);return{text:`Une pyramide a une base carrée de côté ${a} m et une hauteur de ${h} m. Quel est son volume en litres ? (1 m³ = 1 000 L)`,answer:a*a*h/3*1000,unit:'L',explain:`${a} × ${a} × ${h} ÷ 3 = ${a*a*h/3} m³ ; puis × 1 000 = ${a*a*h/3*1000} L.`}}}
+a=n(3,15);b=n(4,18);d=n(2,9);switch(id){case'boutique':return{text:`Calcule ${a} − ${b} + ${d}.`,answer:a-b+d,unit:'',explain:`${a} − ${b} = ${a-b}, puis ${a-b} + ${d} = ${a-b+d}.`};case'forge':h=n(2,6);return{text:`Calcule −${a} + ${h} × ${d} − ${b}.`,answer:-a+h*d-b,unit:'',explain:`${h} × ${d} = ${h*d}, puis −${a} + ${h*d} − ${b} = ${-a+h*d-b}.`};case'foret':q=n(2,8);k=n(2,7);return{text:`Calcule ${q*k} ÷ (−${a} + ${a+k}) − ${d}.`,answer:q-d,unit:'',explain:`−${a} + ${a+k} = ${k}, puis ${q*k} ÷ ${k} − ${d} = ${q-d}.`};case'laboratoire':return{text:`Pars de −${a}, soustrais ${b}, multiplie le résultat par −${d}, puis ajoute 2.`,answer:(a+b)*d+2,unit:'',explain:`−${a} − ${b} = −${a+b} ; multiplié par −${d} : ${(a+b)*d} ; puis + 2 = ${(a+b)*d+2}.`};case'golem':q=n(2,8);z=n(2,5);return{text:`Calcule (−${d}) × (${a} − ${a+b}) + ${q*z} ÷ (−${z}).`,answer:d*b-q,unit:'',explain:`La parenthèse vaut −${b}. Le produit vaut ${d*b} et le quotient vaut −${q}. Résultat : ${d*b-q}.`};default:return{text:`Calcule −(${a} − ${a+b}) × (−${d}).`,answer:-b*d,unit:'',explain:`${a} − ${a+b} = −${b}. Son opposé est ${b}. ${b} × (−${d}) = −${b*d}.`}}}
+
+/* R06 — practice variants for the geometry and signed-number adventures.
+ * Same learning target at all three levels; no scored exercise is changed. */
+
+function miniTraining(kind,id,level,rng=Math.random){
+ if(level===2)return makePractice(kind,id,rng);
+ const easy=level===1,n=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1)),a=n(2,easy?5:12),b=n(2,easy?5:12),k=n(2,easy?4:8),h=3*k;
+ const f=v=>String(v).replace('-', '−').replace('.',','),q=(text,answer,unit,explain)=>({text,answer,unit,explain});
+ if(kind==='pyramides'){
+  if(id==='atelier')return easy?q('Une base carrée a un côté de '+a+' m. Calcule son aire.',a*a,'m²','Aire = côté × côté = '+a+' × '+a+' = '+a*a+'.'):q('Une base triangulaire a une base de '+(2*a+1)+' m et une hauteur de '+b+' m. Calcule son aire.',(2*a+1)*b/2,'m²','Aire = base × hauteur ÷ 2 = '+f((2*a+1)*b/2)+'.');
+  if(id==='rive')return easy?q('L’aire de base d’une pyramide est '+a*b+' m² et sa hauteur '+h+' m. Calcule son volume.',a*b*k,'m³','V = aire de base × hauteur ÷ 3 = '+a*b*k+'.'):q('Une pyramide a une base triangulaire de base '+(2*a+1)+' m et de hauteur '+b+' m. La hauteur de la pyramide est '+h+' m. Calcule son volume.',(2*a+1)*b*k/2,'m³','Aire de base = '+f((2*a+1)*b/2)+' m² ; multiplie par '+h+' puis divise par 3.');
+  if(id==='scribe')return easy?q('Une pyramide a pour volume '+a*k+' m³ et aire de base '+a+' m². Calcule sa hauteur.',h,'m','h = 3V ÷ aire de base = '+h+'.'):q('Une pyramide de base carrée a un volume de '+a*a*k+' m³ et une hauteur de '+h+' m. Calcule le côté de sa base.',a,'m','Aire de base = 3V ÷ h = '+a*a+' m² ; côté = '+a+' m.');
+  return easy?q('Le volume d’une pyramide est '+a+' m³. Convertis-le en litres (1 m³ = 1 000 L).',a*1000,'L','Multiplie par 1 000.'):q('Deux pyramides identiques ont chacune une base rectangulaire de '+a+' m sur '+b+' m et une hauteur de '+h+' m. Elles sont remplies à moitié. Quel volume total contiennent-elles en litres ?',a*b*k*1000,'L','Le volume d’une pyramide est '+a*b*k+' m³. Deux moitiés donnent un volume entier. Multiplie par 1 000.');
+ }
+ if(id==='boutique')return easy?q('Calcule '+a+' − '+b+'.',a-b,'','Compare les deux nombres : '+f(a-b)+'.'):q('Calcule (−'+a+') − (−'+b+') + (−'+k+') − '+h+'.',-a+b-k-h,'','Soustraire un négatif revient à ajouter son opposé. Résultat : '+f(-a+b-k-h)+'.');
+ if(id==='forge')return easy?q('Calcule (−'+a+') × '+b+'.',-a*b,'','Signes contraires : résultat négatif.'):q('Calcule '+a+' − (−'+b+') × '+k+' + (−'+h+').',a+b*k-h,'','Effectue le produit en premier : −'+b*k+'.');
+ if(id==='foret')return easy?q('Calcule (−'+a*b+') ÷ '+a+'.',-b,'','Signes contraires : résultat négatif.'):q('Calcule '+a*b*k+' ÷ (−'+a+' × '+b+') − (−'+h+').',h-k,'','Le diviseur vaut −'+a*b+' ; le quotient −'+k+'.');
+ if(id==='laboratoire')return easy?q('Choisis −'+a+', ajoute '+b+', puis multiplie par '+k+'. Résultat ?',(-a+b)*k,'','Effectue les étapes dans l’ordre.'):q('Un programme retire '+b+' au nombre choisi, multiplie par −'+k+' puis ajoute '+h+'. Il donne '+f(-(a-b)*k+h)+'. Quel nombre a été choisi ?',a,'','Remonte les étapes : retire '+h+', divise par −'+k+' puis ajoute '+b+'.');
+ if(id==='golem')return easy?q('Calcule '+a+' + (−'+b+') × '+k+'.',a-b*k,'','La multiplication est prioritaire.'):q('Calcule (−'+a+') × ('+b+' − '+(b+k)+') + (−'+b*h+') ÷ '+b+'.',a*k-h,'','Parenthèse : −'+k+' ; produit : '+a*k+' ; quotient : −'+h+'.');
+ return easy?q('Calcule l’opposé de −'+a+'.',a,'','L’opposé a le signe contraire.'):q('Calcule −('+a+' − '+(a+b)+') × (−'+k+') − (−'+h+').',h-b*k,'','La parenthèse vaut −'+b+' ; son opposé vaut '+b+'.');
+}
+
+function observePractice(profile,key,ok,{assisted=false}={}){
+ const previous=profile[key]||{level:2,success:0,miss:0,seen:[]};
+ let {level,success,miss}=previous;
+ if(assisted&&ok){success=0;miss=0;}
+ else if(ok){miss=0;if(++success===2){level=Math.min(3,level+1);success=0;}}
+ else{success=0;if(++miss===2){level=Math.max(1,level-1);miss=0;}}
+ profile[key]={...previous,level,success,miss};
+ return level;
+}
+
+function trainingPublic(g,id){
+ const p=g.training?.[id];if(!p)return {level:2,question:null};
+ const q=p.current;
+ return {level:p.level,question:q?{id:q.id,text:q.text,unit:q.unit,trainingLevel:q.trainingLevel,answered:q.recorded,assisted:q.assisted}:null};
+}
+function trainingStart(g,kind,id,rng=Math.random,questionId=rand(16)){
+ const all=g.training||{},p=all[id]||{level:2,success:0,miss:0,seen:[]};
+ let q;for(let i=0;i<64;i++){q=miniTraining(kind,id,p.level,rng);if(!p.seen.includes(q.text))break;}
+ g.training={...all,[id]:{...p,seen:[...p.seen,q.text].slice(-8),current:{...q,id:questionId,trainingLevel:p.level,recorded:false,assisted:false}}};
+ return trainingPublic(g,id);
+}
+function trainingRespond(g,id,questionId,answer,help=false){
+ const p=g.training?.[id],q=p?.current;
+ if(!q||q.id!==questionId)return null;
+ if(help){q.assisted=true;return {...trainingPublic(g,id),explain:q.explain};}
+ if(typeof answer!=='string'||!answer.trim()||answer.length>80||!Number.isFinite(fourthNumeric(answer)))return null;
+ const good=MINI.correct(q,answer),first=!q.recorded;
+ if(first){q.recorded=true;observePractice(g.training,id,good,{assisted:q.assisted});}
+ return {...trainingPublic(g,id),good,first,...(good?{explain:q.explain}:{})};
+}
+async function trainingRoute(req,env,s,kind,path,b){
+ const row=await miniRead(env,s,kind),g=row.data,missions=kind==='pyramides'?MINI.missions:MINI.alchemyMissions;
+ const id=req.method==='GET'?new URL(req.url).searchParams.get('mission'):b.mission;
+ if(!missions.some(m=>m.id===id))fail(400,'Atelier inconnu.');
+ if(path===kind+'/training/state'&&req.method==='GET')return json(trainingPublic(g,id));
+ if(req.method!=='POST')fail(405,'Méthode refusée.');
+ await limit(env,'training:'+s.eleve_id,240,3600);
+ let result;
+ if(path===kind+'/training/start')result=trainingStart(g,kind,id);
+ else if(path===kind+'/training/answer'||path===kind+'/training/help')result=trainingRespond(g,id,b.id,b.answer,path.endsWith('/help'));
+ else fail(404,'Route inconnue.');
+ if(!result)fail(409,'Question expirée ou réponse invalide. Recharge un entraînement.');
+ const count=(g.done||[]).filter(k=>k!=='secret').length,progress=Math.min(100,count*(kind==='pyramides'?25:20));
+ await miniWrite(env,s,row,g,progress);
+ return json(result);
+}
+
+async function miniRoute(req,env,path,b){const game=path.startsWith('pyramides/'),s=await miniStudent(req,env,game);if(path.startsWith('pyramides/training/'))return trainingRoute(req,env,s,'pyramides',path,b);if(path.startsWith('pyramides/replay/'))return pyramidReplayRoute(req,env,s,path,b);if(path==='avatar/state'&&req.method==='GET')return json(await miniState(env,s));if(path==='avatar/equip'&&req.method==='POST'){let state=await miniState(env,s),avatar=MINI.validateAvatar(b.avatar,state.owned);if(!avatar)fail(400,'Objet non acquis ou avatar invalide.');let row=await miniRead(env,s,'avatar');const revision=Number.isSafeInteger(row.data.revision)?row.data.revision:0;if(b.avatarRevision!==revision)fail(409,'Ton avatar a changé sur un autre écran. Ferme et rouvre l’atelier.');await miniWrite(env,s,row,{avatar,revision:revision+1});return json(await miniState(env,s));}
  if(game&&req.method==='POST'){await limit(env,'mini:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'pyramides'),g={done:[],attempts:0,practice:0,first:{},...row.data};if(path==='pyramides/practice'){g.practice++;await miniWrite(env,s,row,g,g.done.length*25);return json(await miniState(env,s));}if(path==='pyramides/answer'){const m=MINI.missions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,g.done.length*25);let competenceSaved=true;try{await fourthSync(env,s,'pyramides',g);}catch{competenceSaved=false;}return json({...await miniState(env,s),correct,competenceSaved});}}
  fail(404,'Route inconnue.');}
 async function alchemyStudent(req,env){const s=await miniStudent(req,env,false);if(!alchemyEnabled(env)||!s.classe.startsWith('4 '))fail(403,'Aventure non activée pour cette classe.');return s;}
@@ -310,7 +383,7 @@ async function alchemyReplayRoute(req,env,s,path,b){
  fail(404,'Route inconnue.');
 }
 
-async function alchemyRoute(req,env,path,b){const s=await alchemyStudent(req,env);if(path.startsWith('alchimiste/replay/'))return alchemyReplayRoute(req,env,s,path,b);if(path==='alchimiste/state'&&req.method==='GET')return json(await miniState(env,s,'alchimiste'));if(req.method!=='POST'||!['alchimiste/practice','alchimiste/answer'].includes(path))fail(404,'Route inconnue.');await limit(env,'alchemy:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'alchimiste'),g={done:[],attempts:0,practice:0,first:{},...row.data};const progress=()=>Math.min(100,g.done.filter(k=>k!=='secret').length*20);if(path==='alchimiste/practice'){g.practice++;await miniWrite(env,s,row,g,progress());return json(await miniState(env,s,'alchimiste'));}const m=MINI.alchemyMissions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,progress());let competenceSaved=true;try{await fourthSync(env,s,'alchimiste',g);}catch{competenceSaved=false;}return json({...await miniState(env,s,'alchimiste'),correct,competenceSaved});}
+async function alchemyRoute(req,env,path,b){const s=await alchemyStudent(req,env);if(path.startsWith('alchimiste/training/'))return trainingRoute(req,env,s,'alchimiste',path,b);if(path.startsWith('alchimiste/replay/'))return alchemyReplayRoute(req,env,s,path,b);if(path==='alchimiste/state'&&req.method==='GET')return json(await miniState(env,s,'alchimiste'));if(req.method!=='POST'||!['alchimiste/practice','alchimiste/answer'].includes(path))fail(404,'Route inconnue.');await limit(env,'alchemy:'+s.eleve_id,180,3600);const row=await miniRead(env,s,'alchimiste'),g={done:[],attempts:0,practice:0,first:{},...row.data};const progress=()=>Math.min(100,g.done.filter(k=>k!=='secret').length*20);if(path==='alchimiste/practice'){g.practice++;await miniWrite(env,s,row,g,progress());return json(await miniState(env,s,'alchimiste'));}const m=MINI.alchemyMissions[g.done.length];if(!m||m.id!==b.id)fail(409,'Mission déjà réussie ou non accessible.');if(typeof b.answer!=='string'||b.answer.length>32)fail(400,'Réponse invalide.');const correct=MINI.correct(m,b.answer);g.attempts++;if(!(m.id in g.first))g.first[m.id]=correct;if(correct)g.done.push(m.id);await miniWrite(env,s,row,g,progress());let competenceSaved=true;try{await fourthSync(env,s,'alchimiste',g);}catch{competenceSaved=false;}return json({...await miniState(env,s,'alchimiste'),correct,competenceSaved});}
 async function miniPage(req,env,kind='pyramides'){try{let u=new URL(req.url);if(kind==='alchimiste')await alchemyStudent(req,env);else await miniStudent(req,env,u.searchParams.get('avatar')!=='1');u.pathname='/'+kind+'/';let res=await env.ASSETS.fetch(new Request(u,req));if(res.status===404){u.pathname='/'+kind+'/index.html';res=await env.ASSETS.fetch(new Request(u,req));}if(!res.ok)return res;let h=new Headers(res.headers);h.set('Cache-Control','no-store');h.set('Referrer-Policy','no-referrer');h.set('X-Content-Type-Options','nosniff');h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");return new Response(res.body,{status:res.status,headers:h});}catch(e){if(e instanceof HttpError&&[401,403].includes(e.status))return Response.redirect(new URL('/college?compte=1',req.url),303);return new Response('Aventure indisponible.',{status:503});}}
 async function miniTeacher(req,env,kind='pyramides'){const id=Number(new URL(req.url).searchParams.get('classe'));if(!Number.isSafeInteger(id)||id<1)fail(400,'Classe invalide.');const m=await miniMission(env,kind);const rows=(await stmt(env,'SELECT e.identifiant,e.actif,p.sauvegarde_json,p.date_modification FROM eleves e LEFT JOIN progression p ON p.eleve_id=e.id AND p.mission_id=? WHERE e.classe_id=? AND e.actif=1 ORDER BY e.identifiant',m,id).all()).results;return json({eleves:rows.map(e=>{const d=rpmParse(e.sauvegarde_json)||{};return {identifiant:e.identifiant,done:kind==='alchimiste'?(d.done||[]).filter(k=>k!=='secret').length:d.done?.length||0,secret:kind==='alchimiste'&&(d.done||[]).includes('secret'),score:kind==='alchimiste'?(MINI.alchemyMissions.slice(0,5).every(m=>(d.done||[]).includes(m.id)&&typeof d.first?.[m.id]==='boolean')?MINI.alchemyMissions.slice(0,5).filter(m=>d.first[m.id]===true).length*4:null):(MINI.missions.every(m=>(d.done||[]).includes(m.id)&&typeof d.first?.[m.id]==='boolean')?MINI.missions.filter(m=>d.first[m.id]===true).length*5:null),attempts:d.attempts||0,practice:d.practice||0,date_modification:e.date_modification};})});}
 
