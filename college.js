@@ -123,6 +123,35 @@ async function loadCapsuleAdmin(){
  }catch(e){if(valid())root.textContent=e.message;}
 }
 
+
+let itemGamesModule;
+const getItemGames=()=>itemGamesModule??=import('/remediation/item-games.mjs');
+function itemMissionLink(g){
+ const a=document.createElement('a');a.className='item-mission-link';a.href=g.href;a.target='_blank';a.rel='noopener noreferrer';
+ const title=document.createElement('strong');title.textContent=g.title+' — '+g.missionTitle;
+ const desc=document.createElement('span');desc.textContent=g.code+' · '+g.reason;
+ a.append(title,desc);return a;
+}
+async function showItemGames(root,code,valid){
+ try{const {gamesForItem}=await getItemGames();if(!valid()||!root.isConnected)return;
+ const games=gamesForItem(code);root.replaceChildren();
+ const h=document.createElement('h5');h.textContent='Missions de jeu ciblées';root.append(h);
+ if(!games.length){const p=document.createElement('p');p.textContent='Pas encore de mission spécifique associée à cet item. Utilise l’entraînement et le défi proposés.';root.append(p);return;}
+ for(const g of games)root.append(itemMissionLink(g));
+ const p=document.createElement('p');p.textContent='Ces missions servent à s’entraîner. Pour mesurer tes progrès, reviens au livret et réalise un défi sans aide.';root.append(p);
+ }catch{if(valid()&&root.isConnected)root.textContent='Missions indisponibles. L’entraînement reste accessible.';}
+}
+function appendGameRecommendations(root,data){
+ const epoch=skillEpoch,box=document.createElement('section');box.className='item-recommendations item-game-recommendations';root.append(box);
+ getItemGames().then(({gameRecommendations})=>{if(epoch!==skillEpoch||!box.isConnected||!currentStudent)return;
+ const games=gameRecommendations(data.sous_competences);
+ if(!games.length){box.remove();return;}
+ const h=document.createElement('h4');h.textContent='Missions de jeu pour progresser';box.append(h);
+ for(const g of games)box.append(itemMissionLink(g));
+ const p=document.createElement('p');p.className='small';p.textContent='Entraînement formatif : les niveaux du livret ne changent pas en ouvrant une mission.';box.append(p);
+ }).catch(()=>{if(box.isConnected)box.remove();});
+}
+
 async function openItemSupport(code,canChallenge){
  const panel=$('itemChallenge'),epoch=skillEpoch,sequence=++itemChallengeSequence;
  if(!panel||!currentStudent)return;
@@ -135,7 +164,7 @@ async function openItemSupport(code,canChallenge){
   panel.replaceChildren(el('h4','Remédiation · '+code),el('p','Entraînement sans note et sans validation automatique.'),el('h5','Méthode'),el('p',s.method),el('h5','Exemple expliqué'),el('p',s.example));
   const links=el('div');links.className='item-support-links';
   for(const notion of s.notions){const a=el('a','Revoir : '+notion.replaceAll('-',' '));a.href='/remediation/?notion='+encodeURIComponent(notion);a.target='_blank';a.rel='noopener';links.append(a);}
-  panel.append(links);const videos=el('section');videos.className='item-video-links';panel.append(videos);showItemCapsules(videos,code,s.notions,valid);
+  panel.append(links);const videos=el('section');videos.className='item-video-links';panel.append(videos);showItemCapsules(videos,code,s.notions,valid);const games=el('section');games.className='item-game-links';panel.append(games);showItemGames(games,code,valid);
   const close=el('button','Fermer');close.type='button';close.onclick=resetItemChallenge;
   const next=el('button',s.practice?'Passer à un nouveau défi sans aide':'Consulter l’activité avec le professeur');next.type='button';next.hidden=!!s.practice;next.disabled=!!s.practice&&!canChallenge;next.onclick=()=>openItemChallenge(code);
   if(s.practice){
@@ -158,7 +187,7 @@ function renderDetailedLedger(root,data,interactive=false,teacherStudent=null){
  root.replaceChildren();
  const label=document.createElement('p');label.className='small';label.textContent='Indices récents, calculés sur les défis écrits corrigés par le serveur. Une décision du professeur, lorsqu’elle existe, est affichée en priorité ; l’indice automatique reste visible.';root.append(label);
  const rows=data?.sous_competences||[];
- if(interactive&&/^([34]) /.test(currentStudent?.classe||''))appendItemRecommendations(root,data);
+ if(interactive&&/^([34]) /.test(currentStudent?.classe||'')){appendItemRecommendations(root,data);appendGameRecommendations(root,data);}
  for(const family of ['CH','MO','RE','RA','CA','CO']){
   const group=document.createElement('details');group.className='subskill-group';const head=document.createElement('summary');const items=rows.filter(r=>r.famille===family);
   head.textContent=({CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'})[family]+' · '+items.filter(r=>r.observations>0||r.niveau_professeur!=null).length+'/'+items.length+' items observés';
