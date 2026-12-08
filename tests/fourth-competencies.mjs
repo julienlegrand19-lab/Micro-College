@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 const source=await readFile('_worker.js','utf8');
-const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect};').toString('base64'));
+const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect,deltaRuneQuestion,deltaRuneKey,deltaSkillQuestion,deltaSkillById}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect,deltaRuneQuestion,deltaRuneKey,deltaSkillQuestion,deltaSkillById};').toString('base64'));
 const db=new DatabaseSync(':memory:');
 db.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE classes(id INTEGER PRIMARY KEY,nom TEXT,annee_scolaire TEXT);
@@ -518,3 +518,57 @@ let wrong12=await nextScratch();wrong12.answer[1]='DD';v12=await api('expedition
 v12=await api('expeditions/reponse',newToken12,await nextScratch());assert.equal(v12.competences.find(c=>c.code==='CH').niveau,3);
 v12=await api('expeditions/reponse',newToken12,await nextScratch());assert.equal(v12.competences.find(c=>c.code==='CH').niveau,4);
 assert.equal(count12,768);console.log('R12_SKILLS_OK : 768 défis, six jeux, migration sans perte, tickets et niveau 4 après deux confirmations consécutives');
+
+// R13: signed adventure runes and separate structured competence challenges.
+const oldDelta13=await api('delta/state',tokens[0]),scope13=oldDelta13.scope;
+const ev13=db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n;
+let runeCount13=0;
+for(let world=0;world<6;world++)for(let level=0;level<3;level++)for(let gate=0;gate<4;gate++)for(let index=0;index<(world===5?4:2);index++)for(let n=0;n<40;n++){
+ const op=['+','−','×','÷'][(n+gate+index)%4],seed=n+8193*index+97*gate,q=deltaRuneQuestion(world,level,gate,index,op,seed);
+ const expr=q.label.replaceAll('−','-').replaceAll('×','*').replaceAll('÷','/');
+ assert.ok(/^[\d ()+*/-]+$/.test(expr));assert.ok(Function('return ('+expr+')')()===q.v);
+ assert.ok(q.choices.includes(q.v));assert.equal(new Set(q.choices).size,q.choices.length);assert.equal(deltaRuneKey(q),deltaRuneKey(deltaRuneQuestion(world,level,gate,index,op,seed)));runeCount13++;
+}
+assert.equal(runeCount13,6720);
+for(let world=0;world<6;world++){
+ const params={scope:scope13,world,level:2,gate:3,index:1,operation:'×',history:[]};
+ const issue=await api('delta/rune',tokens[0],params);assert.equal(issue.status,200);const q=issue.question;
+ const body={scope:scope13,...q.r13,answer:q.v};
+ assert.equal((await api('delta/rune-answer',tokens[0],{...body,seed:(body.seed+1)>>>0})).status,403);
+ assert.equal((await api('delta/rune-answer',tokens[0],{...body,world:(world+1)%6})).status,403);
+ const other=await api('delta/state',tokens[1]);assert.equal((await api('delta/rune-answer',tokens[1],{...body,scope:other.scope})).status,403);
+ const wrong=await api('delta/rune-answer',tokens[0],{...body,answer:q.choices.find(x=>x!==q.v),good:true});assert.equal(wrong.good,false);assert.equal(wrong.formative,true);
+ const good=await api('delta/rune-answer',tokens[0],body);assert.equal(good.good,true);assert.equal(good.expected,q.v);
+}
+assert.equal((await api('delta/rune',tokens[2],{scope:scope13,world:0,level:0,gate:0,index:0})).status,403);
+assert.deepEqual((await api('delta/state',tokens[0])).progress,oldDelta13.progress);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,ev13);
+assert.equal((await api('delta/defi?world=0&scope='+scope13,tokens[0])).status,503);
+const oldEv13=JSON.stringify(db.prepare('SELECT rowid,* FROM rpm_competence_evidence ORDER BY rowid').all()),oldSteps13=JSON.stringify(db.prepare('SELECT * FROM rpm_competence_steps ORDER BY eleve_id,jeu,question_code').all());
+db.exec('BEGIN');db.exec(await readFile('migrations/009-rpm-delta.sql','utf8'));db.exec('COMMIT');
+assert.equal(JSON.stringify(db.prepare('SELECT rowid,* FROM rpm_competence_evidence ORDER BY rowid').all()),oldEv13);
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM rpm_competence_steps ORDER BY eleve_id,jeu,question_code').all()),oldSteps13);
+assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+db.prepare('INSERT INTO eleves VALUES(5,1,?,1)').run('E05');
+db.prepare('INSERT INTO comptes VALUES(5,5,?,0)').run('test');
+const token13='f'.repeat(64);db.prepare('INSERT INTO sessions VALUES(?,5,?)').run(await hash(token13),'2999-01-01T00:00:00.000Z');
+const freshScope13=(await api('delta/state',token13)).scope;
+const correct13=q=>deltaSkillById(q.id).fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer));
+const get13=async world=>{const r=await api('delta/defi?world='+world+'&scope='+freshScope13,token13);assert.equal(r.status,200);assert.ok(r.question&&!JSON.stringify(r.question).includes('"answer"'));return {world,scope:freshScope13,id:r.question.id,ticket:r.question.ticket,answer:correct13(r.question)};};
+let skillCount13=0;
+for(let world=0;world<6;world++){
+ const seen=new Set();
+ for(let n=0;n<128;n++){const q=deltaSkillQuestion(world,n);assert.ok(!seen.has(q.text));seen.add(q.text);assert.deepEqual(deltaSkillById(q.id),q);assert.equal(q.confirmation,n>=64);assert.ok(q.fields.every(f=>f.answer!==undefined));skillCount13++;}
+}
+assert.equal(skillCount13,768);
+assert.equal((await api('delta/defi?world=0&scope='+freshScope13,tokens[0])).status,403);
+let res13;
+for(let i=0;i<5;i++){const body=await get13(i);assert.equal((await api('delta/defi-answer',token13,{...body,ticket:'bad'})).status,403);res13=await api('delta/defi-answer',token13,body);assert.equal(res13.status,200);assert.equal(res13.correct,true);assert.equal((await api('delta/defi-answer',token13,body)).status,409);}
+assert.equal(res13.competences.find(c=>c.code==='CA').niveau,3);
+res13=await api('delta/defi-answer',token13,await get13(5));assert.equal(res13.competences.find(c=>c.code==='CA').confirmations,1);
+const wrong13=await get13(5);wrong13.answer[0]='incorrect';res13=await api('delta/defi-answer',token13,wrong13);assert.equal(res13.correct,false);assert.equal(res13.competences.find(c=>c.code==='CA').confirmations,0);
+res13=await api('delta/defi-answer',token13,await get13(4));assert.equal(res13.competences.find(c=>c.code==='CA').niveau,3);
+res13=await api('delta/defi-answer',token13,await get13(3));assert.equal(res13.competences.find(c=>c.code==='CA').niveau,4);
+assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rpm_competence_steps WHERE eleve_id=5 AND jeu='delta-competences'").get().n,9);
+assert.deepEqual((await api('delta/state',tokens[0])).progress,oldDelta13.progress);
+console.log('R13_DELTA_OK : 6720 runes, 768 défis, signatures, sauvegardes préservées, détails et deux confirmations');
