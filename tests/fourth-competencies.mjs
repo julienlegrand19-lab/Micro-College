@@ -572,3 +572,21 @@ res13=await api('delta/defi-answer',token13,await get13(3));assert.equal(res13.c
 assert.equal(db.prepare("SELECT COUNT(*) AS n FROM rpm_competence_steps WHERE eleve_id=5 AND jeu='delta-competences'").get().n,9);
 assert.deepEqual((await api('delta/state',tokens[0])).progress,oldDelta13.progress);
 console.log('R13_DELTA_OK : 6720 runes, 768 défis, signatures, sauvegardes préservées, détails et deux confirmations');
+
+// R14 — read-only teacher history, exact class scope and formative / assessment distinction.
+const snap14=JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),evidence14=db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n;
+assert.equal((await api('admin/historique?classe=1',tokens[0])).status,401);
+assert.equal((await api('admin/historique?classe=0',admin,undefined,true)).status,400);
+assert.equal((await api('admin/historique?classe=999',admin,undefined,true)).status,404);
+const class14=await api('admin/historique?classe=1',admin,undefined,true);
+assert.equal(class14.status,200);assert.equal(class14.classe,'4 Sand');assert.deepEqual(class14.eleves.map(e=>e.identifiant),['E01','E02','E04','E05']);
+const pupil14=class14.eleves.find(e=>e.identifiant==='E01');
+assert.equal(pupil14.competences.length,6);assert.ok(pupil14.jeux.some(g=>g.game==='pyramides'&&g.attempts.some(a=>a.score===19)));
+for(const id of ['signes','pythagore','thales','decimaux','fractions','scratch'])assert.ok(pupil14.jeux.some(g=>g.game===id&&g.attempts.some(a=>a.score===18.67)&&g.source==='serveur-formatif'));
+assert.ok(pupil14.jeux.some(g=>g.game==='delta'&&g.source==='jeu-formatif'));
+const d14=class14.eleves.find(e=>e.identifiant==='E05');assert.equal(d14.competences.find(c=>c.code==='CA').niveau,4);assert.ok(d14.notions.some(n=>n.id==='priorites'||n.id==='relatifs-add'));
+const third14=await api('admin/historique?classe=2',admin,undefined,true);
+assert.deepEqual(third14.eleves.map(e=>e.identifiant),['E03']);assert.ok(third14.eleves[0].notes.some(n=>n.jeu==='brevet-verifie'&&n.score===20&&n.source==='evaluation-serveur'));assert.ok(third14.eleves[0].jeux.some(g=>g.game==='dnb'&&g.original.score===19&&g.source==='jeu-formatif'));
+for(const data of [class14,third14])for(const key of ['mot_de_passe_hash','token_hash','sauvegarde_json','details_json','generated','reponse_eleve','ticket'])assert.ok(!JSON.stringify(data).includes('"'+key+'"'));
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),snap14);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence14);
+console.log('R14_TEACHER_OK : deux classes, historique des notes, six expéditions, remédiations, isolation et aucune modification');
