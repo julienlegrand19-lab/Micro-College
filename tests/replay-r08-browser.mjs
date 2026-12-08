@@ -36,7 +36,7 @@ try{
  const ev=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
  await send('Page.enable');await send('Runtime.enable');await send('Network.enable');
  await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.confirm=()=>true;'});
- async function go(path,ready){errors.length=0;await send('Page.navigate',{url:origin+path});await wait(()=>ev('location.pathname==='+JSON.stringify(new URL(path,origin).pathname)+' && document.readyState==="complete" && ('+ready+')'),path);await sleep(200);}
+ async function go(path,ready){errors.length=0;await send('Page.navigate',{url:origin+path});try{await wait(()=>ev('location.href==='+JSON.stringify(origin+path)+' && document.readyState==="complete" && ('+ready+')'),path);await sleep(200);}catch(e){console.error('R08_DIAGNOSTIC',path,JSON.stringify(await ev('({href:location.href,title:document.title,status:document.getElementById("status")?.textContent,body:document.body?.innerText.slice(0,600),scripts:[...document.scripts].map(s=>s.src)})')),errors);throw e;}}
  function checkErrors(path){assert.deepEqual(errors,[],path+' runtime errors');}
  let games=0;
  for(const id of ['signes','pythagore','thales','decimaux','fractions','scratch']){
