@@ -26,3 +26,5 @@
 .subskill-challenge{border:2px solid #8799a155;border-radius:12px;padding:14px;margin:12px 0}.subskill-challenge form{display:grid;gap:12px}.subskill-challenge label{display:grid;gap:4px}.subskill-challenge input{min-width:0;width:100%;max-width:440px}.subskill-challenge button,.subskill-grid button{min-height:44px;margin-top:8px;white-space:normal}
 
 .teacher-item-editor{margin-top:10px;border-top:1px solid #8799a155;padding-top:8px}.teacher-item-editor form{display:grid;gap:8px}.teacher-item-editor label{display:grid;gap:4px}.teacher-item-editor select,.teacher-item-editor textarea{width:100%;min-width:0;max-width:100%;font:inherit}.teacher-item-editor textarea{resize:vertical;padding:8px}.teacher-item-editor p{overflow-wrap:anywhere}.teacher-item-editor button{min-height:44px}
+
+.item-recommendations{padding:12px;border:1px solid #8799a155;border-radius:12px;margin:12px 0}.item-recommendations button,.item-support-links a{min-height:44px;margin:4px;padding:8px;white-space:normal}.item-support-links{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.subskill-challenge h5{margin:12px 0 6px}.subskill-challenge [role=status] p{overflow-wrap:anywhere}
