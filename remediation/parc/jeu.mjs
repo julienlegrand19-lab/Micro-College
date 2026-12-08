@@ -1,3 +1,4 @@
+import {parkItem,showItemCompetencies} from '../../shared/item-competencies.mjs';
 import {bridges,bisectors,bridgeCheck,lineCheck,clampPoint,compassMissions,compassIntersections} from './mecanique.mjs';
 import {bridgeOverlay,studioOverlay,valley,studio} from './art.mjs';
 import {bridgeProof,lineProof,proofCheck} from './preuve.mjs';
@@ -50,7 +51,7 @@ function move(dx,dy){if(done||compass||proof)return;const pos=selected==='p'?p:q
 function setValue(n){if(done||proof)return;value=Math.min(32,Math.max(1,Math.round(n)));update();}
 function start(){
  cinema.stop();clearCoach();exploration=false;build=bridgeStart();probe=.5;$('explore').hidden=true;$('explorePanel').hidden=true;$('probe').value=50;$('buildLength').value=1;$('buildValue').textContent='1 m';done=false;help=false;drag=null;proof=null;selected='p';$('proof').hidden=true;$('proofFields').replaceChildren();$('proofFeedback').textContent='';$('proofConclusion').textContent='';$('proofSubmit').disabled=false;$('proofEdit').hidden=false;const mission=m();value=3;p=mission.p?.slice();q=mission.q?.slice();compass=mission.compass?{radius:2,a:false,b:false,marked:0,intersections:null,used:[]}:null;
- $('step').textContent='CHANTIER '+(index+1)+' / '+missions.length;$('mission').textContent=leo?'TABLE DE CONSTRUCTION':'PLAN DE CONSTRUCTION';$('missionTitle').textContent=mission.title;$('story').textContent=mission.story;
+ $('step').textContent='CHANTIER '+(index+1)+' / '+missions.length;$('mission').textContent=leo?'TABLE DE CONSTRUCTION':'PLAN DE CONSTRUCTION';$('missionTitle').textContent=mission.title;$('story').textContent=mission.story;showItemCompetencies($('story'),parkItem(leo?'leo':'bat',mission));
  $('given').textContent=leo?'A ('+mission.a.join(' ; ')+') et B ('+mission.b.join(' ; ')+'). Construis la médiatrice de [AB].':'Triangle ABC rectangle en A. '+[['AB',mission.a,'a'],['AC',mission.b,'b'],['BC',mission.c,'c']].map(([name,length,key])=>name+' = '+(mission.missing===key?'?':length+' m')).join(' · ')+'.';
  $('feedback').textContent='';$('feedback').className='';$('next').hidden=true;$('review').hidden=true;$('verify').hidden=false;$('hint').disabled=false;
  const c=$('controls');c.replaceChildren();
