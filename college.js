@@ -53,22 +53,47 @@ async function openItemChallenge(code){
  }catch(e){if(valid()){panel.replaceChildren(el('h4','Défi ciblé · '+code),el('p',e.message));const b=el('button','Fermer');b.type='button';b.onclick=close;panel.append(b);}}
 }
 
-function renderDetailedLedger(root,data,interactive=false){
+
+function teacherItemEditor(card,s,student){
+ const classe=Number($('adminClass').value),epoch=dashboardEpoch,identifiant=student.identifiant;
+ const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};
+ const valid=()=>epoch===dashboardEpoch&&classe===Number($('adminClass').value)&&historySelected===identifiant&&card.isConnected;
+ const panel=el('details'),head=el('summary','Évaluer cet item');panel.className='teacher-item-editor';panel.append(head);
+ const form=el('form'),label=el('label','Niveau retenu par le professeur'),select=el('select');
+ for(const [key,name] of [['','Choisir…'],['0','0 — Non évaluée'],['1','1 — Maîtrise fragile'],['2','2 — En progrès'],['3','3 — Maîtrise satisfaisante'],['4','4 — Très bonne maîtrise'],['remove','Retirer ma décision (indice automatique)']]){
+  const o=el('option',name);o.value=key;select.append(o);
+ }
+ select.value=s.niveau_professeur==null?'':String(s.niveau_professeur);select.required=true;label.append(select);
+ const reasonLabel=el('label','Observation pédagogique (réservée au professeur)'),reason=el('textarea');reason.required=true;reason.maxLength=500;reason.rows=3;reason.placeholder='Ex. : démonstration rédigée sans aide, exercice du 8 décembre.';reasonLabel.append(reason);
+ const button=el('button','Enregistrer la décision');button.type='submit';const feedback=el('p');feedback.setAttribute('role','status');
+ form.append(label,reasonLabel,button);panel.append(form,feedback);
+ if(s.justification)panel.append(el('p','Dernière observation : '+s.justification));
+ const history=el('button','Historique des décisions');history.type='button';const log=el('div');panel.append(history,log);
+ history.onclick=async()=>{history.disabled=true;try{const data=await api('admin/items/validation?classe='+classe+'&identifiant='+encodeURIComponent(identifiant)+'&item='+encodeURIComponent(s.code));if(!valid())return;log.replaceChildren();if(!data.events.length)log.textContent='Aucune décision enregistrée.';for(const e of data.events)log.append(el('p',e.date_creation+' · '+(e.niveau==null?'Décision retirée':e.niveau+'/4')+' · '+e.justification));}catch(e){if(valid())log.textContent=e.message;}finally{if(valid())history.disabled=false;}};
+ form.onsubmit=async e=>{e.preventDefault();if(!valid()||button.disabled)return;button.disabled=true;
+ try{await api('admin/items/validation',{classe,identifiant,item:s.code,niveau:select.value==='remove'?null:Number(select.value),version:s.version_observation??0,justification:reason.value.trim()});if(!valid())return;feedback.textContent='Décision enregistrée.';await loadTeacherHistory(String(classe),epoch);}
+ catch(e){if(valid()){feedback.textContent=e.message;button.disabled=false;}}
+ };
+ card.append(panel);
+}
+
+function renderDetailedLedger(root,data,interactive=false,teacherStudent=null){
  root.replaceChildren();
- const label=document.createElement('p');label.className='small';label.textContent='Indices récents, calculés sur les défis écrits corrigés par le serveur. Ils ne remplacent pas les niveaux de maîtrise enregistrés par le professeur.';root.append(label);
+ const label=document.createElement('p');label.className='small';label.textContent='Indices récents, calculés sur les défis écrits corrigés par le serveur. Une décision du professeur, lorsqu’elle existe, est affichée en priorité ; l’indice automatique reste visible.';root.append(label);
  const rows=data?.sous_competences||[];
  for(const family of ['CH','MO','RE','RA','CA','CO']){
   const group=document.createElement('details');group.className='subskill-group';const head=document.createElement('summary');const items=rows.filter(r=>r.famille===family);
-  head.textContent=({CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'})[family]+' · '+items.filter(r=>r.observations>0).length+'/'+items.length+' items observés';
-  group.append(head);group.open=items.some(r=>r.observations>0);
+  head.textContent=({CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'})[family]+' · '+items.filter(r=>r.observations>0||r.niveau_professeur!=null).length+'/'+items.length+' items observés';
+  group.append(head);group.open=items.some(r=>r.observations>0||r.niveau_professeur!=null);
   const grid=document.createElement('div');grid.className='skill-grid subskill-grid';
   for(const s of items){
    const n=Number.isInteger(s.niveau)&&s.niveau>=0&&s.niveau<=4?s.niveau:0;
-   const card=document.createElement('article');card.className='skill-card';card.dataset.level=String(n);
+   const displayed=s.niveau_affiche??n,manualLevel=s.niveau_professeur!=null;
+   const card=document.createElement('article');card.className='skill-card';card.dataset.level=String(displayed);
    const title=document.createElement('h4');title.textContent=s.code+' — '+s.nom;
-   const value=document.createElement('strong');value.textContent=n===0?'Non évaluée séparément':'Indice '+n+'/4 · '+skillLabels[n];
+   const value=document.createElement('strong');value.textContent=manualLevel?'Professeur : '+displayed+'/4 · '+skillLabels[displayed]:n===0?'Non évaluée séparément':'Indice '+n+'/4 · '+skillLabels[n];
    const p=document.createElement('p');p.textContent=s.observations?s.reussies+'/'+s.observations+' défis réussis · '+s.recentes_reussies+'/'+s.recentes+' récents'+(n===3?' · '+s.confirmations+'/2 confirmations':'')+(s.dernier_echec?' · dernier défi à revoir':''):'Pas encore de preuve ciblée.';
-   card.append(title,value,p);if(interactive&&/^([34]) /.test(currentStudent?.classe||'')){const manual=['CH2','RA2','CO2'].includes(s.code),b=document.createElement('button');b.type='button';b.textContent=manual?'Activité avec le professeur':n===4?'Indice maximal atteint':'Défi ciblé';b.disabled=!manual&&(n===4||!data.defis_disponibles);b.onclick=()=>openItemChallenge(s.code);card.append(b);}grid.append(card);
+   card.append(title,value,p);if(manualLevel){const info=document.createElement('p');info.textContent='Indice automatique : '+n+'/4 · décision du professeur distincte.';card.append(info);}if(teacherStudent?.actif&&data.validation_professeur_disponible)teacherItemEditor(card,s,teacherStudent);if(interactive&&/^([34]) /.test(currentStudent?.classe||'')){const manual=['CH2','RA2','CO2'].includes(s.code),b=document.createElement('button');b.type='button';b.textContent=manual?'Activité avec le professeur':n===4?'Indice maximal atteint':'Défi ciblé';b.disabled=!manual&&(n===4||!data.defis_disponibles);b.onclick=()=>openItemChallenge(s.code);card.append(b);}grid.append(card);
   }
   group.append(grid);root.append(group);
  }
@@ -215,7 +240,7 @@ function r14Detail(e){
  historySelected=e.identifiant;const root=$('historyDetail');root.hidden=false;root.replaceChildren(r14Element('h3',e.identifiant+' — suivi individuel'));
  const skills=document.createElement('div');skills.className='skill-grid';
  for(const c of e.competences){const card=r14Element('article','');card.className='skill-card';card.dataset.level=String(c.niveau);card.append(r14Element('h4',c.nom),r14Element('strong',c.niveau+'/4 · '+skillLabels[c.niveau]),r14Element('p',c.observations+' observations · '+c.recentes_reussies+'/'+c.recentes+' récentes'+(c.niveau===3?' · '+c.confirmations+'/2 confirmations':'')));skills.append(card);}root.append(skills);
- if(e.livret_detaille){const sub=document.createElement('section');sub.className='subskill-ledger';sub.append(r14Element('h4','Compétences détaillées — 22 items'));const detail=document.createElement('div');renderDetailedLedger(detail,e.livret_detaille);sub.append(detail);root.append(sub);}
+ if(e.livret_detaille){const sub=document.createElement('section');sub.className='subskill-ledger';sub.append(r14Element('h4','Compétences détaillées — 22 items'));const detail=document.createElement('div');renderDetailedLedger(detail,e.livret_detaille,false,e);sub.append(detail);root.append(sub);}
  root.append(r14Element('h4','Évaluations corrigées par le serveur'));
  if(!e.notes.length)root.append(r14Element('p','Aucune évaluation enregistrée.'));else{const list=document.createElement('ol');for(const n of e.notes)list.append(r14Element('li',n.titre+' · tentative '+n.id+' · '+r14Score(n)));root.append(list);}
  root.append(r14Element('h4','Historique des aventures — formatif'));
