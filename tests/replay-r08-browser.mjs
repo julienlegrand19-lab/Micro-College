@@ -1,0 +1,80 @@
+// R08 integration smoke: real packaged pages through the production routing code,
+// Chromium and a local fake ASSETS binding. No access to live accounts or D1.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {resolve,join,extname} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawn} from 'node:child_process';
+const workerSource=await readFile('dist-officiel/_worker.js','utf8');
+const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(workerSource).toString('base64'));
+const root=resolve('dist-officiel'),types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const assets={async fetch(req){
+ const path=decodeURIComponent(new URL(req.url).pathname),file=resolve(root,'.'+path);
+ if(file!==root&&!file.startsWith(root+'/'))return new Response('Forbidden',{status:403});
+ const candidates=path.endsWith('/')?[join(file,'index.html')]:[file,file+'.html',join(file,'index.html')];
+ for(const p of candidates){try{const bytes=await readFile(p);return new Response(req.method==='HEAD'?null:bytes,{headers:{'Content-Type':types[extname(p)]||'application/octet-stream'}});}catch{}}
+ return new Response('Not found',{status:404});
+}};
+const server=createServer(async(req,res)=>{try{
+ const request=new Request('http://127.0.0.1:'+server.address().port+req.url,{method:req.method,headers:req.headers});
+ const answer=await worker.fetch(request,{ASSETS:assets});
+ res.writeHead(answer.status,Object.fromEntries(answer.headers));res.end(Buffer.from(await answer.arrayBuffer()));
+ }catch(e){res.writeHead(500);res.end(String(e));}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+const temp=await mkdtemp(join(tmpdir(),'replay-r08-')),browser=spawn(process.env.BROWSER||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+temp,'--window-size=1280,900','about:blank'],{stdio:'ignore'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function wait(fn,label,ms=20000){const end=Date.now()+ms;let last;while(Date.now()<end){try{last=await fn();if(last)return last;}catch(e){last=e.message;}await sleep(100);}throw Error(label+' : '+JSON.stringify(last));}
+let ws,seq=0;const pending=new Map(),errors=[];
+try{
+ const port=await wait(async()=>Number((await readFile(join(temp,'DevToolsActivePort'),'utf8')).split('\n')[0]),'Chromium startup');
+ const page=await wait(async()=>(await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(p=>p.type==='page'),'Chromium target');
+ ws=new WebSocket(page.webSocketDebuggerUrl);
+ await new Promise((ok,fail)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',fail,{once:true});});
+ ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(p){pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}}else if(m.method==='Runtime.exceptionThrown'){errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);}else if(m.method==='Network.responseReceived'&&m.params.response.status>=400&&/\.(?:mjs|js)(?:\?|$)/.test(m.params.response.url))errors.push(m.params.response.status+' '+m.params.response.url);});
+ const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+ const ev=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
+ await send('Page.enable');await send('Runtime.enable');await send('Network.enable');
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.confirm=()=>true;'});
+ async function go(path,ready){errors.length=0;await send('Page.navigate',{url:origin+path});await wait(()=>ev('location.pathname==='+JSON.stringify(new URL(path,origin).pathname)+' && document.readyState==="complete" && ('+ready+')'),path);await sleep(200);}
+ function checkErrors(path){assert.deepEqual(errors,[],path+' runtime errors');}
+ let games=0;
+ for(const id of ['signes','pythagore','thales','decimaux','fractions','scratch']){
+  const path='/arcades/?jeu='+id,key='rpm-libre-v1:expedition:'+id;
+  await go(path,'!!document.getElementById("reset")?.onclick && !!localStorage.getItem('+JSON.stringify(key)+')');
+  const previous=await ev('JSON.parse(localStorage.getItem('+JSON.stringify(key)+')).generated');
+  assert.equal(previous.flat().length,15);
+  await ev('(()=>{const k='+JSON.stringify(key)+',s=JSON.parse(localStorage.getItem(k));s.earned=true;s.passed=["0:0"];s.first={"0:0":true};localStorage.setItem(k,JSON.stringify(s));})()');
+  await go(path,'!!document.getElementById("reset")?.onclick');
+  await ev('document.getElementById("reset").click()');
+  const now=await ev('JSON.parse(localStorage.getItem('+JSON.stringify(key)+'))');
+  assert.equal(now.earned,true);assert.equal(now.history.at(-1).first['0:0'],true);assert.deepEqual(now.history.at(-1).generated,previous);assert.deepEqual(now.passed,[]);assert.notDeepEqual(now.generated,previous);
+  checkErrors(path);games++;
+ }
+ for(const kind of ['pyramides','alchimiste']){
+  const path='/libre/'+kind+'/',key='rpm-libre-v1:'+kind,first=kind==='pyramides'?'atelier':'boutique';
+  await go(path,'document.getElementById("status")?.textContent.includes("Mode libre") && !!document.getElementById("replay")?.onclick');
+  const previous=await ev('JSON.parse(localStorage.getItem('+JSON.stringify(key)+')).generated');
+  assert.equal(Object.values(previous).flat().length,kind==='pyramides'?20:30);
+  await ev('(()=>{const k='+JSON.stringify(key)+',s=JSON.parse(localStorage.getItem(k));s.passed=['+JSON.stringify(first+':0')+'];s.firstQuestions={['+JSON.stringify(first+':0')+']:true};localStorage.setItem(k,JSON.stringify(s));const a=JSON.parse(localStorage.getItem("rpm-libre-v1:avatar"));a.customized=true;localStorage.setItem("rpm-libre-v1:avatar",JSON.stringify(a));})()');
+  await go(path,'document.getElementById("status")?.textContent.includes("Mode libre")');
+  await ev('document.getElementById("replay").click()');
+  const now=await wait(()=>ev('(()=>{const s=JSON.parse(localStorage.getItem('+JSON.stringify(key)+'));return s.history?.length?s:null})()'),kind+' replay');
+  assert.equal(now.history.at(-1).firstQuestions[first+':0'],true);assert.deepEqual(now.history.at(-1).generated,previous);assert.deepEqual(now.passed,[]);assert.notDeepEqual(now.generated,previous);
+  await go(path,'document.getElementById("status")?.textContent.includes("Mode libre")');
+  assert.deepEqual(await ev('JSON.parse(localStorage.getItem('+JSON.stringify(key)+')).generated'),now.generated);
+  checkErrors(path);games++;
+ }
+ const path='/libre/dnb/chronolithe.html';
+ await go(path,'!!window.__RPM_CAMPAIGN__ && [...document.querySelectorAll("button")].some(b=>b.textContent.includes("Rejouer toute l’aventure"))');
+ await ev('localStorage.setItem("astreon-time-v01","true");[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Rejouer toute l’aventure")).click()');
+ await wait(()=>ev('window.__RPM_CAMPAIGN__?.active && [...document.querySelectorAll("button")].some(b=>b.textContent.includes("Retour à ma première aventure"))'),'DNB nouvelle campagne');
+ assert.notEqual(await ev('localStorage.getItem("astreon-time-v01")'),'true');
+ await ev('[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Retour à ma première aventure")).click()');
+ await wait(()=>ev('window.__RPM_CAMPAIGN__ && !window.__RPM_CAMPAIGN__.active && [...document.querySelectorAll("button")].some(b=>b.textContent.includes("Reprendre ma nouvelle campagne"))'),'DNB retour');
+ assert.equal(await ev('localStorage.getItem("astreon-time-v01")'),'true');checkErrors(path);games++;
+ await go('/remediation/royaume/campagne.html?libre=1','!!document.getElementById("deltaRestart") && !!document.getElementById("again")');
+ checkErrors('Delta');games++;
+ assert.equal(games,10);
+ console.log('REPLAY_R08_CHROMIUM_OK : '+games+' jeux ouverts, 9 redémarrages et reprise, Delta chargé, aucun module JS manquant ni exception non gérée');
+}finally{ws?.close();browser.kill();server.close();await sleep(500);await rm(temp,{recursive:true,force:true}).catch(()=>{});}
