@@ -20,3 +20,5 @@
 /* S10 — the private hero card uses the same rectangular cinematic frame. */
 .rpg-card-portrait{border:1px solid #d6bd85;border-radius:12px;background:#17283d;box-shadow:0 6px 18px #0004}
 .rpg-card-portrait canvas{border-radius:inherit}
+
+.subskill-ledger{margin:18px 0;padding-top:12px;border-top:1px solid #8799a155}.subskill-group{margin:9px 0;padding:8px 10px;border:1px solid #8799a155;border-radius:10px}.subskill-group summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}.subskill-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.subskill-grid .skill-card{min-width:0;overflow-wrap:anywhere}.subskill-grid h4{font-size:.92rem;line-height:1.45}.subskill-grid p{font-size:.83rem}
