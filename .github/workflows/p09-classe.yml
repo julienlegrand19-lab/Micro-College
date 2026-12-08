@@ -1,0 +1,46 @@
+name: P09 — tableau de classe
+on:
+  push:
+    branches: [rpm-p09-tableau-classe]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check college.js
+          node tests/p09-classe.mjs
+          node tests/p08-jeux-cibles.mjs
+          node tests/p06-remediation.mjs
+          node tests/defis-items.mjs
+          node tests/livret-detaille.mjs
+          node tests/fourth-competencies.mjs
+          node tests/item-competencies.mjs
+          node scripts/build-officiel.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
+      - name: Contrôler le tableau dans Chromium
+        run: |
+          mkdir -p artifacts/p09
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/p09.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          for size in 1366,1000 800,1000; do
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size="$size" --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/p09-classe.html > "artifacts/p09/classe-$size.html"
+            grep -q 'P09_BROWSER_OK : 484 cellules' "artifacts/p09/classe-$size.html"
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size="$size" --virtual-time-budget=5000 --screenshot="$PWD/artifacts/p09/classe-$size.png" http://127.0.0.1:8766/tests/fixtures/p09-classe.html
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: P09-tableau-classe
+          path: artifacts/p09/
