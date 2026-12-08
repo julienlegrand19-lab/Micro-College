@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 const source=await readFile('_worker.js','utf8');
-const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion,brevetSkillById}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion,brevetSkillById};').toString('base64'));
+const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect};').toString('base64'));
 const db=new DatabaseSync(':memory:');
 db.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE classes(id INTEGER PRIMARY KEY,nom TEXT,annee_scolaire TEXT);
@@ -475,3 +475,46 @@ for(const jeu of games12){
 assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),before12);
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence12);
 console.log('R12_EXPEDITIONS_OK : 90 réponses réelles, six comptes de progression isolés, reprise, archivage, rejeu, révisions et aucune preuve formative');
+
+const scope12=(await api('expeditions/state?jeu=scratch',tokens[0])).scope;
+assert.equal((await api('expeditions/defi?jeu=scratch&scope='+scope12,tokens[0])).status,503);
+const oldEv12=JSON.stringify(db.prepare('SELECT rowid,* FROM rpm_competence_evidence ORDER BY rowid').all()),oldSteps12=JSON.stringify(db.prepare('SELECT * FROM rpm_competence_steps ORDER BY eleve_id,jeu,question_code').all());
+db.exec('BEGIN');db.exec(await readFile('migrations/008-rpm-expeditions.sql','utf8'));db.exec('COMMIT');
+assert.equal(JSON.stringify(db.prepare('SELECT rowid,* FROM rpm_competence_evidence ORDER BY rowid').all()),oldEv12);
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM rpm_competence_steps ORDER BY eleve_id,jeu,question_code').all()),oldSteps12);
+assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+db.prepare('INSERT INTO eleves VALUES(4,1,?,1)').run('E04');
+db.prepare('INSERT INTO comptes VALUES(4,4,?,0)').run('test');
+const newToken12='e'.repeat(64);db.prepare('INSERT INTO sessions VALUES(?,4,?)').run(await hash(newToken12),'2999-01-01T00:00:00.000Z');
+function correct12(q){return q.fields.map(f=>f.route?'H'+'D'.repeat(q.grid.goal[0]-q.grid.start[0])+'B':String(Array.isArray(f.answer)?f.answer[0]:f.answer));}
+let count12=0;
+for(const jeu of games12){
+ const prompts=new Set();
+ for(let n=0;n<128;n++){
+  const q=arcadeSkillQuestion(jeu,n),answers=correct12(q);assert.ok(!prompts.has(q.text));prompts.add(q.text);assert.deepEqual(arcadeSkillById(q.id),q);assert.equal(q.confirmation,n>=64);
+  assert.ok(q.fields.every((f,i)=>arcadeSkillCorrect(q,f,answers[i])));
+  const v=[...q.text.matchAll(/-?\d+/g)].map(m=>Number(m[0]));
+  if(jeu==='signes')assert.equal(q.fields[1].answer,v[0]*v[1]-v[2]);
+  if(jeu==='pythagore')assert.equal(q.fields[0].answer,v[2]**2);
+  if(jeu==='thales')assert.equal(q.fields[0].answer,v[0]*v[3]);
+  if(jeu==='decimaux')assert.equal(q.fields[4].answer,1000*v[0]+v[1]);
+  if(jeu==='fractions'){const [a,b,c,d]=v;assert.equal(q.fields[2].answer*b*d,q.fields[3].answer*(a*d+b*c));}
+  if(jeu==='scratch'){assert.equal(q.fields[0].answer,q.grid.goal[0]-q.grid.start[0]+2);assert.equal(arcadeSkillCorrect(q,q.fields[1],'D'.repeat(q.grid.goal[0]-q.grid.start[0])),false);}
+  count12++;
+ }
+ const scope=(await api('expeditions/state?jeu='+jeu,newToken12)).scope,query='expeditions/defi?jeu='+jeu+'&scope='+scope;
+ assert.equal((await api(query,tokens[0])).status,403);
+ const q=(await api(query,newToken12)).question;assert.ok(q);assert.ok(!JSON.stringify(q).includes('"answer"'));
+ const body={jeu,scope,id:q.id,ticket:q.ticket,answer:correct12(arcadeSkillById(q.id))};
+ assert.equal((await api('expeditions/reponse',newToken12,{...body,ticket:'bad'})).status,403);
+ const reply=await api('expeditions/reponse',newToken12,body);assert.equal(reply.status,200);assert.equal(reply.correct,true);
+ assert.equal((await api('expeditions/reponse',newToken12,body)).status,409);
+}
+const scopeScratch=(await api('expeditions/state?jeu=scratch',newToken12)).scope;
+const nextScratch=async()=>{const q=(await api('expeditions/defi?jeu=scratch&scope='+scopeScratch,newToken12)).question;return {jeu:'scratch',scope:scopeScratch,id:q.id,ticket:q.ticket,answer:correct12(arcadeSkillById(q.id))};};
+for(let i=0;i<4;i++){const result=await api('expeditions/reponse',newToken12,await nextScratch());assert.equal(result.correct,true);if(i===3)assert.equal(result.competences.find(c=>c.code==='CH').niveau,3);}
+let v12=await api('expeditions/reponse',newToken12,await nextScratch());assert.equal(v12.competences.find(c=>c.code==='CH').niveau,3);assert.equal(v12.competences.find(c=>c.code==='CH').confirmations,1);
+let wrong12=await nextScratch();wrong12.answer[1]='DD';v12=await api('expeditions/reponse',newToken12,wrong12);assert.equal(v12.correct,false);assert.equal(v12.competences.find(c=>c.code==='CH').confirmations,0);
+v12=await api('expeditions/reponse',newToken12,await nextScratch());assert.equal(v12.competences.find(c=>c.code==='CH').niveau,3);
+v12=await api('expeditions/reponse',newToken12,await nextScratch());assert.equal(v12.competences.find(c=>c.code==='CH').niveau,4);
+assert.equal(count12,768);console.log('R12_SKILLS_OK : 768 défis, six jeux, migration sans perte, tickets et niveau 4 après deux confirmations consécutives');
