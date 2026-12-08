@@ -41,12 +41,22 @@ const server=createServer(async(req,res)=>{try{
  res.writeHead(answer.status,Object.fromEntries(answer.headers));res.end(Buffer.from(await answer.arrayBuffer()));
  }catch(e){res.writeHead(500);res.end(String(e));}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
-const temp=await mkdtemp(join(tmpdir(),'replay-r08-')),browser=spawn(process.env.BROWSER||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+temp,'--window-size=1280,900','about:blank'],{stdio:'ignore'});
+let temp,browser,port;let startupLog='';
+async function launchBrowser(){
+ for(let attempt=0;attempt<3;attempt++){
+  temp=await mkdtemp(join(tmpdir(),'replay-r08-'));startupLog='';
+  browser=spawn(process.env.BROWSER||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+temp,'--window-size=1280,900','about:blank'],{stdio:['ignore','ignore','pipe']});
+  browser.stderr.on('data',b=>{startupLog=(startupLog+b.toString()).slice(-4000);});
+  browser.on('error',e=>{startupLog+=String(e);});
+  try{return await wait(async()=>Number((await readFile(join(temp,'DevToolsActivePort'),'utf8')).split('\n')[0]),'Chromium startup',30000);}
+  catch(e){console.error('Chromium startup attempt '+(attempt+1)+': '+e.message+' '+startupLog);browser.kill();await sleep(700);await rm(temp,{recursive:true,force:true}).catch(()=>{});if(attempt===2)throw e;}
+ }
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function wait(fn,label,ms=20000){const end=Date.now()+ms;let last;while(Date.now()<end){try{last=await fn();if(last)return last;}catch(e){last=e.message;}await sleep(100);}throw Error(label+' : '+JSON.stringify(last));}
 let ws,seq=0;const pending=new Map(),errors=[];
 try{
- const port=await wait(async()=>Number((await readFile(join(temp,'DevToolsActivePort'),'utf8')).split('\n')[0]),'Chromium startup');
+ port=await launchBrowser();
  const page=await wait(async()=>(await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(p=>p.type==='page'),'Chromium target');
  ws=new WebSocket(page.webSocketDebuggerUrl);
  await new Promise((ok,fail)=>{ws.addEventListener('open',ok,{once:true});ws.addEventListener('error',fail,{once:true});});
@@ -119,4 +129,4 @@ try{
 
 
  console.log('REPLAY_R08_CHROMIUM_OK : '+games+' jeux ouverts, 9 redémarrages et reprise, Delta chargé, aucun module JS manquant ni exception non gérée');
-}finally{ws?.close();browser.kill();server.close();await sleep(500);await rm(temp,{recursive:true,force:true}).catch(()=>{});}
+}finally{ws?.close();browser?.kill();server.close();await sleep(500);if(temp)await rm(temp,{recursive:true,force:true}).catch(()=>{});}
