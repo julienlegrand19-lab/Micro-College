@@ -80,6 +80,49 @@ function teacherItemEditor(card,s,student){
 
 let itemSupportModule;
 const getItemSupport=()=>itemSupportModule??=import('/remediation/items.mjs');
+
+async function showItemCapsules(root,code,notions,valid){
+ const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};
+ root.replaceChildren(el('h5','Capsules vidéo conseillées'),el('p','Recherche des capsules approuvées…'));
+ let list=[],unavailable=false;
+ try{const {videosFor}=await import('/remediation/videos.mjs');list=notions.flatMap(n=>videosFor(n));}catch{unavailable=true;}
+ try{const data=await api('livret/capsules?item='+encodeURIComponent(code));list.push(...data.videos);unavailable=unavailable||!data.available;}catch{unavailable=true;}
+ if(!valid()||!root.isConnected)return;
+ root.replaceChildren(el('h5','Capsules vidéo conseillées'));
+ const seen=new Set();
+ for(const v of list){if(!/^[A-Za-z0-9_-]{11}$/.test(v.id||'')||seen.has(v.id))continue;seen.add(v.id);const a=el('a',v.title);a.href='https://www.youtube.com/watch?v='+v.id;a.target='_blank';a.rel='noopener noreferrer';root.append(a);}
+ if(!seen.size)root.append(el('p',unavailable?'Catalogue vidéo non disponible. La méthode et l’entraînement restent accessibles.':'Aucune capsule approuvée pour cet item. Utilise la méthode et les exercices proposés.'));
+ else root.append(el('p','Regarde la capsule si nécessaire, puis entraîne-toi. La consultation ne valide aucune compétence.'));
+}
+let capsuleSequence=0;
+async function loadCapsuleAdmin(){
+ const root=$('capsuleAdminContent'),seq=++capsuleSequence;
+ const valid=()=>seq===capsuleSequence&&!$('adminPanel').hidden&&root.isConnected;
+ const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};
+ root.textContent='Chargement du catalogue…';
+ try{
+  const data=await api('admin/capsules');if(!valid())return;root.replaceChildren();
+  if(!data.available){root.textContent='Catalogue en attente de la migration 012.';return;}
+  const form=el('form'),item=el('select'),url=el('input'),title=el('input'),approved=el('input');approved.type='checkbox';approved.required=true;
+  const wrap=(txt,input)=>{const label=el('label',txt);label.append(input);return label;};
+  for(const s of data.items){const o=el('option',s.code+' — '+s.nom);o.value=s.code;item.append(o);}
+  url.type='text';url.required=true;url.maxLength=500;url.placeholder='Lien YouTube ou identifiant de la vidéo';title.required=true;title.maxLength=200;
+  const check=wrap('J’ai vérifié le contenu, le lien et l’accès pour les élèves.',approved);
+  const submit=el('button','Approuver cette capsule');submit.type='submit';const feedback=el('p');feedback.setAttribute('role','status');
+  form.append(wrap('Sous-compétence',item),wrap('Lien de la vidéo',url),wrap('Titre réel de la capsule',title),check,submit);root.append(form,feedback);
+  form.onsubmit=async e=>{e.preventDefault();if(!valid()||submit.disabled)return;submit.disabled=true;
+   try{await api('admin/capsules',{action:'approve',item:item.value,url:url.value.trim(),title:title.value.trim(),confirmed:approved.checked});if(valid())await loadCapsuleAdmin();}
+   catch(e){if(valid()){feedback.textContent=e.message;submit.disabled=false;}}
+  };
+  const table=el('div');table.className='capsule-admin-list';root.append(el('h5','Associations approuvées'),table);
+  if(!data.videos.length)table.textContent='Aucune association enregistrée.';
+  for(const v of data.videos){
+   const line=el('p');const a=el('a',v.item_code+' — '+v.title);a.href='https://www.youtube.com/watch?v='+v.video_id;a.target='_blank';a.rel='noopener noreferrer';line.append(a,document.createTextNode(v.active?' · active':' · retirée'));
+   if(v.active){const b=el('button','Retirer');b.type='button';b.onclick=async()=>{if(!valid()||b.disabled)return;b.disabled=true;try{await api('admin/capsules',{action:'remove',item:v.item_code,url:v.video_id});if(valid())await loadCapsuleAdmin();}catch(e){if(valid()){feedback.textContent=e.message;b.disabled=false;}}};line.append(b);}table.append(line);
+  }
+ }catch(e){if(valid())root.textContent=e.message;}
+}
+
 async function openItemSupport(code,canChallenge){
  const panel=$('itemChallenge'),epoch=skillEpoch,sequence=++itemChallengeSequence;
  if(!panel||!currentStudent)return;
@@ -92,7 +135,7 @@ async function openItemSupport(code,canChallenge){
   panel.replaceChildren(el('h4','Remédiation · '+code),el('p','Entraînement sans note et sans validation automatique.'),el('h5','Méthode'),el('p',s.method),el('h5','Exemple expliqué'),el('p',s.example));
   const links=el('div');links.className='item-support-links';
   for(const notion of s.notions){const a=el('a','Revoir : '+notion.replaceAll('-',' '));a.href='/remediation/?notion='+encodeURIComponent(notion);a.target='_blank';a.rel='noopener';links.append(a);}
-  panel.append(links);
+  panel.append(links);const videos=el('section');videos.className='item-video-links';panel.append(videos);showItemCapsules(videos,code,s.notions,valid);
   const close=el('button','Fermer');close.type='button';close.onclick=resetItemChallenge;
   const next=el('button',s.practice?'Passer à un nouveau défi sans aide':'Consulter l’activité avec le professeur');next.type='button';next.hidden=!!s.practice;next.disabled=!!s.practice&&!canChallenge;next.onclick=()=>openItemChallenge(code);
   if(s.practice){
@@ -299,7 +342,7 @@ async function loadTeacherHistory(classe=$('adminClass').value,epoch=dashboardEp
 $('refreshHistory').onclick=()=>run(()=>loadTeacherHistory());
 $('showInactive').addEventListener('change',renderHistory);
 
-function adminPanel(on){$('adminLogin').hidden=on;$('adminPanel').hidden=!on;if(!on){dashboardEpoch++;clearHistory();$('initialPw').value='';$('rows').replaceChildren();$('rpgRows').replaceChildren();$('miniRows').replaceChildren();$('miniDashboard').hidden=true;$('alchemyDashboard').hidden=true;$('alchemyRows').replaceChildren();$('skillRows').replaceChildren();$('skillDashboard').hidden=true;rpgData=null;selectedId=null;hideReset();$('rpgDetail').hidden=true;$('rpgDetail').replaceChildren();$('metrics').replaceChildren();$('lastRefresh').textContent='';}}
+function adminPanel(on){$('adminLogin').hidden=on;$('adminPanel').hidden=!on;if(!on){capsuleSequence++;$('capsuleAdminContent')?.replaceChildren();$('capsuleAdmin').open=false;dashboardEpoch++;clearHistory();$('initialPw').value='';$('rows').replaceChildren();$('rpgRows').replaceChildren();$('miniRows').replaceChildren();$('miniDashboard').hidden=true;$('alchemyDashboard').hidden=true;$('alchemyRows').replaceChildren();$('skillRows').replaceChildren();$('skillDashboard').hidden=true;rpgData=null;selectedId=null;hideReset();$('rpgDetail').hidden=true;$('rpgDetail').replaceChildren();$('metrics').replaceChildren();$('lastRefresh').textContent='';}}
 function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o;}
 function td(row,v){const cell=row.insertCell();cell.textContent=v;return cell;}
 function action(cell,label,fn,style=''){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=style;b.onclick=()=>run(fn);cell.append(b);}
@@ -311,6 +354,7 @@ $('studentLogin').onsubmit=e=>{e.preventDefault();run(async()=>{const password=$
 $('changeForm').onsubmit=e=>{e.preventDefault();run(async()=>{const actuel=$('oldPw').value,nouveau=$('newPw').value;if(nouveau!==$('confirmPw').value)throw Error('Les nouveaux mots de passe ne correspondent pas.');$('changeForm').reset();const j=await api('password',{actuel,nouveau});profile(j.profil);status('Mot de passe modifié.');});};
 $('studentLogout').onclick=()=>run(async()=>{await api('logout',{});$('changeForm').reset();profile(null);status('Déconnexion réussie.');});
 $('adminLogin').onsubmit=e=>{e.preventDefault();run(async()=>{const password=$('adminPw').value;$('adminPw').value='';await api('admin/login',{password});adminPanel(true);await list();status('Connexion professeur réussie.');});};
+$('capsuleAdmin').addEventListener('toggle',()=>{if($('capsuleAdmin').open&&!$('adminPanel').hidden)loadCapsuleAdmin();});
 $('adminLogout').onclick=()=>run(async()=>{await api('admin/logout',{});adminPanel(false);status('Déconnexion réussie.');});
 for(let i=1;i<=25;i++){$('studentId').append(option('E'+String(i).padStart(2,'0'),'E'+String(i).padStart(2,'0')));}
 run(async()=>{const r=await api('classes');classes=r.classes;for(const c of classes){for(const id of ['studentClass','adminClass','dashboardClass'])$(id).append(option(c.id,c.nom+' — '+c.annee_scolaire));}try{profile((await api('me')).profil);}catch(e){if(e.code!==401)throw e;}try{await list();adminPanel(true);}catch(e){if(e.code!==401)throw e;adminPanel(false);}});
