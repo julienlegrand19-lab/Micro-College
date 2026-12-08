@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 const source=await readFile('_worker.js','utf8');
-const {default:worker,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect,deltaRuneQuestion,deltaRuneKey,deltaSkillQuestion,deltaSkillById}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {fourthTicket,FOURTH_BANK,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect,deltaRuneQuestion,deltaRuneKey,deltaSkillQuestion,deltaSkillById};').toString('base64'));
+const {default:worker,itemById,fourthTicket:fixtureTicket,FOURTH_BANK:fixtureBank,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect,deltaRuneQuestion,deltaRuneKey,deltaSkillQuestion,deltaSkillById}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {itemById,fourthTicket,FOURTH_BANK,brevetQuestion,brevetSkillById,arcadeSkillById,arcadeSkillQuestion,arcadeSkillCorrect,deltaRuneQuestion,deltaRuneKey,deltaSkillQuestion,deltaSkillById};').toString('base64'));
 const db=new DatabaseSync(':memory:');
 db.exec(`PRAGMA foreign_keys=ON;
  CREATE TABLE classes(id INTEGER PRIMARY KEY,nom TEXT,annee_scolaire TEXT);
@@ -612,3 +612,35 @@ for(const data of [d15,scratch15])for(const key of ['mot_de_passe_hash','token_h
 assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),snap14);
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence14);
 console.log('LIVRET_DETAILLE_API_OK : 22 items, deux élèves indépendants, vues professeur/élève identiques, aucun niveau hérité, aucune écriture');
+
+
+assert.equal((await api('livret/defi?item=CA2',token13)).status,503);
+const manual16=await api('livret/defi?item=RA2',token13);
+assert.equal(manual16.status,200);assert.equal(manual16.manual.criteria.length,3);
+const migration16=await readFile('migrations/010-rpm-items.sql','utf8');db.exec(migration16);db.exec(migration16);
+assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+const ask16=async()=>{const r=await api('livret/defi?item=CA2',token13);assert.equal(r.status,200);assert.ok(r.question);assert.ok(!JSON.stringify(r.question).includes('"answer"'));const q=itemById(r.question.id);return {item:q.code,id:q.id,ticket:r.question.ticket,answer:q.fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer))};};
+assert.equal((await api('livret/defi?item=ZZ9',token13)).status,400);
+assert.equal((await api('livret/defi?item=CA2','0'.repeat(64))).status,401);
+let body16=await ask16();
+assert.equal((await api('livret/reponse',token13,{...body16,ticket:'bad'})).status,403);
+assert.equal((await api('livret/reponse',tokens[0],body16)).status,403);
+assert.equal((await api('livret/reponse',token13,{...body16,item:'CA1'})).status,400);
+let seen16=new Set(),out16;
+for(let i=0;i<7;i++){
+ const b=i===0?body16:await ask16();assert.ok(!seen16.has(b.id));seen16.add(b.id);
+ assert.equal(itemById(b.id).confirmation,i>=5);
+ out16=await api('livret/reponse',token13,b);assert.equal(out16.status,200);assert.equal(out16.correct,true);
+ if(i===4)assert.equal(out16.livret.sous_competences.find(s=>s.code==='CA2').niveau,3);
+ if(i<6)assert.equal((await api('livret/reponse',token13,b)).status,409);
+}
+assert.equal(out16.livret.sous_competences.find(s=>s.code==='CA2').niveau,4);
+assert.equal(out16.livret.sous_competences.find(s=>s.code==='CA1').observations,9);
+assert.equal((await api('livret/defi?item=CA2',token13)).mastered,true);
+assert.equal((await api('livret/detaille',tokens[0])).sous_competences.find(s=>s.code==='CA2').observations,0);
+const teach16=await api('admin/historique?classe=1',admin,undefined,true);
+assert.deepEqual(teach16.eleves.find(e=>e.identifiant==='E05').livret_detaille.sous_competences,out16.livret.sous_competences);
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),snap14);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence14);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_item_evidence').get().n,7);
+console.log('DEFIS_ITEMS_API_OK : sept défis, deux confirmations, tickets, isolation, migration idempotente et vues concordantes');
