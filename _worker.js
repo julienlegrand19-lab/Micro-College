@@ -195,6 +195,18 @@ function pyramidReplayAnswer(g,b){
  const complete=good&&r.generated[m.id].every(x=>r.passed.includes(x.key));if(complete)r.done.push(m.id);
  return {good,complete,question:{key:q.key,...(good?{help:q.help}:{})}};
 }
+// R07: persist the first response and its evidence in the same D1 transaction.
+// Only the observed numerical skill (CA) is credited; these are not final confirmations.
+async function replayCommit(env,s,row,g,kind,b,result,first){
+ if(!first){await miniWrite(env,s,row,g,100);return;}
+ const q=Object.values(g.replay.generated).flat().find(q=>q.key===b.key);
+ if(!q||!Number.isFinite(q.answer)){await miniWrite(env,s,row,g,100);return;}
+ const code='r07:'+await digest(kind+'|'+q.text.normalize('NFC').replace(/\s+/g,' ').trim());
+ const update=stmt(env,`UPDATE progression SET sauvegarde_json=?,pourcentage=100,statut='terminee',date_modification=CURRENT_TIMESTAMP WHERE eleve_id=? AND mission_id=? AND sauvegarde_json=? AND ${AUTH}`,JSON.stringify(g),s.eleve_id,row.id,row.raw,...authArgs(s));
+ const evidence=stmt(env,`INSERT OR IGNORE INTO rpm_competence_evidence(eleve_id,jeu,question_code,competence_id,correcte,nature) SELECT ?,?,?,c.id,?,'constructed' FROM competences c WHERE c.code='CA' AND changes()=1 AND ${AUTH}`,s.eleve_id,kind,code,result.good?1:0,...authArgs(s));
+ const saved=await env.DB.batch([update,evidence,stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+ if(saved[0].meta.changes!==1)fail(409,'Modification concurrente ou session expirée. Actualise la page.');
+}
 async function pyramidReplayRoute(req,env,s,path,b){
  const row=await miniRead(env,s,'pyramides');let g=row.data;
  if(!MINI.missions.every(m=>g.done?.includes(m.id)))fail(409,'Termine d’abord la première aventure.');
@@ -202,7 +214,7 @@ async function pyramidReplayRoute(req,env,s,path,b){
  if(req.method!=='POST')fail(405,'Méthode refusée.');
  await limit(env,'mini:'+s.eleve_id,180,3600);
  if(path==='pyramides/replay/start'){g=pyramidReplayStart(g);await miniWrite(env,s,row,g,100);return json({replay:pyramidReplayPublic(g)});}
- if(path==='pyramides/replay/answer'){const result=pyramidReplayAnswer(g,b);if(!result)fail(409,'Question ou tentative modifiée. Actualise la page.');await miniWrite(env,s,row,g,100);return json({replay:pyramidReplayPublic(g),...result});}
+ if(path==='pyramides/replay/answer'){const first=!!g.replay&&!Object.hasOwn(g.replay.firstQuestions,b.key);const result=pyramidReplayAnswer(g,b);if(!result)fail(409,'Question ou tentative modifiée. Actualise la page.');await replayCommit(env,s,row,g,'pyramides',b,result,first);return json({replay:pyramidReplayPublic(g),...result});}
  fail(404,'Route inconnue.');
 }
 
@@ -379,7 +391,7 @@ async function alchemyReplayRoute(req,env,s,path,b){
   if(!alchemyReplayAction(g,b,path.endsWith('/collect')?'collect':'pour'))fail(409,'Ingrédient indisponible.');
   await miniWrite(env,s,row,g,100);return json({replay:alchemyReplayPublic(g)});
  }
- if(path==='alchimiste/replay/answer'){const result=alchemyReplayAnswer(g,b);if(!result)fail(409,'Question ou tentative modifiée. Actualise la page.');await miniWrite(env,s,row,g,100);return json({replay:alchemyReplayPublic(g),...result,owned:(await miniState(env,s,'alchimiste')).owned});}
+ if(path==='alchimiste/replay/answer'){const first=!!g.replay&&!Object.hasOwn(g.replay.firstQuestions,b.key);const result=alchemyReplayAnswer(g,b);if(!result)fail(409,'Question ou tentative modifiée. Actualise la page.');await replayCommit(env,s,row,g,'alchimiste',b,result,first);return json({replay:alchemyReplayPublic(g),...result,owned:(await miniState(env,s,'alchimiste')).owned});}
  fail(404,'Route inconnue.');
 }
 
