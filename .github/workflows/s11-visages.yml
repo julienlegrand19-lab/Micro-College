@@ -1,0 +1,55 @@
+name: S11 — visages des personnages
+on:
+  push:
+    branches: [rpm-s11-personnages]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check remediation/parc/guides.mjs
+          node tests/s11-visages.mjs
+          node tests/parc-anatomy.mjs
+          node tests/parc-astreon-rig.mjs
+          node tests/parc-astreon-dialogue.mjs
+          node tests/parc-s07-dialogues.mjs
+          node tests/parc-encounters.mjs
+          node tests/parc-attractions.mjs
+          node tests/portrait-s09.mjs
+          node tests/p09-classe.mjs
+          node tests/fourth-competencies.mjs
+          node scripts/build-officiel.mjs
+          node tests/release-r15-http.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
+      - name: Galerie avant-après et validation réelle du SVG
+        run: |
+          mkdir -p artifacts/s11
+          git show 96ff56ec1f42f547e58844492be521be6ddbcc60:remediation/parc/guides.mjs > remediation/parc/guides-before-s11.mjs
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/s11.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true; rm -f remediation/parc/guides-before-s11.mjs' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/s11-visages.html > artifacts/s11/comparatif.html
+          grep -o 'S11_BROWSER_OK : 18 comparatifs[^<]*' artifacts/s11/comparatif.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,2100 --virtual-time-budget=5000 --screenshot="$PWD/artifacts/s11/comparatif.png" http://127.0.0.1:8766/tests/fixtures/s11-visages.html
+          for w in cuisine enquetes solides; do
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=3000 --dump-dom "http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=$w" > "artifacts/s11/$w.html"
+            grep -q 'data-s11-face="true"' "artifacts/s11/$w.html"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: S11-comparatifs-personnages
+          path: artifacts/s11/
