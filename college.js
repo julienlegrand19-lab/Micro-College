@@ -196,7 +196,7 @@ function renderDetailedLedger(root,data,interactive=false,teacherStudent=null){
   for(const s of items){
    const n=Number.isInteger(s.niveau)&&s.niveau>=0&&s.niveau<=4?s.niveau:0;
    const displayed=s.niveau_affiche??n,manualLevel=s.niveau_professeur!=null;
-   const card=document.createElement('article');card.className='skill-card';card.dataset.level=String(displayed);
+   const card=document.createElement('article');card.className='skill-card';card.dataset.level=String(displayed);card.dataset.subskillCode=s.code;card.tabIndex=-1;
    const title=document.createElement('h4');title.textContent=s.code+' — '+s.nom;
    const value=document.createElement('strong');value.textContent=manualLevel?'Professeur : '+displayed+'/4 · '+skillLabels[displayed]:n===0?'Non évaluée séparément':'Indice '+n+'/4 · '+skillLabels[n];
    const p=document.createElement('p');p.textContent=s.observations?s.reussies+'/'+s.observations+' défis réussis · '+s.recentes_reussies+'/'+s.recentes+' récents'+(n===3?' · '+s.confirmations+'/2 confirmations':'')+(s.dernier_echec?' · dernier défi à revoir':''):'Pas encore de preuve ciblée.';
@@ -340,7 +340,30 @@ $('brevetSkillForm').onsubmit=async e=>{
 function profile(p){currentStudent=p;skillEpoch++;resetBrevet();resetBrevetSkills();$('formativeBilans').hidden=true;$('formativeBilansContent').replaceChildren();$('replayBilans').hidden=true;$('replayBilansContent').replaceChildren();cardAccount=null;cardLivret=null;cardDelta=null;$('characterCard').replaceChildren();challenge=null;$('validationChallenge').hidden=true;$('fourthSkills').hidden=true;$('studentWelcome').hidden=true;$('studentSpotlight').replaceChildren();$('skillSummary').textContent='';$('skillLevels').replaceChildren();detailedSequence++;resetItemChallenge();$('detailedSkillLevels')?.replaceChildren();$('recommendedGames').replaceChildren();$('studentLogin').hidden=!!p;$('studentProfile').hidden=!p;if(!p)return;$('profileTitle').textContent=p.identifiant+' — '+p.classe;$('profileInfo').textContent=p.changement_obligatoire?'Première connexion : tu dois changer ton mot de passe.':'Compte actif. Bienvenue !';$('changeTitle').textContent=p.changement_obligatoire?'Choisis ton mot de passe personnel':'Modifier mon mot de passe';$('gameInfo').hidden=true;$('passwordPanel').open=!!p.changement_obligatoire;$('studentWelcome').hidden=p.changement_obligatoire;$('dnbLink').hidden=!p.classe.startsWith('3 ');$('fourthInfo').hidden=p.classe.startsWith('3 ')||!p.pyramides_pilot;$('alchemyInfo').hidden=!p.classe.startsWith('4 ')||!p.alchimiste_pilot;if(!p.changement_obligatoire){loadCharacterAccount();loadDeltaCollection();loadReplayBilans();loadFormativeBilans();loadBrevet();loadBrevetSkills();drawSpotlight(p);$('fourthSkills').hidden=false;const fourth=p.classe.startsWith('4 ');$('nextLearning').hidden=!fourth;$('moreGames').hidden=!fourth;$('skillSummary').textContent='Chargement de ton livret…';if(fourth)loadFourthSkills();else if(!p.classe.startsWith('3 '))loadGeneralSkills();}}
 // R14: no student details survive a logout or a class switch.
 let historyData=null,historySelected=null;
-function clearHistory(){historyData=null;historySelected=null;$('historyRows').replaceChildren();$('historyDetail').replaceChildren();$('historyDetail').hidden=true;$('historyStatus').textContent='';}
+
+let classItemsModule,classItemsSequence=0;
+function clearClassItems(){
+ classItemsSequence++;$('classItemsContent')?.replaceChildren();
+ for(const [id,value] of [['classItem','all'],['classItemFilter','all'],['classItemSearch',''],['classItemSort','id']])if($(id))$(id).value=value;
+}
+async function renderClassItemsPanel(){
+ const root=$('classItemsContent'),seq=++classItemsSequence,epoch=dashboardEpoch,data=historyData;
+ if(!root||!data||$('adminPanel').hidden)return;
+ try{
+  const {renderClassItems}=await (classItemsModule??=import('/shared/class-items-ui.mjs'));
+  if(seq!==classItemsSequence||epoch!==dashboardEpoch||data!==historyData||$('adminPanel').hidden)return;
+  renderClassItems(root,data,{includeInactive:$('showInactive').checked,item:$('classItem').value,filter:$('classItemFilter').value,query:$('classItemSearch').value,sort:$('classItemSort').value},(id,code)=>{
+   if(epoch!==dashboardEpoch||!historyData)return;
+   const student=historyData.eleves.find(e=>e.identifiant===id&&(e.actif||$('showInactive').checked));if(!student)return;
+   r14Detail(student);
+   const target=$('historyDetail').querySelector('[data-subskill-code="'+code+'"]');
+   if(target){const group=target.closest('details.subskill-group');if(group)group.open=true;target.scrollIntoView({block:'center'});target.focus();}
+   else $('historyDetail').scrollIntoView({block:'start'});
+  });
+ }catch{if(seq===classItemsSequence&&epoch===dashboardEpoch)root.textContent='Tableau détaillé indisponible. Le suivi général reste accessible.';}
+}
+
+function clearHistory(){clearClassItems();historyData=null;historySelected=null;$('historyRows').replaceChildren();$('historyDetail').replaceChildren();$('historyDetail').hidden=true;$('historyStatus').textContent='';}
 function r14Element(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
 function r14Score(a){return a.complete&&Number.isFinite(a.score)?a.score.toLocaleString('fr-FR',{maximumFractionDigits:2})+'/20':a.answered!=null?a.answered+'/'+a.total+' réponses':'En cours';}
 function r14Detail(e){
@@ -362,12 +385,14 @@ function r14Detail(e){
  for(const n of e.notions){const p=r14Element('p',n.id.replaceAll('-',' ')+' : '+n.reussies+'/'+n.recentes+' récentes'+(n.fragile?' · à consolider':n.dernier_echec?' · dernier exercice à revoir':''));
  if((n.fragile||n.dernier_echec)&&n.remediation){const a=r14Element('a',' — atelier conseillé');a.href='/remediation/?notion='+encodeURIComponent(n.remediation);a.target='_blank';a.rel='noopener';p.append(a);}root.append(p);}
 }
-function renderHistory(){const rows=$('historyRows');rows.replaceChildren();if(!historyData)return;
+function renderHistory(){const rows=$('historyRows');rows.replaceChildren();if(!historyData)return;renderClassItemsPanel();
  for(const e of historyData.eleves.filter(e=>e.actif||$('showInactive').checked)){const row=rows.insertRow();td(row,e.identifiant);for(const code of ['CH','MO','RE','RA','CA','CO']){const n=e.competences.find(c=>c.code===code)?.niveau||0,cell=td(row,n+'/4');cell.dataset.level=String(n);cell.title=skillLabels[n];cell.className='r14-skill-cell';}
  td(row,e.notes.filter(n=>n.complete).length+' terminées');td(row,e.notions.filter(n=>n.fragile||n.dernier_echec).length);const c=td(row,'');const b=r14Element('button','Voir le détail');b.type='button';b.onclick=()=>r14Detail(e);c.append(b);}
  const selected=historyData.eleves.find(e=>e.identifiant===historySelected&&(e.actif||$('showInactive').checked));if(selected)r14Detail(selected);else{$('historyDetail').hidden=true;$('historyDetail').replaceChildren();}
 }
 async function loadTeacherHistory(classe=$('adminClass').value,epoch=dashboardEpoch){try{const r=await api('admin/historique?classe='+encodeURIComponent(classe));if(epoch!==dashboardEpoch||classe!==$('adminClass').value)return;historyData=r;renderHistory();$('historyStatus').textContent=r.classe+' · '+new Date().toLocaleTimeString('fr-FR');}catch(e){if(epoch===dashboardEpoch){clearHistory();$('historyStatus').textContent='Suivi indisponible : '+e.message;}}}
+for(const id of ['classItem','classItemFilter','classItemSort'])$(id).addEventListener('change',renderClassItemsPanel);
+$('classItemSearch').addEventListener('input',renderClassItemsPanel);
 $('refreshHistory').onclick=()=>run(()=>loadTeacherHistory());
 $('showInactive').addEventListener('change',renderHistory);
 
