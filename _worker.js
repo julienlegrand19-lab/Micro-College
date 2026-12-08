@@ -201,7 +201,7 @@ async function replayCommit(env,s,row,g,kind,b,result,first){
  if(!first){await miniWrite(env,s,row,g,100);return;}
  const q=Object.values(g.replay.generated).flat().find(q=>q.key===b.key);
  if(!q||!Number.isFinite(q.answer)){await miniWrite(env,s,row,g,100);return;}
- const code='r07:'+await digest(kind+'|'+q.text.normalize('NFC').replace(/\s+/g,' ').trim());
+ const code='r07:'+q.key.split(':')[0]+':'+await digest(kind+'|'+q.text.normalize('NFC').replace(/\s+/g,' ').trim());
  const update=stmt(env,`UPDATE progression SET sauvegarde_json=?,pourcentage=100,statut='terminee',date_modification=CURRENT_TIMESTAMP WHERE eleve_id=? AND mission_id=? AND sauvegarde_json=? AND ${AUTH}`,JSON.stringify(g),s.eleve_id,row.id,row.raw,...authArgs(s));
  const evidence=stmt(env,`INSERT OR IGNORE INTO rpm_competence_evidence(eleve_id,jeu,question_code,competence_id,correcte,nature) SELECT ?,?,?,c.id,?,'constructed' FROM competences c WHERE c.code='CA' AND changes()=1 AND ${AUTH}`,s.eleve_id,kind,code,result.good?1:0,...authArgs(s));
  const saved=await env.DB.batch([update,evidence,stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
@@ -270,7 +270,7 @@ function trainingRespond(g,id,questionId,answer,help=false){
  if(!q||q.id!==questionId)return null;
  if(help){q.assisted=true;return {...trainingPublic(g,id),explain:q.explain};}
  if(typeof answer!=='string'||!answer.trim()||answer.length>80||!Number.isFinite(fourthNumeric(answer)))return null;
- const good=MINI.correct(q,answer),first=!q.recorded;
+ const good=Math.abs(fourthNumeric(answer)-q.answer)<1e-8,first=!q.recorded;
  if(first){q.recorded=true;observePractice(g.training,id,good,{assisted:q.assisted});}
  return {...trainingPublic(g,id),good,first,...(good?{explain:q.explain}:{})};
 }
@@ -626,7 +626,8 @@ function fourthPick(game,competences,answered){
  const by=Object.fromEntries(competences.map(c=>[c.code,c])),levels=Object.fromEntries(competences.map(c=>[c.code,c.niveau]));
  return fourthCandidates(game,levels,answered).sort((a,b)=>fourthPriority(by[b.skill])-fourthPriority(by[a.skill])||by[a.skill].observees-by[b.skill].observees)[0];
 }
-function fourthNotionFor(e){return FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
+const R07_NOTIONS={atelier:'aires',rive:'volumes',scribe:'pyramide-hauteur',sanctuaire:'conversion-volume',boutique:'relatifs-add',forge:'relatifs-mult',foret:'priorites',laboratoire:'priorites',golem:'priorites',secret:'relatifs-mult'};
+function fourthNotionFor(e){const replay=/^r07:([a-z]+):[a-f0-9]{64}$/.exec(e.question_code);return (replay&&R07_NOTIONS[replay[1]])||FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
 // Aggregate fields within a single exercise: a failed field is a signal, never proof of a diagnosis.
 function fourthNotionObservations(e){
  const primary=fourthNotionFor(e);if(!primary)return [];
@@ -746,6 +747,19 @@ async function fourthTeacher(req,env){
  return json({eleves:rows});
 }
 
+// R07: report the server-corrected attempts without exposing solutions or altering notes.
+function replayBilans(kind,g){
+ const missions=(kind==='pyramides'?MINI.missions:MINI.alchemyMissions.slice(0,5)),count=missions.length,keys=new Set(missions.flatMap(m=>Array.from({length:5},(_,i)=>m.id+':'+i)));
+ const result=(attempt,active=false)=>{const done=missions.filter(m=>attempt.done?.includes(m.id)).length;const values=Object.entries(attempt.firstQuestions||{}).filter(([k,v])=>keys.has(k)&&typeof v==='boolean');const finished=done===count;return {id:attempt.id||null,complete:finished,active,answered:values.length,total:keys.size,score:finished?20*values.filter(([,v])=>v).length/keys.size:null};};
+ const originalDone=missions.every(m=>g.done?.includes(m.id)&&typeof g.first?.[m.id]==='boolean');
+ const original=originalDone?{id:'original',complete:true,active:false,answered:count,total:count,score:20*missions.filter(m=>g.first[m.id]).length/count}:null;
+ return {game:kind,original,attempts:[...(Array.isArray(g.replayHistory)?g.replayHistory:[]).map(h=>result(h)),...(g.replay?[result(g.replay,true)]:[])]};
+}
+async function replayBilansRoute(req,env){
+ const s=await fourthStudent(req,env),[p,a]=await Promise.all([miniRead(env,s,'pyramides'),miniRead(env,s,'alchimiste')]);
+ return json({games:[replayBilans('pyramides',p.data),replayBilans('alchimiste',a.data)]});
+}
+
 async function route(req,env,path){const method=req.method;
  if(path==='health'&&method==='GET'){try{const r=await env.DB.prepare('SELECT 1 AS ok').first();if(r?.ok!==1)throw Error();return json({ok:true,database:'connected'});}catch{return json({ok:false,database:'unavailable'},503);}}
  if(!env.DB||!validPassword(env.COLLEGE_ADMIN_PASSWORD)||env.COLLEGE_ADMIN_PASSWORD.length<20||typeof env.COLLEGE_PEPPER!=='string'||env.COLLEGE_PEPPER.length<32||env.COLLEGE_PEPPER===env.COLLEGE_ADMIN_PASSWORD)fail(503,'Configuration professeur incomplète.');
@@ -769,6 +783,7 @@ async function route(req,env,path){const method=req.method;
   }fail(404,'Route inconnue.');}
  if(path==='login'&&method==='POST'){if(!Number.isSafeInteger(b.classe_id)||!/^E\d{2}$/.test(b.identifiant||'')||typeof b.password!=='string'||b.password.length>128)fail(400,'Identifiants invalides.');const ip=await mac(env.COLLEGE_PEPPER,'ip:'+ (req.headers.get('CF-Connecting-IP')||'unknown'));await limit(env,'ip:'+hex(ip),150,900);const e=await stmt(env,`SELECT c.id AS compte_id,c.mot_de_passe_hash,c.changement_obligatoire,e.id AS eleve_id,e.identifiant,cl.nom AS classe,cl.annee_scolaire FROM eleves e JOIN classes cl ON cl.id=e.classe_id JOIN comptes c ON c.eleve_id=e.id WHERE e.classe_id=? AND e.identifiant=? AND e.actif=1`,b.classe_id,b.identifiant).first();await limit(env,'eleve:'+b.classe_id+':'+b.identifiant,8,900);if(!await verify(env,b.password,e?.mot_de_passe_hash))fail(401,'Identifiants incorrects ou compte non activé.');const t=rand();const h=await digest(t);const result=await env.DB.batch([stmt(env,'DELETE FROM sessions WHERE expiration<=?',iso(now())),stmt(env,`INSERT INTO sessions(token_hash,compte_id,expiration) SELECT ?,c.id,? FROM comptes c JOIN eleves e ON e.id=c.eleve_id WHERE c.id=? AND c.mot_de_passe_hash=? AND e.actif=1`,h,iso(now()+14400),e.compte_id,e.mot_de_passe_hash),stmt(env,'UPDATE comptes SET derniere_connexion=CURRENT_TIMESTAMP WHERE id=? AND mot_de_passe_hash=?',e.compte_id,e.mot_de_passe_hash),stmt(env,'DELETE FROM auth_limits WHERE cle=? OR expiration<=?','eleve:'+b.classe_id+':'+b.identifiant,now())]);if(result[1].meta.changes!==1)fail(409,'Compte modifié, reconnecte-toi.');return json({ok:true,profil:profile(e,env)},200,{'Set-Cookie':cookie('college_eleve',t,14400)});}
  if(path==='logout'&&method==='POST'){const t=token(req,'college_eleve');if(t)await stmt(env,'DELETE FROM sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_eleve','',0)});}
+ if(path==='replay/bilans'&&method==='GET')return replayBilansRoute(req,env);
  if(path==='remediation'||path==='remediation/save')return remediationRoute(req,env,path,b);
  if(path==='delta/state'||path==='delta/save')return deltaRoute(req,env,path,b);
  if(path==='livret'&&method==='GET'){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');const rows=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;if(rows.length!==6)fail(503,'Référentiel de compétences incomplet.');const by=new Map(rows.map(r=>[r.code,r]));return json({competences:Object.keys(FOURTH_SKILLS).map(code=>({code,nom:FOURTH_SKILLS[code],niveau:by.get(code).niveau}))});}
