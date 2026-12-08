@@ -1,0 +1,43 @@
+name: S09 — portraits cinématographiques
+on:
+  push:
+    branches: [rpm-s09-portraits]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portraits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check shared/cinematic-portrait.mjs
+          node --check shared/character-card.mjs
+          node --check pyramides/mini.mjs
+          node --check alchimiste/mini.mjs
+          node tests/portrait-s09.mjs
+          node tests/companion-s08.mjs
+          node tests/parc-s07-dialogues.mjs
+          node scripts/build-officiel.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
+      - name: Galerie Chromium
+        run: |
+          mkdir -p artifacts/s09
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/s09.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/tests/fixtures/portrait-s09.html >/dev/null && break; sleep 1; done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=3000 --dump-dom http://127.0.0.1:8766/tests/fixtures/portrait-s09.html > artifacts/s09/gallery.html
+          grep 'id="result">S09_BROWSER_OK' artifacts/s09/gallery.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1100,780 --virtual-time-budget=3000 --screenshot="$PWD/artifacts/s09/gallery.png" http://127.0.0.1:8766/tests/fixtures/portrait-s09.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: S09-galerie-portraits
+          path: artifacts/s09/
