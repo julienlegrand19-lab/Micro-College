@@ -1,0 +1,54 @@
+name: S10 — harmonisation graphique
+on:
+  push:
+    branches: [rpm-s10-harmonisation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tests/portrait-s09.mjs
+          node tests/companion-s08.mjs
+          node tests/parc-s07-dialogues.mjs
+          node tests/parc-astreon-dialogue.mjs
+          node scripts/build-officiel.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
+      - name: Galerie Chromium
+        run: |
+          mkdir -p artifacts/s10
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/s10.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/tests/fixtures/s10-theme-review.html >/dev/null && break; sleep 1; done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/s10-theme-review.html > artifacts/s10/themes.html
+          grep 'id="result">S10_BROWSER_OK' artifacts/s10/themes.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1200,1150 --virtual-time-budget=5000 --screenshot="$PWD/artifacts/s10/themes.png" http://127.0.0.1:8766/tests/fixtures/s10-theme-review.html
+          for world in cuisine robots abyssia enquetes andromede city hasards miroirs solides; do
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1000,760 --virtual-time-budget=1500 --screenshot="$PWD/artifacts/s10/parc-$world.png" "http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=$world"
+          done
+      - name: Archive candidate sans déploiement
+        run: |
+          mkdir -p artifacts/package
+          (cd dist-officiel && zip -qr ../artifacts/package/Fabrique_V150_R15_S07_S10_candidat.zip .)
+          unzip -tq artifacts/package/Fabrique_V150_R15_S07_S10_candidat.zip
+          sha256sum artifacts/package/*.zip > artifacts/package/SHA256.txt
+          find dist-officiel -type f | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: S10-galerie
+          path: artifacts/s10/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: S10-candidat-site
+          path: artifacts/package/
