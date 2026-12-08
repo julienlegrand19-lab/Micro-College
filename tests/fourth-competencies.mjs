@@ -442,3 +442,36 @@ console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur
  }
  assert.equal((await api('livret',tokens[2])).competences.filter(c=>c.niveau===4).length,3);
  console.log('R11_SKILLS_OK : migration sans perte, 3 compétences, réponses signées, deux confirmations consécutives à 100 %, échec interrompt la série');
+
+// R12 — actual server-owned expedition attempts, with strictly separated formative results.
+const games12=['signes','pythagore','thales','decimaux','fractions','scratch'];
+const before12=JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),evidence12=db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n;
+function route12(q){const queue=[[q.start,[]]],seen=new Set([q.start.join(',')]);for(let i=0;i<queue.length;i++){const [[x,y],path]=queue[i];if(x===q.goal[0]&&y===q.goal[1])return path;for(const [cmd,dx,dy] of [['R',1,0],['L',-1,0],['D',0,1],['U',0,-1]]){const a=x+dx,b=y+dy,k=a+','+b;if(a<0||a>4||b<0||b>4||seen.has(k)||q.walls.some(p=>p[0]===a&&p[1]===b))continue;seen.add(k);queue.push([[a,b],[...path,cmd]]);}}throw Error('No route');}
+for(const jeu of games12){
+ let v=await api('expeditions/state?jeu='+jeu,tokens[0]);assert.equal(v.status,200);assert.equal(v.state,null);
+ const payload=extra=>({jeu,scope:v.scope,revision:v.revision,attempt:v.attempt,...extra});
+ assert.equal((await api('expeditions/start',tokens[1],payload({}))).status,403);
+ v=await api('expeditions/start',tokens[0],payload({}));assert.equal(v.status,200);assert.equal(v.state.generated.flat().length,15);
+ const original=JSON.stringify(v.state.generated),attempt=v.attempt;
+ assert.deepEqual((await api('expeditions/state?jeu='+jeu,tokens[0])).state,v.state);
+ assert.equal((await api('expeditions/state?jeu='+jeu,tokens[1])).state,null);
+ assert.equal((await api('expeditions/answer',tokens[0],payload({stage:0,index:4,answer:0}))).status,409);
+ for(let stage=0;stage<3;stage++)for(let index=0;index<5;index++){
+  const q=v.state.generated[stage][index],correct=q.type==='robot'?route12(q):q.answer;
+  if(stage===0&&index===0){
+   const wrong=q.type==='robot'?['L']:typeof q.answer==='number'?q.answer+1:q.answer+'!';
+   const invalid=payload({stage,index,answer:wrong,good:true,state:{earned:true}});
+   const r=await api('expeditions/answer',tokens[0],invalid);assert.equal(r.status,200);assert.equal(r.good,false);assert.equal(r.state.first['0:0'],false);
+   assert.equal((await api('expeditions/answer',tokens[0],invalid)).status,409);v=r;
+  }
+  const b=payload({stage,index,answer:correct});const r=await api('expeditions/answer',tokens[0],b);assert.equal(r.status,200);assert.equal(r.good,true);assert.equal((await api('expeditions/answer',tokens[0],b)).status,409);v=r;
+ }
+ assert.equal(v.state.done.length,3);assert.equal(v.state.earned,true);
+ let report=(await api('formative/bilans',tokens[0])).games.find(g=>g.game===jeu);assert.equal(report.attempts[0].score,18.67);assert.equal(report.verified,false);
+ v=await api('expeditions/restart',tokens[0],payload({}));assert.equal(v.status,200);assert.notEqual(v.attempt,attempt);assert.notEqual(JSON.stringify(v.state.generated),original);assert.equal(v.state.earned,true);assert.equal(v.state.history[0].first['0:0'],false);assert.deepEqual(v.state.passed,[]);
+ report=(await api('formative/bilans',tokens[0])).games.find(g=>g.game===jeu);assert.equal(report.attempts.length,2);assert.equal(report.attempts[0].score,18.67);assert.equal(report.attempts[1].score,null);
+ assert.equal((await api('expeditions/answer',tokens[0],payload({attempt,stage:0,index:0,answer:1}))).status,409);
+}
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),before12);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,evidence12);
+console.log('R12_EXPEDITIONS_OK : 90 réponses réelles, six comptes de progression isolés, reprise, archivage, rejeu, révisions et aucune preuve formative');
