@@ -293,3 +293,46 @@ console.log('COMPETENCES_4E_SQLITE_OK : migration idempotente, réponses serveur
  const resumed=await api('delta/state',tokens[0]);assert.deepEqual(resumed.progress.questionHistory,progress.questionHistory);assert.deepEqual(resumed.progress.records,progress.records);assert.equal(resumed.progress.avatar,undefined);assert.equal(resumed.progress.niveau,undefined);assert.deepEqual(resumed.avatar,delta.avatar);
  assert.equal((await api('delta/save',tokens[0],{scope:delta.scope,revision:0,progress})).status,409);assert.equal((await api('delta/save',tokens[1],{scope:delta.scope,revision:0,progress})).status,403);assert.equal((await api('delta/state',tokens[1])).progress,null);assert.equal((await api('delta/save',tokens[0],{scope:delta.scope,revision:1,progress:{...progress,lastWorld:12}})).status,400);
  console.log('DELTA_COLLEGE_OK : compte, avatar, historique, isolation, conflits, aucune validation issue de la sauvegarde');
+
+ // R07: real Worker requests on SQLite; adaptation remains purely formative.
+ const baseline7=JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),count7=db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n;
+ const gameRow=(student,code)=>db.prepare("SELECT p.sauvegarde_json FROM progression p JOIN missions m ON m.id=p.mission_id JOIN jeux j ON j.id=m.jeu_id WHERE p.eleve_id=? AND j.code=?").get(student,code);
+ for(const [game,mission] of [['pyramides','atelier'],['alchimiste','forge']]){
+  const base=game+'/training/',payload={mission};
+  assert.equal((await api(base+'state?mission='+mission,tokens[0])).level,2);
+  assert.equal((await api(base+'start',tokens[2],payload)).status,403);
+  assert.equal((await api(base+'start',tokens[0],{mission:'unknown'})).status,400);
+  let q=await api(base+'start',tokens[0],payload);
+  assert.equal(q.status,200);assert.equal(q.level,2);assert.ok(q.question.id);assert.ok(!Object.hasOwn(q.question,'answer')&&!Object.hasOwn(q.question,'explain'));
+  const current=()=>JSON.parse(gameRow(1,'rpm-'+game).sauvegarde_json).training[mission].current;
+  assert.equal((await api(base+'answer',tokens[1],{mission,id:q.question.id,answer:String(current().answer)})).status,409);
+  assert.equal((await api(base+'answer',tokens[0],{mission,id:q.question.id,answer:'abc'})).status,409);
+  assert.equal((await api(base+'answer',tokens[0],{mission,id:q.question.id,answer:String(current().answer+1),good:true,level:3})).good,false);
+  assert.equal((await api(base+'answer',tokens[0],{mission,id:q.question.id,answer:String(current().answer)})).first,false);
+  q=await api(base+'start',tokens[0],payload);
+  assert.equal((await api(base+'answer',tokens[0],{mission,id:q.question.id,answer:String(current().answer+1)})).level,1);
+  assert.equal((await api(base+'state?mission='+mission,tokens[0])).level,1);
+  assert.equal((await api(base+'state?mission='+mission,tokens[1])).level,2);
+  q=await api(base+'start',tokens[0],payload);assert.equal(q.question.trainingLevel,1);
+  assert.equal((await api(base+'help',tokens[0],{mission,id:q.question.id})).question.assisted,true);
+  assert.equal((await api(base+'answer',tokens[0],{mission,id:q.question.id,answer:String(current().answer)})).level,1);
+  for(let i=0;i<2;i++){q=await api(base+'start',tokens[0],payload);const ans=await api(base+'answer',tokens[0],{mission,id:q.question.id,answer:String(current().answer)});assert.equal(ans.good,true);assert.equal(ans.level,i===0?1:2);}
+ }
+ assert.equal(JSON.stringify(db.prepare('SELECT * FROM validations ORDER BY id').all()),baseline7);
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rpm_competence_evidence').get().n,count7);
+ // Replay: one first response per distinct numerical exercise, no upgrade to level 4 by mere repetition.
+ const m7=db.prepare("SELECT m.id FROM missions m JOIN jeux j ON j.id=m.jeu_id WHERE j.code='rpm-pyramides'").get().id;
+ const initial7=JSON.parse(gameRow(1,'rpm-pyramides').sauvegarde_json);
+ const complete7={...initial7,done:['atelier','rive','scribe','sanctuaire'],first:{atelier:true,rive:true,scribe:true,sanctuaire:true}};
+ db.prepare("UPDATE progression SET sauvegarde_json=?,pourcentage=100,statut='terminee' WHERE eleve_id=1 AND mission_id=?").run(JSON.stringify(complete7),m7);
+ const replay7=await api('pyramides/replay/start',tokens[0],{});assert.equal(replay7.status,200);
+ const generated7=JSON.parse(gameRow(1,'rpm-pyramides').sauvegarde_json).replay.generated.atelier[0];
+ const input7={attempt:replay7.replay.id,key:generated7.key,answer:String(generated7.answer+1)};
+ assert.equal((await api('pyramides/replay/answer',tokens[1],input7)).status,409);
+ assert.equal((await api('pyramides/replay/answer',tokens[0],input7)).good,false);
+ const observed7=()=>db.prepare("SELECT ev.correcte,ev.nature,c.code FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=1 AND ev.question_code LIKE 'r07:%'").all().map(x=>({...x}));
+ assert.deepEqual(observed7(),[{correcte:0,nature:'constructed',code:'CA'}]);
+ assert.equal((await api('pyramides/replay/answer',tokens[0],{...input7,answer:String(generated7.answer)})).good,true);
+ assert.deepEqual(observed7(),[{correcte:0,nature:'constructed',code:'CA'}]);
+ const after7=JSON.parse(gameRow(1,'rpm-pyramides').sauvegarde_json);assert.deepEqual(after7.done,complete7.done);assert.deepEqual(after7.first,complete7.first);
+ console.log('R07_SQLITE_OK : entraînement authentifié, première réponse atomique, compte isolé, corrections sans incidence et ancien bilan conservé');
