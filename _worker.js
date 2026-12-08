@@ -1469,7 +1469,10 @@ async function freePage(req,env){
  // The shared original assets are fetched internally, not via a second worker request.
  u.pathname=dnb&&name==='college-rpm.js'?'/dnb/libre-rpm.js':page?(dnb?path.replace(/\.html$/,''):`/${kind}/`):path;
  u.search='';const assetReq=new Request(u,{method:req.method});let res=await env.ASSETS.fetch(assetReq);
+ // Pages can canonically redirect .html to a clean URL. Follow only same-origin asset redirects, never send a student out of /libre.
+ for(let hop=0;page&&hop<4&&[301,302,303,307,308].includes(res.status);hop++){const loc=res.headers.get('Location');if(!loc)break;const dest=new URL(loc,u);if(dest.origin!==u.origin||!(dest.pathname.startsWith('/'+kind+'/')||dest.pathname==='/'+kind))break;u.pathname=dest.pathname;res=await env.ASSETS.fetch(new Request(u,{method:req.method}));}
  if(page&&res.status===404){u.pathname=dnb?path:`/${kind}/index.html`;res=await env.ASSETS.fetch(new Request(u,{method:req.method}));}
+ if(page&&[301,302,303,307,308].includes(res.status))return new Response('Aventure temporairement indisponible. Retour à l’accueil : /',{status:503,headers:{'Cache-Control':'no-store'}});
  if(!res.ok||!page||req.method==='HEAD')return res;
  let markup=await res.text();
  if(dnb){markup=markup.replace(/(<script\s+src=["']college-rpm\.js(?:\?[^"']*)?["'][^>]*>)/,'<script src="campaign-replay-r04.js"></script>$1').replace('/*RPM_BOOTSTRAP*/','/* mode libre */').replaceAll('/college?compte=1','/').replaceAll('/pyramides/index.html?avatar=1','/libre/pyramides/index.html?avatar=1&retour=dnb').replace('← Mon compte','← Toutes les aventures');}
