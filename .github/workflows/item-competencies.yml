@@ -1,0 +1,47 @@
+name: Compétences par item
+on:
+  push:
+    branches: [rpm-competences-par-item]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check shared/item-competencies.mjs
+          node --check arcades/expedition.mjs
+          node --check pyramides/mini.mjs
+          node --check alchimiste/mini.mjs
+          node --check remediation/parc/atelier.mjs
+          node --check remediation/parc/jeu.mjs
+          node tests/item-competencies.mjs
+          node tests/competences-visibles.mjs
+          node tests/five-questions.mjs
+          node tests/mini-five.mjs
+          node scripts/build-officiel.mjs
+          node tests/avatar-a25.mjs
+          node scripts/build-preview.mjs
+          node tests/preview-isolation.mjs
+      - name: Vérification Chromium d’un item
+        run: |
+          mkdir -p artifacts/items
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/items.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=5000 --dump-dom 'http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=enquetes' > artifacts/items/enquetes.html
+          grep -q 'data-item-competencies="true"' artifacts/items/enquetes.html
+          grep -q 'RA3 — Raisonner' artifacts/items/enquetes.html
+          grep -q 'CO2 — Communiquer' artifacts/items/enquetes.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Audit-items
+          path: artifacts/items/
