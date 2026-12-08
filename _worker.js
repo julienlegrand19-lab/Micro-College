@@ -872,11 +872,11 @@ function fourthPick(game,competences,answered){
  return fourthCandidates(game,levels,answered).sort((a,b)=>fourthPriority(by[b.skill])-fourthPriority(by[a.skill])||by[a.skill].observees-by[b.skill].observees)[0];
 }
 const R07_NOTIONS={atelier:'aires',rive:'volumes',scribe:'pyramide-hauteur',sanctuaire:'conversion-volume',boutique:'relatifs-add',forge:'relatifs-mult',foret:'priorites',laboratoire:'priorites',golem:'priorites',secret:'relatifs-mult'};
-function fourthNotionFor(e){const replay=/^r07:([a-z]+):[a-f0-9]{64}$/.exec(e.question_code);return (e.jeu==='delta-competences'?deltaSkillById(e.question_code)?.notion:null)||(e.jeu==='expeditions-competences'?arcadeSkillById(e.question_code)?.notion:null)||(replay&&R07_NOTIONS[replay[1]])||FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
+function fourthNotionFor(e){const replay=/^r07:([a-z]+):[a-f0-9]{64}$/.exec(e.question_code);return (e.jeu==='brevet-competences'?brevetSkillById(e.question_code)?.notion:null)||(e.jeu==='delta-competences'?deltaSkillById(e.question_code)?.notion:null)||(e.jeu==='expeditions-competences'?arcadeSkillById(e.question_code)?.notion:null)||(replay&&R07_NOTIONS[replay[1]])||FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
 // Aggregate fields within a single exercise: a failed field is a signal, never proof of a diagnosis.
 function fourthNotionObservations(e){
  const primary=fourthNotionFor(e);if(!primary)return [];
- const q=(e.jeu==='delta-competences'?deltaSkillById(e.question_code):null)||FOURTH_BANK[e.jeu]?.find(q=>q.id===e.question_code)||fourthGeneratedById(e.jeu,e.question_code);
+ const q=(e.jeu==='delta-competences'?deltaSkillById(e.question_code):e.jeu==='expeditions-competences'?arcadeSkillById(e.question_code):e.jeu==='brevet-competences'?brevetSkillById(e.question_code):null)||FOURTH_BANK[e.jeu]?.find(q=>q.id===e.question_code)||fourthGeneratedById(e.jeu,e.question_code);
  const d=typeof e.details_json==='string'?rpmParse(e.details_json):null;
  if(!q?.fields||!Array.isArray(d)||d.length!==q.fields.length||!d.every(x=>typeof x==='boolean')||Number(d.every(Boolean))!==e.correcte)return [{...e,notion:primary,precision:'exercice'}];
  const grouped=new Map();
@@ -986,6 +986,43 @@ async function fourthRoute(req,env,path,b){
  }
  fail(404,'Route inconnue.');
 }
+// R14: read-only, class-scoped teacher dashboard. No answer text or account secrets.
+const R14_TITLES={pyramides:'Le Secret des pyramides',alchimiste:'L’Alchimiste des nombres',dnb:'Les Gardiens du Temps',delta:'Delta',signes:'Logikron',pythagore:'Temple de Pythagore',thales:'Tour de Thalès',decimaux:'Planète Décimale',fractions:'Île des fractions',scratch:'Scratch — Code Rouge','brevet-verifie':'Les dix défis du Brevet'};
+const R14_REVIEW={ 'relatifs-add':'relatifs','relatifs-mult':'relatifs','priorites':'priorites','fractions':'fractions','fraction-equivalente':'fractions','produit-en-croix':'proportions','proportions':'proportions','pythagore':'pythagore','pythagore-reciproque':'pythagore','pythagore-contraposee':'pythagore','hypotenuse':'pythagore','carres':'carres','thales':'thales','thales-reciproque':'thales','thales-contraposee':'thales','thales-papillon':'thales','thales-correspondance':'thales','volumes':'volumes','pyramide-hauteur':'volumes','conversion-volume':'volumes','aires':'aires','aire-rectangle':'aires','decimaux':'decimaux','droite-graduee':'decimaux','developper':'litteral','expression':'litteral','equation':'equation','trigo-longueurs':'trigonometrie','fonctions':'fonctions','scratch':'scratch'};
+function r14Notions(rows){
+ const groups=new Map();
+ for(const e of rows)for(const o of fourthNotionObservations(e)){
+  if(typeof o.notion!=='string')continue;
+  const list=groups.get(o.notion)||[];list.push(o.correcte===1);groups.set(o.notion,list);
+ }
+ return [...groups].map(([id,list])=>{const recent=list.slice(0,5),success=recent.filter(Boolean).length;return {id,observations:list.length,recentes:recent.length,reussies:success,fragile:recent.length>=2&&success/recent.length<0.6,dernier_echec:!recent[0],remediation:R14_REVIEW[id]||null};}).sort((a,b)=>Number(b.fragile)-Number(a.fragile)||Number(b.dernier_echec)-Number(a.dernier_echec)||a.reussies/a.recentes-b.reussies/b.recentes);
+}
+async function teacherHistory(req,env){
+ const id=Number(new URL(req.url).searchParams.get('classe'));if(!Number.isSafeInteger(id)||id<1)fail(400,'Classe invalide.');
+ const cl=await stmt(env,'SELECT id,nom FROM classes WHERE id=?',id).first();if(!cl)fail(404,'Classe inconnue.');
+ const students=(await stmt(env,'SELECT id,identifiant,actif FROM eleves WHERE classe_id=? ORDER BY identifiant',id).all()).results;
+ const by=new Map(students.map(e=>[e.id,{identifiant:e.identifiant,actif:!!e.actif,competences:[],notions:[],jeux:[],notes:[]}]));
+ const steps=await fourthStepsEnabled(env);
+ const [levels,evidence,progress,notes]=await Promise.all([
+ stmt(env,"SELECT e.id AS eleve_id,c.code,c.nom,COALESCE(v.niveau,0) niveau FROM eleves e CROSS JOIN competences c LEFT JOIN validations v ON v.eleve_id=e.id AND v.competence_id=c.id WHERE e.classe_id=? AND c.code IN ('CH','MO','RE','RA','CA','CO')",id).all(),
+ stmt(env,"SELECT ev.eleve_id,ev.jeu,ev.question_code,c.code,ev.correcte,ev.nature"+(steps?",st.details_json":"")+" FROM rpm_competence_evidence ev JOIN eleves e ON e.id=ev.eleve_id JOIN competences c ON c.id=ev.competence_id"+(steps?" LEFT JOIN rpm_competence_steps st ON st.eleve_id=ev.eleve_id AND st.jeu=ev.jeu AND st.question_code=ev.question_code":"")+" WHERE e.classe_id=? ORDER BY ev.rowid DESC",id).all(),
+ stmt(env,"SELECT p.eleve_id,j.code,p.sauvegarde_json,p.date_modification FROM progression p JOIN eleves e ON e.id=p.eleve_id JOIN missions m ON m.id=p.mission_id JOIN jeux j ON j.id=m.jeu_id WHERE e.classe_id=? AND (j.code IN ('rpm-pyramides','rpm-alchimiste','rpm-delta','astreon-rpm') OR j.code LIKE 'rpm-expedition-%')",id).all(),
+ stmt(env,"SELECT n.eleve_id,n.id,n.note,n.statut,j.code,j.titre FROM notes n JOIN eleves e ON e.id=n.eleve_id JOIN missions m ON m.id=n.mission_id JOIN jeux j ON j.id=m.jeu_id WHERE e.classe_id=? ORDER BY n.id DESC",id).all()
+ ]);
+ const grouped=new Map();for(const e of evidence.results){if(!grouped.has(e.eleve_id))grouped.set(e.eleve_id,[]);grouped.get(e.eleve_id).push(e);}
+ for(const l of levels.results){const e=by.get(l.eleve_id);if(!e)continue;const rows=(grouped.get(l.eleve_id)||[]).filter(r=>r.code===l.code);e.competences.push({code:l.code,nom:l.nom,niveau:l.niveau,observations:rows.length,...fourthRecent(rows,l.niveau)});}
+ for(const [key,e] of by)e.notions=r14Notions(grouped.get(key)||[]);
+ for(const p of progress.results){const e=by.get(p.eleve_id),g=rpmParse(p.sauvegarde_json)||{};if(!e)continue;let report,source='serveur-formatif';
+  if(p.code==='rpm-pyramides'||p.code==='rpm-alchimiste')report=replayBilans(p.code.slice(4),g);
+  else if(p.code==='rpm-delta'){report=r09Delta(g.progress);source='jeu-formatif';}
+  else if(p.code==='astreon-rpm'){report=r09Dnb(g);source='jeu-formatif';}
+  else if(p.code.startsWith('rpm-expedition-')){const k=p.code.slice(15);if(Object.hasOwn(ARCADE_R12.games,k))report=arcadeReport(k,g);}
+  if(report)e.jeux.push({...report,titre:R14_TITLES[report.game]||report.game,source,date:p.date_modification});
+ }
+ for(const n of notes.results){const e=by.get(n.eleve_id);if(!e)continue;e.notes.push({id:n.id,jeu:n.code,titre:R14_TITLES[n.code]||n.titre,complete:n.statut==='terminee',score:n.statut==='terminee'&&Number.isFinite(n.note)?n.note:null,source:'evaluation-serveur'});}
+ return json({classe:cl.nom,eleves:[...by.values()]});
+}
+
 async function fourthTeacher(req,env){
  const id=Number(new URL(req.url).searchParams.get('classe'));if(!Number.isSafeInteger(id)||id<1)fail(400,'Classe invalide.');
  const rows=(await stmt(env,`SELECT e.identifiant,c.code,COALESCE(v.niveau,0) niveau,COALESCE(v.nombre_exercices,0) nombre FROM eleves e JOIN classes cl ON cl.id=e.classe_id CROSS JOIN competences c LEFT JOIN validations v ON v.eleve_id=e.id AND v.competence_id=c.id WHERE e.classe_id=? AND e.actif=1 AND cl.nom LIKE '4 %' AND c.code IN ('CH','MO','RE','RA','CA','CO') ORDER BY e.identifiant,c.code`,id).all()).results;
@@ -1384,6 +1421,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='admin/login'&&method==='POST'){await limit(env,'admin',8,900);if(typeof b.password!=='string'||b.password.length>128||!eq(await digest(b.password),await digest(env.COLLEGE_ADMIN_PASSWORD)))fail(401,'Identifiants incorrects.');const t=rand();await env.DB.batch([stmt(env,'DELETE FROM admin_sessions WHERE expiration<=?',now()),stmt(env,'INSERT INTO admin_sessions(token_hash,expiration) VALUES(?,?)',await digest(t),now()+7200),stmt(env,'DELETE FROM auth_limits WHERE cle=? OR expiration<=?','admin',now())]);return json({ok:true},200,{'Set-Cookie':cookie('college_admin',t,7200)});}
  if(path==='admin/logout'&&method==='POST'){const t=token(req,'college_admin');if(t)await stmt(env,'DELETE FROM admin_sessions WHERE token_hash=?',await digest(t)).run();return json({ok:true},200,{'Set-Cookie':cookie('college_admin','',0)});}
  if(path.startsWith('admin/')){await admin(req,env);
+  if(path==='admin/historique'&&method==='GET')return teacherHistory(req,env);
   if(path==='admin/competences'&&method==='GET')return fourthTeacher(req,env);
   if(path==='admin/pyramides'&&method==='GET')return miniTeacher(req,env);
   if(path==='admin/alchimiste'&&method==='GET')return miniTeacher(req,env,'alchimiste');
