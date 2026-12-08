@@ -1107,12 +1107,12 @@ function arcadeSkillQuestion(game,n){
   fields=[f('Produit des deux facteurs',a*b,notion),f('Résultat du calcul',a*b-c,'relatifs-add')];
   explain='Le produit vaut '+a*b+', puis on soustrait '+c+'. Résultat : '+(a*b-c)+'.';
  }else if(game==='pythagore'){
-  const yes=n%2===0,a=3*k,b=4*k,c=5*k+(yes?0:1);notion=yes?'pythagore-reciproque':'pythagore-contraposee';
+  const yes=n%2===0,a=5*k,b=12*k,c=13*k+(yes?0:1);notion=yes?'pythagore-reciproque':'pythagore-contraposee';
   text='ABC : AB = '+a+' cm, AC = '+b+' cm, BC = '+c+' cm. Démontre si ABC est rectangle en A.';
   fields=[f('D’une part BC²',c*c,'carres'),f('D’autre part AB² + AC²',a*a+b*b,'carres'),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Pythagore','réciproque du théorème de Pythagore']:['contraposée de Pythagore','contraposée du théorème de Pythagore'],notion),f('Rectangle en A ? (oui/non)',yes?'oui':'non',notion)];
   explain='BC² = '+c*c+' et AB² + AC² = '+(a*a+b*b)+'. Les résultats '+(yes?'sont égaux : réciproque.':'diffèrent : contraposée.');
  }else if(game==='thales'){
-  const yes=n%2===0,a=k,b=3*k,c=j,d=3*j+(yes?0:1);notion=yes?'thales-reciproque':'thales-contraposee';
+  const yes=n%2===0,a=k,b=4*k,c=j,d=4*j+(yes?0:1);notion=yes?'thales-reciproque':'thales-contraposee';
   text='M ∈ [AB], N ∈ [AC]. AM = '+a+', AB = '+b+', AN = '+c+', AC = '+d+'. Démontre si (MN) et (BC) sont parallèles.';
   fields=[f('Produit AM × AC',a*d,'produit-en-croix'),f('Produit AN × AB',b*c,'produit-en-croix'),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Droites parallèles ? (oui/non)',yes?'oui':'non',notion)];
   explain='Les produits en croix valent '+a*d+' et '+b*c+'. Les rapports '+(yes?'sont égaux : réciproque.':'diffèrent : contraposée.');
@@ -1122,10 +1122,10 @@ function arcadeSkillQuestion(game,n){
   fields=[f('Nombre d’unités (partie entière)',a,notion),f('Chiffre des dixièmes',b,notion),f('Chiffre des centièmes',c,notion),f('Chiffre des millièmes',d,notion),f('Numérateur de la fraction sur 1 000',v,notion)];
   explain=a+' + '+b+'/10 + '+c+'/100 + '+d+'/1000 = '+v+'/1000.';
  }else if(game==='fractions'){
-  notion='fractions';const d=2*k+1,a=2,b=j,num=2*a+b,den=2*d;let x=num,y=den;while(y)[x,y]=[y,x%y];
+  notion='fractions';const d=3*k+1,a=2,b=j,num=3*a+b,den=3*d;let x=num,y=den;while(y)[x,y]=[y,x%y];
   text='Calcule '+a+'/'+d+' + '+b+'/'+den+'. Donne le résultat sous forme irréductible.';
   fields=[f('Plus petit dénominateur commun',den,'fraction-equivalente'),f('Numérateur avant simplification',num,notion),f('Numérateur irréductible',num/x,notion),f('Dénominateur irréductible',den/x,notion)];
-  explain=a+'/'+d+' = '+(2*a)+'/'+den+' ; somme '+num+'/'+den+' = '+num/x+'/'+den/x+'.';
+  explain=a+'/'+d+' = '+(3*a)+'/'+den+' ; somme '+num+'/'+den+' = '+num/x+'/'+den/x+'.';
  }else{
   notion='scratch';const layouts=[];
   for(let y=1;y<=6;y++)for(let a=0;a<=3;a++)for(let b=a+2;b<=7;b++)for(let w=a+1;w<b;w++)layouts.push({start:[a,y],goal:[b,y],wall:[w,y]});
@@ -1148,6 +1148,7 @@ async function arcadeSkillRoute(req,env,path,b){
  const s=await student(req,env);if(s.changement_obligatoire||!/^([34]) /.test(s.classe))fail(403,'Compte collège activé requis.');
  const schema=await stmt(env,"SELECT sql FROM sqlite_master WHERE type='table' AND name='rpm_competence_evidence'").first();if(!schema?.sql?.includes("'expeditions-competences'"))fail(503,'Les défis attendent la migration 008.');
  const game=req.method==='GET'?new URL(req.url).searchParams.get('jeu'):b.jeu;
+ const scope=req.method==='GET'?new URL(req.url).searchParams.get('scope'):b.scope;if(scope!==await digest('expedition:'+s.token_hash))fail(403,'Compte modifié. Rouvre ton expédition.');
  if(!Object.hasOwn(R12_SKILLS,game))fail(400,'Expédition inconnue.');
  const skill=R12_SKILLS[game],view=await brevetSkillView(env,s),level=view.find(c=>c.code===skill).niveau;
  if(path==='expeditions/defi'&&req.method==='GET'){
