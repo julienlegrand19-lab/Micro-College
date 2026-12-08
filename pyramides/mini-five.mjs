@@ -1,3 +1,4 @@
+import {miniItem} from '../shared/item-competencies.mjs';
 import {alchemySeries} from '../alchimiste/replay-variants.mjs';
 import {pyramidSeries} from './replay-variants.mjs';
 import {missions,alchemyMissions,correct} from './rules.mjs';
@@ -83,4 +84,4 @@ export function submitMini(kind,s,m,answer){
  if(complete){s.done.push(m.id);if(!s.earnedDone.includes(m.id))s.earnedDone.push(m.id)}
  return {accepted:true,good,complete,question};
 }
-export function miniRows(kind,first={},state={}){return sourceFor(kind).filter(m=>m.id!=='secret').flatMap(m=>activeMiniQuestions(state,m).map(q=>{const points=typeof first[q.key]==='boolean'?(first[q.key]?1:0):null;return {topic:m.name+' · '+q.text,points,max:1,details:[{skill:q.skill,points,max:1}]}}))}
+export function miniRows(kind,first={},state={}){return sourceFor(kind).filter(m=>m.id!=='secret').flatMap(m=>activeMiniQuestions(state,m).map(q=>{const points=typeof first[q.key]==='boolean'?(first[q.key]?1:0):null;return {topic:m.name+' · '+q.text,item:miniItem(m.id,q,Number(q.key.split(':')[1])),points,max:1,details:[{skill:q.skill,points,max:1}]}}))}
