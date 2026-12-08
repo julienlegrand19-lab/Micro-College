@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>S09 — portraits cinématographiques</title><style>body{margin:20px;background:#111f2a;color:#f5e6ca;font:18px system-ui}h1{font-size:30px}main{display:grid;grid-template-columns:repeat(4,240px);gap:14px}figure{margin:0}canvas{display:block;width:240px;height:260px}figcaption{text-align:center;padding:6px}</style><h1>Galerie S09 · huit héros</h1><main></main><p id="result">En cours</p><script src="../../dnb/hero-art-120.js"></script><script type="module">
+import {drawCinematicPortrait} from '../../shared/cinematic-portrait.mjs';
+import {choices,defaultAvatar,appearance} from '../../pyramides/rules.mjs';
+const main=document.querySelector('main');
+const names=['Arpenteur','Gardien','Mage','Éclaireur','Arpenteuse','Gardienne','Magicienne','Éclaireuse'];
+for(const [i,character] of choices.character.entries()){
+ const fig=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption');cv.width=480;cv.height=520;fig.append(cv,cap);main.append(fig);cap.textContent=character;
+ const ctx=cv.getContext('2d',{willReadFrequently:true}),a=appearance({...defaultAvatar,character,headwear:'none',garment:['classic','traveler','scholar','artisan'][i%4],hairstyle:'role',skin:['#d9ae87','#ad795b','#e1b68c','#c39170'][i%4],base:['#577151','#42658e','#765697','#397b85'][i%4]});
+ drawCinematicPortrait(ctx,AstreonHero120,a,{light:['daylight','moonlight','torch','crystal'][i%4]});
+ const pixels=ctx.getImageData(180,120,120,150).data,colors=new Set();for(let j=0;j<pixels.length;j+=4)colors.add(pixels[j]+','+pixels[j+1]+','+pixels[j+2]);if(colors.size<100)throw Error('Portrait incomplet '+character);
+}
+document.querySelector('#result').textContent='S09_BROWSER_OK';
+</script></html>
