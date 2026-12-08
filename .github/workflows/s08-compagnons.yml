@@ -23,3 +23,19 @@ jobs:
           node tests/parc-astreon-dialogue.mjs
           node tests/avatar-a25.mjs
       - run: node scripts/build-preview.mjs && node tests/preview-isolation.mjs
+      - name: Galerie Chromium
+        run: |
+          mkdir -p artifacts/s08
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/s08.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/tests/fixtures/companion-s08.html >/dev/null && break; sleep 1; done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=3000 --dump-dom http://127.0.0.1:8766/tests/fixtures/companion-s08.html > artifacts/s08/gallery.html
+          grep 'id="result">S08_BROWSER_OK' artifacts/s08/gallery.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1120,790 --virtual-time-budget=3000 --screenshot="$PWD/artifacts/s08/gallery.png" http://127.0.0.1:8766/tests/fixtures/companion-s08.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: S08-galerie-compagnons
+          path: artifacts/s08/
