@@ -43,7 +43,8 @@ export function textDialoguePose(speaker,time,track,{reduced=false}={}){
  const base=dialoguePose(speaker,2.4);
  const mouth=resting?{open:0,width:.8}:mouthAt(track,t*1000);
  // Ease out near the end. Offset alternate gesture phrases to avoid metronomic motion.
- const block=Math.floor(t/2.4),phase=t-block*2.4;
+ const blocks=Math.max(1,Math.round(track.seconds/2.4)),phrase=t/track.seconds*blocks;
+ const block=Math.floor(phrase),phase=(phrase-block)*2.4;
  const strength=resting?0:smooth(t/.20)*smooth((track.seconds-t)/.32);
  const gestural=guidePose('hint',phase);
  const activePose=strength>0?gestural:guidePose('idle',0);
