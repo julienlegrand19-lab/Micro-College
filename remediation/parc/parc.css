@@ -24,3 +24,21 @@ body.world-leo{background:radial-gradient(ellipse at 75% 0%,#584d3a,#272b30 50%,
 .districtPanel{margin:18px 0}.districtMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.district{border:1px solid #9c9b78;border-radius:15px;padding:14px;background:linear-gradient(140deg,#334e48,#182a35);box-shadow:0 10px 24px #0003}.district1{background:linear-gradient(140deg,#3b4569,#1c283b)}.district2{background:linear-gradient(140deg,#674756,#292b3d)}.district h3{margin:0 0 7px;font:600 1.15rem Georgia,serif;color:#f7d8a2}.district a{display:block;padding:9px 4px;min-height:44px;border-bottom:1px solid #c9bd9e33;text-decoration:none}.district a:hover{text-decoration:underline}.teacherPanel{padding:12px;border:1px solid #70878c;border-radius:12px;margin:12px 0 20px;background:#20323f}.teacherPanel summary{cursor:pointer;min-height:44px;font-weight:700;color:#f3d9aa}.teacherPanel label{display:block;margin:8px 0 4px}.teacherPanel select,.teacherPanel input{width:100%;min-height:44px;background:#f6ead3;color:#1a2934;border:1px solid #c2ae86;border-radius:8px;padding:8px;font:inherit}.teacherPanel p{font-size:.9rem}
 
 .parkSummary{color:#e6d3aa;font-size:.95rem;margin:0 0 16px}.worldCard{content-visibility:auto;contain-intrinsic-size:auto 440px}.worldCard:focus-within{content-visibility:visible}.district a:focus-visible{outline:3px solid #9de3d5;outline-offset:2px}
+
+
+/* S10 — the nine attractions share the same frame and focus language, not their palette. */
+body{--s10-accent:#e5c28b;--s10-panel:#314b50;--s10-deep:#101b26}
+body[data-world="cuisine"]{--s10-accent:#f0d19e;--s10-panel:#513a31;--s10-deep:#251d27}
+body[data-world="robots"]{--s10-accent:#a8e8ed;--s10-panel:#254b58;--s10-deep:#122734}
+body[data-world="abyssia"]{--s10-accent:#9ce7de;--s10-panel:#20565c;--s10-deep:#102834}
+body[data-world="enquetes"]{--s10-accent:#e7cca4;--s10-panel:#483b49;--s10-deep:#271f31}
+body[data-world="andromede"]{--s10-accent:#b9d1ff;--s10-panel:#344571;--s10-deep:#161c38}
+body[data-world="city"]{--s10-accent:#c2e9ad;--s10-panel:#325541;--s10-deep:#172e29}
+body[data-world="hasards"]{--s10-accent:#f0bcd9;--s10-panel:#5a3650;--s10-deep:#2b2034}
+body[data-world="miroirs"]{--s10-accent:#d5c9f8;--s10-panel:#46446c;--s10-deep:#20223c}
+body[data-world="solides"]{--s10-accent:#f3d9af;--s10-panel:#514738;--s10-deep:#292721}
+body[data-world]{background:radial-gradient(ellipse at 70% 0,var(--s10-panel),var(--s10-deep) 65%)}
+body[data-world] .scenePanel,body[data-world] aside{border-top:2px solid var(--s10-accent);border-radius:16px}
+body[data-world] .sceneTop progress{accent-color:var(--s10-accent)}
+body[data-world] .eyebrow{color:var(--s10-accent)}
+body[data-world] button:focus-visible,body[data-world] a:focus-visible,body[data-world] select:focus-visible,body[data-world] input:focus-visible{outline:3px solid #f8e6bf;outline-offset:3px}
