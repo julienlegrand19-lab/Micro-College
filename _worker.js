@@ -1087,7 +1087,8 @@ function itemById(id){const m=/^item1-([A-Z]{2}[1-4])-(0|[1-9][0-9]{0,2})$/.exec
 function subskillTarget(e){
  if(!e||e.nature!=='constructed'||![0,1].includes(e.correcte))return null;
  let q=null,code=null;
- if(e.jeu==='brevet-competences'){
+ if(e.jeu==='item-competences'){q=itemById(e.question_code);code=q?.code;}
+ else if(e.jeu==='brevet-competences'){
   q=brevetSkillById(e.question_code);
   if(q?.skill==='CA')code=q.notion==='developper'?'CA3':'CA1';
   else if(q?.skill==='RA')code='RA3';
@@ -1134,12 +1135,58 @@ function detailedLedger(evidence){
   return {...s,niveau,observations:n,reussies:count(list),recentes:recent.length,recentes_reussies:count(recent),confirmations:streak,dernier_echec:n>0&&!list[0].good};
  }),non_attribuees:ignored,source:'indices-recents-serveur',indicatif:true};
 }
+
+async function itemTableReady(env){return !!await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_item_evidence'").first();}
+function mergeItemEvidence(old,items){
+ return [...items,...old].sort((a,b)=>String(b.date_creation||'').localeCompare(String(a.date_creation||'')));
+}
+async function itemRows(env,studentId){
+ if(!await itemTableReady(env))return [];
+ return (await stmt(env,"SELECT 'item-competences' AS jeu,question_code,substr(item_code,1,2) AS code,correcte,'constructed' AS nature,date_creation FROM rpm_item_evidence WHERE eleve_id=? ORDER BY id DESC",studentId).all()).results;
+}
+async function detailedRows(env,s){
+ const old=(await stmt(env,"SELECT ev.jeu,ev.question_code,c.code,ev.correcte,ev.nature,ev.date_creation FROM rpm_competence_evidence ev JOIN competences c ON c.id=ev.competence_id WHERE ev.eleve_id=? ORDER BY ev.rowid DESC",s.eleve_id).all()).results;
+ return mergeItemEvidence(old,await itemRows(env,s.eleve_id));
+}
+async function itemChallengeRoute(req,env,path,b){
+ const s=await student(req,env);if(s.changement_obligatoire||!/^([34]) /.test(s.classe))fail(403,'Défis réservés aux élèves de quatrième et troisième.');
+ const code=req.method==='GET'?new URL(req.url).searchParams.get('item'):b.item;
+ if(!SUBSKILL_CODES.some(x=>x.code===code))fail(400,'Item inconnu.');
+ if(Object.hasOwn(ITEM_MANUAL,code)){
+  if(req.method!=='GET')fail(400,'Cette activité nécessite une observation du professeur.');
+  return json({manual:ITEM_MANUAL[code],item:code});
+ }
+ if(!await itemTableReady(env))fail(503,'Les défis détaillés attendent la migration 010.');
+ const rows=await detailedRows(env,s),level=detailedLedger(rows).sous_competences.find(x=>x.code===code).niveau;
+ if(path==='livret/defi'&&req.method==='GET'){
+  if(level===4)return json({question:null,mastered:true});
+  const seen=new Set(rows.filter(e=>e.jeu==='item-competences').map(e=>e.question_code));
+  const start=level===3?64:0,end=level===3?128:64;
+  const pool=Array.from({length:end-start},(_,i)=>itemQuestion(code,start+i)).filter(q=>!seen.has(q.id));
+  const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];
+  if(!q)return json({question:null,mastered:false});
+  return json({question:{id:q.id,item:code,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'item-competences',q)}});
+ }
+ if(path==='livret/reponse'&&req.method==='POST'){
+  await limit(env,'item-skills:'+s.eleve_id,100,3600);
+  const q=itemById(b.id);
+  if(!q||q.code!==code||!Array.isArray(b.answer)||b.answer.length!==q.fields.length||!b.answer.every(v=>typeof v==='string'&&v.trim()&&v.length<=180))fail(400,'Réponses invalides.');
+  if(!await fourthTicketValid(env,s,'item-competences',q,b.ticket))fail(403,'Défi expiré ou non délivré.');
+  if(level===4||q.confirmation!==(level===3))fail(409,'Le niveau a changé. Recharge un défi.');
+  const details=q.fields.map((field,i)=>fourthFieldCorrect(field,b.answer[i])),good=details.every(Boolean);
+  const result=await stmt(env,`INSERT OR IGNORE INTO rpm_item_evidence(eleve_id,item_code,question_code,correcte) SELECT ?,?,?,? WHERE ${AUTH}`,s.eleve_id,code,q.id,good?1:0,...authArgs(s)).run();
+  if(result.meta.changes!==1)fail(409,'Défi déjà évalué ou session expirée.');
+  return json({correct:good,details,explain:q.explain,livret:detailedLedger(await detailedRows(env,s))});
+ }
+ fail(404,'Route inconnue.');
+}
+
 async function detailedLedgerRoute(req,env){
  const s=await student(req,env);
  if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');
  const available=await stmt(env,"SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='rpm_competence_evidence'").first();
  if(!available)fail(503,'Le suivi détaillé attend la mise à jour de la base.');
- return json(detailedLedger(await fourthReadEvidence(env,s,false)));
+ return json({...detailedLedger(await detailedRows(env,s)),defis_disponibles:await itemTableReady(env)});
 }
 
 async function teacherHistory(req,env){
@@ -1150,13 +1197,14 @@ async function teacherHistory(req,env){
  const steps=await fourthStepsEnabled(env);
  const [levels,evidence,progress,notes]=await Promise.all([
  stmt(env,"SELECT e.id AS eleve_id,c.code,c.nom,COALESCE(v.niveau,0) niveau FROM eleves e CROSS JOIN competences c LEFT JOIN validations v ON v.eleve_id=e.id AND v.competence_id=c.id WHERE e.classe_id=? AND c.code IN ('CH','MO','RE','RA','CA','CO')",id).all(),
- stmt(env,"SELECT ev.eleve_id,ev.jeu,ev.question_code,c.code,ev.correcte,ev.nature"+(steps?",st.details_json":"")+" FROM rpm_competence_evidence ev JOIN eleves e ON e.id=ev.eleve_id JOIN competences c ON c.id=ev.competence_id"+(steps?" LEFT JOIN rpm_competence_steps st ON st.eleve_id=ev.eleve_id AND st.jeu=ev.jeu AND st.question_code=ev.question_code":"")+" WHERE e.classe_id=? ORDER BY ev.rowid DESC",id).all(),
+ stmt(env,"SELECT ev.eleve_id,ev.jeu,ev.question_code,c.code,ev.correcte,ev.nature,ev.date_creation"+(steps?",st.details_json":"")+" FROM rpm_competence_evidence ev JOIN eleves e ON e.id=ev.eleve_id JOIN competences c ON c.id=ev.competence_id"+(steps?" LEFT JOIN rpm_competence_steps st ON st.eleve_id=ev.eleve_id AND st.jeu=ev.jeu AND st.question_code=ev.question_code":"")+" WHERE e.classe_id=? ORDER BY ev.rowid DESC",id).all(),
  stmt(env,"SELECT p.eleve_id,j.code,p.sauvegarde_json,p.date_modification FROM progression p JOIN eleves e ON e.id=p.eleve_id JOIN missions m ON m.id=p.mission_id JOIN jeux j ON j.id=m.jeu_id WHERE e.classe_id=? AND (j.code IN ('rpm-pyramides','rpm-alchimiste','rpm-delta','astreon-rpm') OR j.code LIKE 'rpm-expedition-%')",id).all(),
  stmt(env,"SELECT n.eleve_id,n.id,n.note,n.statut,j.code,j.titre FROM notes n JOIN eleves e ON e.id=n.eleve_id JOIN missions m ON m.id=n.mission_id JOIN jeux j ON j.id=m.jeu_id WHERE e.classe_id=? ORDER BY n.id DESC",id).all()
  ]);
  const grouped=new Map();for(const e of evidence.results){if(!grouped.has(e.eleve_id))grouped.set(e.eleve_id,[]);grouped.get(e.eleve_id).push(e);}
  for(const l of levels.results){const e=by.get(l.eleve_id);if(!e)continue;const rows=(grouped.get(l.eleve_id)||[]).filter(r=>r.code===l.code);e.competences.push({code:l.code,nom:l.nom,niveau:l.niveau,observations:rows.length,...fourthRecent(rows,l.niveau)});}
- for(const [key,e] of by){const rows=grouped.get(key)||[];e.notions=r14Notions(rows);e.livret_detaille=detailedLedger(rows);}
+ const itemGroup=new Map();if(await itemTableReady(env)){const rows=(await stmt(env,"SELECT ev.eleve_id,'item-competences' AS jeu,ev.question_code,substr(ev.item_code,1,2) AS code,ev.correcte,'constructed' AS nature,ev.date_creation FROM rpm_item_evidence ev JOIN eleves e ON e.id=ev.eleve_id WHERE e.classe_id=? ORDER BY ev.id DESC",id).all()).results;for(const row of rows){if(!itemGroup.has(row.eleve_id))itemGroup.set(row.eleve_id,[]);itemGroup.get(row.eleve_id).push(row);}}
+ for(const [key,e] of by){const rows=grouped.get(key)||[];e.notions=r14Notions(rows);e.livret_detaille=detailedLedger(mergeItemEvidence(rows,itemGroup.get(key)||[]));}
  for(const p of progress.results){const e=by.get(p.eleve_id),g=rpmParse(p.sauvegarde_json)||{};if(!e)continue;let report,source='serveur-formatif';
   if(p.code==='rpm-pyramides'||p.code==='rpm-alchimiste')report=replayBilans(p.code.slice(4),g);
   else if(p.code==='rpm-delta'){report=r09Delta(g.progress);source='jeu-formatif';}
@@ -1585,6 +1633,7 @@ async function route(req,env,path){const method=req.method;
  if(path==='replay/bilans'&&method==='GET')return replayBilansRoute(req,env);
  if(path==='remediation'||path==='remediation/save')return remediationRoute(req,env,path,b);
  if(path.startsWith('delta/'))return deltaRoute(req,env,path,b);
+ if((path==='livret/defi'&&method==='GET')||(path==='livret/reponse'&&method==='POST'))return itemChallengeRoute(req,env,path,b);
  if(path==='livret/detaille'&&method==='GET')return detailedLedgerRoute(req,env);
  if(path==='livret'&&method==='GET'){const s=await student(req,env);if(s.changement_obligatoire)fail(403,'Change d’abord ton mot de passe.');const rows=(await stmt(env,"SELECT c.code,c.nom,COALESCE(v.niveau,0) AS niveau FROM competences c LEFT JOIN validations v ON v.competence_id=c.id AND v.eleve_id=? WHERE c.code IN ('CH','MO','RE','RA','CA','CO')",s.eleve_id).all()).results;if(rows.length!==6)fail(503,'Référentiel de compétences incomplet.');const by=new Map(rows.map(r=>[r.code,r]));return json({competences:Object.keys(FOURTH_SKILLS).map(code=>({code,nom:FOURTH_SKILLS[code],niveau:by.get(code).niveau}))});}
  if(path==='competences'||path.startsWith('competences/'))return fourthRoute(req,env,path,b);
