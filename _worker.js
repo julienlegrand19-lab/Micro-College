@@ -646,7 +646,7 @@ FOURTH_CONFIRMATIONS.add('v6342-pyr-ra3');FOURTH_CONFIRMATIONS.add('v6342-pyr-ra
 const FOURTH_UPSERT=`INSERT INTO validations(eleve_id,competence_id,niveau,nombre_exercices)
  WITH ranked AS (
  SELECT ev.*,ROW_NUMBER() OVER(PARTITION BY competence_id ORDER BY rowid DESC) AS rang,
- CASE WHEN nature='constructed' AND (question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) OR question_code GLOB 'v66c-*' OR (jeu='brevet-competences' AND question_code GLOB 'r11c-*')) THEN 1 ELSE 0 END AS confirmation
+ CASE WHEN nature='constructed' AND (question_code IN (${[...FOURTH_CONFIRMATIONS].map(k=>"'"+k+"'").join(',')}) OR question_code GLOB 'v66c-*' OR (jeu='brevet-competences' AND question_code GLOB 'r11c-*') OR (jeu='expeditions-competences' AND question_code GLOB 'r12c-*')) THEN 1 ELSE 0 END AS confirmation
  FROM rpm_competence_evidence ev WHERE eleve_id=? AND ${AUTH}
  ), stats AS (
  SELECT eleve_id,competence_id,COUNT(*) AS total,
@@ -694,7 +694,7 @@ async function fourthContext(env,s){
  return {pd,ad,evidence,steps};
 }
 function fourthRecent(rows,level){
- const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation||(e.jeu==='brevet-competences'&&!!brevetSkillById(e.question_code)?.confirmation));
+ const last=rows.slice(0,5),confirm=e=>e&&e.correcte===1&&e.nature==='constructed'&&(FOURTH_CONFIRMATIONS.has(e.question_code)||!!fourthGeneratedById(e.jeu,e.question_code)?.confirmation||(e.jeu==='brevet-competences'&&!!brevetSkillById(e.question_code)?.confirmation)||(e.jeu==='expeditions-competences'&&!!arcadeSkillById(e.question_code)?.confirmation));
  let streak=0;for(const e of rows.slice(0,2)){if(!confirm(e))break;streak++;}
  return {recentes:last.length,recentes_reussies:last.filter(e=>e.correcte===1).length,confirmations:level>=3?streak:0,consolider:level>=3&&last.length===5&&last.filter(e=>e.correcte===1).length<4};
 }
@@ -720,7 +720,7 @@ function fourthPick(game,competences,answered){
  return fourthCandidates(game,levels,answered).sort((a,b)=>fourthPriority(by[b.skill])-fourthPriority(by[a.skill])||by[a.skill].observees-by[b.skill].observees)[0];
 }
 const R07_NOTIONS={atelier:'aires',rive:'volumes',scribe:'pyramide-hauteur',sanctuaire:'conversion-volume',boutique:'relatifs-add',forge:'relatifs-mult',foret:'priorites',laboratoire:'priorites',golem:'priorites',secret:'relatifs-mult'};
-function fourthNotionFor(e){const replay=/^r07:([a-z]+):[a-f0-9]{64}$/.exec(e.question_code);return (replay&&R07_NOTIONS[replay[1]])||FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
+function fourthNotionFor(e){const replay=/^r07:([a-z]+):[a-f0-9]{64}$/.exec(e.question_code);return (e.jeu==='expeditions-competences'?arcadeSkillById(e.question_code)?.notion:null)||(replay&&R07_NOTIONS[replay[1]])||FOURTH_NOTIONS[e.question_code]?.[0]||fourthGeneratedById(e.jeu,e.question_code)?.notion||null;}
 // Aggregate fields within a single exercise: a failed field is a signal, never proof of a diagnosis.
 function fourthNotionObservations(e){
  const primary=fourthNotionFor(e);if(!primary)return [];
@@ -1095,6 +1095,81 @@ function parseAnswer(raw){const v=String(raw).trim().replace(/−/g,'-').replace
 
 return {games,createAttempt,freshState,answerQuestion,executeRobot,parseAnswer,nextIndex};
 })();
+// R12: separate structured challenges, independent from visible formative answers.
+const R12_SKILLS={signes:'CA',pythagore:'RA',thales:'RA',decimaux:'RE',fractions:'CA',scratch:'CH'};
+function arcadeSkillQuestion(game,n){
+ if(!Object.hasOwn(R12_SKILLS,game)||!Number.isInteger(n)||n<0||n>=128)return null;
+ const skill=R12_SKILLS[game],k=n+2,j=2+n%7,confirmation=n>=64,f=(label,answer,notion)=>({label,answer,notion});
+ let text,fields,notion,explain,grid;
+ if(game==='signes'){
+  notion='relatifs-mult';const a=-k,b=n%2?-j:j,c=n%3?-3:3;
+  text='Calcule ('+a+') × ('+b+') − ('+c+').';
+  fields=[f('Produit des deux facteurs',a*b,notion),f('Résultat du calcul',a*b-c,'relatifs-add')];
+  explain='Le produit vaut '+a*b+', puis on soustrait '+c+'. Résultat : '+(a*b-c)+'.';
+ }else if(game==='pythagore'){
+  const yes=n%2===0,a=3*k,b=4*k,c=5*k+(yes?0:1);notion=yes?'pythagore-reciproque':'pythagore-contraposee';
+  text='ABC : AB = '+a+' cm, AC = '+b+' cm, BC = '+c+' cm. Démontre si ABC est rectangle en A.';
+  fields=[f('D’une part BC²',c*c,'carres'),f('D’autre part AB² + AC²',a*a+b*b,'carres'),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Pythagore','réciproque du théorème de Pythagore']:['contraposée de Pythagore','contraposée du théorème de Pythagore'],notion),f('Rectangle en A ? (oui/non)',yes?'oui':'non',notion)];
+  explain='BC² = '+c*c+' et AB² + AC² = '+(a*a+b*b)+'. Les résultats '+(yes?'sont égaux : réciproque.':'diffèrent : contraposée.');
+ }else if(game==='thales'){
+  const yes=n%2===0,a=k,b=3*k,c=j,d=3*j+(yes?0:1);notion=yes?'thales-reciproque':'thales-contraposee';
+  text='M ∈ [AB], N ∈ [AC]. AM = '+a+', AB = '+b+', AN = '+c+', AC = '+d+'. Démontre si (MN) et (BC) sont parallèles.';
+  fields=[f('Produit AM × AC',a*d,'produit-en-croix'),f('Produit AN × AB',b*c,'produit-en-croix'),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Droites parallèles ? (oui/non)',yes?'oui':'non',notion)];
+  explain='Les produits en croix valent '+a*d+' et '+b*c+'. Les rapports '+(yes?'sont égaux : réciproque.':'diffèrent : contraposée.');
+ }else if(game==='decimaux'){
+  notion='decimaux';const a=k,b=j,c=1+(n*3)%9,d=1+(n*5)%9,v=a*1000+b*100+c*10+d;
+  text='Représente le nombre '+a+','+b+c+d+' par une décomposition décimale, puis par une fraction de dénominateur 1 000.';
+  fields=[f('Nombre d’unités (partie entière)',a,notion),f('Chiffre des dixièmes',b,notion),f('Chiffre des centièmes',c,notion),f('Chiffre des millièmes',d,notion),f('Numérateur de la fraction sur 1 000',v,notion)];
+  explain=a+' + '+b+'/10 + '+c+'/100 + '+d+'/1000 = '+v+'/1000.';
+ }else if(game==='fractions'){
+  notion='fractions';const d=2*k+1,a=2,b=j,num=2*a+b,den=2*d;let x=num,y=den;while(y)[x,y]=[y,x%y];
+  text='Calcule '+a+'/'+d+' + '+b+'/'+den+'. Donne le résultat sous forme irréductible.';
+  fields=[f('Plus petit dénominateur commun',den,'fraction-equivalente'),f('Numérateur avant simplification',num,notion),f('Numérateur irréductible',num/x,notion),f('Dénominateur irréductible',den/x,notion)];
+  explain=a+'/'+d+' = '+(2*a)+'/'+den+' ; somme '+num+'/'+den+' = '+num/x+'/'+den/x+'.';
+ }else{
+  notion='scratch';const layouts=[];
+  for(let y=1;y<=6;y++)for(let a=0;a<=3;a++)for(let b=a+2;b<=7;b++)for(let w=a+1;w<b;w++)layouts.push({start:[a,y],goal:[b,y],wall:[w,y]});
+  grid=layouts[n];const [a,y]=grid.start,[b]=grid.goal,[w]=grid.wall,length=b-a+2;
+  text='Sur une grille de coordonnées 0 à 7, le robot part de ('+a+' ; '+y+') et doit atteindre ('+b+' ; '+y+'). La case ('+w+' ; '+y+') est interdite. Trouve un trajet de longueur minimale. H = haut (y + 1), B = bas (y − 1), G = gauche, D = droite. Une lettre = un déplacement.';
+  fields=[f('Nombre minimal de déplacements',length,notion),{label:'Suite de lettres H, B, G, D, sans répétition abrégée',notion,route:true}];
+  explain='Il faut '+(b-a)+' déplacements horizontaux et deux déplacements verticaux pour contourner l’obstacle. Un exemple : H'+('D'.repeat(b-a))+'B.';
+ }
+ return {id:(confirmation?'r12c-':'r12-')+game+'-'+n,game,skill,text,fields,notion,explain,confirmation,grid,nature:'constructed'};
+}
+function arcadeSkillById(id){const m=/^r12(c?)-([a-z]+)-(\d{1,3})$/.exec(id||'');if(!m)return null;const q=arcadeSkillQuestion(m[2],Number(m[3]));return q?.id===id?q:null;}
+function arcadeSkillCorrect(q,f,value){
+ if(!f.route)return fourthFieldCorrect(f,value);
+ const seq=value.toUpperCase().replace(/\s+/g,'');const [gx,gy]=q.grid.goal,[wx,wy]=q.grid.wall;let [x,y]=q.grid.start;
+ if(!/^[HBGD]+$/.test(seq)||seq.length!==q.fields[0].answer)return false;
+ for(const c of seq){if(c==='H')y++;if(c==='B')y--;if(c==='G')x--;if(c==='D')x++;if(x<0||y<0||x>7||y>7||(x===wx&&y===wy))return false;}
+ return x===gx&&y===gy;
+}
+async function arcadeSkillRoute(req,env,path,b){
+ const s=await student(req,env);if(s.changement_obligatoire||!/^([34]) /.test(s.classe))fail(403,'Compte collège activé requis.');
+ const schema=await stmt(env,"SELECT sql FROM sqlite_master WHERE type='table' AND name='rpm_competence_evidence'").first();if(!schema?.sql?.includes("'expeditions-competences'"))fail(503,'Les défis attendent la migration 008.');
+ const game=req.method==='GET'?new URL(req.url).searchParams.get('jeu'):b.jeu;
+ if(!Object.hasOwn(R12_SKILLS,game))fail(400,'Expédition inconnue.');
+ const skill=R12_SKILLS[game],view=await brevetSkillView(env,s),level=view.find(c=>c.code===skill).niveau;
+ if(path==='expeditions/defi'&&req.method==='GET'){
+  if(level>=4)return json({question:null,skill,level});
+  const seen=new Set((await fourthReadEvidence(env,s,false)).filter(e=>e.jeu==='expeditions-competences').map(e=>e.question_code)),start=level===3?64:0,end=level===3?128:64;
+  const pool=Array.from({length:end-start},(_,i)=>arcadeSkillQuestion(game,start+i)).filter(q=>!seen.has(q.id));
+  const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];if(!q)return json({question:null,skill,level});
+  return json({question:{id:q.id,skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'expeditions-competences',q)},skill,level});
+ }
+ if(path==='expeditions/reponse'&&req.method==='POST'){
+  await limit(env,'expedition-skills:'+s.eleve_id,100,3600);const q=arcadeSkillById(b.id);
+  if(!q||q.game!==game||!Array.isArray(b.answer)||b.answer.length!==q.fields.length||!b.answer.every(v=>typeof v==='string'&&v.trim()&&v.length<=180))fail(400,'Réponses invalides.');
+  if(!await fourthTicketValid(env,s,'expeditions-competences',q,b.ticket))fail(403,'Défi expiré ou non délivré.');
+  if(level>=4||q.confirmation!==(level===3))fail(409,'Le niveau a changé. Recharge un défi.');
+  const details=q.fields.map((f,i)=>arcadeSkillCorrect(q,f,b.answer[i])),good=details.every(Boolean);
+  const result=await env.DB.batch([fourthEvidence(env,s,'expeditions-competences',q.id,skill,good,'constructed'),stmt(env,FOURTH_UPSERT,s.eleve_id,...authArgs(s))]);
+  if(result[0].meta.changes!==1)fail(409,'Défi déjà évalué.');
+  return json({correct:good,details,explain:q.explain,competences:await brevetSkillView(env,s)});
+ }
+ fail(404,'Route inconnue.');
+}
+
 function arcadePublic(g){return {revision:g.revision||0,attempt:g.attempt||null,state:g.state||null};}
 function arcadeNew(g,id){
  const st=ARCADE_R12.freshState(g.state);if(st.passed.length||Object.keys(st.first).length)st.history.push({schema:2,done:st.done.slice(),first:{...st.first},generated:st.generated,earned:st.earned,endedAt:new Date().toISOString()});
@@ -1179,6 +1254,7 @@ async function route(req,env,path){const method=req.method;
  if(path.startsWith('alchimiste/'))return alchemyRoute(req,env,path,b);
  if(path.startsWith('avatar/')||path.startsWith('pyramides/'))return miniRoute(req,env,path,b);
  if(path==='rpm/save'&&method==='POST')return rpmSave(req,env,b);
+ if(path==='expeditions/defi'||path==='expeditions/reponse')return arcadeSkillRoute(req,env,path,b);
  if(path.startsWith('expeditions/'))return arcadeRoute(req,env,path,b);
  if(path==='brevet/skills'||path.startsWith('brevet/skills/'))return brevetSkillRoute(req,env,path,b);
  if(path.startsWith('brevet/'))return brevetRoute(req,env,path,b);
