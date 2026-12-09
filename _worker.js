@@ -117,7 +117,7 @@ async function brevetSkillRoute(req,env,path,b){
   const pool=Array.from({length:end-start},(_,i)=>brevetSkillQuestion(skill,start+i)).filter(q=>!seen.has(q.id));
   const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];
   if(!q)return json({question:null});
-  return json({question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'brevet-competences',q)}});
+  return json({question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,item_detail:publicChallengeItem('brevet-competences',q),ticket:await fourthTicket(env,s,'brevet-competences',q)}});
  }
  if(path==='brevet/skills/answer'&&req.method==='POST'){
   await limit(env,'brevet-skills:'+s.eleve_id,100,3600);const q=brevetSkillById(b.id);
@@ -362,7 +362,7 @@ async function deltaSkillRoute(req,env,s,scope,path,b){
   const seen=new Set((await fourthReadEvidence(env,s,false)).filter(e=>e.jeu==='delta-competences').map(e=>e.question_code)),start=level===3?64:0,end=level===3?128:64;
   const pool=Array.from({length:end-start},(_,i)=>deltaSkillQuestion(world,start+i)).filter(q=>!seen.has(q.id));
   const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];if(!q)return json({question:null,level});
-  return json({question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'delta-competences',q)},level});
+  return json({question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,item_detail:publicChallengeItem('delta-competences',q),ticket:await fourthTicket(env,s,'delta-competences',q)},level});
  }
  if(path==='delta/defi-answer'&&req.method==='POST'){
   await limit(env,'delta-skills:'+s.eleve_id,100,3600);const q=deltaSkillById(b.id);
@@ -967,7 +967,7 @@ async function fourthRoute(req,env,path,b){
  if(path==='competences/defi'&&req.method==='GET'){
   const view=await fourthOverview(env,s),answered=new Set(view.answered);
   let q=fourthPick(game,view.competences,answered);if(game==='signes'&&new URL(req.url).searchParams.get('variante')==='1'&&q){const level=view.competences.find(c=>c.code===q.skill)?.niveau??0,start=level===3?FOURTH_NORMAL:0,end=level===3?FOURTH_VARIANTS:FOURTH_NORMAL;const pool=[];for(let n=start;n<end;n++){const v=fourthGenerated(game,q.skill,n);if(v&&!answered.has(game+':'+v.id))pool.push(v);}if(pool.length)q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];}
-  const question=fourthPublic(q);if(q)question.ticket=await fourthTicket(env,s,game,q);
+  const question=fourthPublic(q);if(q){question.ticket=await fourthTicket(env,s,game,q);question.item_detail=publicChallengeItem(game,q);}
   return json({question});
  }
  if(path==='competences/reponse'&&req.method==='POST'){
@@ -1114,6 +1114,24 @@ function subskillTarget(e){
  if(!q||!code||q.skill!==e.code||!code.startsWith(e.code))return null;
  return {code,confirmation:q.confirmation===true};
 }
+// P14 — Public metadata must agree with the existing server evidence mapping.
+// Never reveal a choice of theorem, expected answer, or confirmation result.
+function publicChallengeItem(game,q){
+ if(!q)return null;
+ const target=subskillTarget({jeu:game,question_code:q.id,code:q.skill,nature:q.nature||'constructed',correcte:0});
+ if(!target)return null;
+ const item=SUBSKILL_CODES.find(s=>s.code===target.code);
+ if(!item)return null;
+ let objective=item.nom;
+ if(game==='brevet-competences'){
+  objective=q.skill==='RA'?'Comparer des résultats et justifier une conclusion géométrique.':q.skill==='CA'?(q.notion==='developper'?'Développer et réduire une expression.':'Additionner deux fractions.'):'Traduire la situation et déterminer la grandeur inconnue.';
+ }else if(game==='delta-competences'){
+  objective=['Additionner des relatifs.','Soustraire des relatifs.','Multiplier des relatifs.','Diviser des relatifs.','Calculer une variation composée.','Respecter les priorités opératoires.'][q.world];
+ }else if(game==='expeditions-competences'){
+  objective=({signes:'Calculer avec des relatifs.',pythagore:'Comparer les carrés des longueurs et justifier la conclusion.',thales:'Comparer des rapports et justifier la conclusion.',decimaux:'Passer entre différentes écritures décimales.',fractions:'Additionner et simplifier des fractions.',scratch:'Décomposer et construire un trajet.'})[q.game];
+ }
+ return {code:item.code,nom:item.nom,objectif:objective};
+}
 function detailedLedger(evidence){
  const buckets=new Map(),seen=new Set();let ignored=0;
  // Input is in descending database rowid order. Never double count a challenge.
@@ -1165,7 +1183,7 @@ async function itemChallengeRoute(req,env,path,b){
   const pool=Array.from({length:end-start},(_,i)=>itemQuestion(code,start+i)).filter(q=>!seen.has(q.id));
   const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];
   if(!q)return json({question:null,mastered:false});
-  return json({question:{id:q.id,item:code,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'item-competences',q)}});
+  return json({question:{id:q.id,item:code,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,item_detail:publicChallengeItem('item-competences',q),ticket:await fourthTicket(env,s,'item-competences',q)}});
  }
  if(path==='livret/reponse'&&req.method==='POST'){
   await limit(env,'item-skills:'+s.eleve_id,100,3600);
@@ -1615,7 +1633,7 @@ async function arcadeSkillRoute(req,env,path,b){
   const seen=new Set((await fourthReadEvidence(env,s,false)).filter(e=>e.jeu==='expeditions-competences').map(e=>e.question_code)),start=level===3?64:0,end=level===3?128:64;
   const pool=Array.from({length:end-start},(_,i)=>arcadeSkillQuestion(game,start+i)).filter(q=>!seen.has(q.id));
   const q=pool[crypto.getRandomValues(new Uint32Array(1))[0]%pool.length];if(!q)return json({question:null,skill,level});
-  return json({question:{id:q.id,skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,ticket:await fourthTicket(env,s,'expeditions-competences',q)},skill,level});
+  return json({question:{id:q.id,skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:q.confirmation,item_detail:publicChallengeItem('expeditions-competences',q),ticket:await fourthTicket(env,s,'expeditions-competences',q)},skill,level});
  }
  if(path==='expeditions/reponse'&&req.method==='POST'){
   await limit(env,'expedition-skills:'+s.eleve_id,100,3600);const q=arcadeSkillById(b.id);
