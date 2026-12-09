@@ -11,7 +11,7 @@ export function mountSkillPanel(game,scope){
   try{const r=await request('defi');$('expeditionSkillTitle').textContent=names[r.skill]+' · '+r.level+'/4';q=r.question;
    if(!q){status.textContent=r.level===4?'Très bonne maîtrise acquise !':'Aucune nouvelle variante disponible à ce niveau.';return;}
    $('expeditionSkillQuestion').textContent=q.text;status.textContent=q.confirmation?'Confirmation · toutes les étapes doivent être correctes.':'Défi de validation · réponds sans aide.';
-   const fields=$('expeditionSkillFields');fields.replaceChildren();
+   const fields=$('expeditionSkillFields');fields.replaceChildren();const info=document.createElement('p');info.textContent=q.item_detail?'Item observé : '+q.item_detail.code+' — '+q.item_detail.nom+' · '+q.item_detail.objectif:'Aucun item détaillé attribué automatiquement.';fields.append(info);
    for(const f of q.fields){const label=document.createElement('label');label.textContent=f.label;const input=document.createElement('input');input.type='text';input.name='response';input.required=true;input.maxLength=180;input.autocomplete='off';label.append(input);fields.append(label);}
    form.hidden=false;
   }catch(e){status.textContent=e.message;}finally{busy=false;start.disabled=false;}
