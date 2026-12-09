@@ -105,12 +105,26 @@ async function loadCapsuleAdmin(){
   if(!data.available){root.textContent='Catalogue en attente de la migration 012.';return;}
   const form=el('form'),item=el('select'),url=el('input'),title=el('input'),approved=el('input');approved.type='checkbox';approved.required=true;
   const wrap=(txt,input)=>{const label=el('label',txt);label.append(input);return label;};
+  item.required=true;const blank=el('option','Choisir la sous-compétence');blank.value='';item.append(blank);
   for(const s of data.items){const o=el('option',s.code+' — '+s.nom);o.value=s.code;item.append(o);}
   url.type='text';url.required=true;url.maxLength=500;url.placeholder='Lien YouTube ou identifiant de la vidéo';title.required=true;title.maxLength=200;
   const check=wrap('J’ai vérifié le contenu, le lien et l’accès pour les élèves.',approved);
   const submit=el('button','Approuver cette capsule');submit.type='submit';const feedback=el('p');feedback.setAttribute('role','status');
   form.append(wrap('Sous-compétence',item),wrap('Lien de la vidéo',url),wrap('Titre réel de la capsule',title),check,submit);root.append(form,feedback);
-  form.onsubmit=async e=>{e.preventDefault();if(!valid()||submit.disabled)return;submit.disabled=true;
+  for(const field of [item,url,title])field.addEventListener('input',()=>{approved.checked=false;});
+  // Les QR sont des candidats : le choix préremplit seulement le formulaire.
+  try{
+   const {candidates,missing,candidateFor,candidateUrl,activeAssociations}=await import('/remediation/capsules-candidates.mjs');
+   if(!valid())return;
+   const box=el('section');box.className='capsule-admin-list';
+   const select=el('select'),initial=el('option','Sélectionner un objectif de 6e');initial.value='';select.append(initial);
+   for(const v of candidates){const associations=activeAssociations(v,data.videos);const o=el('option','Objectif '+v.objective+' — '+v.topic+(associations.length?' · associé : '+associations.join(', '):''));o.value=String(v.objective);select.append(o);}
+   const info=el('p','QR retrouvé ; lecture et titre à vérifier. Aucun lien approuvé automatiquement.');
+   const preview=el('a','Ouvrir la vidéo sur YouTube');preview.hidden=true;preview.target='_blank';preview.rel='noopener noreferrer';
+   select.addEventListener('change',()=>{const v=candidateFor(select.value);approved.checked=false;item.value='';url.value='';title.value='';preview.hidden=!v;preview.removeAttribute('href');if(!v){info.textContent='Choisis une capsule à vérifier.';return;}url.value=candidateUrl(v);title.value=v.topic;preview.href=url.value;info.textContent='Source : '+v.source+' · Intitulé indicatif. Vérifie la vidéo et choisis un item pertinent avant de cocher la confirmation.';});
+   box.append(el('h5',candidates.length+' capsules retrouvées dans les leçons'),wrap('Objectif à vérifier',select),info,preview,el('p','Objectifs sans lien : '+missing.join(', ')+'.'));root.insertBefore(box,form);
+  }catch{if(valid())root.insertBefore(el('p','Inventaire des QR indisponible. L’ajout manuel reste possible.'),form);}
+  form.onsubmit=async e=>{e.preventDefault();if(!valid()||submit.disabled||!item.value||!approved.checked)return;submit.disabled=true;
    try{await api('admin/capsules',{action:'approve',item:item.value,url:url.value.trim(),title:title.value.trim(),confirmed:approved.checked});if(valid())await loadCapsuleAdmin();}
    catch(e){if(valid()){feedback.textContent=e.message;submit.disabled=false;}}
   };
