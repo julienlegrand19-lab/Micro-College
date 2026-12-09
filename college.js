@@ -1,4 +1,5 @@
 'use strict';
+function appendChallengeItem(root,q){const p=document.createElement('p');p.className='small';p.textContent=q.item_detail?'Item observé : '+q.item_detail.code+' — '+q.item_detail.nom+' · '+q.item_detail.objectif:'Aucun item détaillé attribué automatiquement.';root.append(p);}
 const $=id=>document.getElementById(id);let busy=false, classes=[];
 function status(message='',error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
 async function api(path,data){const res=await fetch('/api/college/'+path,{method:data===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',...(data===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});let j;try{j=await res.json();}catch{throw Error('Le serveur ne répond pas correctement.');}if(!res.ok){const e=Error(j.erreur||'Service indisponible.');e.code=res.status;throw e;}return j;}
@@ -33,7 +34,7 @@ async function openItemChallenge(code){
   }
   const q=result.question;
   if(!q){panel.append(el('p',result.mastered?'Indice maximal atteint.':'Plus de nouveau défi disponible dans cette série.'),cancel);return;}
-  panel.append(el('p',q.confirmation?'Confirmation · réponds sans aide.':'Défi individuel · réponds sans aide.'),el('p',q.text));
+  panel.append(el('p',q.confirmation?'Confirmation · réponds sans aide.':'Défi individuel · réponds sans aide.'),el('p',q.text));appendChallengeItem(panel,q);
   const form=el('form'),fields=[];
   for(const field of q.fields){
    const label=el('label',field.label),input=el('input');input.type='text';input.required=true;input.maxLength=180;input.autocomplete='off';label.append(input);form.append(label);fields.push(input);
@@ -377,7 +378,7 @@ async function openBrevetSkill(code){
   const {question:q}=await api('brevet/skills/challenge?skill='+encodeURIComponent(code));if(epoch!==skillEpoch)return;
   if(!q){$('brevetSkillStatus').textContent='Aucun nouveau défi disponible à ce niveau.';return;}
   brevetSkill=q;$('brevetSkillStatus').textContent='Réponds sans aide pour mesurer ta maîtrise.';$('brevetSkillTitle').textContent=q.confirmation?'Défi de confirmation — 100 % requis':'Défi de validation';$('brevetSkillText').textContent=q.text;
-  const fields=$('brevetSkillFields');fields.replaceChildren();
+  const fields=$('brevetSkillFields');fields.replaceChildren();appendChallengeItem(fields,q);
   for(const f of q.fields){const label=document.createElement('label');label.textContent=f.label;const input=document.createElement('input');input.type='text';input.name='response';input.required=true;input.maxLength=180;input.autocomplete='off';label.append(input);fields.append(label);}
   $('brevetSkillForm').hidden=false;
  }catch(e){if(epoch===skillEpoch)$('brevetSkillStatus').textContent=e.message;}finally{if(epoch===skillEpoch)brevetSkillBusy=false;}
