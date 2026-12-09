@@ -46,7 +46,7 @@ async function openItemChallenge(code){
     const reply=await api('livret/reponse',{item:code,id:q.id,ticket:q.ticket,answer:fields.map(i=>i.value.trim())});if(!valid())return;
     fields.forEach(i=>i.disabled=true);feedback.textContent=(reply.correct?'Réussi ! ':'À consolider. ')+reply.details.filter(Boolean).length+'/'+reply.details.length+' réponses correctes. '+reply.explain;
     renderDetailedLedger($('detailedSkillLevels'),{...reply.livret,defis_disponibles:true},true);
-    const next=el('button','Défi suivant');next.type='button';next.onclick=()=>openItemChallenge(code);panel.append(next);if(!reply.correct){const review=el('button','Revoir la méthode');review.type='button';review.onclick=()=>openItemSupport(code,true);panel.append(review);}
+    const next=el('button','Défi suivant');next.type='button';next.onclick=()=>openItemChallenge(code);panel.append(next);if(!reply.correct){const review=el('button','Revoir la méthode');review.type='button';review.onclick=()=>openFailedFieldReview(code,q,reply.details);panel.append(review);}
    }catch(e){if(valid()){feedback.textContent=e.message;submit.disabled=false;}}
   };
   fields[0]?.focus();
@@ -93,6 +93,43 @@ async function showItemCapsules(root,code,notions,valid){
  for(const v of list){if(!/^[A-Za-z0-9_-]{11}$/.test(v.id||'')||seen.has(v.id))continue;seen.add(v.id);const a=el('a',v.title);a.href='https://www.youtube.com/watch?v='+v.id;a.target='_blank';a.rel='noopener noreferrer';root.append(a);}
  if(!seen.size)root.append(el('p',unavailable?'Catalogue vidéo non disponible. La méthode et l’entraînement restent accessibles.':'Aucune capsule approuvée pour cet item. Utilise la méthode et les exercices proposés.'));
  else root.append(el('p','Regarde la capsule si nécessaire, puis entraîne-toi. La consultation ne valide aucune compétence.'));
+}
+// P13: remédiation ciblée sur les champs corrigés par le serveur, sans modifier le livret.
+async function openFailedFieldReview(code,q,details){
+ const panel=$('itemChallenge'),epoch=skillEpoch,sequence=++itemChallengeSequence;
+ if(!panel||!currentStudent)return;
+ const valid=()=>epoch===skillEpoch&&sequence===itemChallengeSequence&&!!currentStudent;
+ const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};
+ panel.hidden=false;panel.replaceChildren(el('h4','Revoir mon défi'),el('p','Recherche des notions à retravailler…'));
+ try{
+  const [{failureTargets,targetedVideos},{topicMap,correct}]=await Promise.all([import('/remediation/error-focus.mjs'),import('/remediation/catalogue.mjs')]);
+  if(!valid())return;const targets=failureTargets(code,q.id,details);
+  if(!targets.length){return openItemSupport(code,true);}
+  panel.replaceChildren(el('h4','Entraînement ciblé · '+code),el('p','Ces pistes correspondent aux réponses incorrectes. Elles ne prouvent pas la cause de ton erreur. Aucun niveau n’est modifié ici.'));
+  const failures=q.fields.filter((_,i)=>details[i]===false).map(f=>f.label);
+  panel.append(el('p','Étapes à revoir : '+failures.join(' ; ')));
+  let approved=[];try{const data=await api('livret/capsules?item='+encodeURIComponent(code));approved=data.videos||[];}catch{}
+  if(!valid())return;
+  const form=el('form'),fields=[];
+  for(const t of targets){
+   const topic=topicMap[t.notion],section=el('section');section.className='item-support-links';
+   section.append(el('h5',topic.title));
+   for(const scene of topic.scenes)section.append(el('p',scene));
+   const a=el('a','Revoir la notion et ses exercices');a.href='/remediation/?notion='+encodeURIComponent(t.notion);a.target='_blank';a.rel='noopener noreferrer';section.append(a);
+   const videos=targetedVideos(t.notion,approved);
+   for(const v of videos){const link=el('a','Capsule conseillée : '+v.title);link.href='https://www.youtube.com/watch?v='+v.id;link.target='_blank';link.rel='noopener noreferrer';section.append(link);}
+   if(!videos.length)section.append(el('p','Pas de capsule approuvée pour cette notion précise.'));
+   for(const [question,expected] of topic.check){const label=el('label',question),input=el('input');input.type='text';input.required=true;input.maxLength=180;input.autocomplete='off';label.append(input);section.append(label);fields.push({input,expected});}
+   form.append(section);
+  }
+  const check=el('button','Vérifier mon entraînement');check.type='submit';const feedback=el('div');feedback.setAttribute('role','status');
+  const next=el('button','Nouveau défi sans aide');next.type='button';next.hidden=true;next.onclick=()=>openItemChallenge(code);
+  const close=el('button','Fermer');close.type='button';close.onclick=resetItemChallenge;
+  const general=el('button','Revoir la méthode générale');general.type='button';general.onclick=()=>openItemSupport(code,true);
+  form.append(check,feedback);panel.append(form,next,general,close);
+  form.onsubmit=e=>{e.preventDefault();if(!valid()||check.disabled)return;feedback.replaceChildren();let all=true;for(const [i,f] of fields.entries()){const good=correct(f.input.value,f.expected);all=all&&good;feedback.append(el('p','Question '+(i+1)+' : '+(good?'réussie.':'à revoir — réponse attendue : '+String(f.expected).replace(/(\\d)\\.(\\d)/g,'$1,$2'))));}next.hidden=!all;if(all){check.disabled=true;fields.forEach(f=>f.input.disabled=true);}};
+  panel.scrollIntoView({block:'nearest'});
+ }catch{if(valid())openItemSupport(code,true);}
 }
 let capsuleSequence=0;
 async function loadCapsuleAdmin(){
