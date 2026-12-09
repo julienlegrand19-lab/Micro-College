@@ -1,0 +1,62 @@
+name: P15 — audit et paquet candidat
+on:
+  push:
+    branches: [rpm-p14-items-defis]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Construction et tests de publication
+        run: |
+          mkdir -p artifacts/audit
+          node scripts/build-officiel.mjs
+          node scripts/build-preview.mjs
+          set -o pipefail
+          for test in p11-publication p12-capsules p13-error-focus p14-challenge-items release-r15-http portail-officiel remediation-royaume fourth-competencies delta-college delta-avatar-a2 avatar-a25 replay-r01 replay-r02 replay-r03 replay-r04 replay-r05 adaptive-r06 five-questions mini-five remediation pedagogical-audit competences-visibles item-competencies livret-detaille defis-items p06-remediation p08-jeux-cibles p09-classe portrait-s09 companion-s08 parc-s07-dialogues parc-attractions preview-isolation; do
+            echo "=== $test ===" | tee -a artifacts/audit/tests.log
+            node "tests/$test.mjs" 2>&1 | tee -a artifacts/audit/tests.log
+          done
+      - name: Parcours navigateur — aventures et portail
+        run: |
+          BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          BROWSER="$BROWSER" node tests/replay-r08-browser.mjs
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/p10.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          for world in cuisine robots abyssia enquetes andromede city hasards miroirs solides; do
+            "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=3000 --dump-dom "http://127.0.0.1:8766/remediation/parc/atelier.html?jeu=$world&mission=4" > "artifacts/audit/$world.html"
+            grep -q 'MISSION 4 / 5' "artifacts/audit/$world.html"
+            grep -q 'data-item-competencies="true"' "artifacts/audit/$world.html"
+          done
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size=800,1000 --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/p09-classe.html > artifacts/audit/classe.html
+          grep -q 'P09_BROWSER_OK : 484 cellules' artifacts/audit/classe.html
+      - name: Paquet site sans migrations
+        run: |
+          mkdir -p artifacts/package
+          (cd dist-officiel && zip -qr ../artifacts/package/Fabrique_V150_R15_P15_site.zip .)
+          unzip -tq artifacts/package/Fabrique_V150_R15_P15_site.zip
+          unzip -Z1 artifacts/package/Fabrique_V150_R15_P15_site.zip > artifacts/package/CONTENU.txt
+          for file in _worker.js _routes.json college.html index.html version.txt; do grep -Fxq "$file" artifacts/package/CONTENU.txt; done
+          if grep -Eq '(^|/)(migrations|tests|\.git|\.env)(/|$)' artifacts/package/CONTENU.txt; then exit 1; fi
+          cp docs/INSTALLATION-P15.md artifacts/package/
+          cp artifacts/audit/tests.log artifacts/package/
+          (cd artifacts/package && sha256sum Fabrique_V150_R15_P15_site.zip > SHA256.txt)
+          find dist-officiel -type f | wc -l | tee artifacts/package/NOMBRE_FICHIERS.txt
+          echo "P15_PACKAGE_OK"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: P15-audit
+          path: artifacts/audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: P15-candidat-installation
+          path: artifacts/package/
