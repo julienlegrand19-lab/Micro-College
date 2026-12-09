@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const root='dist-officiel/';
+const routes=JSON.parse(await readFile(root+'_routes.json','utf8'));
+assert.deepEqual(routes,{version:1,include:['/*'],exclude:[]});
+const source=await readFile(root+'_worker.js','utf8');
+const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const env={DB:{prepare(sql){assert.equal(sql,'SELECT 1 AS ok');return {first:async()=>({ok:1})}}},ASSETS:{fetch:async()=>new Response('asset')}};
+const origin='https://candidate.test';
+async function check(path,env,status,expected){const r=await worker.fetch(new Request(origin+'/api/college/'+path),env);assert.equal(r.status,status);assert.match(r.headers.get('content-type'),/application\/json/);assert.equal(r.headers.get('cache-control'),'no-store');assert.deepEqual(await r.json(),expected);}
+await check('health',env,200,{ok:true,database:'connected'});
+await check('health',{},503,{ok:false,database:'unavailable'});
+await check('health',{DB:{prepare(){throw Error('offline')}}},503,{ok:false,database:'unavailable'});
+await check('admin/students',env,503,{ok:false,erreur:'Configuration professeur incomplète.'});
+const configured={...env,COLLEGE_ADMIN_PASSWORD:'fixture-password-not-real',COLLEGE_PEPPER:'fixture-pepper-for-tests-not-real-0000'};
+await check('admin/students',configured,401,{ok:false,erreur:'Connexion professeur requise.'});
+await check('livret/detaille',configured,401,{ok:false,erreur:'Connexion élève requise.'});
+await check('admin/capsules',configured,401,{ok:false,erreur:'Connexion professeur requise.'});
+assert.equal(await (await worker.fetch(new Request(origin+'/college'),env)).text(),'asset');
+console.log('P11_ROUTAGE_OK : routes explicites, API JSON, D1 indisponible, configuration absente, autorisations, actifs');
