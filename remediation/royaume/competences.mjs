@@ -25,7 +25,7 @@ export function attachSkillPanel(game,doc=document,fetcher=globalThis.fetch){
  function draw(q0){
   q=q0;fields.replaceChildren();controls=[];review.hidden=true;next.hidden=true;
   if(!q){status.textContent='Aucun défi inédit disponible pour cette aventure.';form.hidden=true;return;}
-  status.textContent=(q.confirmation?'Confirmation · ':'Validation · ')+(skillNames[q.skill]||q.skill);fields.append(el('p',q.text));
+  status.textContent=(q.confirmation?'Confirmation · ':'Validation · ')+(skillNames[q.skill]||q.skill);fields.append(el('p',q.text),el('p',q.item_detail?'Item observé : '+q.item_detail.code+' — '+q.item_detail.nom:'Aucun item détaillé attribué automatiquement ; suivi par famille.'));
   const add=label=>{const l=el('label',label),input=el('input');input.type='text';input.required=true;input.maxLength=180;input.autocomplete='off';input.style.cssText='display:block;width:100%;margin:5px 0 12px;color:#15242e;background:#fff;padding:9px;min-height:44px';l.append(input);fields.append(l);controls.push(input);};
   if(q.fields)q.fields.forEach(f=>add(f.label));else if(q.choices){for(const choice of q.choices){const l=el('label'),input=el('input');input.type='radio';input.name='deltaSkillChoice';input.value=choice;input.required=true;l.append(input,doc.createTextNode(choice));l.style.display='block';fields.append(l);controls.push(input);}}else add('Ta réponse');
   form.hidden=false;submit.disabled=false;
