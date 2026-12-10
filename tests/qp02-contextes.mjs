@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {questions} from '../arcades/question-bank-v53.mjs';
 import {variantQuestion} from '../arcades/replay-variants.mjs';
 const source=await readFile('_worker.js','utf8');
-const {variantQuestion:serverVariant}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {variantQuestion};').toString('base64'));
+const tmp=await mkdtemp(join(tmpdir(),'qp02-'));
+let serverVariant;
+try{const file=join(tmp,'worker.mjs');await writeFile(file,source+'\nexport {variantQuestion};\n');({variantQuestion:serverVariant}=await import(pathToFileURL(file).href));}finally{await rm(tmp,{recursive:true,force:true});}
 const makeRng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const cases=[
  {game:'pythagore',s:0,i:4,pattern:/^Une échelle de ([\d,]+) m .*Son sommet est à ([\d,]+) m du sol/,check:([c,a],b)=>{assert.ok(c>a&&c>b&&a>0&&b>0);assert.equal(Math.round(c*10)**2-Math.round(a*10)**2,Math.round(b*10)**2);assert.equal(b,Math.round(b*10)/10);}},
