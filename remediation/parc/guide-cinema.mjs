@@ -84,9 +84,29 @@ export function atmosphereArt(w){
  }
  return g(s,'data-cinema-atmosphere="'+motif+'" pointer-events="none" aria-hidden="true"');
 }
+// QP10.2: local contact shadows follow actor roots, without moving the feet.
+// Tint only the existing sleeve highlight; preserve face colors and silhouettes.
+const lightProfiles=Object.freeze({
+ parts:['#ffe0b0','#301b20'],program:['#b8fff0','#102532'],
+ depth:['#a7f2ff','#092d39'],proof:['#f4d0a5','#30202b'],
+ power:['#c0d8ff','#11172d'],city:['#e4f3bc','#19392d'],
+ chance:['#ffd4c2','#392235'],mirror:['#dfd2ff','#25213d'],
+ solid:['#ffdbab','#392b27']
+});
+export function encounterLighting(w,art){
+ const [light,shadow]=lightProfiles[w.kind]||['#fff1d2','#081521'];
+ const old='<ellipse cx="0" cy="139" rx="66" ry="12" fill="#081521" opacity=".5"/>';
+ // Separate broad penumbra, compact core and floor contact; no costly blur.
+ const contact='<g data-contact-shadow="true" pointer-events="none" aria-hidden="true">'+
+  ellipse(7,140,66,12,shadow,'opacity=".12"')+
+  ellipse(4,141,48,8,shadow,'opacity=".20"')+
+  ellipse(0,142,32,4,shadow,'opacity=".32"')+'</g>';
+ return art.replace(old,contact).replace('data-astreon-arm="light" stroke="#fff1d2" stroke-opacity=".15"',
+  'data-astreon-arm="light" stroke="'+light+'" stroke-opacity=".27"');
+}
 export function cinemaArt(w,background,guide,guest,station=null){
  const location=Number.isInteger(station)&&station>=0&&station<5?g(stationModel(w,station),'data-cinema-location="'+station+'" transform="translate(210 459) scale(1.05)" opacity=".88"'):'';
- return g(background,'data-cinema-plane="far"')+g(atmosphereArt(w)+middleArt(w)+location,'data-cinema-plane="middle"')+g('<g data-dialogue-actor="guide">'+guide+'</g><g data-dialogue-actor="guest" transform="translate(675 332.46) scale(.91)">'+guest+'</g>','data-cinema-plane="actors"')+g(nearArt(w),'data-cinema-plane="near"');
+ return g(background,'data-cinema-plane="far"')+g(atmosphereArt(w)+middleArt(w)+location,'data-cinema-plane="middle"')+g('<g data-dialogue-actor="guide">'+encounterLighting(w,guide)+'</g><g data-dialogue-actor="guest" transform="translate(675 332.46) scale(.91)">'+encounterLighting(w,guest)+'</g>','data-cinema-plane="actors"')+g(nearArt(w),'data-cinema-plane="near"');
 }
 export function applyCinemaPose(root,pose){
  if(!root)return;
