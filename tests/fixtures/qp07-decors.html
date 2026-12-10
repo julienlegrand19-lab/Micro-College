@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>QP07 — décors du Parc</title><style>body{margin:24px;background:#111c29;color:#f6e8d1;font:16px system-ui}h1{font-size:28px}h2{font-size:20px;margin:12px 0 6px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}figure{margin:0}svg{display:block;width:100%;height:auto;border-radius:10px;outline:1px solid #53677c}figcaption{padding:6px;color:#d9c6a9}</style></head><body><h1>QP07 · Trois univers, trois architectures</h1><main></main><p id="result">PENDING</p><script type="module">
+import {attractions} from '/remediation/parc/attractions.mjs';
+import {landscapeArt} from '/remediation/parc/guide-landscape.mjs';
+import {lightDefs,groundMaterial,screenLight} from '/remediation/parc/guide-lighting.mjs';
+import {themedBackdrop as before} from './qp07-lighting-before.mjs';
+import {guideArt} from '/remediation/parc/guides.mjs';
+const root=document.querySelector('main');
+let n=0;
+for(const id of ['enquetes','andromede','solides']){
+ const w=attractions.find(v=>v.id===id),h=document.createElement('h2');h.textContent=w.title||id;root.append(h);const pair=document.createElement('section');pair.className='pair';root.append(pair);
+ const sites=[{x:220},{x:700},{x:1180},{x:1660},{x:2140}];
+ for(const old of [true,false]){
+  const world={...w,id:w.id+(old?'-before':'-after')},scene=landscapeArt(world,sites);
+  const far=old?lightDefs(world)+before(world,2400):scene.far;
+  const fig=document.createElement('figure');fig.innerHTML='<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">'+far+scene.floor+guideArt(w.id,'idle')+scene.light+'</svg><figcaption>'+(old?'Avant':'QP07')+'</figcaption>';pair.append(fig);
+  const svg=fig.querySelector('svg'),bays=svg.querySelectorAll('[data-landscape-bay]');
+  if(bays.length!==10||(!old&&!svg.querySelector('[data-qp07-architecture="'+w.kind+'"]'))||!svg.querySelector('[data-screen-light]'))throw Error('Missing layer '+id);
+  if(!old){const box=bays[0].getBBox();if(box.width<180||box.height<180)throw Error('Incomplete artwork '+id);}
+  n++;
+ }
+}
+document.querySelector('#result').textContent='QP07_BROWSER_OK : '+n+' scènes comparées';
+</script></body></html>
