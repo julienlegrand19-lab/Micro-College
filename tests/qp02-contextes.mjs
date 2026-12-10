@@ -47,3 +47,32 @@ for(const test of cases){
 }
 assert.equal(count,3328);
 console.log('QP02_QP03_OK : '+count+' variantes vérifiées dans chaque mode, maintien du contexte, calcul exact et parité serveur/client.');
+
+// QP04: prove both conclusions independently from the displayed lengths.
+let thalesCount=0;
+for(const [s,i] of [[0,4],[1,3],[2,4]]){
+ const base=questions('thales',s)[i],seen=new Set(),outcomes=new Set(),configurations=new Set();
+ for(let seed=1;seed<=256;seed++){
+  const q=variantQuestion('thales',s,i,base,makeRng(seed*7919));
+  assert.deepEqual(serverVariant('thales',s,i,base,makeRng(seed*7919)),q);
+  assert.equal(q.id,base.id);assert.equal(q.skill,base.skill);assert.equal(q.type,base.type);
+  const match=q.prompt.match(/AM = (\d+), AB = (\d+), AN = (\d+), AC = (\d+)/);
+  assert.ok(match,q.prompt);
+  const [a,b,c,d]=match.slice(1).map(Number),equal=a*d===b*c;
+  assert.ok(a>0&&c>0&&a<b&&c<d);
+  const bow=q.prompt.includes('B, A, M sont alignés dans cet ordre');
+  assert.ok(q.prompt.startsWith('ABC est un triangle.'));
+  assert.ok(bow?q.prompt.includes('de même que C, A, N'):q.prompt.includes('M et N distincts des extrémités'));
+  assert.equal(q.answer,s===2?(equal?'Réciproque de Thalès':'Contraposée de Thalès'):(equal?'Oui':'Non'));
+  assert.ok(q.opts.includes(q.answer));assert.equal(new Set(q.opts).size,q.opts.length);
+  assert.ok(q.help.includes('AM × AC = '+a+' × '+d+' = '+a*d));
+  assert.ok(q.help.includes('AN × AB = '+c+' × '+b+' = '+c*b));
+  assert.ok(q.help.includes('AM/AB '+(equal?'=':'≠')+' AN/AC'));
+  assert.ok(q.help.includes(equal?'réciproque du théorème de Thalès':'contraposée du théorème de Thalès'));
+  assert.ok(q.help.endsWith(equal?'(MN) et (BC) sont parallèles.':'(MN) et (BC) ne sont pas parallèles.'));
+  seen.add(q.prompt);outcomes.add(equal);configurations.add(bow);thalesCount++;
+ }
+ assert.ok(seen.size>=15);assert.equal(outcomes.size,2);assert.equal(configurations.size,s===2?2:1);
+}
+assert.equal(thalesCount,768);
+console.log('QP04_OK : '+thalesCount+' variantes par mode, alignements explicites, comparaison exacte, deux conclusions et deux configurations au dernier défi.');
