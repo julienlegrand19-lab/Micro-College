@@ -70,6 +70,58 @@ export function architecturalArt(w){
  }
  return group(s,'data-qp14-architecture="'+styles[w.kind]+'" pointer-events="none" aria-hidden="true"');
 }
+// QP14.2: bounded hand-drawn material marks in the wings; no raster assets or filters.
+const materials={parts:'copper',program:'brushed-steel',depth:'water-caustics',proof:'aged-paper',power:'anodized-alloy',city:'foliage',chance:'woven-fabric',mirror:'glass',solid:'sandstone'};
+export function materialArt(w){
+ const kind=materials[w.kind];if(!kind)return '';
+ const [dark,mid,light,trim]=w.palette,random=seed(w.id.charCodeAt(0)*71);let s='';
+ for(const side of [0,1])for(let i=0;i<24;i++){
+  const x=(side?805:28)+random()*116,y=73+random()*231,l=4+random()*13;
+  let d='';
+  switch(w.kind){
+   case 'parts':d='M'+x+' '+y+'q'+l+' -4 '+(l*1.5)+' 0';break;
+   case 'program':case 'power':d='M'+x+' '+y+'h'+l;break;
+   case 'depth':d='M'+x+' '+y+'q'+l+' -8 '+(l*1.5)+' 2';break;
+   case 'proof':case 'solid':d='M'+x+' '+y+'l'+l+' 2 -3 3';break;
+   case 'city':d='M'+x+' '+y+'q-3 -5 '+l+' -9';break;
+   case 'chance':d='M'+x+' '+y+'l'+l+' 3m-6 -4l-2 5';break;
+   case 'mirror':d='M'+x+' '+y+'l'+l+' -'+l;break;
+  }
+  s+=path(d,'none','stroke="'+(i%3===0?dark:light)+'" stroke-width="'+(i%4===0?1.5:.8)+'" stroke-opacity="'+(i%3===0?.17:.21)+'" stroke-linecap="round"');
+ }
+ return group(s,'data-qp14-material="'+kind+'" pointer-events="none" aria-hidden="true"');
+}
+// QP14.3: distinct layered props at a fixed foreground anchor.
+export function propArt(w){
+ if(!ids.includes(w.kind))return '';
+ const [dark,mid,light,trim]=w.palette;
+ const edge='stroke="#192c38" stroke-width="1.8" stroke-linejoin="round"';
+ const detail='stroke="'+light+'" stroke-width="1.5" stroke-opacity=".65"';
+ let s=ellipse(0,0,49,9,'#12212a','opacity=".6"');
+ switch(w.kind){
+ case 'parts':
+  s+=path('M-42 -24Q-36 0 0 0Q36 0 42 -24Z','#aa6844',edge)+ellipse(0,-24,42,12,'#e1ba7d',edge)+ellipse(0,-25,32,8,'#80543c')+path('M-25 -25q10 -25 23 0q13 -28 26 0Z','#f1cd8d',edge)+path('M12 -29L32 -72','none','stroke="#ad8055" stroke-width="6" stroke-linecap="round"');break;
+ case 'program':
+  s+=rect(-41,-54,82,52,'#304b57','rx="6" '+edge)+rect(-33,-45,66,21,'#172d37','rx="3" '+detail);
+  for(let i=0;i<4;i++)s+=circle(-25+i*16,-12,4,i%2?light:trim);
+  s+=path('M-29 -54v-12h58v12','none',detail);break;
+ case 'depth':
+  s+=rect(-37,-41,74,40,'#326071','rx="8" '+edge)+circle(0,-37,32,'#243b4c',edge)+circle(0,-37,25,'#528f91',detail)+path('M0 -37l14 -17M0 -59v44M-22 -37h44','none',detail)+circle(0,-37,3,light);break;
+ case 'proof':
+  s+=path('M-43 -8L-35 -49Q-13 -52 0 -42Q13 -52 35 -49L43 -8Q16 -12 0 -1Q-16 -12 -43 -8Z','#bfaa84',edge)+path('M0 -42V-1M-29 -34l20 5m-23 4 22 5M9 -29l20 -5m-19 14 22 -5','none','stroke="#705947" stroke-width="2"')+circle(30,-11,11,'#a55b4b',edge);break;
+ case 'power':
+  s+=path('M-40 -5L-28 -49H28L40 -5Z','#455c83',edge)+ellipse(0,-49,28,8,'#87a0c4',edge)+circle(0,-60,14,'#8bd3e4',detail)+path('M-18 -9h36m-21 -31v17h14v-17','none',detail);break;
+ case 'city':
+  s+=path('M-41 -9L-19 -47 41 -36 20 2Z','#baa984',edge)+path('M-32 -11l17 -29 47 8 -17 29Z','#6e9980',edge)+path('M-10 -38l-15 30M10 -35L-5 -5M30 -32L15 -2M-22 -26l49 9','none','stroke="#e9ddbb" stroke-width="2"')+circle(8,-21,6,'#ebc781');break;
+ case 'chance':
+  for(const [x,y,a] of [[-19,-12,-12],[21,-16,11]])s+=group(rect(-18,-31,36,36,'#e5cda9','rx="6" '+edge)+circle(-8,-22,3,'#765163')+circle(8,-4,3,'#765163')+circle(0,-13,3,'#765163'),'transform="translate('+x+' '+y+') rotate('+a+')"');break;
+ case 'mirror':
+  s+=path('M-33 -4L-23 -53 3 -65 35 -35 24 -4Z','#729fb9',edge)+path('M-23 -53L4 -28 3 -65M4 -28L35 -35 24 -4M-33 -4L4 -28 24 -4Z','#c9b3d5','opacity=".65" '+detail)+path('M-16 -47l19 15','none','stroke="#e9f4f4" stroke-width="3"');break;
+ case 'solid':
+  for(const [x,y] of [[-35,-9],[5,-9],[-15,-36]])s+=group(path('M0 0l17 -9 17 9 -17 9Z','#d4bb93',edge)+path('M0 0l17 9v20L0 20Z','#a08b72',edge)+path('M17 9l17 -9v20l-17 9Z','#746a61',edge),'transform="translate('+x+' '+(y-20)+')"');break;
+ }
+ return group(s,'data-qp14-prop="'+w.kind+'" transform="translate(95 464)" pointer-events="none" aria-hidden="true"');
+}
 export function scenicLayer(w){
  if(!ids.includes(w.kind))return '';
  const [dark,mid,light,trim]=w.palette,id=w.id,r=seed(id.length*159+id.charCodeAt(0)),glow='url(#'+id+'-decor-glow)',shade='url(#'+id+'-decor-shade)';
@@ -109,6 +161,7 @@ export function scenicLayer(w){
   for(const x of [22,790]){s+=arch(x,35,147,270,'#4e4648',trim);for(let j=0;j<4;j++)for(let k=0;k<3;k++)s+=rect(x+9+(k*43)+(j%2)*4,180+j*25,39,22,['#aa9175','#bba082','#8e7c68'][(j+k)%3],line);}
   s+=path('M802 416V250H916M805 256l108 86M805 290l108 86','none','stroke="#8b6750" stroke-width="8"')+path('M802 250l74 -90 40 90','none','stroke="#b39667" stroke-width="7"')+path('M876 160v113','none','stroke="#cfb38a" stroke-width="3"')+rect(860,268,32,28,'#b99b77',line);break;
  }
+ s+=materialArt(w)+propArt(w);
  // Unified perimeter light and floor perspective, no overlap with mathematical controls.
  s+=path('M0 540L190 488H770L960 540Z','#101d28','opacity=".38"')+path('M0 530L192 483M960 530L768 483','none','stroke="'+light+'" stroke-opacity=".3" stroke-width="2"');
  s+=rect(778,13,166,28,'#142433','rx="7" stroke="'+trim+'" stroke-width="1"')+'<text x="861" y="32" fill="#f3e5cd" font-size="12" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="700">'+title[w.kind]+'</text>';
