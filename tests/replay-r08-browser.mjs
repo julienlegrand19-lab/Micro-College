@@ -263,7 +263,7 @@ try{
  await go('/remediation/royaume/campagne.html?compte=1','!!document.querySelector("[data-level]")?.onclick && !document.getElementById("authConnected").hidden');
  await ev('if(!document.getElementById("story").hidden)document.getElementById("storySkip").click()');
  await wait(()=>ev('!document.getElementById("intro").hidden'),'Delta account intro');
- await ev('document.querySelector("[data-level=\"0\"]").click()');
+ await ev('document.querySelector("[data-level]").click()');
  await wait(()=>ev('!!document.querySelector("canvas[data-qp15-companion=dragon]")'),'Delta companion draw');
  checkErrors('Delta companion');petMaps++;
  assert.equal(petMaps,20);
