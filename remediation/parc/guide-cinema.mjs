@@ -54,9 +54,39 @@ export function nearArt(w){
  }
  return g(s,'data-cinema-occlusion="edges" pointer-events="none"');
 }
+// QP10.1: static atmospheric depth behind the actors, also safe in calm mode.
+// Deterministic placements, no timer, filter, external resource or flashing.
+export function atmosphereArt(w){
+ const profiles={
+  parts:['steam','#ffe0b0',.18],program:['signal','#91f5dc',.22],
+  depth:['bubble','#a7f2ff',.24],proof:['dust','#f4c98e',.19],
+  power:['star','#c0d8ff',.27],city:['leaf','#c3e3a0',.20],
+  chance:['spark','#f8c5a5',.22],mirror:['prism','#d6c6ff',.20],
+  solid:['grain','#ffd7a0',.18]
+ };
+ const profile=profiles[w.kind];if(!profile)return '';
+ const [motif,tint,opacity]=profile;
+ let s='';
+ // Broad, low-opacity pools of colored light, confined to scenery.
+ for(const [x,y,rx,ry] of [[175,155,122,105],[780,118,128,100],[480,395,300,42]]){
+  s+=ellipse(x,y,rx,ry,tint,'opacity=".035"')+ellipse(x,y,rx*.68,ry*.68,tint,'opacity=".035"');
+ }
+ for(let i=0;i<24;i++){
+  const x=24+(i*137+31)%912,y=30+(i*79+17)%300,d=2+i%4;
+  if(motif==='steam')s+=p('M'+x+' '+y+'q-8 -9 0 -18t0 -18','none','stroke="'+tint+'" stroke-width="2" opacity="'+opacity+'" stroke-linecap="round"');
+  else if(motif==='bubble')s+=c(x,y,d+2,'none','stroke="'+tint+'" stroke-width="1.2" opacity="'+opacity+'"');
+  else if(motif==='signal')s+=r(x,y,2*d+2,2,tint,'opacity="'+opacity+'" rx="1"');
+  else if(motif==='leaf')s+=ellipse(x,y,d+2,2,tint,'opacity="'+opacity+'" transform="rotate('+((i*37)%180)+' '+x+' '+y+')"');
+  else if(motif==='prism')s+=p('M'+x+' '+(y-d)+'l'+d+' '+d+' -'+d+' '+d+' -'+d+' -'+d+'Z',tint,'opacity="'+opacity+'"');
+  else if(motif==='star'||motif==='spark')s+=p('M'+(x-d)+' '+y+'h'+(2*d)+'m-'+d+' -'+d+'v'+(2*d),'none','stroke="'+tint+'" stroke-width="1.2" opacity="'+opacity+'"');
+  else if(motif==='grain')s+=r(x,y,d,d,tint,'opacity="'+opacity+'" rx="1"');
+  else s+=c(x,y,d*.55,tint,'opacity="'+opacity+'"');
+ }
+ return g(s,'data-cinema-atmosphere="'+motif+'" pointer-events="none" aria-hidden="true"');
+}
 export function cinemaArt(w,background,guide,guest,station=null){
  const location=Number.isInteger(station)&&station>=0&&station<5?g(stationModel(w,station),'data-cinema-location="'+station+'" transform="translate(210 459) scale(1.05)" opacity=".88"'):'';
- return g(background,'data-cinema-plane="far"')+g(middleArt(w)+location,'data-cinema-plane="middle"')+g('<g data-dialogue-actor="guide">'+guide+'</g><g data-dialogue-actor="guest" transform="translate(675 332.46) scale(.91)">'+guest+'</g>','data-cinema-plane="actors"')+g(nearArt(w),'data-cinema-plane="near"');
+ return g(background,'data-cinema-plane="far"')+g(atmosphereArt(w)+middleArt(w)+location,'data-cinema-plane="middle"')+g('<g data-dialogue-actor="guide">'+guide+'</g><g data-dialogue-actor="guest" transform="translate(675 332.46) scale(.91)">'+guest+'</g>','data-cinema-plane="actors"')+g(nearArt(w),'data-cinema-plane="near"');
 }
 export function applyCinemaPose(root,pose){
  if(!root)return;
