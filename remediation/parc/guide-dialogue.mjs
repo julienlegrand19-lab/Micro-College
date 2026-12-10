@@ -76,7 +76,7 @@ export function textDialoguePose(speaker,time,track,{reduced=false}={}){
   base[role]={...guidePose('idle',0),...active,nod,
    gaze:sign*(1.35+attention),
    // A small upper-body inclination toward the partner, pivoting at the waist.
-   lean:resting?0:-sign*(talking?strength*(question?2.8:1.6):reaction*2.2),
+   lean:resting?0:sign*(talking?strength*(question?2.8:1.6):reaction*2.2),
    mouth:talking?mouth.open:0,mouthWidth:talking?mouth.width:.8,
    blink:resting?0:blinkAt(t,role)*smooth((track.seconds-t)/.18)};
  }
