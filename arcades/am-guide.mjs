@@ -1,0 +1,22 @@
+// Q03 — original Pi artwork, resized from Travail/6eme/AM/Pi.png.
+// 140x140 WebP; source identity preserved; no external request.
+export const piPortrait='data:image/webp;base64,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';
+const lines=Object.freeze({
+ decimaux:['La prochaine balise nous attend. À toi de jouer, pilote !','Nous entrons dans un nouveau secteur. Prends le temps de lire la mission.','Dernier secteur ! Garde ton calme et vérifie ta réponse.'],
+ fractions:['Bienvenue à bord ! La prochaine escale dépend de ta mission.','Notre équipage compte sur toi. Lis bien les quantités demandées.','La dernière étape approche. Prends le temps de vérifier ton travail.']
+});
+export function guideFor(world,stage,training=false){
+ if(!Object.hasOwn(lines,world)||!Number.isInteger(stage)||stage<0||stage>2)return null;
+ return {name:'Pi',portrait:piPortrait,text:training?'On s’entraîne ensemble, sans note. Tu peux demander un indice.':lines[world][stage]};
+}
+export function showGuide(anchor,world,stage,training=false){
+ const guide=guideFor(world,stage,training);
+ const parent=anchor?.parentElement;if(!parent)return null;
+ let panel=parent.querySelector(':scope > .am-guide');
+ if(!guide){if(panel)panel.remove();return null;}
+ if(!panel){panel=anchor.ownerDocument.createElement('aside');panel.className='am-guide';anchor.before(panel);}
+ const doc=anchor.ownerDocument,img=doc.createElement('img'),copy=doc.createElement('div'),name=doc.createElement('strong'),speech=doc.createElement('p');
+ img.src=guide.portrait;img.alt='';img.width=56;img.height=56;
+ name.textContent=guide.name+' · Ton compagnon';speech.textContent=guide.text;
+ copy.append(name,speech);panel.replaceChildren(img,copy);return panel;
+}
