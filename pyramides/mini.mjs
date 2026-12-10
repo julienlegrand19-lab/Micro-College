@@ -34,7 +34,7 @@ import {attachAdventureAudio,adventureZones} from '../dnb/expedition-audio.mjs';
 const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d'),dialog=$('talk'),av=$('avatar'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const identity=createAdventureIdentity({canvas:$('playerPortrait'),label:$('playerCompanion'),art:globalThis.AstreonHero120,light:'daylight'});
  function renderPlayerIdentity(mood='neutral'){return identity.render(appearance(state.avatar),state.avatar,state.owned,mood);}
- const demo=free||location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'||location.hostname==='[::1]';
+ const demo=free||(!new URLSearchParams(location.search).has('compte')&&(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)));
 const coach=demo?localTraining(localStorage,'rpm-libre-v1:training:pyramides'):createTraining();
 const avatarOnly=new URLSearchParams(location.search).get('avatar')==='1';
 let creation=avatarOnly&&new URLSearchParams(location.search).get('creation')==='1';
