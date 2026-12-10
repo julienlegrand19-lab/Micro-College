@@ -108,3 +108,18 @@ export function drawCompanion(c,frame,scale=1){
  if(frame.celebrate&&!frame.reduced)for(let i=0;i<3;i++){const a=phase+i*2.094;E(Math.cos(a)*20,-14+Math.sin(a)*8,1.2,1.2,'#ffe7a4',null);}
  c.restore();
 }
+
+// QP15: use the already validated appearance from the account or free-mode
+// profile. Rendering does not grant, equip or save any object.
+export function createProfileCompanion(){
+ const motion=new CompanionMotion();
+ return {
+  draw(ctx,profile,{scale=1,...options}={}){
+   if(profile?.pet!=='dragon-emeraude'){motion.reset();return null;}
+   const frame=motion.sample({...options,species:'dragon',roam:true});
+   drawCompanion(ctx,frame,scale);return frame;
+  },
+  react(mood,t){motion.react(mood,t);},
+  reset(){motion.reset();}
+ };
+}
