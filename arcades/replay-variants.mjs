@@ -47,7 +47,15 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
  }else if(id==='pythagore'){
   const [A,B,C]=triple(n);
   if(base.type==='number'){
-   if(stage===0&&index===4||stage===1&&index===1||stage===2&&index===2)set('Un triangle rectangle a une hypoténuse de '+C+' m et un côté de '+A+' m. Calcule l’autre côté (en m).',B,C+'² − '+A+'² = '+B**2+'.');
+   // QP02: garder la modélisation des situations du parcours initial.
+   if(stage===0&&index===4){
+    const [a,b,c]=[[3,4,5],[5,12,13],[8,15,17]][n(0,2)],k=n(5,10),swap=n(0,1),height=(swap?a:b)*k,foot=(swap?b:a)*k,length=c*k;
+    const metres=v=>fr(v/10),square=v=>fr(v*v/100);
+    set('Une échelle de '+metres(length)+' m est appuyée contre un mur vertical, perpendiculaire au sol horizontal. Son sommet est à '+metres(height)+' m du sol. À quelle distance du mur se trouve son pied (en m) ?',foot/10,'Le mur, le sol et l’échelle forment un triangle rectangle. Carré de la distance = '+metres(length)+'² − '+metres(height)+'² = '+square(foot)+'. Donc la distance vaut '+metres(foot)+' m.');
+   }
+   else if(stage===1&&index===1)set('Un triangle rectangle a une hypoténuse de '+C+' cm et un côté de '+A+' cm. Calcule l’autre côté (en cm).',B,C+'² − '+A+'² = '+B**2+' ; la longueur vaut '+B+' cm.');
+   else if(stage===1&&index===3)set('Une cour rectangulaire mesure '+A+' m sur '+B+' m. Calcule sa diagonale (en m).',C,'La diagonale est l’hypoténuse d’un triangle rectangle : '+A+'² + '+B+'² = '+C**2+' ; sa longueur vaut '+C+' m.');
+   else if(stage===2&&index===2){const width=Math.min(A,B),length=Math.max(A,B);set('Un rectangle de diagonale '+C+' m a une largeur de '+width+' m. Calcule sa longueur (en m).',length,'La diagonale est l’hypoténuse : '+C+'² − '+width+'² = '+length**2+' ; la longueur vaut '+length+' m.');}
    else if(stage===2&&index===3){const x=A/10,y=B/10,z=C/10;set('Les côtés de l’angle droit mesurent '+fr(x)+' m et '+fr(y)+' m. Calcule l’hypoténuse.',z,fr(x)+'² + '+fr(y)+'² = '+fr(+(z*z).toFixed(2))+'.');}
    else set('Les côtés de l’angle droit mesurent '+A+' m et '+B+' m. Calcule l’hypoténuse.',C,A+'² + '+B+'² = '+C**2+'.');
   }else if(stage===0&&(index===1||index===2)){
