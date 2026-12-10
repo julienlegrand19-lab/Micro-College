@@ -107,7 +107,7 @@ for(let s=0;s<3;s++)for(let i=0;i<5;i++){
     const [a,b,c]=m.slice(1).map(x=>Number(x.replace('−','-')));
     expected=a*(b-c);parenthesisSigns.add(Math.sign(b-c));
    }else expected=product(values);
-   assert.equal(q.answer,expected);assert.ok(q.help.includes(String(expected).replace('-','−')));
+   assert.equal(q.answer,expected===0?0:expected);assert.ok(!Object.is(q.answer,-0));assert.ok(q.help.includes(String(expected).replace('-','−')));
   }else if(key==='0:4'){
    const correct=q.opts.filter(o=>product(ints(o))<0);assert.equal(correct.length,1);assert.equal(q.answer,correct[0]);
   }else if(key==='2:4'){
