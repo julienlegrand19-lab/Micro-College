@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>QP06 — personnages du Parc</title><style>body{background:#101f2c;color:#f6ead7;font-family:system-ui;margin:24px}h1{font-size:26px;margin:0}p{color:#c3d1db}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:#20394b;border:1px solid #567184;border-radius:12px;padding:12px;break-inside:avoid}.row{display:grid;grid-template-columns:1fr 1fr;gap:4px}svg{width:100%;height:auto;background:radial-gradient(ellipse at 42% 28%,#647e88,#142735 75%);border-radius:8px}h2{font-size:15px;margin:0 0 8px}small{display:block;text-align:center;color:#d4c6a9}</style></head><body><h1>Le Parc des savoirs — QP06</h1><p>Comparatif des visages : rendu original / nouveau rendu SVG. Guides et interlocuteurs, mêmes proportions et même cadrage.</p><div class="gallery" id="gallery"></div><p id="result">TEST EN COURS</p><script type="module">
+import {guides,guideArt} from '/remediation/parc/guides.mjs';
+import {guideArt as before} from './qp06-guides-before.mjs';
+import {applyDialoguePose,textDialoguePose,dialogueTrack} from '/remediation/parc/guide-dialogue.mjs';
+const gallery=document.querySelector('#gallery');
+let n=0;
+for(const [id,g] of Object.entries(guides))for(const guest of [false,true]){
+ const card=document.createElement('article');card.className='card';const h=document.createElement('h2');h.textContent=g.name+' · '+(guest?'Interlocuteur':g.role);card.append(h);
+ const row=document.createElement('div');row.className='row';for(const [label,draw] of [['Avant',before],['QP06',guideArt]]){const col=document.createElement('div');col.innerHTML='<svg viewBox="-58 -134 116 147" xmlns="http://www.w3.org/2000/svg"><g data-dialogue-actor="guide">'+draw(id,'idle',true,false,guest)+'</g></svg><small>'+label+'</small>';row.append(col);}card.append(row);gallery.append(card);
+ const svg=row.lastElementChild.querySelector('svg');
+ const mouth=svg.querySelector('[data-dialogue-mouth]'),eyes=svg.querySelector('.guideEyesV123'),pupils=svg.querySelector('[data-astreon-pupils]');
+ if(!mouth||!eyes||!pupils||!svg.querySelector('[data-s11-face],[data-s11-robot-face]'))throw Error('Missing face '+id);
+ const track=dialogueTrack('Nous allons expliquer le résultat.');
+ let opened=false;for(let t=0;t<track.seconds;t+=.05){applyDialoguePose(svg,textDialoguePose('guide',t,track));if(Number(mouth.getAttribute('ry'))>.7)opened=true;}
+ if(!opened)throw Error('Mouth not animated');
+ applyDialoguePose(svg,textDialoguePose('guide',track.seconds,track));
+ if(Number(mouth.getAttribute('ry'))!==.7||!eyes.getAttribute('transform')||!pupils.getAttribute('transform'))throw Error('Rest pose');
+ n++;
+}
+document.querySelector('#result').textContent='QP06_BROWSER_OK : '+n+' comparatifs, animation et retour au repos';
+</script></body></html>
