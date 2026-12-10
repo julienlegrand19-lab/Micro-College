@@ -127,3 +127,22 @@ assert.ok(motionCSS.includes('#introDialog[open] #introArt [data-cinema-particle
 assert.ok(motionCSS.includes('.calmImmersion #introArt [data-cinema-particle]{animation:none!important}'));
 assert.ok(motionCSS.includes('@media(prefers-reduced-motion:reduce){#introArt [data-cinema-particle]{animation:none!important}}'));
 console.log('QP10_MOTION_OK : 216 particules, quatre phases, cinq mouvements lents et deux dispositifs de désactivation.');
+
+// QP10.4: verify finite side-wing celebrations and protect the mathematical center.
+const {successScene}=await import('../remediation/parc/atelier-decor.mjs');
+const rewards=new Set();
+for(const world of attractions){
+ const art=successScene(world);
+ const match=art.match(/data-success-motif="([^"]+)"/);assert.ok(match);rewards.add(match[1]);
+ assert.equal(art,successScene(world));
+ assert.equal((art.match(/class="qp10RewardParticle"/g)||[]).length,18);
+ for(let i=0;i<3;i++)assert.equal((art.match(new RegExp('data-reward-phase="'+i+'"','g'))||[]).length,6);
+ for(const m of art.matchAll(/transform="translate\(([\d.]+) ([\d.]+)\)"/g)){
+  const x=Number(m[1]),y=Number(m[2]);assert.ok((x>=26&&x<=158||x>=802&&x<=934)&&y>=55&&y<=455);
+ }
+ assert.ok(art.includes('pointer-events="none"')&&art.includes('aria-hidden="true"'));
+}
+assert.equal(rewards.size,9);assert.equal(successScene({kind:'unknown'}),'');
+assert.ok(motionCSS.includes('animation:qp10RewardBurst 1.65s ease-out both'));
+assert.ok(motionCSS.includes('@media(prefers-reduced-motion:reduce){#sceneSuccess .qp10RewardParticle{animation:none!important}}'));
+console.log('QP10_REWARD_OK : neuf motifs, 162 particules, trois phases, centre mathématique préservé.');
