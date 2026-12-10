@@ -111,3 +111,19 @@ for(const world of attractions){
 }
 assert.equal(tints.size,9);
 console.log('QP10_LIGHT_OK : 18 personnages, 54 ellipses de contact, neuf teintes, articulations préservées.');
+
+// QP10.3: bounded particle count, staggered phases, and an explicit opt-out.
+const {readFile:readMotionFile}=await import('node:fs/promises');
+const motionCSS=await readMotionFile(new URL('../remediation/parc/atelier.css',import.meta.url),'utf8');
+for(const world of attractions){
+ const art=atmosphereArt(world);
+ const phases=[...art.matchAll(/data-cinema-particle="([^"]+)" data-particle-phase="([0-3])"/g)];
+ assert.equal(phases.length,24);
+ for(let i=0;i<4;i++)assert.equal(phases.filter(m=>Number(m[2])===i).length,6);
+ assert.ok(!/<animate\b/i.test(art));
+}
+for(const name of ['qp10Rise','qp10Signal','qp10Shimmer','qp10Leaf','qp10Drift'])assert.ok(motionCSS.includes('@keyframes '+name));
+assert.ok(motionCSS.includes('#introDialog[open] #introArt [data-cinema-particle]'));
+assert.ok(motionCSS.includes('.calmImmersion #introArt [data-cinema-particle]{animation:none!important}'));
+assert.ok(motionCSS.includes('@media(prefers-reduced-motion:reduce){#introArt [data-cinema-particle]{animation:none!important}}'));
+console.log('QP10_MOTION_OK : 216 particules, quatre phases, cinq mouvements lents et deux dispositifs de désactivation.');
