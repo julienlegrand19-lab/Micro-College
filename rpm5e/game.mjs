@@ -110,4 +110,4 @@ function frame(t){
  requestAnimationFrame(frame);
 }
 window.addEventListener('focus',syncIdentity);window.addEventListener('pageshow',syncIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncIdentity();});window.addEventListener('storage',e=>{if(!account&&e.key?.startsWith('rpm-libre-v1:'))syncIdentity();});
-render();syncIdentity();requestAnimationFrame(frame);
+save();render();syncIdentity();requestAnimationFrame(frame);

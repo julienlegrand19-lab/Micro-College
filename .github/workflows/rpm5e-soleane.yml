@@ -1,0 +1,35 @@
+name: RPM5e — Soléane
+on:
+  push:
+    branches: [rpm-5e-gardiens]
+    paths: ['rpm5e/**','tests/rpm5e-*.mjs','.github/workflows/rpm5e-soleane.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/rpm5e-soleane.mjs
+      - run: node tests/rpm5e-browser.mjs
+      - name: Préparer une prévisualisation autonome (hors D1)
+        run: |
+          mkdir -p artifacts/rpm5e-preview
+          cp -r rpm5e shared pyramides dnb artifacts/rpm5e-preview/
+          printf '%s\n' 'Prévisualisation locale : servir le dossier avec un serveur HTTP, puis ouvrir /rpm5e/. Aucune publication ou connexion D1.' > artifacts/rpm5e-preview/LIRE-MOI.txt
+          cd artifacts/rpm5e-preview
+          zip -qr ../RPM5e-Soleane-preview.zip .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: RPM5e-Soleane-audit
+          path: artifacts/rpm5e/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RPM5e-Soleane-preview
+          path: artifacts/RPM5e-Soleane-preview.zip
