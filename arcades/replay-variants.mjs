@@ -104,8 +104,16 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
  }else if(id==='fractions'){
   const d=n(3,12),a=n(1,d-1),k=n(2,10),total=d*k;
   if(base.type==='number'){
-   if(stage===2&&index>=3){const b=n(3,7),c=n(3,8),m=n(1,4),t=b*c*m,remain=index===4,u=c*m,v=b*m;set('Sur '+t+' caisses, on réserve 1/'+b+' puis 1/'+c+' du total, sans chevauchement. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?t-u-v:u+v,'1/'+b+' du total = '+u+' et 1/'+c+' = '+v+'.');}
-   else{const remain=index===4;set('Sur '+total+' caisses, '+a+'/'+d+' sont réservées. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?total-a*k:a*k,total+' ÷ '+d+' × '+a+' = '+a*k+'.');}
+   // QP03: garder les contextes et expliciter le résultat final.
+   if(stage===2&&index===3){const b=n(3,7),c=n(3,8),m=n(1,4),t=b*c*m,u=c*m,v=b*m;set('Sur '+t+' caisses, on réserve 1/'+b+' puis 1/'+c+' du total, sans chevauchement. Combien de caisses sont réservées au total ?',u+v,'Première réserve : '+t+' ÷ '+b+' = '+u+' caisses. Deuxième réserve : '+t+' ÷ '+c+' = '+v+' caisses. Au total : '+u+' + '+v+' = '+(u+v)+' caisses.');}
+   else if(stage===2&&index===4){const d=n(3,8),m=n(2,7),t=2*d*m,a=n(2,d-1),u=2*a*m,v=m;set('On utilise '+a+'/'+d+' puis 1/'+(2*d)+' de '+t+' litres (lots distincts, fractions du total initial). Combien de litres restent ?',t-u-v,'Premier lot : '+t+' ÷ '+d+' × '+a+' = '+u+' L. Deuxième lot : '+t+' ÷ '+(2*d)+' = '+v+' L. Il reste '+t+' − '+u+' − '+v+' = '+(t-u-v)+' L.');}
+   else if((stage===0&&(index===2||index===3))||(stage===1&&index===1)){
+    const numerator=stage===0&&index===2?1:Math.max(2,a);
+    set('Calcule '+numerator+'/'+d+' de '+total+'.',numerator*k,total+' ÷ '+d+' = '+k+' ; '+k+' × '+numerator+' = '+(numerator*k)+'.');
+   }
+   else if(stage===1&&index===3)set('Un équipage consomme '+a+'/'+d+' de '+total+' litres. Combien de litres ?',a*k,total+' ÷ '+d+' × '+a+' = '+(a*k)+' L.');
+   else if(stage===1&&index===4)set('Sur '+total+' caisses de provisions, '+a+'/'+d+' sont données à un autre navire. Combien de caisses restent ?',total-a*k,'Caisses données : '+total+' ÷ '+d+' × '+a+' = '+(a*k)+'. Il reste '+total+' − '+(a*k)+' = '+(total-a*k)+' caisses.');
+   else{const remain=index===4;set('Sur '+total+' caisses, '+a+'/'+d+' sont réservées. Combien '+(remain?'restent disponibles':'sont réservées')+' ?',remain?total-a*k:a*k,total+' ÷ '+d+' × '+a+' = '+(a*k)+(remain?'. Il reste '+total+' − '+(a*k)+' = '+(total-a*k)+' caisses.':' caisses.'));}
   }else if(stage===0&&index===1)set('Dans la fraction '+a+'/'+d+', que représente '+d+' ?','Le dénominateur','Il indique le nombre de parts égales.');
   else if(stage===1&&index===2){q.opts=[(a*k)+'/'+(d*k),(a*k+1)+'/'+(d*k),a+'/'+(d*k)];set('Quelle fraction est égale à '+a+'/'+d+' ?',q.opts[0],'Multiplie le numérateur et le dénominateur par le même nombre.');}
   else if(stage===2&&index===1){const b=n(1,d-1);q.opts=[(a+b)+'/'+d,(a+b)+'/'+(2*d),(a+b+1)+'/'+d];set('Calcule '+a+'/'+d+' + '+b+'/'+d+'.',q.opts[0],'Les dénominateurs sont identiques.');}
