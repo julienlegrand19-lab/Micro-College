@@ -12,10 +12,69 @@ function arch(x,y,w,h,col,trim){return path('M'+x+' '+(y+h)+'V'+(y+w/2)+'A'+w/2+
 function shelf(x,y,w){return path('M'+x+' '+y+'h'+w+'l-12 9h-'+(w-24)+'Z','#c6a37b')+rect(x+5,y+9,w-10,7,'#493f3b');}
 function tree(x,y,s){return group(path('M-3 0L-4 -46 4 -46 5 0Z','#735745')+ellipse(0,-54,22,32,'#315f50')+ellipse(-8,-67,16,23,'#588769')+ellipse(7,-53,13,22,'#76a077'),'transform="translate('+x+' '+y+') scale('+s+')"');}
 function gear(x,y,r,fill){let d='';for(let i=0;i<48;i++){const a=i*Math.PI/24,rr=i%4<2?r:r*.83;d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(2)+' '+(y+Math.sin(a)*rr).toFixed(2);}return path(d+'Z',fill,line)+circle(x,y,r*.54,'#233c4d','stroke="#a8b7b9" stroke-width="2"')+circle(x,y,r*.18,fill);}
+// QP14.1: original architectural silhouettes, with distinct materials and
+// overhead lighting. The mathematical panel is painted later, above this set.
+export function architecturalArt(w){
+ if(!ids.includes(w.kind))return '';
+ const [dark,mid,light,trim]=w.palette;
+ const styles={parts:'copper-vault',program:'steel-gantry',depth:'subsea-observatory',proof:'archive-vault',power:'orbital-window',city:'civic-colonnade',chance:'carnival-canopy',mirror:'rose-window',solid:'stone-portico'};
+ const stroke=(color,width,opacity=1)=>'stroke="'+color+'" stroke-width="'+width+'" stroke-opacity="'+opacity+'" stroke-linejoin="round"';
+ const outline=(d,color,width,opacity=1)=>path(d,'none',stroke(color,width,opacity));
+ let s='';
+ switch(w.kind){
+ case 'parts':
+  s+=path('M186 310V164Q186 25 480 25Q774 25 774 164V310H745V170Q745 56 480 56Q215 56 215 170V310Z','#82503b',stroke('#e4b780',3,.8));
+  for(let i=0;i<9;i++){const x=240+60*i;s+=outline('M'+x+' 39Q'+(x+10)+' 80 '+x+' 122','#d1a26d',3,.55);}
+  s+=outline('M208 300V170Q208 48 480 48Q752 48 752 170V300','#f8cb8c',3,.7);
+  for(const x of [295,665])s+=outline('M'+x+' 24V91','#624338',4)+ellipse(x,101,28,12,'#b88352',stroke('#e1b481',2))+ellipse(x,112,18,4,'#ffe0a2');
+  break;
+ case 'program':
+  s+=path('M184 36H776V57H755V316H735V57H225V316H205V57H184Z','#344d5a',stroke('#9db8c0',3));
+  for(let i=0;i<10;i++){const x=210+56*i;s+=outline('M'+x+' 39l25 16','#c4d2cc',3,.75);}
+  for(const x of [224,736]){s+=outline('M'+x+' 62V292','#243742',10)+outline('M'+x+' 62V292','#81c9c4',2,.65);}
+  s+=rect(350,59,260,8,'#6ed3c5','rx="3" opacity=".8"');break;
+ case 'depth':
+  s+=ellipse(480,182,302,163,'#102d40',stroke('#547d8a',18,.85))+ellipse(480,182,279,140,'#265b69',stroke('#9bc4be',4,.8));
+  for(const [x,y] of [[237,96],[305,63],[480,25],[655,63],[723,96],[237,268],[723,268]])s+=circle(x,y,5,'#c7c3a6',stroke('#244352',2));
+  for(let i=0;i<5;i++)s+=path('M'+(335+i*48)+' 52L'+(250+i*95)+' 310H'+(290+i*95)+'L'+(355+i*48)+' 52Z','#a3e8df','opacity=".065"');
+  break;
+ case 'proof':
+  s+=path('M190 312V162Q190 28 480 28Q770 28 770 162V312H744V170Q744 59 480 59Q216 59 216 170V312Z','#55434a',stroke('#bf9d73',3));
+  for(let i=0;i<11;i++){const x=230+i*50;s+=outline('M'+x+' 40l12 22','#d5ba95',2,.55);}
+  s+=outline('M232 290V170Q232 75 480 75Q728 75 728 170V290','#bfa37b',2,.7)+circle(480,55,14,'#926d58',stroke('#ebd2a5',2));
+  break;
+ case 'power':
+  s+=path('M190 70L230 25H730L770 70V300L730 335H230L190 300Z','#1b2c47',stroke('#7c94b8',8));
+  s+=path('M211 83L244 45H716L749 83V286L716 315H244L211 286Z','#111c35',stroke('#a5d9ef',2,.7));
+  for(let i=0;i<32;i++)s+=circle(244+(i*137)%470,60+(i*73)%238,i%5===0?2:1,'#d7e8ff','opacity=".65"');
+  s+=ellipse(480,175,125,39,'none','stroke="#a4b9eb" stroke-width="2" opacity=".35" transform="rotate(-18 480 175)"')+circle(480,175,64,'#3b527b','opacity=".5"');
+  break;
+ case 'city':
+  s+=path('M190 104L480 22 770 104V119H190Z','#ad9980',stroke('#e4cfaa',3));
+  s+=outline('M215 98L480 41 745 98','#f4e3ba',3,.8);
+  for(const x of [215,350,610,745])s+=rect(x-9,119,18,201,'#b1aa91',stroke('#e0d1b3',2))+rect(x-16,116,32,12,'#d0c4a4')+rect(x-16,311,32,12,'#d0c4a4');
+  break;
+ case 'chance':
+  s+=path('M178 108Q480 -54 782 108L752 142Q480 2 208 142Z','#885064',stroke('#e9c48e',3));
+  for(let i=0;i<10;i++){const x=190+i*58;s+=path('M'+x+' 112q29 24 58 0v22q-29 24 -58 0Z',i%2?'#e7bb83':'#a95d76',stroke('#e2bd98',1));}
+  for(let i=0;i<13;i++){const x=200+i*46;s+=circle(x,92-43*Math.sin(i*Math.PI/12),4,'#ffe3a3');}
+  break;
+ case 'mirror':
+  s+=circle(480,146,119,'#26334f',stroke('#bdb1c5',7));
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,b=a+Math.PI/6;const pts=[[480,146],[480+107*Math.cos(a),146+107*Math.sin(a)],[480+107*Math.cos(b),146+107*Math.sin(b)]];s+=path('M'+pts.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z',['#7b83b9','#b184a8','#69a4b6','#cdb07b'][i%4],stroke('#2d3d59',3));}
+  s+=circle(480,146,30,'#d9c7a2',stroke('#53657e',3))+outline('M230 320V190Q230 67 352 67M730 320V190Q730 67 608 67','#9d9db9',5,.7);break;
+ case 'solid':
+  s+=path('M184 76L480 20 776 76V102H184Z','#8a7966',stroke('#dbc09b',3));
+  for(const x of [208,752]){for(let i=0;i<7;i++)s+=rect(x-20,102+i*31,40,30,i%2?'#a48c72':'#c1aa89',stroke('#61584f',1));s+=rect(x-28,94,56,12,'#d3b897')+rect(x-28,319,56,12,'#d3b897');}
+  s+=outline('M220 78H740M260 62H700','#e5cbaa',2,.65);break;
+ }
+ return group(s,'data-qp14-architecture="'+styles[w.kind]+'" pointer-events="none" aria-hidden="true"');
+}
 export function scenicLayer(w){
  if(!ids.includes(w.kind))return '';
  const [dark,mid,light,trim]=w.palette,id=w.id,r=seed(id.length*159+id.charCodeAt(0)),glow='url(#'+id+'-decor-glow)',shade='url(#'+id+'-decor-shade)';
  let s='<defs><radialGradient id="'+id+'-decor-glow"><stop stop-color="'+light+'" stop-opacity=".48"/><stop offset="1" stop-color="'+light+'" stop-opacity="0"/></radialGradient><linearGradient id="'+id+'-decor-shade" x2="0" y2="1"><stop stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>';
+ s+=architecturalArt(w);
  // Place independent scenic objects chiefly in side wings. The activity panel is painted afterwards.
  switch(w.kind){
  case 'parts':
