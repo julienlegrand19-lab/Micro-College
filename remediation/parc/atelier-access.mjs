@@ -18,3 +18,45 @@ export function accessibleFacts(w,m){
  default:return m.story;
  }
 }
+
+// QP12.1–3/6: optional observations, method prompts and a truthful visit journal.
+// Nothing here is an alternate mathematical validator or a persisted learner record.
+const worldStories=Object.freeze({
+ parts:['La cuisine attend ses commandes.','Les tables se remplissent.','Toutes les commandes du parcours sont prêtes.','Examiner la commande'],
+ program:['L’usine attend ses programmes.','Les chaînes reprennent leur activité.','Toutes les machines du parcours sont prêtes.','Examiner le pupitre'],
+ depth:['Les balises attendent le sous-marin.','Les relevés arrivent au poste de recherche.','Toutes les zones du parcours ont été relevées.','Examiner le sonar'],
+ proof:['Les dossiers attendent leurs preuves.','Les archives se complètent.','Tous les dossiers du parcours sont classés.','Examiner le dossier'],
+ power:['Le réseau attend ses réglages.','Les relais reprennent contact.','Tous les relais du parcours sont réglés.','Examiner le relais'],
+ city:['Les terrains attendent leurs plans.','Les quartiers prennent forme.','Tous les plans du parcours sont validés.','Examiner le plan'],
+ chance:['La fête attend ses expériences.','Le registre des expériences se remplit.','Toutes les expériences du parcours sont terminées.','Examiner la roue'],
+ mirror:['Les vitraux attendent leurs motifs.','Les couleurs retrouvent leurs places.','Tous les motifs du parcours sont restaurés.','Examiner le vitrail'],
+ solid:['Le chantier attend ses constructions.','Les constructions prennent forme.','Tous les plans du parcours sont réalisés.','Examiner les blocs']
+});
+export function observation(w,m){
+ const story=worldStories[w.kind];if(!story)return null;
+ let prompt='';
+ switch(w.kind){
+ case 'parts':prompt=m.mode==='recipe'?'Quelles quantités se rapportent au même nombre de personnes ?':m.mode==='sum'?'Pourquoi faut-il conserver la même unité de référence pour les deux portions ?':'Quelle est l’unité entière et comment est-elle partagée ?';break;
+ case 'program':prompt=m.mode==='loop'?'Quelle suite d’instructions doit être répétée ?':'Que se passe-t-il si tu inverses deux instructions ?';break;
+ case 'depth':prompt=m.mode==='route'?'Dans quel ordre faut-il lire les balises ?':'Quel déplacement augmente une profondeur écrite avec un nombre négatif ?';break;
+ case 'proof':prompt='Quelles longueurs faut-il comparer et quelles expressions écrire en lettres ?';break;
+ case 'power':prompt='Quel rôle jouent séparément le coefficient et l’exposant ?';break;
+ case 'city':prompt='Quels éléments du plan déterminent son aire et son contour ?';break;
+ case 'chance':prompt='Quels secteurs sont favorables ? Comment les distinguer de la fréquence observée ?';break;
+ case 'mirror':prompt='Quel repère permet de retrouver chacun des sommets de l’image ?';break;
+ case 'solid':prompt='Que représente une couche et comment relier les couches au volume ?';break;
+ }
+ return {label:story[3],prompt};
+}
+export function createAdventureJournal(w,progress){
+ const explored=new Set(),outcomes=new Map(),total=w.missions.length;
+ function valid(i){return Number.isInteger(i)&&i>=0&&i<total;}
+ return {
+  observe(i){if(!valid(i))return null;explored.add(i);return observation(w,w.missions[i]);},
+  seen(i){return explored.has(i);},
+  record(i,outcome){if(!valid(i)||!progress.has(i)||!outcome)return false;outcomes.set(i,{title:String(outcome.title),message:String(outcome.message)});return true;},
+  entries(){return w.missions.map((m,i)=>({index:i,title:m.title,seen:explored.has(i),restored:progress.has(i),outcome:progress.has(i)?outcomes.get(i)??null:null}));},
+  summary(){const count=progress.count(),story=worldStories[w.kind];return {count,total,observed:explored.size,chapter:count===total?3:count>0?2:1,text:story?.[count===total?2:count>0?1:0]??''};},
+  clear(){explored.clear();outcomes.clear();}
+ };
+}
