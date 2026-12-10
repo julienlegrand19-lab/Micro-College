@@ -65,3 +65,25 @@ body[data-world=scratch] .journal{cursor:default}body[data-world=scratch] #scene
 
 /* Atelier de géométrie : saisie numérique puis représentation de la traverse. */
 body[data-world=thales] .journal{cursor:default}.thales-workshop{padding:12px;border:1px solid #86d9db70;border-radius:12px;background:#142b36}.thales-measures{font-weight:750;color:#cbece1;margin:0 0 8px}.thales-instrument{width:100%;height:auto;max-height:270px;object-fit:contain;border-radius:8px}.thales-tools{margin-top:12px}.thales-tools label{display:flex;align-items:center;gap:12px;font-weight:700;flex-wrap:wrap}.thales-tools input{min-height:44px;width:150px;max-width:100%;background:#10252d;color:#eef8e8;border:1px solid #9edbd2;border-radius:8px;padding:8px;font:inherit}.thales-tools input:focus-visible{outline:2px solid #f1dfab;outline-offset:3px}
+
+/* Q01 — shared expedition accessibility: narrow screens and reduced motion. */
+body[data-world] .intro>div:first-child{min-width:0;overflow-wrap:anywhere}
+body[data-world] .meter{flex-shrink:0;max-width:100%}
+body[data-world] #close{min-width:44px;min-height:44px}
+body[data-world] .journal{min-height:44px}
+body[data-world] .journal span{white-space:normal;overflow-wrap:anywhere}
+body[data-world] .journal>*{min-width:0}
+body[data-world] .dialogtop>*{min-width:0}
+body[data-world] .dialogtop #close{flex-shrink:0}
+body[data-world] .numberline button{min-width:44px;min-height:44px}
+body[data-world] .tile{min-height:44px}
+@media(max-width:420px){
+ body[data-world] .intro{flex-direction:column;align-items:stretch}
+ body[data-world] .meter{grid-template-columns:1fr auto;align-items:center;width:100%}
+ body[data-world] .meter progress{grid-column:1/-1}
+ body[data-world] .journal{flex-wrap:wrap}
+ body[data-world] .platform-controls{flex-wrap:wrap}
+ body[data-world] .platform-controls span{order:3;flex-basis:100%}
+ body[data-world] .numberline{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){body[data-world] *,body[data-world] *::before,body[data-world] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}body[data-world] dialog::backdrop{backdrop-filter:none}}
