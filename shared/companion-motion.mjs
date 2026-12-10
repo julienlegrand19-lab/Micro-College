@@ -22,28 +22,56 @@ export const companionSpecies=Object.freeze(Object.keys(profiles));
 export function companionProfile(id){const key=Object.hasOwn(profiles,id)?id:'dragon';return {...profiles[key],...personalities[key]};}
 export class CompanionMotion{
  constructor(){this.reset();}
- reset(){this.last=null;this.x=0;this.y=0;this.face=1;this.phase=0;this.event=null;this.speed=0;}
+ reset(){this.last=null;this.x=0;this.y=0;this.face=1;this.phase=0;this.event=null;this.speed=0;this.idleAge=0;}
  react(mood,t){if(!['success','retry','reward','mastery'].includes(mood)||!Number.isFinite(t))return;this.event={mood,t};}
- sample({x,y,t,face=1,zone='',species='dragon',celebrate=false,dialog=false,reduced=false}){
+ sample({x,y,t,face=1,zone='',species='dragon',celebrate=false,dialog=false,reduced=false,roam=false,canStand=null,interest=null}){
   if(![x,y,t].every(Number.isFinite))return null;
   species=Object.hasOwn(profiles,species)?species:'dragon';
-  const p=companionProfile(species),dir=face<0?-1:1,tx=x-dir*32,ty=y-(p.flying?24:5);
+  const p=companionProfile(species),dir=face<0?-1:1,lift=p.flying?24:5;
   const old=this.last,reset=!old||old.zone!==zone||old.species!==species||t<old.t||t-old.t>250||Math.hypot(x-old.x,y-old.y)>100;
-  const dt=reset?0:clamp(t-old.t,0,50);
-  if(reset||reduced){this.x=tx;this.y=ty;this.speed=0;if(reset)this.phase=0;}else{const a=1-Math.exp(-dt/p.follow);this.x+=(tx-this.x)*a;this.y+=(ty-this.y)*a;}
+  const dt=reset?0:clamp(t-old.t,0,50),moving=!reset&&Math.hypot(x-old.x,y-old.y)>.2;
+  // QP15: independent, bounded wandering. The pet never owns player controls,
+  // gameplay collision, rewards or a new saved profile.
+  const allowed=(a,b)=>typeof canStand!=='function'||canStand(a,b+lift);
+  this.idleAge=reset||moving||dialog||reduced||!roam?0:this.idleAge+dt;
+  let tx=x-dir*32,ty=y-lift,curious=false;
+  if(roam&&!reduced&&!dialog&&this.idleAge>650){
+   const u=(this.idleAge-650)/1000,amount=smooth(u/.8),angle=u*.82+Math.PI*(dir>0?1:0);
+   let rx=Math.cos(angle)*(45+7*Math.sin(u*.75)),ry=Math.sin(angle)*29;
+   if(interest&&[interest.x,interest.y].every(Number.isFinite)){
+    const d=Math.hypot(interest.x-x,interest.y-y);
+    if(d>18&&d<105){const mix=.42*(.5+.5*Math.sin(u*.68));rx=rx*(1-mix)+(interest.x-x)*.48*mix;ry=ry*(1-mix)+(interest.y-y)*.48*mix;curious=mix>.22;}
+   }
+   tx=tx*(1-amount)+(x+rx)*amount;ty=ty*(1-amount)+(y+ry-lift)*amount;
+  }
+  if(roam&&!allowed(tx,ty)){
+   const candidates=[[x-dir*26,y-lift],[x+dir*26,y-lift],[x,y+18-lift],[x,y-18-lift],[x,y-lift]];
+   const valid=candidates.find(([a,b])=>allowed(a,b));[tx,ty]=valid||[x,y-lift];
+  }
+  const px=this.x,py=this.y;
+  if(reset||reduced){this.x=tx;this.y=ty;this.speed=0;if(reset)this.phase=0;}
+  else{
+   const a=1-Math.exp(-dt/p.follow),nx=px+(tx-px)*a,ny=py+(ty-py)*a;
+   if(!roam||allowed(nx,ny)){this.x=nx;this.y=ny;}
+   else if(allowed(nx,py))this.x=nx;
+   else if(allowed(px,ny))this.y=ny;
+   // Recover after a zone change or a long obstruction, not on normal idle frames.
+   if(roam&&(!allowed(this.x,this.y)||Math.hypot(this.x-x,this.y+lift-y)>96)){this.x=tx;this.y=ty;}
+  }
   if(reset&&old)this.event=null;
-  this.face=dir;this.last={x,y,t,zone,species};
-  const moving=!reset&&Math.hypot(x-old.x,y-old.y)>.2;
-  this.speed+=(Number(moving)-this.speed)*(1-Math.exp(-dt/130));
+  const petMoving=roam?!reset&&Math.hypot(this.x-px,this.y-py)>.16:moving;
+  if(roam&&!reduced&&Math.abs(this.x-px)>.12)this.face=this.x>px?1:-1;else if(!roam||reset||reduced||dialog||moving)this.face=dir;
+  this.last={x,y,t,zone,species};
+  this.speed+=(Number(petMoving)-this.speed)*(1-Math.exp(-dt/130));
   this.phase+=reduced?0:dt/1000*(p.idle+(p.run-p.idle)*this.speed);
   const phase=reduced?0:this.phase,age=this.event?t-this.event.t:Infinity;
-  const mood=age>=0&&age<2100?this.event.mood:celebrate?'success':dialog?'listen':moving?'follow':'idle';
+  const mood=age>=0&&age<2100?this.event.mood:celebrate?'success':dialog?'listen':moving?'follow':curious?'curious':petMoving?'explore':'idle';
   const weight=age>=0&&age<2100?smooth(age/140)*smooth((2100-age)/450):celebrate?1:0;
   const happy=['success','reward','mastery'].includes(mood),support=mood==='retry';
   const joy=reduced?0:happy?weight*p.joy*Math.abs(Math.sin(phase*1.6)):0;
   const tilt=reduced?0:support?-p.tilt*weight:dialog?p.tilt*Math.sin(phase*.6):0;
   const blink=reduced?0:Math.pow(Math.max(0,Math.cos(t/1000*1.57+p.idle)),90);
-  return {x:this.x,y:this.y,face:dir,phase,moving,celebrate:happy,reduced,species,mood,blink,tilt,
+  return {x:this.x,y:this.y,face:this.face,phase,moving:petMoving,celebrate:happy,reduced,species,mood,blink,tilt,
    breath:reduced?0:Math.sin(phase*.5)*p.breath,
    tail:reduced?0:Math.sin(phase*(happy?2:1))*(happy?4:2),
    bob:reduced?0:p.flying?Math.sin(phase)*2.5:Math.abs(Math.sin(phase))*this.speed*1.6,
