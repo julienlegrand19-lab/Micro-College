@@ -19,6 +19,16 @@ const cases=[
  {game:'pythagore',s:2,i:2,pattern:/^Un rectangle de diagonale (\d+) m a une largeur de (\d+) m/,check:([c,a],b)=>{assert.ok(c>b&&b>a);assert.equal(c*c-a*a,b*b);}},
  {game:'decimaux',s:2,i:4,pattern:/avance de ([\d,]+) km puis de ([\d,]+) km, et recule de ([\d,]+) km/,check:([a,b,c],answer)=>{assert.equal(answer,(Math.round(a*100)+Math.round(b*100)-Math.round(c*100))/100);assert.ok(answer>0);}}
 ];
+// QP03: independently recompute the amounts from the displayed statements.
+const calc=([a,d,t],answer)=>assert.equal(t/d*a,answer);
+for(const [s,i] of [[0,2],[0,3],[1,1]])cases.push({game:'fractions',s,i,pattern:/^Calcule (\d+)\/(\d+) de (\d+)\.$/,check:calc});
+cases.push(
+ {game:'fractions',s:0,i:4,pattern:/^Sur (\d+) caisses, (\d+)\/(\d+) sont réservées/,check:([t,a,d],b)=>assert.equal(t-t/d*a,b)},
+ {game:'fractions',s:1,i:3,pattern:/^Un équipage consomme (\d+)\/(\d+) de (\d+) litres/,check:calc},
+ {game:'fractions',s:1,i:4,pattern:/^Sur (\d+) caisses de provisions, (\d+)\/(\d+) sont données/,check:([t,a,d],b)=>assert.equal(t-t/d*a,b)},
+ {game:'fractions',s:2,i:3,pattern:/^Sur (\d+) caisses, on réserve 1\/(\d+) puis 1\/(\d+) du total, sans chevauchement/,check:([t,d,e],b)=>assert.equal(t/d+t/e,b)},
+ {game:'fractions',s:2,i:4,pattern:/^On utilise (\d+)\/(\d+) puis 1\/(\d+) de (\d+) litres/,check:([a,d,e,t],b)=>{assert.equal(t-t/d*a-t/e,b);assert.ok(b>0);assert.ok(a>1);assert.equal(e,2*d);}}
+);
 let count=0;
 for(const test of cases){
  const base=questions(test.game,test.s)[test.i],seen=new Set();
@@ -30,9 +40,10 @@ for(const test of cases){
   const match=a.prompt.match(test.pattern);assert.ok(match,a.prompt);
   test.check(match.slice(1).map(x=>Number(x.replace(',','.'))),a.answer);
   assert.ok(a.help.includes(String(a.answer).replace('.',',')),a.help);
+  if(test.game==='fractions')assert.ok(Number.isInteger(a.answer)&&a.answer>0);
   seen.add(a.prompt);count++;
  }
  assert.ok(seen.size>=15,test.game+' '+test.s+':'+test.i+' : diversité insuffisante');
 }
-assert.equal(count,1280);
-console.log('QP02_OK : '+count+' variantes vérifiées dans chaque mode, maintien du contexte, calcul exact et parité serveur/client.');
+assert.equal(count,3328);
+console.log('QP02_QP03_OK : '+count+' variantes vérifiées dans chaque mode, maintien du contexte, calcul exact et parité serveur/client.');
