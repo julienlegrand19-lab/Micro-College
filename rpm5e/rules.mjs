@@ -5,7 +5,6 @@ export const stations=Object.freeze([
  {id:'tower',name:'Tour des engrenages',keeper:'Ilyane',x:768,y:350,theme:'amethyst',intro:'Les cloches se sont désynchronisées. Sélectionne les bons engrenages pour remettre la tour en marche.',goal:'Multiples, diviseurs, divisibilité et algorithme'}
 ]);
 export const competencies=Object.freeze({CH:'Chercher',MO:'Modéliser',RE:'Représenter',RA:'Raisonner',CA:'Calculer',CO:'Communiquer'});
-const mod=(n,m)=>((n%m)+m)%m;
 const int=(r,min,max)=>min+Math.floor(r()*(max-min+1));
 export function rng(seed){let s=seed>>>0;return ()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);}
 const fr=n=>String(Number(n.toFixed(5))).replace('.',',');
@@ -15,13 +14,13 @@ function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=int(r,0,i);[a[i],a[j
 export function question(station,i,seed){
  if(!stations[station]||!Number.isInteger(i)||i<0||i>4)throw Error('Étape inconnue');
  const r=rng((seed^Math.imul(i+1,0x9e3779b9)^Math.imul(station+1,0x85ebca6b))>>>0);
- const a=int(r,2,9),b=int(r,2,9),c=int(r,2,9),d=int(r,2,5);
+ const a=int(r,2,9),b=int(r,2,9),c=int(r,2,9);
  if(station===0){
   if(i===0)return numeric('Le fourneau reçoit '+a+' bûches, puis '+b+' paniers de '+c+' bûches. Combien de bûches en tout ?',a+b*c,'Calcule le contenu des paniers avant de l’ajouter.','La quantité vaut '+a+' + '+b+' × '+c+' = '+(a+b*c)+'.',['MO','CA'],{visual:'crates',a,b,c});
   if(i===1)return choice('Sélectionne le réglage qui additionne '+a+' et '+b+' avant de multiplier par '+c+'.',shuffle([{id:'ok',text:'('+a+' + '+b+') × '+c},{id:'a',text:a+' + '+b+' × '+c},{id:'b',text:a+' × '+b+' + '+c}],r),'ok','Les parenthèses rendent une addition prioritaire.','Le réglage est ('+a+' + '+b+') × '+c+'.',['RE','RA']);
   if(i===2)return numeric('Calcule ('+a+' + '+b+') × '+c+'.',(a+b)*c,'Traite d’abord les parenthèses.','('+a+' + '+b+') × '+c+' = '+(a+b)+' × '+c+' = '+((a+b)*c)+'.');
   if(i===3)return choice('Quel calcul utilise correctement la distributivité pour '+a+' × ('+b+' + '+c+') ?',shuffle([{id:'ok',text:a+' × '+b+' + '+a+' × '+c},{id:'a',text:a+' × '+b+' + '+c},{id:'b',text:a+' + '+b+' × '+c}],r),'ok','Le facteur extérieur multiplie chacun des deux termes.','On distribue '+a+' à chacun des termes de la somme.',['RE','RA']);
-  return numeric('Un minerai coûte '+a+' pièces par panier. Tu achètes '+b+' paniers, puis revends '+c+' pièces de métal. Combien paies-tu finalement ?',a*b-c,'Calcule le prix des paniers, puis soustrais les pièces récupérées.',a+' × '+b+' − '+c+' = '+(a*b-c)+'.',['MO','CA']);
+  const discount=Math.min(c,a*b-1);return numeric('Un minerai coûte '+a+' pièces par panier. Tu achètes '+b+' paniers et bénéficies d’une remise de '+discount+' pièces sur le total. Combien paies-tu finalement ?',a*b-discount,'Calcule le prix des paniers, puis soustrais la remise.',a+' × '+b+' − '+discount+' = '+(a*b-discount)+'.',['MO','CA']);
  }
  if(station===1){
   const price=a/2,units=b+2,volume=price*units;

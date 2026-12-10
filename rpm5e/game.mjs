@@ -1,0 +1,113 @@
+import {stations,competencies,newRun,restore,current,answer,score} from './rules.mjs';
+import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
+import {loadFree} from '../pyramides/free-state.mjs';
+import {drawAdventureIdentity,equippedCompanion} from '../shared/cinematic-portrait.mjs';
+import {CompanionMotion,drawCompanion} from '../shared/companion-motion.mjs';
+const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d'),dialog=$('mission');
+const account=new URLSearchParams(location.search).get('compte')==='1';
+const key='rpm5e:soleane:training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
+let calm=false,state,avatar={...defaultAvatar},owned=[],look=appearance(avatar),profileReady=!account,active=null,confirmed=false,travel=null,lastFocus=null;
+let p={x:83,y:425},face=1,now=0,successAt=-Infinity;
+const pet=new CompanionMotion(),npcStyles=[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
+function seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
+function initialRun(){if(!account){try{const old=restore(JSON.parse(localStorage.getItem(key)||'null'));if(old)return old;}catch{}}return newRun(seed());}
+state=initialRun();
+function save(){if(!account)try{localStorage.setItem(key,JSON.stringify(state));}catch{$('accountStatus').textContent='Stockage local indisponible';}}
+let refreshing=false;
+async function syncIdentity(){
+ if(refreshing)return;refreshing=true;
+ try{
+  if(account){
+   const response=await fetch('/api/college/avatar/state',{credentials:'same-origin',cache:'no-store'});
+   if(!response.ok)throw Error('Compte non disponible');
+   const data=await response.json(),valid=validateAvatar(data.avatar,data.owned||[]);
+   if(!valid)throw Error('Profil invalide');
+   avatar=valid;owned=data.owned;profileReady=true;
+   $('accountStatus').textContent='Profil du compte · lecture seule';
+  }else{
+   const data=loadFree('pyramides');avatar=data.avatar;owned=data.owned;profileReady=true;
+   $('accountStatus').textContent='Mode libre · sauvegarde locale';
+  }
+  look=appearance(avatar);$('heroLabel').textContent='Ton avatar';
+  $('petLabel').textContent=equippedCompanion(avatar,owned)?'Avec Émeraude':'Sans familier équipé';
+  drawAdventureIdentity($('portrait'),globalThis.AstreonHero120,look,{species:equippedCompanion(avatar,owned),light:'daylight'});
+ }catch{if(!profileReady){$('heroLabel').textContent='Compte inaccessible';$('accountStatus').textContent='Reviens depuis ton compte ou ouvre le mode libre.';}else $('accountStatus').textContent='Dernier profil connu · actualisation indisponible';}
+ finally{refreshing=false;render();}
+}
+function reduced(){return calm||systemCalm.matches;}
+function moveTo(i,show=true){
+ if(!profileReady||travel||dialog.open)return;
+ if(i>state.station||i===state.station&&state.done)return;
+ const s=stations[i];lastFocus=document.activeElement;
+ if(reduced()){p={x:s.x-16,y:s.y+13};face=p.x>=s.x? -1:1;if(show)open(i);return;}
+ const start={...p},end={x:s.x-16,y:s.y+13};
+ face=end.x>=start.x?1:-1;travel={start,end,i,show,at:performance.now(),duration:Math.min(1900,420+Math.abs(end.x-start.x)*2.1)};
+ $('mapCaption').textContent='En route vers '+s.name+'…';render();
+}
+function render(){
+ const count=Math.min(state.station,stations.length);
+ $('counter').textContent=count+' / 3';$('score').textContent=score(state).toLocaleString('fr-FR')+' / 20';
+ $('final').hidden=!state.done;
+ for(const i of [0,1,2]){
+  const status=i<count?'done':i===state.station&&!state.done?'active':'locked';
+  for(const b of document.querySelectorAll('[data-station="'+i+'"]')){b.dataset.state=status;b.disabled=status==='locked'||!!travel||!profileReady;b.setAttribute('aria-label',stations[i].name+' — '+(status==='done'?'restauré':status==='active'?'mission disponible':'à débloquer'));}
+ }
+ $('replay').disabled=!profileReady||!!travel||dialog.open;
+ if(!travel&&!dialog.open)$('mapCaption').textContent=state.done?'Les trois mécanismes brillent de nouveau.':'Prochaine étape : '+stations[state.station].name;
+ $('sceneStatus').textContent=count===3?'CITÉ RESTAURÉE':'AUBE · SOLÉANE';
+}
+for(const [i,s] of stations.entries()){
+ const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.onclick=()=>moveTo(i);$('markers').append(m);
+ const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.station=i;b.textContent=(i+1)+' · '+s.name;b.onclick=()=>moveTo(i);li.append(b);$('quests').append(li);
+}
+function open(i){
+ active=i;confirmed=false;const s=stations[i];$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
+ drawAdventureIdentity($('npc'),globalThis.AstreonHero120,npcStyles[i],{light:'daylight',frame:{actorCue:{expression:.24}}});
+ $('next').hidden=true;$('feedback').textContent='';$('feedback').dataset.good='false';
+ if(i<state.station){$('missionStep').textContent='MÉCANISME RESTAURÉ';$('prompt').textContent='Cet atelier fonctionne de nouveau. Tu peux reprendre l’aventure depuis la prochaine mission.';$('form').hidden=true;$('hint').hidden=true;$('skills').replaceChildren();$('visual').replaceChildren();}
+ else showQuestion();
+ dialog.showModal();render();
+}
+function showQuestion(){
+ confirmed=false;const q=current(state);$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
+ $('skills').replaceChildren();for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
+ $('response').replaceChildren();$('visual').replaceChildren();$('visual').className='';
+ if(q.visual){const n=q.visual==='gear'?3:q.visual==='water'?4:Math.min(q.b||3,6);for(let i=0;i<n;i++){const e=document.createElement('span');e.className=q.visual==='gear'?'gear':q.visual==='water'?'water':'crate';if(q.visual==='gear')e.textContent='⚙';$('visual').append(e);}}
+ if(q.type==='number'){const input=document.createElement('input');input.name='answer';input.inputMode='decimal';input.required=true;input.placeholder='Ton résultat';input.setAttribute('aria-label','Résultat numérique');$('response').append(input);}
+ else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;label.append(input,document.createTextNode(option.text));$('response').append(label);}
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();if(confirmed||active!==state.station||state.done)return;
+ const q=current(state),value=new FormData(e.target).get('answer');if(value===null||String(value).trim()==='')return;
+ const result=answer(state,value);state=result.state;save();render();
+ if(!result.ok){$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());return;}
+ confirmed=true;successAt=performance.now();pet.react('success',successAt);
+ $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').className='ready';$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
+ $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
+};
+$('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
+$('next').onclick=()=>{if(state.station!==active||state.done)dialog.close();else showQuestion();};
+$('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{active=null;confirmed=false;render();lastFocus?.focus();});
+$('calm').onclick=()=>{calm=!calm;$('calm').setAttribute('aria-pressed',String(calm));};
+$('replay').onclick=()=>{if(!confirm('Recommencer avec de nouveaux réglages ? Le bilan local précédent sera remplacé.'))return;state=newRun(seed());p={x:83,y:425};pet.reset();successAt=-Infinity;save();render();};
+function glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
+function frame(t){
+ now=t;c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,960,540);
+ let arrived=null;
+ if(travel){const u=reduced()?1:Math.min(1,(t-travel.at)/travel.duration),v=u*u*(3-2*u);p={x:travel.start.x+(travel.end.x-travel.start.x)*v,y:travel.start.y+(travel.end.y-travel.start.y)*v};if(u===1){arrived=travel;travel=null;}}
+ // Warm lanterns and restored machinery add a visible consequence to each mission.
+ for(const [i,s] of stations.entries()){
+  const done=i<state.station;if(done){glow(s.x,s.y-64,58,'#ffd28c5c');c.save();c.fillStyle='#ffdea4';for(let j=0;j<8;j++){const a=j*Math.PI/4+(reduced()?0:t/1700),r=24+j%3*7;c.beginPath();c.arc(s.x+Math.cos(a)*r,s.y-80+Math.sin(a)*r,1.8,0,Math.PI*2);c.fill();}c.restore();}
+  if(globalThis.AstreonHero120?.hero){globalThis.AstreonHero120.hero(c,{...npcStyles[i],x:s.x+30,y:s.y,scale:.54,face:p.x<s.x?-1:1,time:reduced()?0:t+i*780,pose:'idle',personalPreview:true});}
+ }
+ if(!reduced()){c.fillStyle='#fee5b6';for(let j=0;j<22;j++){const x=20+(j*137)%920,y=85+(j*59)%210+Math.sin(t/2100+j)*5;c.globalAlpha=.16+.18*Math.pow(Math.sin(t/2500+j),2);c.beginPath();c.arc(x,y,1.2,0,Math.PI*2);c.fill();}c.globalAlpha=1;}
+ if(profileReady&&globalThis.AstreonHero120?.hero){
+  globalThis.AstreonHero120.hero(c,{...look,x:p.x,y:p.y,scale:.79,face,time:reduced()?0:t,pose:travel?'run':'idle',personalPreview:true});
+  const species=equippedCompanion(avatar,owned);
+  if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:'soleane',species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
+ }
+ if(arrived){if(arrived.show)open(arrived.i);else render();}
+ requestAnimationFrame(frame);
+}
+window.addEventListener('focus',syncIdentity);window.addEventListener('pageshow',syncIdentity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncIdentity();});window.addEventListener('storage',e=>{if(!account&&e.key?.startsWith('rpm-libre-v1:'))syncIdentity();});
+render();syncIdentity();requestAnimationFrame(frame);
