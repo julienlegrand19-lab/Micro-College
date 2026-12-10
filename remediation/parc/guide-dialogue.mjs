@@ -75,13 +75,15 @@ export function textDialoguePose(speaker,time,track,{reduced=false}={}){
   const attention=resting?0:talking?envelope*(question?.20:-.28):reaction*.20;
   base[role]={...guidePose('idle',0),...active,nod,
    gaze:sign*(1.35+attention),
+   // A small upper-body inclination toward the partner, pivoting at the waist.
+   lean:resting?0:-sign*(talking?strength*(question?2.8:1.6):reaction*2.2),
    mouth:talking?mouth.open:0,mouthWidth:talking?mouth.width:.8,
    blink:resting?0:blinkAt(t,role)*smooth((track.seconds-t)/.18)};
  }
  return base;
 }
 export function applyDialoguePose(root,pose){
- for(const role of ['guide','guest']){const actor=root?.querySelector('[data-dialogue-actor="'+role+'"]');if(!actor)continue;applyGuidePose(actor,pose[role]);for(const eyes of actor.querySelectorAll('.guideEyesV123')){const scale=1-.92*(pose[role].blink??0);eyes.setAttribute('transform','translate(0 -52) scale(1 '+scale.toFixed(3)+') translate(0 52)');}for(const mouth of actor.querySelectorAll('[data-dialogue-mouth]')){mouth.setAttribute('ry',String(.7+pose[role].mouth*3));mouth.setAttribute('rx',String(6*(pose[role].mouthWidth??1)));}}
+ for(const role of ['guide','guest']){const actor=root?.querySelector('[data-dialogue-actor="'+role+'"]');if(!actor)continue;applyGuidePose(actor,pose[role]);for(const torso of actor.querySelectorAll('[data-dialogue-posture]')){const lean=pose[role].lean??0;torso.setAttribute('transform','rotate('+lean.toFixed(3)+' 0 62)');}for(const eyes of actor.querySelectorAll('.guideEyesV123')){const scale=1-.92*(pose[role].blink??0);eyes.setAttribute('transform','translate(0 -52) scale(1 '+scale.toFixed(3)+') translate(0 52)');}for(const mouth of actor.querySelectorAll('[data-dialogue-mouth]')){mouth.setAttribute('ry',String(.7+pose[role].mouth*3));mouth.setAttribute('rx',String(6*(pose[role].mouthWidth??1)));}}
 }
 export function makeDialogue({draw,request,cancel,now,reduced}){
  let h=null,generation=0;function stop(){generation++;if(h!==null)cancel(h);h=null;}
