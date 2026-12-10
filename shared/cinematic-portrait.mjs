@@ -54,7 +54,7 @@ export function drawAdventureIdentity(canvas,art,appearance,{species=null,light=
  const c=canvas.getContext('2d');if(!c)return false;
  if(canvas.width!==adventurePortraitSize.width)canvas.width=adventurePortraitSize.width;
  if(canvas.height!==adventurePortraitSize.height)canvas.height=adventurePortraitSize.height;
- const companion=species?(ctx,p)=>drawCompanion(ctx,{x:p.width*.21,y:p.height*.84,face:1,species,reduced:true},p.width/90):null;
+ const companion=species?(ctx,p)=>drawCompanion(ctx,{x:p.width*.25,y:p.height*.85,face:1,species,reduced:true},p.width/110):null;
  return drawCinematicPortrait(c,art,appearance,{mode,light,frame,companion});
 }
 // The player portrait is redrawn only when their identity or reaction changes.

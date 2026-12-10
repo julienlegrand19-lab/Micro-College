@@ -3,7 +3,7 @@ const prefix='rpm-libre-v1:dnb:', memory=new Map();let raw,available=true;
 try{raw=window.localStorage;raw.setItem(prefix+'test','1');raw.removeItem(prefix+'test');}catch{available=false;}
 const storage={getItem(k){k=String(k);try{return available?raw.getItem(prefix+k):memory.get(k)??null}catch{return memory.get(k)??null}},setItem(k,v){k=String(k);v=String(v);memory.set(k,v);try{if(available)raw.setItem(prefix+k,v)}catch{available=false}},removeItem(k){k=String(k);memory.delete(k);try{if(available)raw.removeItem(prefix+k)}catch{}},get length(){return names().length},key(i){return names()[i]??null}};
 function names(){try{return available?Array.from({length:raw.length},(_,i)=>raw.key(i)).filter(k=>k?.startsWith(prefix)).map(k=>k.slice(prefix.length)):[...memory.keys()]}catch{return [...memory.keys()]}}
-try{window.__RPM_AVATAR__=JSON.parse(raw.getItem('rpm-libre-v1:avatar')||'null')?.appearance||null}catch{window.__RPM_AVATAR__=null}
+function refreshFreeIdentity(){try{window.__RPM_AVATAR__=JSON.parse(raw.getItem('rpm-libre-v1:avatar')||'null')?.appearance||null}catch{window.__RPM_AVATAR__=null}}refreshFreeIdentity();addEventListener('focus',refreshFreeIdentity);addEventListener('pageshow',refreshFreeIdentity);addEventListener('storage',e=>{if(e.key==='rpm-libre-v1:avatar')refreshFreeIdentity();});
 const campaign=globalThis.AstreonCampaignReplay?.create(storage,message=>{available=false;document.querySelector('[data-campaign-status]')?.replaceChildren(message);})||null;
 window.__RPM_CAMPAIGN__=campaign;
 Object.defineProperty(window,'localStorage',{value:campaign||storage,configurable:false});
