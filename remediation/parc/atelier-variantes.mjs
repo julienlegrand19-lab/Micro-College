@@ -10,9 +10,9 @@ export function variant(w,level,index){
   if(L===2){const [a,b,c,d,den]=pick([[1,2,1,3,6],[1,4,1,2,4],[1,3,1,6,6],[1,5,1,2,10],[2,3,1,6,6],[1,4,3,8,8],[1,3,1,4,12],[2,5,1,10,10]],k),n=den*(k<8?1:k<16?2:den<=6?3:1),num=a*den/b+c*den/d;return {...base,mode:'sum',n,num,den,addends:[[a,b],[c,d]],story:'Prépare '+a+'/'+b+' du gâteau pour le premier client, réserve cette portion, puis ajoute '+c+'/'+d+' du gâteau entier pour le deuxième client.',hint:'Les deux fractions se rapportent au gâteau entier. Utilise des parts de même taille avant de les additionner.'};}
   const den=pick([2,3,4],k),n=den*pick([2,3],Math.floor(k/4)),num=1+(Math.floor(k/3)%(den-1));return {...base,n,num,den,story:'Sélectionne '+num+'/'+den+' des '+n+' parts égales.',hint:'Divise le nombre de parts par le dénominateur, puis multiplie par le numérateur.'};}
  case 'program':{
-  const start=1+k%8,a=2+Math.floor(k/8),b=2+k%3,ops=[['+'+a,a],['×'+b,b]],reverse=k%2===1,repeat=L===3?2+k%3:1;
+  const start=(L===2?8:1)+k%8,a=(L===2?-1:1)*(2+Math.floor(k/8)),b=2+k%3,label=(a<0?'−':' +'.trim())+Math.abs(a),ops=[[label,a],['×'+b,b]],reverse=k%2===1,repeat=L===3?2+k%3:1;
   let target=start;for(let i=0;i<repeat;i++)target=reverse?target*b+a:(target+a)*b;
-  return {...base,...(L===3?{mode:'loop'}:{}),start,target,ops,story:'Le robot part de '+start+'. Atteins '+target+' avec +'+a+' et ×'+b+(L===3?' dans un bloc à répéter.':' une fois chacun.'),hint:'Observe le résultat après chaque instruction.'};}
+  return {...base,...(L===3?{mode:'loop'}:{}),start,target,ops,story:'Le robot part de '+start+'. Atteins '+target+' avec '+label+' et ×'+b+(L===3?' dans un bloc à répéter.':' une fois chacun.'),hint:'Observe le résultat après chaque instruction.'};}
  case 'depth':{
   const start=-2-k%20,t=-1-((k*7+5)%24),target=t===start?(t===-24?-23:t-1):t;
   if(L>=2){const middle=-1-((k*5+12)%24),last=middle===target?(middle===-24?-23:middle-1):middle;const end=last===start?(start===-24?-23:start-1):start;const route=L===2?[target,last]:[target,last,end===last?(last===-24?-23:last-1):end];return {...base,mode:'route',start,target:route.at(-1),route,story:'Depuis '+start+' m, relève les balises à '+route.join(' m, puis ')+' m.',hint:'Calcule chaque déplacement avec la différence entre les profondeurs.'};}
@@ -37,7 +37,23 @@ export function variant(w,level,index){
   return {...base,w:a,d:b,volume,...(L===3?{mode:'design',baseArea:a*b}:{}),...(L===2?{unit:'dm³'}:{}),story:L===3?'Construis un pavé droit d’aire de base '+a*b+' unités² et de volume '+volume+' unités³.':L===2?'Chaque cube unité mesure 1 dm³. Construis un pavé droit de base '+a+' × '+b+' cubes et de volume '+fmt(volume*1000)+' cm³.':'Construis un pavé droit de base '+a+' × '+b+' et de volume '+volume+' unités³.',hint:L===2?'1 dm³ = 1 000 cm³. Convertis le volume demandé avant de compter les cubes.':'Le volume est le produit de l’aire de base par la hauteur.'};}
  default:throw Error('Attraction inconnue');
  }}
-export function createVariantSession(){
- const cursors=new Map();
- return {next(w,level){const key=w.id+':'+level,i=cursors.get(key)??0;cursors.set(key,(i+1)%24);return variant(w,level,i);}};
+// QP12.5: shuffle distinct mathematical situations, not only their titles.
+// Default deterministic order remains available to automated audits.
+export function createVariantSession({random=null}={}){
+ const cursors=new Map(),decks=new Map();
+ function signature(m){const {title,story,hint,variant,level,...math}=m;return JSON.stringify(math);}
+ function refill(w,level,previous){
+  const pool=[],seen=new Set();
+  for(let i=0;i<24;i++){const m=variant(w,level,i),key=signature(m);if(!seen.has(key)){seen.add(key);pool.push({i,key});}}
+  for(let i=pool.length-1;i>0;i--){const j=Math.min(i,Math.max(0,Math.floor(random()*(i+1))));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  if(pool.length>1&&pool[0].key===previous)[pool[0],pool[1]]=[pool[1],pool[0]];
+  return pool;
+ }
+ return {next(w,level){
+  const key=w.id+':'+level;
+  if(typeof random!=='function'){const i=cursors.get(key)??0;cursors.set(key,(i+1)%24);return variant(w,level,i);}
+  let deck=decks.get(key);if(!deck){deck={pool:[],last:null};decks.set(key,deck);}
+  if(!deck.pool.length)deck.pool=refill(w,level,deck.last);
+  const item=deck.pool.shift();deck.last=item.key;return variant(w,level,item.i);
+ }};
 }
