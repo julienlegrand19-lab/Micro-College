@@ -1,0 +1,7 @@
+# QP06 — Personnages du parc et correction de QP05
+
+QP05 : run 48601224156 échoué sur replay-r01 car une multiplication par zéro pouvait produire -0, non préservé par sérialisation JSON. Normalisation de la réponse à 0 dans les deux générateurs, assertion de régression ajoutée. Validation complète à confirmer.
+
+QP06 réutilise le travail S11 conservé sur rpm-s11-personnages : 17 visages humains différenciés et un robot. Comparaison exacte des lignes du renderer courant et de S11 : seules trois lignes de dessin remplacées et un import ajouté. Identité, silhouettes, coiffures, accessoires, vêtements, couleurs de base, ancrages et animations conservés. Yeux et sourcils différenciés, iris, nez, reflets, taches de rousseur selon profil ; une seule bouche en dialogue, robot capable de cligner. Le renderer précédent est archivé dans les fixtures de tests seulement, pas dans le ZIP. Les 18 personnages des neuf ateliers ont une galerie avant/après et 216 configurations testées par assertions, plus animation et retour au repos contrôlés dans Chromium. Tests et capture à confirmer avant de juger la qualité artistique. Aucun personnage des AM ajouté, aucun nouveau jeu. Aucun changement de D1, main ou production.
+
+Prochaine priorité : vérifier le dernier run, examiner la capture réelle, corriger les défauts visuels puis améliorer les décors ou animations existants. Ne pas considérer le parc comme abouti sur la seule base de tests techniques.
