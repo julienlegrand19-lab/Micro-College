@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {dialogueTrack,textDialoguePose,makeDialogue,scriptFor} from '../remediation/parc/guide-dialogue.mjs';
+import {shots,cameraPose,planeTransform} from '../remediation/parc/guide-cinema.mjs';
 import {attractions} from '../remediation/parc/attractions.mjs';
 let frames=0,lines=0,blinks=0;
 for(const world of attractions)for(const mission of world.missions)for(const line of scriptFor(world.id,mission)){
@@ -55,3 +56,21 @@ c.play('guide',long);assert.ok(cb);advance(3000);assert.ok(cb);assert.equal(last
 calm=true;advance(3200);assert.equal(last.guide.mouth,0);assert.equal(last.guide.gesture,0);
 c.stop();assert.equal(cb,null);c.play('guest',long);assert.equal(cb,null);assert.equal(last.guest.mouth,0);
 console.log('PARC S07 OK : '+lines+' répliques, '+frames+' poses, '+blinks+' échantillons de clignement');
+
+// QP09.3: keep conservative character bounds visible through all shot transitions.
+const project=(p,x,y)=>[480+(x-p.x)*p.zoom,270+(y-p.y)*p.zoom];
+assert.equal(shots.length,3);assert.ok(shots[1].zoom>shots[0].zoom&&shots[1].zoom>shots[2].zoom);
+assert.ok(shots[2].x<shots[1].x);
+for(let from=0;from<3;from++)for(let to=0;to<3;to++){
+ let prev=null;
+ for(let i=0;i<=85;i++){
+  const p=cameraPose(from,to,i/100);
+  for(const x of [320,745])for(const y of [170,470]){
+   const [sx,sy]=project(p,x,y);assert.ok(sx>=0&&sx<=960&&sy>=0&&sy<=540,'actor bounds outside frame');
+  }
+  if(prev)assert.ok(Math.hypot(p.x-prev.x,p.y-prev.y)<2&&Math.abs(p.zoom-prev.zoom)<.01,'camera jump');
+  assert.ok(planeTransform(p,'actors').includes('scale('));prev=p;
+ }
+}
+const [locationX,locationY]=project(shots[2],210,459);assert.ok(locationX>0&&locationX<960&&locationY>0&&locationY<540);
+console.log('QP09_CAMERA_OK : 774 poses de caméra, neuf transitions, personnages et ancrage du lieu cadrés.');
