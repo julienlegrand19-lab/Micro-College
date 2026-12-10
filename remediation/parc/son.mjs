@@ -128,24 +128,53 @@ export function renderCue(kind,rate=22050){
  const fs=tones[kind];if(!fs)throw Error('Signal inconnu');const length=.19*fs.length+.22,n=Math.ceil(length*rate),out=new Float32Array(n);
  for(let i=0;i<n;i++){const t=i/rate;let sum=0;for(const [j,f] of fs.entries()){const u=t-j*.19;if(u>=0&&u<.37){const env=Math.min(1,u/.018)*Math.exp(-u*12)*Math.min(1,(.37-u)/.04);sum+=.085*env*(Math.sin(TAU*f*u)+.22*Math.sin(TAU*2*f*u));}}out[i]=sum;}out[0]=out[n-1]=0;return out;
 }
+// QP11.4: independent buses, voice ducking and victory priority.
+export function mixLevels(speaking=false,victory=false){
+ return {ambience:speaking?.22:victory?.35:1,effects:speaking?.28:victory?.18:1,victory:speaking?.35:1};
+}
 export function makeSound(world,{Context=globalThis.AudioContext||globalThis.webkitAudioContext,onState=()=>{}}={}){
- let ctx=null,master=null,loop=null,enabled=false,volume=.35,epoch=0,closed=false,cache=null;const cues=new Set();
+ let ctx=null,master=null,buses=null,loop=null,enabled=false,volume=.35,epoch=0,closed=false,cache=null,speaking=false;
+ const cues=new Set();let victory=null;
  const emit=()=>onState(enabled);
+ function applyMix(){
+  if(!buses||!ctx)return;
+  const levels=mixLevels(speaking,!!victory);
+  for(const key of Object.keys(levels)){const gain=buses[key].gain;gain.cancelScheduledValues(ctx.currentTime);gain.setTargetAtTime(levels[key],ctx.currentTime,.065);}
+ }
+ function removeCue(s){
+  cues.delete(s);if(victory===s){victory=null;applyMix();}
+  try{s.disconnect();}catch{}
+ }
+ function cancelCue(s){s.onended=null;try{s.stop();}catch{}removeCue(s);}
  function stop(){
-  epoch++;enabled=false;if(loop){try{loop.stop();loop.disconnect();}catch{}loop=null;}for(const s of cues){try{s.stop();s.disconnect();}catch{}}cues.clear();
+  epoch++;enabled=false;if(loop){try{loop.stop();loop.disconnect();}catch{}loop=null;}
+  for(const s of [...cues])cancelCue(s);victory=null;
   if(master&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);}emit();
  }
  function buffer(samples){const b=ctx.createBuffer(1,samples.length,22050);b.copyToChannel(samples,0);return b;}
  async function start(){
   if(!Context||closed)return false;const ticket=++epoch;
   try{
-   if(!ctx){ctx=new Context();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);}
+   if(!ctx){ctx=new Context();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+    buses={};const levels=mixLevels(speaking,false);for(const key of Object.keys(levels)){const node=ctx.createGain();node.gain.value=levels[key];node.connect(master);buses[key]=node;}}
    await ctx.resume();if(ticket!==epoch||closed)return false;if(ctx.state!=='running')throw Error('Son indisponible');
-   if(!cache)cache=buffer(renderAmbience(world));if(loop){try{loop.stop();}catch{}}
-   loop=ctx.createBufferSource();loop.buffer=cache;loop.loop=true;loop.connect(master);
-   master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(volume,ctx.currentTime+.18);loop.start();enabled=true;emit();return true;
+   if(!cache)cache=buffer(renderAmbience(world));if(loop){try{loop.stop();loop.disconnect();}catch{}}
+   loop=ctx.createBufferSource();loop.buffer=cache;loop.loop=true;loop.connect(buses.ambience);
+   master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(volume,ctx.currentTime+.18);applyMix();loop.start();enabled=true;emit();return true;
   }catch{if(ticket===epoch)stop();return false;}
  }
- function cue(kind){if(!enabled||!ctx||ctx.state!=='running'||cues.size>=3)return false;try{const s=ctx.createBufferSource();s.buffer=buffer((kind==='success'?renderVictory(world):renderInteraction(kind,world))||renderCue(kind));s.connect(master);cues.add(s);s.onended=()=>{cues.delete(s);s.disconnect();};s.start();return true;}catch{return false;}}
- return {start,stop,cue,enabled:()=>enabled,available:!!Context,setVolume(v){if(!Number.isFinite(v))return;volume=Math.min(.65,Math.max(0,v));if(enabled&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(volume,ctx.currentTime,.04);}},async close(){stop();closed=true;if(ctx){try{await ctx.close();}catch{}}}};
+ function cue(kind){
+  if(!enabled||!ctx||ctx.state!=='running')return false;
+  const success=kind==='success';
+  if(!success&&(victory||speaking||cues.size>=3))return false;
+  let s=null;
+  try{
+   const samples=(success?renderVictory(world):renderInteraction(kind,world))||renderCue(kind);
+   if(success)for(const active of [...cues])cancelCue(active);
+   s=ctx.createBufferSource();s.buffer=buffer(samples);s.connect(success?buses.victory:buses.effects);
+   cues.add(s);if(success){victory=s;applyMix();}
+   s.onended=()=>removeCue(s);s.start();return true;
+  }catch{if(s)cancelCue(s);return false;}
+ }
+ return {start,stop,cue,enabled:()=>enabled,available:!!Context,setSpeaking(v){speaking=!!v;applyMix();},setVolume(v){if(!Number.isFinite(v))return;volume=Math.min(.65,Math.max(0,v));if(enabled&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(volume,ctx.currentTime,.04);}},async close(){stop();closed=true;if(ctx){try{await ctx.close();}catch{}}}};
 }
