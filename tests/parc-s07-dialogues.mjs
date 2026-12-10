@@ -146,3 +146,28 @@ assert.equal(rewards.size,9);assert.equal(successScene({kind:'unknown'}),'');
 assert.ok(motionCSS.includes('animation:qp10RewardBurst 1.65s ease-out both'));
 assert.ok(motionCSS.includes('@media(prefers-reduced-motion:reduce){#sceneSuccess .qp10RewardParticle{animation:none!important}}'));
 console.log('QP10_REWARD_OK : neuf motifs, 162 particules, trois phases, centre mathématique préservé.');
+
+// QP11.1: verify distinct deterministic textures and bounded complete audio buffers.
+const {ambienceTexture,renderAmbience}=await import('../remediation/parc/son.mjs');
+const signatures=new Set();
+let maxPeak=0,minRms=Infinity;
+for(const world of attractions){
+ const signature=[];
+ for(let i=0;i<800;i++){
+  const t=i/100,v=ambienceTexture(world.id,t,.04,.22);
+  assert.ok(Number.isFinite(v)&&Math.abs(v)<=.018);
+  signature.push(v.toFixed(7));
+ }
+ signatures.add(signature.join(','));
+ assert.equal(ambienceTexture(world.id,0,.04,.22),0);
+ const samples=renderAmbience(world.id,8000),again=renderAmbience(world.id,8000);
+ assert.equal(samples.length,192000);assert.equal(samples[0],0);assert.equal(samples.at(-1),0);
+ assert.deepEqual(samples,again);
+ let peak=0,sum=0;
+ for(const v of samples){assert.ok(Number.isFinite(v));peak=Math.max(peak,Math.abs(v));sum+=v*v;}
+ const rms=Math.sqrt(sum/samples.length);assert.ok(peak<.25&&rms>.001&&rms<.08);
+ maxPeak=Math.max(maxPeak,peak);minRms=Math.min(minRms,rms);
+}
+assert.equal(signatures.size,9);
+assert.equal(ambienceTexture('bat',.5,.04,.22),0);assert.equal(ambienceTexture('leo',.5,.04,.22),0);
+console.log('QP11_AMBIENCE_OK : neuf textures, 1728000 échantillons, pic '+maxPeak.toFixed(4)+', RMS minimal '+minRms.toFixed(4)+'.');
