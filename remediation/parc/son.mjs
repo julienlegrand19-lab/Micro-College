@@ -13,6 +13,39 @@ const profiles={
  miroirs:{seed:308,wind:.01,water:.006,hum:.014,notes:[[2,293.665],[8,440],[14,349.228],[20,293.665]],bird:false},
  solides:{seed:309,wind:.018,water:.009,hum:.016,notes:[[1,196],[6,261.626],[12,293.665],[18,220]],bird:false}
 };
+// QP11.1: original low-level acoustic textures, independent of the musical bed.
+// Every event has a smooth attack/release; no impulse, voice or external recording.
+const textures=Object.freeze({
+ cuisine:{name:'simmer',period:3.2,duration:1.6,frequency:340},
+ robots:{name:'servo',period:4.2,duration:.65,frequency:180},
+ abyssia:{name:'bubbles',period:3.6,duration:.95,frequency:115},
+ enquetes:{name:'paper',period:5.2,duration:.65,frequency:240},
+ andromede:{name:'telemetry',period:4.7,duration:.8,frequency:510},
+ city:{name:'leaves',period:4.4,duration:1.8,frequency:320},
+ hasards:{name:'chime',period:5.6,duration:1.2,frequency:660},
+ miroirs:{name:'glass',period:6.1,duration:1.45,frequency:440},
+ solides:{name:'workshop',period:4.9,duration:.8,frequency:145}
+});
+export function ambienceTexture(world,t,slow=0,fast=0){
+ const p=Object.hasOwn(textures,world)?textures[world]:null;
+ if(!p||!Number.isFinite(t)||t<0)return 0;
+ const u=t%p.period;if(u>=p.duration)return 0;
+ const e=Math.sin(Math.PI*u/p.duration)**2,f=p.frequency;
+ const tone=(hz)=>Math.sin(TAU*hz*u);
+ let v=0;
+ switch(p.name){
+  case 'simmer':v=(fast-slow)*.65+tone(f)*.08;break;
+  case 'servo':v=.45*Math.sin(TAU*(f*u+90*u*u))+.18*tone(2*f);break;
+  case 'bubbles':v=.48*Math.sin(TAU*(f*u+180*u*u));break;
+  case 'paper':v=(fast-slow)*(.55+.35*Math.sin(TAU*7*u));break;
+  case 'telemetry':v=.35*tone(f)+.16*tone(1.5*f);break;
+  case 'leaves':v=(fast-slow)*(.5+.4*Math.sin(TAU*2*u));break;
+  case 'chime':v=.36*tone(f)+.13*tone(2.01*f);break;
+  case 'glass':v=.3*tone(f)+.2*tone(2.76*f);break;
+  case 'workshop':v=.37*tone(f)+.12*tone(2.4*f);break;
+ }
+ return .018*e*Math.max(-1,Math.min(1,v));
+}
 export function renderAmbience(world,rate=22050){
  const p=Object.hasOwn(profiles,world)?profiles[world]:null;if(!p||!Number.isInteger(rate)||rate<8000||rate>48000)throw Error('Profil sonore invalide');
  const duration=24,n=rate*duration,out=new Float32Array(n);let seed=p.seed,slow=0,fast=0;
@@ -26,7 +59,7 @@ export function renderAmbience(world,rate=22050){
   let music=0;for(const [at,f] of p.notes){const u=t-at;if(u>=0&&u<1.6){const env=Math.min(1,u/.035)*Math.exp(-u*(world==='bat'?3.8:3.1))*Math.min(1,(1.6-u)/.2);music+=.032*env*(Math.sin(TAU*f*u)+.18*Math.sin(TAU*f*2*u)+.07*Math.sin(TAU*f*3*u));}}
   let birds=0;if(p.bird){for(const at of [3.1,11.8,19.5]){const u=t-at;if(u>=0&&u<.21)birds+=.019*Math.sin(Math.PI*u/.21)**2*Math.sin(TAU*(1100*u+1400*u*u));}}
   const hearth=world==='leo'?.024*Math.max(0,fast-.22):0;
-  out[i]=(wind+water+hum+music+birds+hearth)*fade;
+  out[i]=(wind+water+hum+music+birds+hearth+ambienceTexture(world,t,slow,fast))*fade;
  }out[0]=out[n-1]=0;return out;
 }
 export function renderCue(kind,rate=22050){
