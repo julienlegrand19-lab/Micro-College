@@ -244,3 +244,50 @@ win.onended();assert.equal(ambienceBus.gain.value,.22);mixer.setSpeaking(false);
 mixer.setVolume(.9);assert.equal(master.gain.value,.65);mixer.stop();assert.equal(master.gain.value,0);assert.equal(mixer.cue('success'),false);
 await mixer.close();
 console.log('QP11_MIX_OK : trois bus, priorité voix et victoire, annulation des bruitages, volume et arrêt.');
+
+// QP12.1–6: optional observations, truthful progression, distinct replay decks,
+// and a new subtraction-based programming family checked by the real solver.
+const {observation,createAdventureJournal,localProgress}=await import('../remediation/parc/atelier-access.mjs');
+const {variant,createVariantSession}=await import('../remediation/parc/atelier-variantes.mjs');
+const {initial,action,check}=await import('../remediation/parc/atelier-moteur.mjs');
+const {explorationArt}=await import('../remediation/parc/guide-explore.mjs');
+let observations=0,deckCount=0,programCases=0;
+const mathKey=m=>{const {title,story,hint,variant,level,...math}=m;return JSON.stringify(math);};
+for(const world of attractions){
+ const p=localProgress(world.missions.length),j=createAdventureJournal(world,p);
+ assert.equal(j.summary().chapter,1);assert.equal(j.summary().count,0);
+ assert.equal(j.observe(-1),null);assert.equal(j.record(0,{title:'x',message:'x'}),false);
+ const art=explorationArt(world,'');
+ assert.equal((art.match(/data-observation-marker="/g)||[]).length,world.missions.length);
+ for(let i=0;i<world.missions.length;i++){
+  const o=observation(world,world.missions[i]);assert.ok(o.label&&o.prompt.endsWith('?'));
+  assert.deepEqual(j.observe(i),o);assert.deepEqual(j.observe(i),o);
+  assert.equal(p.count(),0);assert.equal(j.entries()[i].restored,false);observations++;
+ }
+ assert.equal(j.summary().observed,world.missions.length);
+ for(let i=0;i<world.missions.length;i++){
+  p.mark(i);assert.equal(j.record(i,{title:'Validé',message:'Conséquence vérifiée'}),true);
+  assert.equal(j.entries()[i].outcome.message,'Conséquence vérifiée');
+  assert.equal(j.summary().chapter,i===world.missions.length-1?3:2);
+ }
+ p.clear();j.clear();assert.equal(j.summary().chapter,1);assert.equal(j.summary().observed,0);
+ assert.ok(j.entries().every(e=>!e.restored&&!e.seen&&!e.outcome));
+ let seed=17;const session=createVariantSession({random:()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
+ for(const level of [1,2,3]){
+  const keys=new Set(Array.from({length:24},(_,i)=>mathKey(variant(world,level,i))));
+  const actual=new Set();let last=null;
+  for(let i=0;i<keys.size;i++){const key=mathKey(session.next(world,level));assert.ok(keys.has(key));assert.ok(!actual.has(key));actual.add(key);last=key;}
+  assert.equal(actual.size,keys.size);if(keys.size>1)assert.notEqual(mathKey(session.next(world,level)),last);deckCount++;
+ }
+ if(world.kind==='program')for(let k=0;k<24;k++){
+  const m=variant(world,2,k);assert.ok(m.ops[0][1]<0);
+  let state=initial(world,m);assert.equal(check(world,m,state).ok,false);
+  for(const i of k%2===1?[1,0]:[0,1])state=action(world,m,state,{type:'append',i});
+  state=action(world,m,state,{type:'run'});assert.equal(check(world,m,state).ok,true);programCases++;
+ }
+}
+const atelierSource=await readMotionFile(new URL('../remediation/parc/atelier.mjs',import.meta.url),'utf8');
+assert.ok(atelierSource.includes('if(extra||i!==j||done)'));
+assert.ok(atelierSource.includes('if(!extra){progress.mark(i);journal.record(i,outcome);renderJournal();}'));
+assert.ok(atelierSource.includes('createVariantSession({random:Math.random})'));
+console.log('QP12_ADVENTURE_OK : '+observations+' observations, '+deckCount+' familles mélangées, '+programCases+' programmes de soustraction, trois chapitres par univers.');
