@@ -1,3 +1,4 @@
+import {drawCompanion} from './companion-motion.mjs';
 /* S09 — offline cinematic portrait compositor. No changes to the saved avatar. */
 const palettes=Object.freeze({
  ranger:['#142f35','#477762','#f6d69d'],knight:['#17283d','#526e8c','#e8d7aa'],
@@ -40,4 +41,34 @@ export function drawCinematicPortrait(c,art,appearance,{mode='bust',light='dayli
   actorCue:{front:.82,expression:.38,blink:0,...frame.actorCue},personalPreview:true});
  if(companion)companion(c,p);
  portraitFinish(c,p);c.restore();return true;
+}
+
+// QP15: high-definition live portraits drawn from the existing account appearance.
+// Do not save an image, change ownership or replace the narrative interlocutor.
+export const adventurePortraitSize=Object.freeze({width:384,height:416});
+export function equippedCompanion(avatar,owned){
+ return avatar?.pet==='dragon-emeraude'&&(!Array.isArray(owned)||owned.includes('dragon-emeraude'))?'dragon':null;
+}
+export function drawAdventureIdentity(canvas,art,appearance,{species=null,light='daylight',frame={},mode='bust'}={}){
+ if(!canvas||!appearance?.character||!art?.hero)return false;
+ const c=canvas.getContext('2d');if(!c)return false;
+ if(canvas.width!==adventurePortraitSize.width)canvas.width=adventurePortraitSize.width;
+ if(canvas.height!==adventurePortraitSize.height)canvas.height=adventurePortraitSize.height;
+ const companion=species?(ctx,p)=>drawCompanion(ctx,{x:p.width*.21,y:p.height*.84,face:1,species,reduced:true},p.width/90):null;
+ return drawCinematicPortrait(c,art,appearance,{mode,light,frame,companion});
+}
+// The player portrait is redrawn only when their identity or reaction changes.
+// NPC animation can therefore stay independent of this heavier, static render.
+export function createAdventureIdentity({canvas,label,art,light='daylight'}){
+ let last='';
+ return {render(appearance,avatar,owned,mood='neutral'){
+  const species=equippedCompanion(avatar,owned),key=JSON.stringify([appearance,species,mood]);
+  if(key===last)return false;
+  const expression=mood==='success'?.68:mood==='retry'?.2:.32;
+  if(!drawAdventureIdentity(canvas,art,appearance,{species,light,frame:{actorCue:{expression}}}))return false;
+  last=key;
+  if(label)label.textContent=species?'Avec Émeraude':'Sans familier équipé';
+  canvas.dataset.character=appearance.character;canvas.dataset.companion=species||'';
+  return true;
+ }};
 }
