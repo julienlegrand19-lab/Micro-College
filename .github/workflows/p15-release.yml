@@ -19,7 +19,7 @@ jobs:
           node scripts/build-officiel.mjs
           node scripts/build-preview.mjs
           set -o pipefail
-          for test in qp02-contextes p11-publication p12-capsules p13-error-focus p14-challenge-items release-r15-http portail-officiel remediation-royaume fourth-competencies delta-college delta-avatar-a2 avatar-a25 replay-r01 replay-r02 replay-r03 replay-r04 replay-r05 adaptive-r06 five-questions mini-five remediation pedagogical-audit competences-visibles item-competencies livret-detaille defis-items p06-remediation p08-jeux-cibles p09-classe portrait-s09 companion-s08 parc-s07-dialogues parc-attractions preview-isolation; do
+          for test in qp02-contextes qp06-visages p11-publication p12-capsules p13-error-focus p14-challenge-items release-r15-http portail-officiel remediation-royaume fourth-competencies delta-college delta-avatar-a2 avatar-a25 replay-r01 replay-r02 replay-r03 replay-r04 replay-r05 adaptive-r06 five-questions mini-five remediation pedagogical-audit competences-visibles item-competencies livret-detaille defis-items p06-remediation p08-jeux-cibles p09-classe portrait-s09 companion-s08 parc-s07-dialogues parc-attractions preview-isolation; do
             echo "=== $test ===" | tee -a artifacts/audit/tests.log
             node "tests/$test.mjs" 2>&1 | tee -a artifacts/audit/tests.log
           done
@@ -38,6 +38,9 @@ jobs:
           done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size=800,1000 --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/p09-classe.html > artifacts/audit/classe.html
           grep -q 'P09_BROWSER_OK : 484 cellules' artifacts/audit/classe.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size=1440,2400 --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/qp06-visages.html > artifacts/audit/qp06-visages.html
+          grep -q 'QP06_BROWSER_OK : 18 comparatifs, animation et retour au repos' artifacts/audit/qp06-visages.html
+          "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size=1440,2400 --virtual-time-budget=5000 --screenshot=artifacts/audit/qp06-visages.png http://127.0.0.1:8766/tests/fixtures/qp06-visages.html
       - name: Paquet site sans migrations
         run: |
           mkdir -p artifacts/package
