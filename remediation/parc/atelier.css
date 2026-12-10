@@ -92,3 +92,13 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 #introArt [data-dialogue-actor] .guideEyesV123{animation:none!important;transform-box:view-box;transform-origin:0 0}
 body[data-world] .guideMessage{border-left-color:var(--s10-accent)}
 body[data-world] .guideMessage strong,body[data-world] .introDialogue strong{color:var(--s10-accent)}
+
+/* Q07: AM guest portraits; the original animated guide remains independent. */
+.am-guest{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;margin:12px 0;background:#251d31;color:#fff4de;border:1px solid #e8c79470;border-radius:12px}
+.am-guest[data-guest=thomas]{border-left:4px solid #db756c}
+.am-guest[data-guest=boubou]{border-left:4px solid #e9c56f}
+.am-guest img{display:block;width:64px;height:64px;object-fit:contain;border-radius:10px;background:white}
+.am-guest strong{display:block;font-size:.86rem;color:#ffe1a0}
+.am-guest p{margin:4px 0 0;line-height:1.45;font-size:.9rem;overflow-wrap:anywhere}
+@media(max-width:420px){.am-guest{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:8px}.am-guest img{width:48px;height:48px}}
+@media(forced-colors:active){.am-guest{border:1px solid CanvasText}.am-guest strong{color:CanvasText}}
