@@ -248,7 +248,9 @@ try{
  let petMaps=0;
  for(const id of dnbMaps){
   const path='/libre/dnb/'+id+'.html';
-  await go(path,'!!document.querySelector("canvas[data-qp15-companion=dragon]")');
+  await go(path,'!!window.__RPM_AVATAR__ && !!document.querySelector("canvas")');
+  await ev('if(document.getElementById("start") && !document.getElementById("intro")?.hidden)document.getElementById("start").click()');
+  await wait(()=>ev('!!document.querySelector("canvas[data-qp15-companion=dragon]")'),id+' companion draw');
   assert.equal(await ev('window.__RPM_AVATAR__.character'),'mage-f');
   checkErrors(path);petMaps++;
  }
