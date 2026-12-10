@@ -1,0 +1,5 @@
+# Q03 — Références originales des activités mentales
+
+Sources ouvertes dans OneDrive : Travail/6eme/AM/Pi.png, Fractionnus2.png et Fractionus1.png ; AM/AM/Rose/base.png, Thomas/base.png, Lintar/Lintar.png, Boubou/boubou-basetravail.png. Rose et Boubou : planches de calques à assembler ; Pi et Lintar disposent aussi de calques d'expression dans leurs sous-dossiers. Les originaux ne sont pas remplacés. Aucune URL privée n'est copiée dans le dépôt.
+
+Le premier guide de Pi utilise un dérivé WebP 140x140 du portrait original (SHA256 vérifié par le test am-guide). Deux jeux existants : décimaux et fractions. Six dialogues de mission et une phrase d'entraînement, sans indice de réponse et sans écriture de preuve ou de sauvegarde. Pas de nouvelle règle de jeu. Aucun changement de D1 ou du site publié. Les autres personnages et l'animation complète restent à intégrer. Prochaine priorité : contrôler les captures, intégrer un deuxième personnage avec identité fidèle, enrichir les dialogues et vérifier pédagogiquement les missions.
