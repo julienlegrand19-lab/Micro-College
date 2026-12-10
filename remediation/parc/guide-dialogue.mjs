@@ -67,9 +67,14 @@ export function textDialoguePose(speaker,time,track,{reduced=false}={}){
  for(const role of ['guide','guest']){
   const talking=role===speaker,sign=role==='guide'?1:-1;
   const active=conversationalArm(talking?strength*(role==='guest'?.85:1):0,window?.style);
-  const nod=resting?0:talking?strength*(window?.style==='question'?-2.6:2.5):envelope*smooth((u-.35)/.45)*1.8;
+  // QP09: stage attention in relation to the phrase and speaker.
+  // Both actors start/end at the same mutual gaze; no metronomic eye drift.
+  const reaction=window?envelope*smooth((u-.35)/.45):0;
+  const question=window?.style==='question';
+  const nod=resting?0:talking?strength*(question?-2.6:2.5):reaction*(question?-.9:1.8);
+  const attention=resting?0:talking?envelope*(question?.20:-.28):reaction*.20;
   base[role]={...guidePose('idle',0),...active,nod,
-   gaze:sign*(1.35+(resting?0:.15*Math.sin(t*1.7+(role==='guide'?0:2)))),
+   gaze:sign*(1.35+attention),
    mouth:talking?mouth.open:0,mouthWidth:talking?mouth.width:.8,
    blink:resting?0:blinkAt(t,role)*smooth((track.seconds-t)/.18)};
  }
