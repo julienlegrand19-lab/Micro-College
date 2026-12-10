@@ -44,3 +44,19 @@ dialog{background:linear-gradient(145deg,#394035,#14252c)}
 
 /* A12 salon: compact native select for tablets, no 24 expensive live canvases */
 #options .hairSelect{display:block;width:100%;min-height:44px;font:inherit;padding:8px}#options .hairNote{font-size:12px;line-height:1.35;color:#e5d4ba;margin:6px 0 0}
+
+/* QP15: two independently identified portraits, not a hero substituted for a speaking NPC. */
+.npcScene.qp15Scene{grid-template-columns:minmax(0,218px) minmax(0,1fr);align-items:center;gap:14px;padding:12px}
+.qp15Portraits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.qp15Portraits figure{min-width:0;margin:0;text-align:center;border:1px solid #c5aa7655;border-radius:11px;overflow:hidden;background:#142331}
+.npcScene .qp15Portraits canvas{display:block;width:100%;height:auto;aspect-ratio:12/13;max-width:none;border:0;border-radius:0}
+.qp15Portraits figcaption{font-size:.72rem;line-height:1.25;color:#ffe2ae;padding:6px 3px;overflow-wrap:anywhere;font-weight:650}
+#playerCompanion{display:block;font-size:.62rem;font-weight:400;color:#c5dbc8;margin-top:3px}
+.qp15DialogueText{min-width:0}.qp15DialogueText h2{overflow-wrap:anywhere;margin-top:0}
+@media(max-width:600px){
+ .npcScene.qp15Scene{grid-template-columns:1fr;gap:10px;padding:10px}
+ .qp15Portraits{max-width:244px;width:100%;margin-inline:auto}
+ .qp15DialogueText h2{font-size:clamp(1.2rem,4.6vw,1.55rem);line-height:1.2;margin-bottom:6px}
+ .qp15DialogueText p{margin:0;font-size:.92rem;line-height:1.5}
+}
+@media(max-width:370px){.qp15Portraits{max-width:210px}.npcScene.qp15Scene{padding:8px}}
