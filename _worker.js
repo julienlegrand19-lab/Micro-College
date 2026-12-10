@@ -91,7 +91,7 @@ function brevetSkillQuestion(skill,n){
   else{notion='fractions';const d=2*k+1;text='Calcule 2/'+d+' + '+j+'/'+(2*d)+'.';fields=[f('Dénominateur commun (le plus petit)',2*d,notion),f('Numérateur de la somme avant simplification',4+j,notion)];explain='2/'+d+' = 4/'+(2*d)+' ; somme = '+(4+j)+'/'+(2*d)+'.';}
  }else if(skill==='RA'){
   if(odd){notion='pythagore';const a=3*k,b=4*k,c=5*k+(n%4===1?0:1),yes=n%4===1;text='ABC : AB = '+a+', AC = '+b+', BC = '+c+'. Démontre si ABC est rectangle en A.';fields=[f('D’une part BC²',c*c,notion),f('D’autre part AB² + AC²',a*a+b*b,notion),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Pythagore','réciproque du théorème de Pythagore']:['contraposée de Pythagore','contraposée du théorème de Pythagore'],notion),f('ABC est-il rectangle en A ? (oui/non)',yes?'oui':'non',notion)];explain='Compare les carrés : '+c*c+' '+(yes?'=':'≠')+' '+(a*a+b*b)+'. Utilise la '+(yes?'réciproque':'contraposée')+' de Pythagore.';}
-  else{notion='thales';const a=k,b=3*k,c=j,d=3*j+(n%4===0?0:1),yes=n%4===0;text='M ∈ [AB], N ∈ [AC]. AM = '+a+', AB = '+b+', AN = '+c+', AC = '+d+'. Démontre si (MN) et (BC) sont parallèles.';fields=[f('Produit AM × AC',a*d,notion),f('Produit AN × AB',c*b,notion),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Les droites sont-elles parallèles ? (oui/non)',yes?'oui':'non',notion)];explain='Les alignements sont donnés. '+a*d+' '+(yes?'=':'≠')+' '+c*b+' : les rapports '+(yes?'sont égaux':'diffèrent')+'.';}
+  else{notion='thales';const a=k,b=3*k,c=j,d=3*j+(n%4===0?0:1),yes=n%4===0;text='ABC est un triangle. M appartient à [AB] et N à [AC], avec M et N distincts des extrémités. AM = '+a+', AB = '+b+', AN = '+c+', AC = '+d+'. Démontre si (MN) et (BC) sont parallèles.';fields=[f('Produit AM × AC',a*d,notion),f('Produit AN × AB',c*b,notion),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Les droites sont-elles parallèles ? (oui/non)',yes?'oui':'non',notion)];explain='Les alignements sont donnés. '+a*d+' '+(yes?'=':'≠')+' '+c*b+' : les rapports '+(yes?'sont égaux':'diffèrent')+'.';}
  }else{
   if(odd){notion='trigo-longueurs';text='Le triangle ABC est rectangle en A. BC = '+2*k+' m et ∠ABC = 30°. Détermine AC en modélisant la situation.';fields=[f('Nom de la fonction (sin, cos ou tan)',['sin','sinus'],notion),f('Rapport de longueurs (lettres)','AC/BC',notion),f('AC en m',k,notion)];explain='AC est opposé à ∠ABC ; BC est l’hypoténuse. sin(30°) = AC/BC = 1/2.';}
   else{notion='fonctions';const fee=j+1,unit=2+j,total=fee+unit*k;text='Un service coûte '+fee+' € de forfait fixe et '+unit+' € par unité. Pour un total de '+total+' €, on note x le nombre d’unités.';fields=[f('Coefficient de x dans le prix ax + b',unit,notion),f('Terme constant b',fee,notion),f('Nombre d’unités',k,notion)];explain='Le prix est '+unit+'x + '+fee+'. Résoudre '+unit+'x + '+fee+' = '+total+' donne x = '+k+'.';}
@@ -1480,10 +1480,15 @@ function variantQuestion(id,stage,index,base,rng=Math.random){
   const a=A+M,b=A+B,c=A+N,d=A+C;
   const intro=stage===0?'Dans '+A+B+C+', '+M+' ∈ ['+b+'], '+N+' ∈ ['+d+'] et ('+M+N+') ∥ ('+B+C+').':'En nœud papillon, '+B+', '+A+', '+M+' sont alignés dans cet ordre, de même que '+C+', '+A+', '+N+'. ('+B+C+') ∥ ('+M+N+').';
   q.opts=[c+'/'+d,d+'/'+c,b+'/'+a];set(intro+' Quel rapport est égal à '+a+'/'+b+' ?',q.opts[0],'Compare les longueurs correspondantes.');
- }else if(stage===2&&index===4){
-  const yes=n(0,1)===1,z=an+(yes?0:1);q.opts=['Thalès direct','Réciproque de Thalès','Contraposée de Thalès'];
-  set('M ∈ [AB], N ∈ [AC]. AM/AB = '+am+'/'+ab+' et AN/AC = '+z+'/'+ac+'. Quelle propriété permet de conclure sur le parallélisme ?',q.opts[yes?1:2],yes?'Les rapports sont égaux.':'Les rapports sont différents.');
- }else if((stage===0&&index===4)||(stage===1&&index===3)){const yes=n(0,1)===1,z=an+(yes?0:1);set('M ∈ [AB], N ∈ [AC]. AM/AB = '+am+'/'+ab+' et AN/AC = '+z+'/'+ac+'. Les droites (MN) et (BC) sont-elles parallèles ?',yes?'Oui':'Non',yes?'Les rapports sont égaux : réciproque de Thalès.':'Les rapports sont différents : contraposée.');}
+ }else if((stage===2&&index===4)||(stage===0&&index===4)||(stage===1&&index===3)){
+  // QP04: points distincts, alignements explicites, rapports comparés exactement.
+  const yes=n(0,1)===1,z=an+(yes?0:1),bow=stage===2&&index===4&&n(0,1)===1;
+  const setup=bow?'ABC est un triangle. B, A, M sont alignés dans cet ordre, de même que C, A, N. ':'ABC est un triangle. M appartient à [AB] et N à [AC], avec M et N distincts des extrémités. ';
+  const prompt=setup+'AM = '+am+', AB = '+ab+', AN = '+z+', AC = '+ac+'. ';
+  const help='D’une part AM × AC = '+am+' × '+ac+' = '+(am*ac)+'. D’autre part AN × AB = '+z+' × '+ab+' = '+(z*ab)+'. Donc AM/AB '+(yes?'=':'≠')+' AN/AC. '+(yes?'Les points sont alignés dans le même ordre : d’après la réciproque du théorème de Thalès, (MN) et (BC) sont parallèles.':'D’après la contraposée du théorème de Thalès, (MN) et (BC) ne sont pas parallèles.');
+  if(stage===2){q.opts=['Thalès direct','Réciproque de Thalès','Contraposée de Thalès'];set(prompt+'Quelle propriété permet de conclure sur le parallélisme ?',q.opts[yes?1:2],help);}
+  else set(prompt+'Les droites (MN) et (BC) sont-elles parallèles ?',yes?'Oui':'Non',help);
+ }
  }else if(id==='decimaux'){
   const a=n(1,9),b=n(1,9),c=n(1,9);
   if(base.type==='number'){
@@ -1611,9 +1616,9 @@ function arcadeSkillQuestion(game,n){
   explain='BC² = '+c*c+' et AB² + AC² = '+(a*a+b*b)+'. Les résultats '+(yes?'sont égaux : réciproque.':'diffèrent : contraposée.');
  }else if(game==='thales'){
   const yes=n%2===0,a=k,b=4*k,c=j,d=4*j+(yes?0:1);notion=yes?'thales-reciproque':'thales-contraposee';
-  text='M ∈ [AB], N ∈ [AC]. AM = '+a+', AB = '+b+', AN = '+c+', AC = '+d+'. Démontre si (MN) et (BC) sont parallèles.';
+  text='ABC est un triangle. M appartient à [AB] et N à [AC], avec M et N distincts des extrémités. AM = '+a+', AB = '+b+', AN = '+c+', AC = '+d+'. Démontre si (MN) et (BC) sont parallèles.';
   fields=[f('Produit AM × AC',a*d,'produit-en-croix'),f('Produit AN × AB',b*c,'produit-en-croix'),f('Comparaison : = ou ≠',yes?'=':['≠','!='],notion),f('Propriété utilisée',yes?['réciproque de Thalès','réciproque du théorème de Thalès']:['contraposée de Thalès','contraposée du théorème de Thalès'],notion),f('Droites parallèles ? (oui/non)',yes?'oui':'non',notion)];
-  explain='Les produits en croix valent '+a*d+' et '+b*c+'. Les rapports '+(yes?'sont égaux : réciproque.':'diffèrent : contraposée.');
+  explain='D’une part AM × AC = '+a+' × '+d+' = '+a*d+'. D’autre part AN × AB = '+c+' × '+b+' = '+b*c+'. Donc AM/AB '+(yes?'=':'≠')+' AN/AC. '+(yes?'Les points sont alignés dans le même ordre : d’après la réciproque du théorème de Thalès, (MN) et (BC) sont parallèles.':'D’après la contraposée du théorème de Thalès, (MN) et (BC) ne sont pas parallèles.');
  }else if(game==='decimaux'){
   notion='decimaux';const a=k,b=j,c=1+(n*3)%9,d=1+(n*5)%9,v=a*1000+b*100+c*10+d;
   text='Représente le nombre '+a+','+b+c+d+' par une décomposition décimale, puis par une fraction de dénominateur 1 000.';
