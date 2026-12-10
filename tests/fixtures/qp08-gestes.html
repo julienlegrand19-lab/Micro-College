@@ -10,6 +10,12 @@ for(const [id,line] of [['cuisine','Comment allons-nous partager les quantités 
   for(const role of ['guide','guest']){
    const actor=svg.querySelector('[data-dialogue-actor="'+role+'"]'),hand=actor.querySelector('[data-astreon-hand]'),mouth=actor.querySelector('[data-dialogue-mouth]');
    if(!hand.getAttribute('transform').startsWith('translate(')||!mouth||!Number.isFinite(Number(mouth.getAttribute('ry'))))throw Error('invalid pose');
+   const torso=actor.querySelector('[data-dialogue-posture]');
+   if(!torso||!torso.getAttribute('transform')?.startsWith('rotate('))throw Error('missing posture rig');
+   const lean=p[role].lean;
+   if(label==='Dialogue'&&role==='guide'&&!(lean>0&&lean<=2.8))throw Error('speaker not leaning toward partner');
+   if(label==='Dialogue'&&role==='guest'&&!(lean<0&&lean>=-2.2))throw Error('listener not leaning toward partner');
+   if(label!=='Dialogue'&&lean!==0)throw Error('posture not restored');
    if(role==='guest'&&Number(mouth.getAttribute('ry'))!==.7)throw Error('listener speaks');
   }
   if(label==='Dialogue'&&p.guide.gesture<=0)throw Error('no gesture');n++;
