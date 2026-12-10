@@ -173,9 +173,9 @@ try{
     await wait(()=>ev('!document.getElementById("exploreDialog").open && !document.getElementById("verify").hidden'),id+' replay');
     assert.ok(await ev('document.getElementById("adventureChapter").textContent.includes("1/5 lieux restaurés")'));
     await clickId('variantStart');
-    const before=await ev('document.getElementById("missionTitle").textContent');
+    const before=await ev('["story","accessibleFacts"].map(id=>document.getElementById(id).textContent).join("|")');
     await clickId('variantStart');
-    const after=await ev('document.getElementById("missionTitle").textContent');
+    const after=await ev('["story","accessibleFacts"].map(id=>document.getElementById(id).textContent).join("|")');
     assert.notEqual(after,before,id+' renewed challenge');
     await clickId('variantBack');
     assert.ok(await ev('document.getElementById("step").textContent.startsWith("MISSION")'));
