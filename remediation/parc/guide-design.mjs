@@ -53,5 +53,21 @@ export function costumeDetails(style,coat){
  else if(style==='host'){s+=p('M-27 14L0 29 27 14 21 72 0 78 -21 72Z','#bba078',outline)+p('M-11 20L0 26 11 20V32L0 27 -11 32Z','#704153');for(let j=0;j<3;j++)s+=c(0,39+j*11,2.4,'#68533f');}
  else if(style==='artist'){s+=p('M-27 12L-10 8 25 68 6 79Z','#c7b5d5',outline);for(let j=0;j<3;j++)s+=c(-5+j*8,31+j*12,3,['#bf7b8b','#76aab1','#d2ad60'][j]);}
  else{s+=p('M-19 10L0 22 19 10 15 37 0 45 -15 37Z','#d4b68c',outline)+p('M0 22l8 24 -13 8','none','stroke="#8b6c52" stroke-width="2"');}
- return '<g data-costume-detail="'+style+'">'+s+'</g>';
+ return '<g data-costume-detail="'+style+'">'+s+costumeFinish(style)+'</g>';
+}
+
+// QP14.4: subtle tailoring and role-specific emblems; never alter rig coordinates.
+export function costumeFinish(style){
+ const palette={chef:'#f0d7b4',robot:'#9ad7d0',diver:'#b5e5e0',detective:'#d4b992',space:'#b9c9ed',planner:'#e5d49a',host:'#f0cb99',artist:'#dfc2e8',builder:'#e6c487',scarf:'#dfc8a9',tech:'#a6e2d4',book:'#dcc39e'};
+ const color=palette[style];if(!color)return '';
+ let s=p('M-16 13Q-18 17 -18 22M16 13Q18 17 18 22M-15 73Q0 77 15 73','none','stroke="'+color+'" stroke-opacity=".5" stroke-width="1.25" stroke-linecap="round"');
+ // A small engraved badge, kept on the chest and clear of the face and arms.
+ const badge='stroke="#263944" stroke-width="1" stroke-linejoin="round"';
+ s+=c(13,20,5.6,color,badge);
+ if(style==='robot'||style==='tech'||style==='space')s+=p('M10 20h6m-3 -3v6','none',badge);
+ else if(style==='diver')s+=p('M10 21q3 -5 6 0','none',badge);
+ else if(style==='builder'||style==='planner')s+=p('M10 22l3 -5 3 5Z','none',badge);
+ else if(style==='artist')s+=p('M13 16l3 4 -3 4 -3 -4Z','none',badge);
+ else s+=p('M10 20l2 2 4 -4','none',badge);
+ return '<g data-qp14-costume="'+style+'" pointer-events="none">'+s+'</g>';
 }
