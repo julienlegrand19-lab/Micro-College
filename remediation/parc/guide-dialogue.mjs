@@ -2,7 +2,7 @@
 // The transcript remains authoritative; optional local voice is handled separately.
 import {pulse,behavior} from './astreon-core/behavior_v161.mjs';
 import {targetGaze} from './astreon-core/core.mjs';
-import {guidePose,applyGuidePose} from './guide-rig.mjs';
+import {guidePose,applyGuidePose,conversationalArm} from './guide-rig.mjs';
 import {speechCues,mouthAt} from '../../dnb/temporal-core/face-director.mjs';
 const scripts=Object.freeze({
  cuisine:['Tao','Le banquet approche et les clients attendent. Comment partager sans se tromper ?','Nous allons respecter les portions et les quantités.'],
@@ -30,7 +30,19 @@ export function dialoguePose(speaker,time){
 // S07: text-driven performance. The written line stays authoritative;
 // actual audio synchronization is still handled separately by local voice.
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-export function dialogueTrack(text){const track=speechCues(text);return {...track,seconds:Math.max(.4,track.duration/1000+.32)};}
+export function dialogueTrack(text){
+ const track=speechCues(text),seconds=Math.max(.4,track.duration/1000+.32),gestures=[];
+ // Long pauses come from punctuation in the text cue track; gestures never cross them.
+ let from=0,index=0;const question=String(text).trim().endsWith('?');
+ const add=to=>{const span=to-from;if(span>=.7){const count=Math.ceil(span/2.9);for(let i=0;i<count;i++){const a=from+i*span/count,b=from+(i+1)*span/count;
+  const start=a+.10,end=b-.08;if(end-start<.45)continue;
+  gestures.push({start,end,style:question&&b===to?'question':index%3===1?'emphasis':'explain',amplitude:index%3===1?.86:.68});index++;
+ }}};
+ for(const cue of track.cues){if(cue.shape==='closed'&&cue.end-cue.at>=199){add(cue.at/1000);from=cue.end/1000;}}
+ add(track.duration/1000);
+ return {...track,seconds,gestures};
+}
+
 function blinkAt(t,role){
  const intervals=role==='guide'?[3.1,4.7,3.8,5.2]:[2.4,4.1,5.3,3.5];
  const cycle=intervals.reduce((a,b)=>a+b,0);let phase=((t%cycle)+cycle)%cycle;
@@ -42,19 +54,19 @@ export function textDialoguePose(speaker,time,track,{reduced=false}={}){
  const resting=reduced||t>=track.seconds;
  const base=dialoguePose(speaker,2.4);
  const mouth=resting?{open:0,width:.8}:mouthAt(track,t*1000);
- // Ease out near the end. Offset alternate gesture phrases to avoid metronomic motion.
- const blocks=Math.max(1,Math.round(track.seconds/2.4)),phrase=t/track.seconds*blocks;
- const block=Math.floor(phrase),phase=(phrase-block)*2.4;
- const strength=resting?0:smooth(t/.20)*smooth((track.seconds-t)/.32);
- const gestural=guidePose('hint',phase);
- const activePose=strength>0?gestural:guidePose('idle',0);
+ // QP08: a gesture follows a phrase, not a repeating metronome.
+ const window=resting?null:(track.gestures||[]).find(w=>t>=w.start&&t<=w.end);
+ const u=window?(t-window.start)/(window.end-window.start):0;
+ const envelope=window?Math.sin(Math.PI*u)**2:0;
+ const strength=window?envelope*window.amplitude:0;
  for(const role of ['guide','guest']){
   const talking=role===speaker,sign=role==='guide'?1:-1;
-  const nod=resting?0:talking?strength*(block%2===0?1:-.65)*pulse(phase,.12,.65,1.55)*3:strength*pulse(phase,.9,1.55,2.3)*2;
-  base[role]={...(talking?activePose:guidePose('idle',0)),nod,
+  const active=conversationalArm(talking?strength*(role==='guest'?.85:1):0,window?.style);
+  const nod=resting?0:talking?strength*(window?.style==='question'?-2.6:2.5):envelope*smooth((u-.35)/.45)*1.8;
+  base[role]={...guidePose('idle',0),...active,nod,
    gaze:sign*(1.35+(resting?0:.15*Math.sin(t*1.7+(role==='guide'?0:2)))),
    mouth:talking?mouth.open:0,mouthWidth:talking?mouth.width:.8,
-   blink:resting?0:blinkAt(t,role)};
+   blink:resting?0:blinkAt(t,role)*smooth((track.seconds-t)/.18)};
  }
  return base;
 }
