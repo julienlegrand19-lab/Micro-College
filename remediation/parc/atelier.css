@@ -112,3 +112,11 @@ body[data-world] .guideMessage strong,body[data-world] .introDialogue strong{col
 @keyframes qp10Drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,7px)}}
 .calmImmersion #introArt [data-cinema-particle]{animation:none!important}
 @media(prefers-reduced-motion:reduce){#introArt [data-cinema-particle]{animation:none!important}}
+
+/* QP10.4: brief, non-blocking reward; final scenery and outcome text remain visible. */
+#sceneSuccess .qp10RewardParticle{animation:qp10RewardBurst 1.65s ease-out both}
+#sceneSuccess [data-reward-phase="1"]{animation-delay:.12s}
+#sceneSuccess [data-reward-phase="2"]{animation-delay:.24s}
+@keyframes qp10RewardBurst{0%{opacity:0;transform:translateY(12px)}35%{opacity:1}100%{opacity:.55;transform:translateY(-8px)}}
+.calmScene #sceneSuccess .qp10RewardParticle,.calmImmersion #sceneSuccess .qp10RewardParticle{animation:none!important}
+@media(prefers-reduced-motion:reduce){#sceneSuccess .qp10RewardParticle{animation:none!important}}
