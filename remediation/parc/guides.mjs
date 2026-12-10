@@ -15,7 +15,7 @@ export function guideArt(id,phase='idle',portrait=false,walking=false,guest=fals
  const design=characterDesign(id,guest),anatomy=anatomyFor(id,guest),{coat,skin,hair,style}=guest?design:g,win=phase==='success',hint=phase==='hint',pose=win?'success':hint?'hint':'idle';
  let body='<ellipse cx="0" cy="139" rx="66" ry="12" fill="#081521" opacity=".5"/>';
  body+='<g class="guideBodyV123">'+(walking?walkArt(anatomy):staticLegs(anatomy));
- body+=torsoArt(anatomy,coat,skin)+costumeDetails(style,coat)+restingArm(anatomy,coat,skin);
+ body+='<g data-dialogue-posture="true">'+torsoArt(anatomy,coat,skin)+costumeDetails(style,coat)+restingArm(anatomy,coat,skin);
  const rig=guidePose(pose),arm=armPath(rig);
  body+='<g class="guideArmV123 '+pose+' astreonArm" data-astreon-rig="true">'+p(arm,'none','data-astreon-arm="outline" stroke="#172b39" stroke-width="'+(anatomy.sleeve+3)+'" stroke-linecap="round" stroke-linejoin="round"')+p(arm,'none','data-astreon-arm="sleeve" stroke="'+coat+'" stroke-width="'+anatomy.sleeve+'" stroke-linecap="round" stroke-linejoin="round"')+p(arm,'none','data-astreon-arm="light" stroke="#fff1d2" stroke-opacity=".15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"')+'<g data-astreon-hand="true" transform="translate('+rig.arm.ankle.join(' ')+')">'+p('M-7 -3q4 -9 11 -7l6 7 -2 9 -9 7 -7 -8Z',skin,'stroke="#735044" stroke-width="1.1"')+p('M-3 -5l5 8m-1 -11l5 8','none','stroke="#735044" stroke-opacity=".6" stroke-width="1.1"')+'</g></g>';
  body+=p('M-13 -23V-5Q0 8 13 -5V-23Z',skin,'stroke="#593d36" stroke-opacity=".4" stroke-width="1"');
@@ -33,6 +33,6 @@ export function guideArt(id,phase='idle',portrait=false,walking=false,guest=fals
  if(style==='artist')body+=p('M-39 -90Q-35 -123 13 -112Q41 -109 36 -82L-3 -86Z',coat,'stroke="#d7c6de" stroke-width="2"');
  }
  if(style==='robot'&&(guest||portrait||walking))body+='<ellipse data-dialogue-mouth="true" cx="0" cy="-29" rx="6" ry=".7" fill="'+(style==='robot'?'#d4eeee':'#633f3a')+'"/>';
- body+='</g></g></g>';
+ body+='</g></g></g></g>';
  const start=walkPose();return '<g data-guide="'+id+'" data-design="'+id+(guest?'-guest':'-lead')+'" data-anatomy="'+anatomy.headX+'-'+anatomy.headY+'-'+anatomy.shoulder+'-'+anatomy.waist+'" class="guideV123 '+pose+(walking?' astreonWalking':'')+'" '+(walking?'data-astreon-walk="true" data-walk-progress="0.000" ':'')+'pointer-events="none" transform="'+(walking?'translate('+start.x+' '+start.y+') scale('+start.scale+')':portrait?'translate(0 0)':'translate(88 342) scale(.86)')+'">'+body+(portrait||walking?'':label(0,164,g.name,17))+'</g>';
 }
