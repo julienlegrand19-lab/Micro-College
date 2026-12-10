@@ -92,3 +92,23 @@ body[data-world=cuisine]{--world-ink:#42292c;--world-rim:#d69e78}body[data-world
 #introArt [data-dialogue-actor] .guideEyesV123{animation:none!important;transform-box:view-box;transform-origin:0 0}
 body[data-world] .guideMessage{border-left-color:var(--s10-accent)}
 body[data-world] .guideMessage strong,body[data-world] .introDialogue strong{color:var(--s10-accent)}
+
+/* QP10.3: gentle ambient motion confined to the optional encounter. */
+#introDialog[open] #introArt [data-cinema-particle]{animation:qp10Drift 9s ease-in-out infinite}
+#introDialog[open] #introArt [data-cinema-particle=steam],
+#introDialog[open] #introArt [data-cinema-particle=bubble]{animation-name:qp10Rise;animation-duration:8s}
+#introDialog[open] #introArt [data-cinema-particle=signal]{animation-name:qp10Signal;animation-duration:6s}
+#introDialog[open] #introArt [data-cinema-particle=star],
+#introDialog[open] #introArt [data-cinema-particle=spark],
+#introDialog[open] #introArt [data-cinema-particle=prism]{animation-name:qp10Shimmer;animation-duration:7s}
+#introDialog[open] #introArt [data-cinema-particle=leaf]{animation-name:qp10Leaf;animation-duration:11s}
+#introDialog[open] #introArt [data-cinema-particle][data-particle-phase="1"]{animation-delay:-2s}
+#introDialog[open] #introArt [data-cinema-particle][data-particle-phase="2"]{animation-delay:-4s}
+#introDialog[open] #introArt [data-cinema-particle][data-particle-phase="3"]{animation-delay:-6s}
+@keyframes qp10Rise{0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-20px)}}
+@keyframes qp10Signal{0%,100%{transform:translateX(0);opacity:.65}50%{transform:translateX(12px);opacity:1}}
+@keyframes qp10Shimmer{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes qp10Leaf{0%,100%{transform:translate(0,0)}50%{transform:translate(13px,8px)}}
+@keyframes qp10Drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,7px)}}
+.calmImmersion #introArt [data-cinema-particle]{animation:none!important}
+@media(prefers-reduced-motion:reduce){#introArt [data-cinema-particle]{animation:none!important}}
