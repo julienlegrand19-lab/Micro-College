@@ -10,7 +10,7 @@ function triple(n){const [a,b,c]=TRIPLES[n(0,TRIPLES.length-1)],k=n(1,Math.min(4
 export function variantQuestion(id,stage,index,base,rng=Math.random){
  const n=(a,b)=>a+Math.floor(rng()*(b-a+1)),signed=()=>n(2,12)*(n(0,1)?1:-1);
  const randomLabels=count=>{const pool=[...'ABCDEFGHJKLMNPQRSTUVWXYZ'];return Array.from({length:count},()=>pool.splice(n(0,pool.length-1),1)[0]);};
- let q={...base};const set=(prompt,answer,help)=>Object.assign(q,{prompt,answer,help});
+ let q={...base};const set=(prompt,answer,help)=>Object.assign(q,{prompt,answer:Object.is(answer,-0)?0:answer,help});
  if(base.type==='robot'){
   const rot=n(0,3),mirror=n(0,1),point=([x,y])=>{if(mirror)x=4-x;for(let i=0;i<rot;i++)[x,y]=[4-y,x];return [x,y]};
   q.start=point(base.start);q.goal=point(base.goal);q.walls=base.walls.map(point);
