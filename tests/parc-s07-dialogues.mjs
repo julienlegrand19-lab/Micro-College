@@ -291,3 +291,64 @@ assert.ok(atelierSource.includes('if(extra||i!==j||done)'));
 assert.ok(atelierSource.includes('if(!extra){progress.mark(i);journal.record(i,outcome);renderJournal();}'));
 assert.ok(atelierSource.includes('createVariantSession({random:Math.random})'));
 console.log('QP12_ADVENTURE_OK : '+observations+' observations, '+deckCount+' familles mélangées, '+programCases+' programmes de soustraction, trois chapitres par univers.');
+
+// QP13: independent constructions via public actions, for all fixed and generated missions.
+function auditSolve(w,m){
+ let s=initial(w,m);
+ const doAction=a=>{s=action(w,m,s,a,()=>.37);};
+ switch(w.kind){
+ case 'parts':
+  if(m.mode==='recipe'){for(const [i,[,g]] of m.ingredients.entries())doAction({type:'weigh',i,value:g*m.guests/m.base});break;}
+  if(m.mode==='sum'){for(let i=0;i<m.n*m.addends[0][0]/m.addends[0][1];i++)doAction({type:'toggle',i});doAction({type:'reserve'});}
+  for(let i=s.chosen.filter(Boolean).length;i<m.n*m.num/m.den;i++)doAction({type:'toggle',i});break;
+ case 'chance':
+  for(let i=0;i<m.n*m.num/m.den;i++)doAction({type:'toggle',i});
+  for(let i=0;i<(m.drawCount??20);i++)doAction({type:'draw'});break;
+ case 'program':{
+  function permutations(xs){return xs.length?xs.flatMap(x=>permutations(xs.filter(y=>y!==x)).map(rest=>[x,...rest])):[[]];}
+  let found=false;
+  for(const order of permutations(m.ops.map((_,i)=>i))){
+   for(let repeat=1;repeat<=(m.mode==='loop'?6:1);repeat++){
+    s=initial(w,m);for(const i of order)doAction({type:'append',i});if(m.mode==='loop')doAction({type:'repeat',value:repeat});doAction({type:'run'});
+    if(check(w,m,s).ok){found=true;break;}
+   }if(found)break;
+  }break;}
+ case 'depth':
+  for(const target of m.mode==='route'?m.route:[m.target]){
+   assert.ok(target>=-25&&target<=0);while(s.position!==target)doAction({type:'move',delta:Math.sign(target-s.position)});
+   if(m.mode==='route')doAction({type:'collect'});
+  }break;
+ case 'proof':{
+  assert.ok(m.a+m.b>m.c&&m.a+m.c>m.b&&m.b+m.c>m.a,'triangle inequality');
+  assert.ok(m.c>=m.a&&m.c>=m.b);
+  if(m.mode==='dossier'){doAction({type:'longest',value:'BC'});doAction({type:'expression',value:'AB² + AC² / BC²'});}
+  doAction({type:'field',key:'left',value:String(m.a*m.a+m.b*m.b)});
+  doAction({type:'field',key:'right',value:String(m.c*m.c)});
+  doAction({type:'conclusion',value:m.a*m.a+m.b*m.b===m.c*m.c?'reciproque':'contraposee'});break;}
+ case 'power':{
+  const exp=Math.floor(Math.log10(m.target)+1e-10),coeff=Math.round(m.target/10**exp*10);
+  doAction({type:'setCoefficient',value:coeff});doAction({type:'setExponent',value:exp});break;}
+ case 'city':{
+  for(let a=1;a<=8;a++)for(let b=1;b<=8;b++)if(a*b===m.area&&2*(a+b)===m.perimeter)doAction({type:'plot',w:a,h:b});break;}
+ case 'mirror':
+  for(const [i,[x,y]] of m.source.entries()){
+   const [u,v]=m.transform==='axial'?[10-x,y]:m.transform==='translation'?[x+4,y+2]:m.transform==='rotationCCW'?[5-(y-5),5+(x-5)]:m.transform==='rotationCW'?[5+(y-5),5-(x-5)]:[10-x,10-y];
+   doAction({type:'select',i});doAction({type:'point',x:u,y:v});
+  }break;
+ case 'solid':
+  if(m.mode==='design'){for(let i=1;i<m.w;i++)doAction({type:'baseSize',key:'w',delta:1});for(let i=1;i<m.d;i++)doAction({type:'baseSize',key:'d',delta:1});}
+  for(let i=1;i<m.volume/(m.w*m.d);i++)doAction({type:'layer',delta:1});break;
+ }
+ assert.equal(check(w,m,s).ok,true,w.id+' : '+m.title+' '+m.story);
+}
+let auditedFixed=0,auditedVariants=0;
+for(const world of attractions){
+ for(const m of world.missions){auditSolve(world,m);auditedFixed++;}
+ for(const level of [1,2,3])for(let i=0;i<24;i++){auditSolve(world,variant(world,level,i));auditedVariants++;}
+ if(world.kind==='proof')for(const level of [2,3]){
+  const states=new Map();
+  for(let i=0;i<24;i++){const m=variant(world,level,i),key=m.a+','+m.b,types=states.get(key)??new Set();types.add(m.a*m.a+m.b*m.b===m.c*m.c);states.set(key,types);}
+  for(const types of states.values())assert.equal(types.size,2);
+ }
+}
+console.log('QP13_SOLVABILITY_OK : '+auditedFixed+' missions fixes, '+auditedVariants+' entrées renouvelables, résolues par les actions publiques.');
