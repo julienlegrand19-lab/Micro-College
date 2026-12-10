@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>QP08 — gestes</title><style>body{background:#101f2c;color:#f6ead7;margin:24px;font:16px system-ui}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}figure{margin:0}svg{width:100%;height:auto;background:radial-gradient(ellipse,#4a6575,#203142);border-radius:8px}figcaption{padding:8px}</style></head><body><h1>QP08 · Gestes et écoute</h1><main></main><p id="result">PENDING</p><script type="module">
+import {guideArt} from '/remediation/parc/guides.mjs';
+import {dialogueTrack,textDialoguePose,applyDialoguePose} from '/remediation/parc/guide-dialogue.mjs';
+let n=0;
+for(const [id,line] of [['cuisine','Comment allons-nous partager les quantités ?'],['enquetes','Observons les mesures, puis établissons une preuve.'],['andromede','Nous devons régler les signaux, vérifier les données, puis confirmer le relais.']]){
+ const track=dialogueTrack(line),w=track.gestures[0];if(!w)throw Error('missing gesture');
+ for(const [label,t] of [['Repos',0],['Dialogue',(w.start+w.end)/2],['Fin',track.seconds]]){
+  const fig=document.createElement('figure');fig.innerHTML='<svg viewBox="-110 -140 330 310" xmlns="http://www.w3.org/2000/svg"><g data-dialogue-actor="guide">'+guideArt(id,'idle',true)+'</g><g data-dialogue-actor="guest" transform="translate(135 0)">'+guideArt(id,'idle',true,false,true)+'</g></svg><figcaption></figcaption>';fig.querySelector('figcaption').textContent=id+' · '+label;document.querySelector('main').append(fig);
+  const svg=fig.querySelector('svg'),p=textDialoguePose('guide',t,track);applyDialoguePose(svg,p);
+  for(const role of ['guide','guest']){
+   const actor=svg.querySelector('[data-dialogue-actor="'+role+'"]'),hand=actor.querySelector('[data-astreon-hand]'),mouth=actor.querySelector('[data-dialogue-mouth]');
+   if(!hand.getAttribute('transform').startsWith('translate(')||!mouth||!Number.isFinite(Number(mouth.getAttribute('ry'))))throw Error('invalid pose');
+   if(role==='guest'&&Number(mouth.getAttribute('ry'))!==.7)throw Error('listener speaks');
+  }
+  if(label==='Dialogue'&&p.guide.gesture<=0)throw Error('no gesture');n++;
+ }
+}
+document.querySelector('#result').textContent='QP08_BROWSER_OK : '+n+' scènes';
+</script></body></html>
