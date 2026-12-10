@@ -76,3 +76,51 @@ for(const [s,i] of [[0,4],[1,3],[2,4]]){
 }
 assert.equal(thalesCount,768);
 console.log('QP04_OK : '+thalesCount+' variantes par mode, alignements explicites, comparaison exacte, deux conclusions et deux configurations au dernier défi.');
+
+// QP05: independent validation of every Logikron question slot.
+let signCount=0;
+const expectedCounts={'0:0':2,'0:1':2,'1:0':3,'1:1':4,'1:4':3,'2:0':3,'2:1':5};
+const ints=s=>[...s.replaceAll('−','-').matchAll(/-?\d+/g)].map(m=>Number(m[0]));
+const product=xs=>xs.reduce((a,b)=>a*b,1);
+for(let s=0;s<3;s++)for(let i=0;i<5;i++){
+ const base=questions('signes',s)[i],seen=new Set(),answers=new Set(),zeroPositions=new Set(),parenthesisSigns=new Set(),key=s+':'+i;
+ for(let seed=1;seed<=256;seed++){
+  const q=variantQuestion('signes',s,i,base,makeRng(seed*7919));
+  assert.deepEqual(serverVariant('signes',s,i,base,makeRng(seed*7919)),q);
+  assert.equal(q.id,base.id);assert.equal(q.type,base.type);assert.equal(q.skill,base.skill);
+  const values=ints(q.prompt);
+  if(q.type==='sign'){
+   assert.equal(values.length,expectedCounts[key]);
+   const p=product(values);
+   assert.equal(q.answer,p===0?'0':p<0?'−':'+');
+   assert.equal(values.includes(0),key==='1:4');
+   if(p===0){zeroPositions.add(values.indexOf(0));assert.ok(q.help.includes('produit est nul'));}
+   else assert.ok(q.help.includes(values.filter(v=>v<0).length+' facteur(s) négatif(s)'));
+  }else if(q.type==='number'){
+   let expected;
+   if(key==='0:3')expected=-values[0]*values[1];
+   else if(key==='2:2'){assert.notEqual(values[1],0);expected=values[0]/values[1];}
+   else if(key==='2:3'){
+    // The subtraction separator has surrounding spaces, not a unary sign.
+    const m=q.prompt.match(/^Calcule \((−?\d+)\) × \((\d+) − (\d+)\)\.$/);
+    assert.ok(m,q.prompt);
+    const [a,b,c]=m.slice(1).map(x=>Number(x.replace('−','-')));
+    expected=a*(b-c);parenthesisSigns.add(Math.sign(b-c));
+   }else expected=product(values);
+   assert.equal(q.answer,expected);assert.ok(q.help.includes(String(expected).replace('-','−')));
+  }else if(key==='0:4'){
+   const correct=q.opts.filter(o=>product(ints(o))<0);assert.equal(correct.length,1);assert.equal(q.answer,correct[0]);
+  }else if(key==='2:4'){
+   assert.equal(q.answer,values[1]%2?'négatif':'positif');
+  }else throw Error('Unexpected slot '+key);
+  seen.add(q.prompt+JSON.stringify(q.opts||[]));answers.add(q.answer);signCount++;
+ }
+ if(key==='0:4')assert.ok(seen.size>=15);
+ else assert.ok(seen.size>=8,key+' insufficient diversity');
+ if(qSignSlot(key)&&key!=='1:4')assert.equal(answers.size,2,key);
+ if(key==='1:4')assert.equal(zeroPositions.size,3);
+ if(key==='2:3')assert.equal(parenthesisSigns.size,3);
+}
+function qSignSlot(key){return Object.hasOwn(expectedCounts,key);}
+assert.equal(signCount,3840);
+console.log('QP05_OK : '+signCount+' variantes par mode, 15 emplacements, signes, zéro, parenthèses, divisions et corrections contrôlés.');
