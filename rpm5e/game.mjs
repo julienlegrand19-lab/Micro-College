@@ -87,7 +87,7 @@ $('form').onsubmit=e=>{
 };
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
 $('next').onclick=()=>{if(state.station!==active||state.done)dialog.close();else showQuestion();};
-$('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{active=null;confirmed=false;render();lastFocus?.focus();});
+$('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(dialog.open)return;active=null;confirmed=false;render();lastFocus?.focus();});
 $('calm').onclick=()=>{calm=!calm;$('calm').setAttribute('aria-pressed',String(calm));};
 $('replay').onclick=()=>{if(!confirm('Recommencer avec de nouveaux réglages ? Le bilan local précédent sera remplacé.'))return;state=newRun(seed());p={x:83,y:425};pet.reset();successAt=-Infinity;save();render();};
 function glow(x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
