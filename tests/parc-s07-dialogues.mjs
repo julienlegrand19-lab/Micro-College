@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {dialogueTrack,textDialoguePose,makeDialogue,scriptFor} from '../remediation/parc/guide-dialogue.mjs';
-import {shots,cameraPose,planeTransform} from '../remediation/parc/guide-cinema.mjs';
+import {shots,cameraPose,planeTransform,atmosphereArt,cinemaArt} from '../remediation/parc/guide-cinema.mjs';
 import {attractions} from '../remediation/parc/attractions.mjs';
 let frames=0,lines=0,blinks=0;
 for(const world of attractions)for(const mission of world.missions)for(const line of scriptFor(world.id,mission)){
@@ -74,3 +74,19 @@ for(let from=0;from<3;from++)for(let to=0;to<3;to++){
 }
 const [locationX,locationY]=project(shots[2],210,459);assert.ok(locationX>0&&locationX<960&&locationY>0&&locationY<540);
 console.log('QP09_CAMERA_OK : 774 poses de caméra, neuf transitions, personnages et ancrage du lieu cadrés.');
+
+// QP10.1: unique, reproducible, non-interactive atmosphere behind both actors.
+const motifs=new Set();
+for(const world of attractions){
+ const art=atmosphereArt(world);
+ const match=art.match(/data-cinema-atmosphere="([^"]+)"/);
+ assert.ok(match);motifs.add(match[1]);
+ assert.equal(art,atmosphereArt(world));
+ assert.equal((art.match(/<(?:ellipse|path|circle|rect) /g)||[]).length,30);
+ assert.ok(art.includes('pointer-events="none"')&&art.includes('aria-hidden="true"'));
+ assert.ok(!/<(?:animate|script|image|filter)\b/i.test(art));
+ const scene=cinemaArt(world,'','','');
+ assert.ok(scene.indexOf('data-cinema-atmosphere')<scene.indexOf('data-dialogue-actor="guide"'));
+}
+assert.equal(motifs.size,9);assert.equal(atmosphereArt({kind:'unknown'}),'');
+console.log('QP10_ATMOSPHERE_OK : 9 motifs distincts, 270 éléments déterministes, aucun mouvement automatique.');
