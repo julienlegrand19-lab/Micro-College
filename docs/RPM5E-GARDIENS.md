@@ -1,0 +1,17 @@
+# Les Gardiens des Royaumes — RPM 5e (R5.1)
+Base : QP15 candidat 7bcdca63. Branche indépendante rpm-5e-gardiens. Aucun changement de D1 ou du site officiel.
+Source : BO n°10 du 5 mars 2026, arrêté du 18 février 2026, NOR MENE2602912A, annexe 2 mathématiques cycle 4. Application 5e à la rentrée 2026-2027.
+https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A
+Couverture projetée (pas une progression annuelle imposée) :
+- Soléane : opérations, sens des opérations, division décimale, priorités, distributivité numérique, vocabulaire, multiples/diviseurs, divisibilité 3/9, algorithme numérique. R5.1 : 15 défis, trois stations ; vocabulaire et certaines tâches complexes restent à couvrir.
+- Nivéria : nombres relatifs (droite graduée, comparaison, opposé, valeur absolue, addition/soustraction, parenthèses, problèmes). Pas de produit/division de relatifs comme attendu 5e.
+- Archipel des fractions : comparaison, addition/soustraction à dénominateurs quelconques, problèmes.
+- Astral : carré/cube, carrés 0–12, cube de 10, expressions numériques/littérales simples avec puissances.
+- Atelier des inconnues : formules, substitution, égalités, nature des expressions, distributivité simple, réduction ax+b, preuve, contre-exemple, conjectures, inconnue et équations ax=c ou x+b=c par opérations inverses.
+- Cartographes : abscisses et coordonnées ; perspectives et patrons, volumes des prismes droits/cylindres, conversions, aire du disque.
+- Cité des bâtisseurs : symétrie centrale, angles et parallélisme, triangles (constructions, somme des angles et preuve, hauteurs, médianes et égalité des aires, médiatrices/cercle), parallélogrammes et particuliers, aires/conversions.
+- Observatoire : données, effectifs/fréquences, représentations, moyenne simple ; vocabulaire du hasard, équiprobabilité, expérimentation matérielle et relevés. Le jeu ne remplace pas l'expérience matérielle ni le tableur.
+- Port marchand : proportions, pourcentages, coefficient, échelles et vitesses, tableaux/graphiques ; relation en fonction de, tableaux de valeurs, points, lecture de courbes, formules simples, proportionnalité graphique.
+- Automates : séquences, entrées/sorties, expressions par blocs, calcul de formules, prédiction, modification de paramètres, boucle inconditionnelle à répétitions fixées. Variable limitée à la lecture d'une donnée saisie ; pas de conditions comme objectif 5e.
+Les automatismes et objectifs détaillés seront suivis un par un avant publication complète. Aucun des royaumes futurs n'est déclaré couvert.
+R5.1 : sauvegarde locale d'entraînement uniquement, score /20 au premier essai, remédiation sur erreur, profil connecté en lecture seule et familier équipé ; pas de remontée de note ou validation officielle. Pas de nouvel inventaire. Ne pas annoncer une intégration D1. 
