@@ -1,7 +1,7 @@
 name: P15 — audit et paquet candidat
 on:
   push:
-    branches: [rpm-p14-items-defis]
+    branches: [rpm-qualite-parc]
   workflow_dispatch:
 permissions:
   contents: read
