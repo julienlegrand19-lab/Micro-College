@@ -212,7 +212,7 @@ try{
  await mkdir('artifacts/audit/qp15',{recursive:true});
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
  let identityChecks=0;
- const canvasIdentity=async (profile,game)=>ev('(async()=>{const {appearance}=await import("/pyramides/rules.mjs");const {drawAdventureIdentity}=await import("/shared/cinematic-portrait.mjs");const canvas=document.getElementById("playerPortrait"),expected=document.createElement("canvas"),p='+JSON.stringify(profile)+';drawAdventureIdentity(expected,AstreonHero120,appearance(p),{species:p.pet==="dragon-emeraude"?"dragon":null,light:'+JSON.stringify("LIGHT")+',frame:{actorCue:{expression:.32}}});return canvas.width===384&&canvas.height===416&&canvas.toDataURL()===expected.toDataURL();})()'.replace('"LIGHT"',JSON.stringify(game==='pyramides'?'daylight':'crystal')));
+ const canvasIdentity=async (profile,game)=>ev('(async()=>{const {appearance}=await import("/pyramides/rules.mjs");const {drawAdventureIdentity}=await import("/shared/cinematic-portrait.mjs");const canvas=document.getElementById("playerPortrait"),expected=document.createElement("canvas"),p='+JSON.stringify(profile)+';drawAdventureIdentity(expected,AstreonHero120,appearance(p),{species:p.pet==="dragon-emeraude"?"dragon":null,light:'+JSON.stringify(game==='pyramides'?'daylight':'crystal')+',frame:{actorCue:{expression:.32}}});return canvas.width===384&&canvas.height===416&&canvas.toDataURL()===expected.toDataURL();})()');
  for(const game of ['pyramides','alchimiste']){
   mockIdentity=profileA;mockRevision=7;
   const path='/'+game+'/index.html?compte=1&qp15test=1';
