@@ -83,10 +83,15 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
   const a=A+M,b=A+B,c=A+N,d=A+C;
   const intro=stage===0?'Dans '+A+B+C+', '+M+' ∈ ['+b+'], '+N+' ∈ ['+d+'] et ('+M+N+') ∥ ('+B+C+').':'En nœud papillon, '+B+', '+A+', '+M+' sont alignés dans cet ordre, de même que '+C+', '+A+', '+N+'. ('+B+C+') ∥ ('+M+N+').';
   q.opts=[c+'/'+d,d+'/'+c,b+'/'+a];set(intro+' Quel rapport est égal à '+a+'/'+b+' ?',q.opts[0],'Compare les longueurs correspondantes.');
- }else if(stage===2&&index===4){
-  const yes=n(0,1)===1,z=an+(yes?0:1);q.opts=['Thalès direct','Réciproque de Thalès','Contraposée de Thalès'];
-  set('M ∈ [AB], N ∈ [AC]. AM/AB = '+am+'/'+ab+' et AN/AC = '+z+'/'+ac+'. Quelle propriété permet de conclure sur le parallélisme ?',q.opts[yes?1:2],yes?'Les rapports sont égaux.':'Les rapports sont différents.');
- }else if((stage===0&&index===4)||(stage===1&&index===3)){const yes=n(0,1)===1,z=an+(yes?0:1);set('M ∈ [AB], N ∈ [AC]. AM/AB = '+am+'/'+ab+' et AN/AC = '+z+'/'+ac+'. Les droites (MN) et (BC) sont-elles parallèles ?',yes?'Oui':'Non',yes?'Les rapports sont égaux : réciproque de Thalès.':'Les rapports sont différents : contraposée.');}
+ }else if((stage===2&&index===4)||(stage===0&&index===4)||(stage===1&&index===3)){
+  // QP04: points distincts, alignements explicites, rapports comparés exactement.
+  const yes=n(0,1)===1,z=an+(yes?0:1),bow=stage===2&&index===4&&n(0,1)===1;
+  const setup=bow?'ABC est un triangle. B, A, M sont alignés dans cet ordre, de même que C, A, N. ':'ABC est un triangle. M appartient à [AB] et N à [AC], avec M et N distincts des extrémités. ';
+  const prompt=setup+'AM = '+am+', AB = '+ab+', AN = '+z+', AC = '+ac+'. ';
+  const help='D’une part AM × AC = '+am+' × '+ac+' = '+(am*ac)+'. D’autre part AN × AB = '+z+' × '+ab+' = '+(z*ab)+'. Donc AM/AB '+(yes?'=':'≠')+' AN/AC. '+(yes?'Les points sont alignés dans le même ordre : d’après la réciproque du théorème de Thalès, (MN) et (BC) sont parallèles.':'D’après la contraposée du théorème de Thalès, (MN) et (BC) ne sont pas parallèles.');
+  if(stage===2){q.opts=['Thalès direct','Réciproque de Thalès','Contraposée de Thalès'];set(prompt+'Quelle propriété permet de conclure sur le parallélisme ?',q.opts[yes?1:2],help);}
+  else set(prompt+'Les droites (MN) et (BC) sont-elles parallèles ?',yes?'Oui':'Non',help);
+ }
  }else if(id==='decimaux'){
   const a=n(1,9),b=n(1,9),c=n(1,9);
   if(base.type==='number'){
