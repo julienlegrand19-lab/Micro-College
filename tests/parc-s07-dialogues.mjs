@@ -194,3 +194,26 @@ for(const type of ['field','orbit','view','elevate','light','effects','unknown']
 for(const world of ['bat','leo'])assert.equal(renderInteraction('place',world),null);
 assert.ok(renderCue('success',8000).length>0);assert.equal(renderInteraction('success','cuisine'),null);
 console.log('QP11_INTERACTION_OK : 63 signatures, '+interactionSamples+' échantillons, actions ciblées et compatibilité historique.');
+
+// QP11.3: nine reproducible, finite melodic cadences with controlled peaks.
+const {renderVictory}=await import('../remediation/parc/son.mjs');
+const victorySignatures=new Set();
+let victoryPeak=0,victorySamples=0;
+for(const world of attractions){
+ for(const rate of [8000,22050]){
+  const samples=renderVictory(world.id,rate);
+  assert.ok(samples instanceof Float32Array);
+  assert.ok(samples.length/rate>=1.2&&samples.length/rate<=2);
+  assert.equal(samples[0],0);assert.equal(samples.at(-1),0);
+  assert.deepEqual(samples,renderVictory(world.id,rate));
+  let sum=0;
+  for(const v of samples){assert.ok(Number.isFinite(v)&&Math.abs(v)<.16);victoryPeak=Math.max(victoryPeak,Math.abs(v));sum+=v*v;}
+  assert.ok(Math.sqrt(sum/samples.length)>.005);
+  if(rate===8000)victorySignatures.add(Array.from(samples.filter((_,i)=>i%32===0),v=>v.toFixed(5)).join(','));
+  victorySamples+=samples.length;
+ }
+}
+assert.equal(victorySignatures.size,9);
+assert.equal(renderVictory('bat'),null);assert.equal(renderVictory('leo'),null);assert.equal(renderVictory('unknown'),null);
+assert.throws(()=>renderVictory('cuisine',1000));
+console.log('QP11_VICTORY_OK : neuf mélodies, deux fréquences, '+victorySamples+' échantillons, pic '+victoryPeak.toFixed(4)+'.');
