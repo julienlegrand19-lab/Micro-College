@@ -118,3 +118,8 @@ body[data-world] #mission select:focus-visible{
 .am-guide p{font-size:14px;line-height:1.35;color:#f5f4e3;margin:3px 0 0;overflow-wrap:anywhere}
 @media(max-width:420px){.am-guide{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:8px}.am-guide img{width:48px;height:48px}.am-guide p{font-size:13px}}
 @media(forced-colors:active){.am-guide{border:1px solid CanvasText}.am-guide strong,.am-guide p{color:CanvasText}}
+
+/* Q05 — distinct visual signature for Lintar; no changes to the exercises. */
+.am-guide[data-companion=lintar]{background:linear-gradient(115deg,#493126,#272631);border-color:#f1bc7860;border-left-color:#f1bc78}
+.am-guide[data-companion=lintar] strong{color:#ffd697}
+@media(forced-colors:active){.am-guide[data-companion=lintar]{border:1px solid CanvasText}.am-guide[data-companion=lintar] strong{color:CanvasText}}
