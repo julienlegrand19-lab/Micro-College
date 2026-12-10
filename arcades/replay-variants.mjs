@@ -82,7 +82,12 @@ export function variantQuestion(id,stage,index,base,rng=Math.random){
  }else if(id==='decimaux'){
   const a=n(1,9),b=n(1,9),c=n(1,9);
   if(base.type==='number'){
-   if(index===1&&stage===1)set('Écris '+a+' unités et '+b+' centièmes.',a+b/100,b+' centièmes = '+fr(b/100)+'.');
+   if(stage===2&&index===4){
+    const forward=n(1000,1900),extra=n(15,95),back=n(110,390);
+    const km=v=>fr(v/100);
+    set('Sur une trajectoire rectiligne, le vaisseau avance de '+km(forward)+' km puis de '+km(extra)+' km, et recule de '+km(back)+' km. À quelle distance du point de départ se trouve-t-il (en km) ?',(forward+extra-back)/100,km(forward)+' + '+km(extra)+' − '+km(back)+' = '+km(forward+extra-back)+' km.');
+   }
+   else if(index===1&&stage===1)set('Écris '+a+' unités et '+b+' centièmes.',a+b/100,b+' centièmes = '+fr(b/100)+'.');
    else if(stage===0&&index===2)set('Écris '+a+' unités et '+b+' dixièmes.',a+b/10,b+' dixièmes = '+fr(b/10)+'.');
    else{let x=a+b/10,y=c/100,sub=stage===2&&index===2,mult=stage===2&&index===3;if(mult){set('Trois modules de '+fr(+(x+y).toFixed(2))+' kg chacun : masse totale en kg ?',+(3*(x+y)).toFixed(2),'Multiplie la masse par trois.');}else set('Calcule '+fr(x)+(sub?' − ':' + ')+fr(y)+'.',+(sub?x-y:x+y).toFixed(2),'Aligne les virgules et calcule.');}
   }else if(stage===0&&index===1){q.opts=[String(a),String(b),String(c)];if(new Set(q.opts).size<3){q.opts=[String(b),String((b+1)%10),String((b+2)%10)];}set('Dans '+a+','+b+c+', quel est le chiffre des dixièmes ?',String(b),'Premier chiffre après la virgule.');}

@@ -1,0 +1,5 @@
+# Parc — passe QP01, 10 décembre 2026
+
+Base 0414890a23d6ee23545a673706e0acd9a7948426. Défaut observé : dans Expédition décimaux, étape 3 question 5, le générateur remplaçait le problème à trois déplacements du référentiel par une simple addition. Correction : trois déplacements variables en centièmes entiers, distance positive et correction explicite. 27 combinaisons isolées testées dans le moteur JS ; test de non-régression ajouté à replay-r01 (30 tentatives). Recette P15 complète et rendu navigateur à confirmer. Aucun changement de personnages, données, Worker, migrations ou publication.
+
+Grille initiale : décimaux — exactitude du nouveau calcul vérifiée isolément, diversité et maintien de l'objectif améliorés ; compétences, remédiation, plaisir, direction artistique, animation, ergonomie, stabilité globale et accessibilité non réévalués. Autres jeux : non évalués dans cette passe. Prochaine priorité : vérifier P15, puis inspecter les autres variantes qui simplifient les problèmes du référentiel.

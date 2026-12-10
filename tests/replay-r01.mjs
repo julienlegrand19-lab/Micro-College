@@ -12,6 +12,13 @@ for(const id of Object.keys(games)){
   for(let stage=0;stage<3;stage++)for(let i=0;i<5;i++){
    const q=attemptQuestions(id,stage,resumed)[i],base=questions(id,stage)[i];assert.equal(q.id,base.id);assert.equal(q.type,base.type);assert.equal(q.skill,base.skill);assert.ok(q.prompt&&q.help);
    if(q.type==='number')assert.ok(Number.isFinite(q.answer));
+   if(id==='decimaux'&&stage===2&&i===4){
+    const m=q.prompt.match(/avance de ([\d,]+) km puis de ([\d,]+) km, et recule de ([\d,]+) km/);
+    assert.ok(m,'Le problème final doit conserver ses trois déplacements');
+    const [a,b,c]=m.slice(1).map(x=>Math.round(Number(x.replace(',','.'))*100));
+    assert.equal(q.answer,(a+b-c)/100);
+    assert.ok(q.answer>0);
+   }
    if(q.type==='choice'||q.type==='bridge'){assert.ok(q.opts.includes(q.answer));assert.equal(new Set(q.opts).size,q.opts.length);}
    if(q.type==='bridge')assert.equal(q.a*q.a+q.b*q.b,q.answer*q.answer);
    if(q.type==='scale')assert.equal(q.am*q.ac,q.answer*q.ab);
