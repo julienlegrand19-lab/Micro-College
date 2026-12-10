@@ -10,7 +10,7 @@ export function variant(w,level,index){
   if(L===2){const [a,b,c,d,den]=pick([[1,2,1,3,6],[1,4,1,2,4],[1,3,1,6,6],[1,5,1,2,10],[2,3,1,6,6],[1,4,3,8,8],[1,3,1,4,12],[2,5,1,10,10]],k),n=den*(k<8?1:k<16?2:den<=6?3:1),num=a*den/b+c*den/d;return {...base,mode:'sum',n,num,den,addends:[[a,b],[c,d]],story:'Prépare '+a+'/'+b+' du gâteau pour le premier client, réserve cette portion, puis ajoute '+c+'/'+d+' du gâteau entier pour le deuxième client.',hint:'Les deux fractions se rapportent au gâteau entier. Utilise des parts de même taille avant de les additionner.'};}
   const den=pick([2,3,4],k),n=den*pick([2,3],Math.floor(k/4)),num=1+(Math.floor(k/3)%(den-1));return {...base,n,num,den,story:'Sélectionne '+num+'/'+den+' des '+n+' parts égales.',hint:'Divise le nombre de parts par le dénominateur, puis multiplie par le numérateur.'};}
  case 'program':{
-  const start=(L===2?8:1)+k%8,a=(L===2?-1:1)*(2+Math.floor(k/8)),b=2+k%3,label=(a<0?'−':' +'.trim())+Math.abs(a),ops=[[label,a],['×'+b,b]],reverse=k%2===1,repeat=L===3?2+k%3:1;
+  const start=(L===2?8:1)+k%8,a=(L===2?-1:1)*(2+Math.floor(k/8)),b=2+k%3,label=(a<0?'−':'+')+Math.abs(a),ops=[[label,a],['×'+b,b]],reverse=k%2===1,repeat=L===3?2+k%3:1;
   let target=start;for(let i=0;i<repeat;i++)target=reverse?target*b+a:(target+a)*b;
   return {...base,...(L===3?{mode:'loop'}:{}),start,target,ops,story:'Le robot part de '+start+'. Atteins '+target+' avec '+label+' et ×'+b+(L===3?' dans un bloc à répéter.':' une fois chacun.'),hint:'Observe le résultat après chaque instruction.'};}
  case 'depth':{
@@ -18,7 +18,7 @@ export function variant(w,level,index){
   if(L>=2){const middle=-1-((k*5+12)%24),last=middle===target?(middle===-24?-23:middle-1):middle;const end=last===start?(start===-24?-23:start-1):start;const route=L===2?[target,last]:[target,last,end===last?(last===-24?-23:last-1):end];return {...base,mode:'route',start,target:route.at(-1),route,story:'Depuis '+start+' m, relève les balises à '+route.join(' m, puis ')+' m.',hint:'Calcule chaque déplacement avec la différence entre les profondeurs.'};}
   return {...base,start,target,story:'Depuis '+start+' m, rejoins la balise à '+target+' m.',hint:'Remonter augmente la valeur signée ; descendre la diminue.'};}
  case 'proof':{
-  const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[7,24,25],[9,12,15]],k),[a,b,c0]=triple,c=L===1||k%2===0?c0:c0+1;
+  const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[7,24,25],[9,12,15]],k),[a,b,c0]=triple,c=L===1||(Math.floor(k/6)+L)%2===0?c0:c0+(L===3?2:1);
   return {...base,mode:'dossier',a,b,c,story:'ABC est un triangle tel que AB = '+b+' cm, AC = '+a+' cm et BC = '+c+' cm. Identifie le plus grand côté, puis établis la preuve.',hint:'Écris les deux expressions en lettres avant de comparer leurs valeurs.'};}
  case 'power':{
   const coefficient=10+(k*13+L*7)%90,exponent=pick(L===1?[2,3,4]:L===2?[-1,-2,-3,3,5]:[-6,-5,-4,6,7,8],k),target=coefficient/10*10**exponent;
