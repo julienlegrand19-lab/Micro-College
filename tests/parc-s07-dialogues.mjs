@@ -217,3 +217,30 @@ assert.equal(victorySignatures.size,9);
 assert.equal(renderVictory('bat'),null);assert.equal(renderVictory('leo'),null);assert.equal(renderVictory('unknown'),null);
 assert.throws(()=>renderVictory('cuisine',1000));
 console.log('QP11_VICTORY_OK : neuf mélodies, deux fréquences, '+victorySamples+' échantillons, pic '+victoryPeak.toFixed(4)+'.');
+
+// QP11.4: exercise the actual mixer lifecycle with an instrumented audio context.
+const {makeSound,mixLevels}=await import('../remediation/parc/son.mjs');
+assert.deepEqual(mixLevels(),{ambience:1,effects:1,victory:1});
+assert.deepEqual(mixLevels(true,true),{ambience:.22,effects:.28,victory:.35});
+let audio;
+class MixerContext{
+ constructor(){audio=this;this.currentTime=0;this.state='running';this.destination={};this.nodes=[];this.sources=[];}
+ createGain(){const gain={value:0,cancelScheduledValues(){},setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.value=v;},setTargetAtTime(v){this.value=v;}};const node={gain,connect(target){this.target=target;}};this.nodes.push(node);return node;}
+ createBuffer(){return {copyToChannel(){}};}
+ createBufferSource(){const node={connect(target){this.target=target;},disconnect(){this.disconnected=true;},start(){this.started=true;},stop(){this.stopped=true;}};this.sources.push(node);return node;}
+ async resume(){} async close(){this.state='closed';}
+}
+const mixer=makeSound('cuisine',{Context:MixerContext});
+assert.equal(mixer.cue('place'),false);assert.equal(await mixer.start(),true);
+const [master,ambienceBus,effectsBus,victoryBus]=audio.nodes;
+assert.equal(audio.sources[0].target,ambienceBus);
+assert.equal(mixer.cue('place'),true);const effect=audio.sources.at(-1);assert.equal(effect.target,effectsBus);
+mixer.setSpeaking(true);assert.equal(ambienceBus.gain.value,.22);assert.equal(mixer.cue('place'),false);
+mixer.setSpeaking(false);assert.equal(ambienceBus.gain.value,1);
+assert.equal(mixer.cue('success'),true);assert.ok(effect.stopped&&effect.disconnected);
+const win=audio.sources.at(-1);assert.equal(win.target,victoryBus);assert.equal(ambienceBus.gain.value,.35);
+assert.equal(mixer.cue('place'),false);mixer.setSpeaking(true);assert.equal(victoryBus.gain.value,.35);
+win.onended();assert.equal(ambienceBus.gain.value,.22);mixer.setSpeaking(false);assert.equal(ambienceBus.gain.value,1);
+mixer.setVolume(.9);assert.equal(master.gain.value,.65);mixer.stop();assert.equal(master.gain.value,0);assert.equal(mixer.cue('success'),false);
+await mixer.close();
+console.log('QP11_MIX_OK : trois bus, priorité voix et victoire, annulation des bruitages, volume et arrêt.');
