@@ -1,4 +1,5 @@
 // Original vector cast; decorative, independent of the mathematical state.
+import {faceProfile,faceArt,robotFace} from './guide-faces.mjs';
 import {guidePose,armPath} from './guide-rig.mjs';
 import {walkArt,walkPose} from './guide-walk.mjs';
 import {characterDesign,faceShape,hairArt,portraitDetails,costumeDetails} from './guide-design.mjs';
@@ -20,18 +21,18 @@ export function guideArt(id,phase='idle',portrait=false,walking=false,guest=fals
  body+=p('M-13 -23V-5Q0 8 13 -5V-23Z',skin,'stroke="#593d36" stroke-opacity=".4" stroke-width="1"');
  body+='<g data-astreon-head="true"><g data-anatomy-head="true" transform="translate(0 -18) scale('+anatomy.headX+' '+anatomy.headY+') translate(0 18)">';
  if(style==='robot'){
- body+=p('M-39 -87Q0 -105 39 -87L44 -36Q30 -15 0 -15T-44 -36Z','#819ca4','stroke="#d4eeee" stroke-width="3"')+p('M-32 -66Q0 -74 32 -66V-40Q0 -32 -32 -40Z','#183a4a')+'<g data-astreon-pupils="true">'+c(-15,-53,7,'#a8ffe5')+c(15,-53,7,'#a8ffe5')+'</g>'+p('M-13 -29h26','none','stroke="#d4eeee" stroke-width="3"')+p('M0 -92V-105','none','stroke="#d4eeee" stroke-width="4"')+c(0,-108,6,'#a8ffe5');
+ body+=p('M-39 -87Q0 -105 39 -87L44 -36Q30 -15 0 -15T-44 -36Z','#819ca4','stroke="#d4eeee" stroke-width="3"')+robotFace()+(guest||portrait||walking?'':p('M-13 -29h26','none','stroke="#d4eeee" stroke-width="3"'))+p('M0 -92V-105','none','stroke="#d4eeee" stroke-width="4"')+c(0,-108,6,'#a8ffe5');
  }else{
  body+=p('M-40 -58Q-45 -101 0 -103Q45 -102 41 -52L33 -24 -34 -22Z',hair);
  body+=c(-35,-53,8,skin)+c(35,-53,8,skin)+p('M-39 -55q5 -3 5 4M39 -55q-5 -3 -5 4','none','stroke="#805b49" stroke-opacity=".65" stroke-width="1.5"')+p(faceShape(design.face),skin,'stroke="#3d3130" stroke-width="1.2"')+headVolume(anatomy,skin)+hairArt(design.haircut,hair)+portraitDetails(design,skin,hair);
- body+=p('M-27 -62q8 -5 16 0M11 -62q8 -5 16 0','none','stroke="'+hair+'" stroke-width="3" stroke-linecap="round"')+'<g class="guideEyesV123">'+c(-18,-52,5,'#fff5de')+c(18,-52,5,'#fff5de')+'<g data-astreon-pupils="true">'+c(-16,-52,3.2,'#5c7975')+c(20,-52,3.2,'#5c7975')+c(-16,-52,1.8,'#26363a')+c(20,-52,1.8,'#26363a')+c(-17,-53,0.8,'#fff3d4')+c(19,-53,.8,'#fff3d4')+'</g></g>'+p('M0 -51l-4 12 7 1','none','stroke="#835b46" stroke-width="1.5"')+c(-24,-40,5,'#c47b68','opacity=".21"')+c(24,-40,5,'#c47b68','opacity=".21"')+p(win?'M-12 -30Q0 -14 12 -30Z':hint?'M-9 -29Q0 -34 9 -29':'M-9 -29Q0 -24 9 -29',win?'#733f3e':'none','stroke="#633f3a" stroke-width="2" stroke-linecap="round"');
+ body+=faceArt(faceProfile(id,guest),hair,pose,guest||portrait||walking);
  if(style==='chef')body+=p('M-35 -83Q-51 -103 -30 -112Q-27 -132 -6 -123Q9 -137 23 -120Q50 -125 43 -100L34 -82Z','#f3e7d2','stroke="#ad967f" stroke-width="2"');
  if(style==='diver'||style==='space')body+='<ellipse cx="0" cy="-60" rx="49" ry="55" fill="#a5e8ff" fill-opacity=".09" stroke="#bce6ed" stroke-width="5"/>'+p('M-34 -96Q-46 -76 -44 -56','none','stroke="#fff" stroke-opacity=".7" stroke-width="3"');
  if(style==='detective'||style==='host')body+=p('M-58 -82Q0 -70 58 -82L32 -91 25 -116Q0 -124 -25 -116L-32 -91Z',hair,'stroke="#d4b28b" stroke-width="2"');
  if(style==='builder'||style==='planner')body+=p('M-47 -81H47L34 -91Q34 -119 0 -120Q-34 -119 -34 -91Z','#e1b45b','stroke="#805c37" stroke-width="2"')+p('M0 -119V-91','none','stroke="#ffe3a2" stroke-width="5"');
  if(style==='artist')body+=p('M-39 -90Q-35 -123 13 -112Q41 -109 36 -82L-3 -86Z',coat,'stroke="#d7c6de" stroke-width="2"');
  }
- if(guest||portrait||walking)body+='<ellipse data-dialogue-mouth="true" cx="0" cy="-29" rx="6" ry=".7" fill="'+(style==='robot'?'#d4eeee':'#633f3a')+'"/>';
+ if(style==='robot'&&(guest||portrait||walking))body+='<ellipse data-dialogue-mouth="true" cx="0" cy="-29" rx="6" ry=".7" fill="'+(style==='robot'?'#d4eeee':'#633f3a')+'"/>';
  body+='</g></g></g>';
  const start=walkPose();return '<g data-guide="'+id+'" data-design="'+id+(guest?'-guest':'-lead')+'" data-anatomy="'+anatomy.headX+'-'+anatomy.headY+'-'+anatomy.shoulder+'-'+anatomy.waist+'" class="guideV123 '+pose+(walking?' astreonWalking':'')+'" '+(walking?'data-astreon-walk="true" data-walk-progress="0.000" ':'')+'pointer-events="none" transform="'+(walking?'translate('+start.x+' '+start.y+') scale('+start.scale+')':portrait?'translate(0 0)':'translate(88 342) scale(.86)')+'">'+body+(portrait||walking?'':label(0,164,g.name,17))+'</g>';
 }
