@@ -131,3 +131,36 @@ body[data-world] .guideMessage strong,body[data-world] .introDialogue strong{col
 #adventureJournal ol{margin:8px 0;padding-left:22px}
 #adventureJournal li{padding:5px 0;overflow-wrap:anywhere}
 #adventureChapter{font-weight:600}
+
+/* QP14.5: thematic interface identity, consistent focus and readable controls. */
+body[data-world=cuisine]{--qp14-accent:#f0c47e;--qp14-surface:#402d2e;--qp14-detail:#b96c4b}
+body[data-world=robots]{--qp14-accent:#9ee9df;--qp14-surface:#203941;--qp14-detail:#579da2}
+body[data-world=abyssia]{--qp14-accent:#a3e8df;--qp14-surface:#183d4b;--qp14-detail:#418f90}
+body[data-world=enquetes]{--qp14-accent:#e9cda6;--qp14-surface:#3a303c;--qp14-detail:#9a7486}
+body[data-world=andromede]{--qp14-accent:#c2d4ff;--qp14-surface:#252e4d;--qp14-detail:#6e82b2}
+body[data-world=city]{--qp14-accent:#e1e9b5;--qp14-surface:#2d4039;--qp14-detail:#67966b}
+body[data-world=hasards]{--qp14-accent:#ffd2a8;--qp14-surface:#463048;--qp14-detail:#ad758b}
+body[data-world=miroirs]{--qp14-accent:#e1d3ff;--qp14-surface:#30344e;--qp14-detail:#8c88be}
+body[data-world=solides]{--qp14-accent:#f2d5ad;--qp14-surface:#423930;--qp14-detail:#ad9372}
+body[data-world] #missionControls{background:linear-gradient(150deg,var(--qp14-surface,#273e48),#172832 70%);border-top:3px solid var(--qp14-accent,#e5c28b)}
+body[data-world] #missionTitle{color:var(--qp14-accent,#e5c28b);overflow-wrap:anywhere}
+body[data-world] .activityControls button[aria-pressed=true]{background:var(--qp14-accent,#e5c28b);color:#18282d;border-color:var(--qp14-accent,#e5c28b)}
+body[data-world] .primary:not(:disabled){background:linear-gradient(135deg,var(--qp14-accent,#e9cb93),#e6c69a);color:#18282d}
+body[data-world] .guideMessage,body[data-world] .variantPanel{border-color:var(--qp14-detail,#718080)}
+body[data-world] .sceneTop{box-shadow:inset 0 -2px 0 var(--qp14-detail,#718080)}
+body[data-world] #exploreObservation{border-left-color:var(--qp14-accent,#e5c28b)}
+/* QP14.6: brief opacity-only scene entrances, never delay interaction. */
+#introDialog[open] .introPoster,#exploreDialog[open] .exploreLayout{animation:qp14SceneIn .28s ease-out both}
+#worldOutcome:not([hidden]){animation:qp14SceneIn .22s ease-out both}
+@keyframes qp14SceneIn{from{opacity:.55}to{opacity:1}}
+.calmImmersion #introDialog[open] .introPoster,.calmImmersion #exploreDialog[open] .exploreLayout,.calmImmersion #worldOutcome{animation:none!important}
+@media(prefers-reduced-motion:reduce){#introDialog[open] .introPoster,#exploreDialog[open] .exploreLayout,#worldOutcome{animation:none!important}}
+/* QP14.7: visual hierarchy and shared responsive spacing. */
+#missionControls,.scenePanel{min-width:0}
+#missionControls .readout{line-height:1.35;overflow-wrap:anywhere}
+#missionControls .activityControls label{min-width:0;overflow-wrap:anywhere}
+#missionControls .variantPanel summary{color:var(--qp14-accent,#f1d59d)}
+#exploreDialog,#introDialog{border-color:var(--qp14-detail,#718080)}
+#exploreDialog .exploreTalk,#introDialog .introDialogue{background:linear-gradient(135deg,var(--qp14-surface,#233846),#203540)}
+#exploreDialog button:focus-visible,#introDialog button:focus-visible{outline-offset:2px}
+@media(max-width:600px){#missionControls{padding:14px}#missionControls .activityControls{gap:7px}#missionControls .activityControls .wide{padding-inline:9px}}
