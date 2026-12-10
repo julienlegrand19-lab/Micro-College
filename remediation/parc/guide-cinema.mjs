@@ -73,6 +73,7 @@ export function atmosphereArt(w){
  }
  for(let i=0;i<24;i++){
   const x=24+(i*137+31)%912,y=30+(i*79+17)%300,d=2+i%4;
+  s+='<g data-cinema-particle="'+motif+'" data-particle-phase="'+(i%4)+'">';
   if(motif==='steam')s+=p('M'+x+' '+y+'q-8 -9 0 -18t0 -18','none','stroke="'+tint+'" stroke-width="2" opacity="'+opacity+'" stroke-linecap="round"');
   else if(motif==='bubble')s+=c(x,y,d+2,'none','stroke="'+tint+'" stroke-width="1.2" opacity="'+opacity+'"');
   else if(motif==='signal')s+=r(x,y,2*d+2,2,tint,'opacity="'+opacity+'" rx="1"');
@@ -81,6 +82,7 @@ export function atmosphereArt(w){
   else if(motif==='star'||motif==='spark')s+=p('M'+(x-d)+' '+y+'h'+(2*d)+'m-'+d+' -'+d+'v'+(2*d),'none','stroke="'+tint+'" stroke-width="1.2" opacity="'+opacity+'"');
   else if(motif==='grain')s+=r(x,y,d,d,tint,'opacity="'+opacity+'" rx="1"');
   else s+=c(x,y,d*.55,tint,'opacity="'+opacity+'"');
+  s+='</g>';
  }
  return g(s,'data-cinema-atmosphere="'+motif+'" pointer-events="none" aria-hidden="true"');
 }
