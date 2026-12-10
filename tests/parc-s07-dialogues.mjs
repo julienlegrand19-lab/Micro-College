@@ -373,3 +373,29 @@ for(const world of attractions){
 }
 assert.equal(architectureStyles.size,9);assert.equal(architecturalArt({kind:'unknown'}),'');
 console.log('QP14_ARCHITECTURE_OK : neuf architectures originales, '+architectureShapes+' formes, séparées des interactions mathématiques.');
+
+// QP14.2–7: audit art coverage, bounded SVG content, costume details and contrast.
+const {materialArt,propArt}=await import('../remediation/parc/atelier-decor.mjs');
+const {costumeFinish,characterDesign}=await import('../remediation/parc/guide-design.mjs');
+const materialKinds=new Set(),props=new Set(),accentColors=new Set();
+function luminance(hex){const rgb=hex.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];}
+for(const world of attractions){
+ const mat=materialArt(world),prop=propArt(world),scene=backdrop(world);
+ assert.equal((mat.match(/<path\b/g)||[]).length,48);
+ for(const art of [mat,prop]){
+  assert.ok(art.includes('pointer-events="none"')&&art.includes('aria-hidden="true"'));
+  assert.ok(!/(?:NaN|Infinity)|<script\b|<image\b|data-sector=/.test(art));assert.ok(scene.includes(art));
+ }
+ assert.equal(mat,materialArt(world));assert.equal(prop,propArt(world));
+ materialKinds.add(mat.match(/data-qp14-material="([^"]+)"/)[1]);props.add(prop.match(/data-qp14-prop="([^"]+)"/)[1]);
+ for(const guest of [false,true]){
+  const d=characterDesign(world.id,guest),art=guideArt(world.id,'idle',false,true,guest);
+  assert.ok(art.includes(costumeFinish(d.style)));assert.equal((art.match(/data-qp14-costume=/g)||[]).length,1);
+ }
+ const accent=motionCSS.match(new RegExp('body\\[data-world='+world.id+'\\]\\{--qp14-accent:#([0-9a-f]{6})'))?.[1];
+ assert.ok(accent);accentColors.add(accent);assert.ok((luminance(accent)+.05)/(luminance('18282d')+.05)>=4.5);
+}
+assert.equal(materialKinds.size,9);assert.equal(props.size,9);assert.equal(accentColors.size,9);
+assert.ok(motionCSS.includes('@keyframes qp14SceneIn{from{opacity:.55}to{opacity:1}}'));
+assert.ok(motionCSS.includes('.calmImmersion #introDialog[open] .introPoster'));
+console.log('QP14_FINISH_OK : neuf matières, 432 marques, neuf accessoires, 18 costumes, neuf accents contrastés et transitions désactivables.');
