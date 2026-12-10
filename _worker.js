@@ -1430,15 +1430,24 @@ function variantQuestion(id,stage,index,base,rng=Math.random){
   q={...base,...practiceStage(base,rng),name:base.name};
   if(base.type==='bridge'){const [a,b,h]=triple(n);q.a=a;q.b=b;q.opts=[h-1,h+2,h,h+4];set('Deux côtés de l’angle droit mesurent '+a+' m et '+b+' m. Choisis l’hypoténuse.',h,a+'² + '+b+'² = '+h*h+'.');}
   if(base.type==='cargo'){const d=n(2,8),m=n(2,Math.floor(36/d)),a=n(1,d-1);q.total=d*m;set('Charge '+a+'/'+d+' des '+q.total+' caisses.',a*m,q.total+' ÷ '+d+' × '+a+' = '+a*m+' caisses.');}
-  if(base.type==='sign'&&stage===1&&index===4){const a=signed(),b=signed(),c=signed();set('Quel est le signe de '+[a,b,0,c].map(fmt).join(' × ')+' ?', '0','Un facteur nul donne un produit nul.');}
+  if(base.type==='sign'){
+   // QP05: preserve the increasing number of factors at each original slot.
+   const count=stage===0?2:stage===1?(index===0?3:index===1?4:3):(index===0?3:5);
+   const values=Array.from({length:count},signed);
+   if(stage===1&&index===4)values[n(0,count-1)]=0;
+   const negatives=values.filter(v=>v<0).length,zero=values.includes(0);
+   set('Quel est le signe de '+values.map(fmt).join(' × ')+' ?',zero?'0':negatives%2?'−':'+',
+    zero?'Un facteur est nul : le produit est nul, quel que soit le signe des autres facteurs.':
+    'Le produit contient '+negatives+' facteur(s) négatif(s). '+(negatives%2?'Ce nombre est impair : le produit est négatif.':'Ce nombre est pair : le produit est positif.'));
+  }
  }else if(id==='signes'){
   if(base.type==='number'){
    const a=signed(),b=signed(),c=n(2,9);
-   if(stage===2&&index===2)set('Calcule '+fmt(a*b)+' ÷ '+fmt(b)+'.',a,fr(a*b)+' ÷ '+fr(b)+' = '+fr(a)+'.');
-   else if(stage===2&&index===3){const d=n(1,8),e=d+n(1,8);set('Calcule '+fmt(a)+' × ('+d+' − '+e+').',a*(d-e),'Calcule d’abord '+d+' − '+e+' = '+fr(d-e)+'.');}
+   if(stage===2&&index===2)set('Calcule '+fmt(a*b)+' ÷ '+fmt(b)+'.',a,'Les nombres sont de '+((a*b>0)===(b>0)?'même signe : quotient positif.':'signes contraires : quotient négatif.')+' '+Math.abs(a*b)+' ÷ '+Math.abs(b)+' = '+Math.abs(a)+'. Donc '+fmt(a*b)+' ÷ '+fmt(b)+' = '+fr(a)+'.');
+   else if(stage===2&&index===3){let d=n(1,9),e=n(1,9);const diff=d-e;set('Calcule '+fmt(a)+' × ('+d+' − '+e+').',a*diff,'Calcule d’abord la parenthèse : '+d+' − '+e+' = '+fr(diff)+'. Puis '+fmt(a)+' × '+fmt(diff)+' = '+fr(a*diff)+'.');}
    else if(stage===0&&index===3){const d=n(2,9);set('La température baisse de '+d+' °C chaque heure pendant '+c+' heures. Quelle est la variation totale ?',-d*c,c+' × '+fmt(-d)+' = '+fr(-d*c)+'.');}
-   else if(stage===1&&index===3)set('Calcule '+fmt(a)+' × '+fmt(b)+' × '+c+'.',a*b*c,'Calcule d’abord '+fmt(a)+' × '+fmt(b)+'.');
-   else set('Calcule '+fmt(a)+' × '+fmt(b)+'.',a*b,'Applique la règle des signes puis multiplie les distances à zéro.');
+   else if(stage===1&&index===3){const third=signed();set('Calcule '+fmt(a)+' × '+fmt(b)+' × '+fmt(third)+'.',a*b*third,'Calcule d’abord '+fmt(a)+' × '+fmt(b)+' = '+fr(a*b)+'. Puis '+fmt(a*b)+' × '+fmt(third)+' = '+fr(a*b*third)+'.');}
+   else set('Calcule '+fmt(a)+' × '+fmt(b)+'.',a*b,'Les deux facteurs sont de '+((a>0)===(b>0)?'même signe : produit positif.':'signes contraires : produit négatif.')+' '+Math.abs(a)+' × '+Math.abs(b)+' = '+Math.abs(a*b)+'. Donc le produit vaut '+fr(a*b)+'.');
   }else if(index===4&&stage===0){const a=n(2,12),b=n(2,12);q.opts=[fmt(-a)+' × '+fmt(-b),a+' × '+b,fmt(-a)+' × '+b];set('Quel produit est négatif ?',q.opts[2],'Un seul facteur négatif donne un produit négatif.');}
   else if(index===4&&stage===2){const a=n(2,8),b=n(a,12);set('Un produit non nul de '+b+' facteurs dont '+a+' sont négatifs est…',a%2?'négatif':'positif','La parité du nombre de facteurs négatifs détermine le signe.');}
  }else if(id==='pythagore'){
