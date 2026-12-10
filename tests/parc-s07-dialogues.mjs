@@ -171,3 +171,26 @@ for(const world of attractions){
 assert.equal(signatures.size,9);
 assert.equal(ambienceTexture('bat',.5,.04,.22),0);assert.equal(ambienceTexture('leo',.5,.04,.22),0);
 console.log('QP11_AMBIENCE_OK : neuf textures, 1728000 échantillons, pic '+maxPeak.toFixed(4)+', RMS minimal '+minRms.toFixed(4)+'.');
+
+// QP11.2: distinct, bounded, deterministic cues; no cue on typing or camera changes.
+const {renderInteraction,interactionCue,renderCue}=await import('../remediation/parc/son.mjs');
+const interactionSignatures=new Set();
+let interactionSamples=0;
+for(const world of attractions){
+ for(const kind of ['place','collect','draw','run','move','build','gate']){
+  const samples=renderInteraction(kind,world.id,8000);
+  assert.ok(samples instanceof Float32Array&&samples.length>=1440&&samples.length<=2560);
+  assert.equal(samples[0],0);assert.equal(samples.at(-1),0);
+  assert.deepEqual(samples,renderInteraction(kind,world.id,8000));
+  let sum=0;for(const value of samples){assert.ok(Number.isFinite(value)&&Math.abs(value)<=.055001);sum+=value*value;}
+  assert.ok(sum>0);
+  interactionSignatures.add(Array.from(samples.slice(0,400),v=>v.toFixed(7)).join(','));
+  interactionSamples+=samples.length;
+ }
+}
+assert.equal(interactionSignatures.size,63);
+assert.equal(interactionCue('collect'),'collect');assert.equal(interactionCue('layer'),'build');assert.equal(interactionCue('draw'),'draw');
+for(const type of ['field','orbit','view','elevate','light','effects','unknown'])assert.equal(interactionCue(type),null);
+for(const world of ['bat','leo'])assert.equal(renderInteraction('place',world),null);
+assert.ok(renderCue('success',8000).length>0);assert.equal(renderInteraction('success','cuisine'),null);
+console.log('QP11_INTERACTION_OK : 63 signatures, '+interactionSamples+' échantillons, actions ciblées et compatibilité historique.');
