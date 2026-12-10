@@ -2,7 +2,7 @@
 // Chromium and a local fake ASSETS binding. No access to live accounts or D1.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {readFile,mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join,extname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
@@ -133,7 +133,15 @@ try{
  const parkIds=['cuisine','robots','abyssia','enquetes','andromede','city','hasards','miroirs','solides'];
  const clickAction=async a=>ev('(()=>{const a='+JSON.stringify(a)+';const b=[...document.querySelectorAll("#controls button[data-action]")].find(b=>{const x=JSON.parse(b.dataset.action);return Object.keys(a).every(k=>x[k]===a[k]);});if(!b||b.disabled)throw Error("Control unavailable: "+JSON.stringify(a));b.click();return true;})()');
  const clickId=async id=>ev('document.getElementById('+JSON.stringify(id)+').click()');
- let parkVisits=0,parkSolved=0;
+ let parkVisits=0,parkSolved=0,visualCaptures=0;
+ await mkdir('artifacts/audit/qp14',{recursive:true});
+ async function capturePark(id,kind,selector){
+  const box=await ev('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');const b=e.getBoundingClientRect();return {x:b.x+scrollX,y:b.y+scrollY,width:b.width,height:b.height};})()');
+  assert.ok(box.width>100&&box.height>100&&box.x>=0&&box.y>=0,id+' '+kind+' screenshot bounds');
+  const png=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{...box,scale:1}});
+  const bytes=Buffer.from(png.data,'base64');assert.ok(bytes.length>10000,id+' '+kind+' screenshot content');
+  await writeFile('artifacts/audit/qp14/'+id+'-'+kind+'.png',bytes);visualCaptures++;
+ }
  for(const [width,height] of [[390,844],[1024,768]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
@@ -142,6 +150,7 @@ try{
    await go(path,'!!document.getElementById("verify")?.onclick && !!document.getElementById("controls").children.length');
    assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth+2'),id+' page overflow '+width);
    assert.equal(await ev('document.getElementById("soundToggle").getAttribute("aria-pressed")'),'false');
+   if(width===1024){assert.equal(await ev('document.querySelectorAll("#stage [data-qp14-material]").length'),1);await capturePark(id,'stage','#stage');}
    await clickId('exploreOpen');
    assert.equal(await ev('document.getElementById("exploreDialog").open'),true);
    assert.equal(await ev('document.querySelectorAll("[data-observation-marker]").length'),5);
@@ -151,8 +160,9 @@ try{
    assert.ok(await ev('document.getElementById("adventureChapter").textContent.includes("0/5 lieux restaurés")'));
    await clickId('exploreDialogue');
    assert.ok(await ev('document.getElementById("introDialog").open'));
+   if(width===1024){assert.equal(await ev('document.querySelectorAll("#introArt [data-qp14-costume]").length'),2);await capturePark(id,'intro','#introArt');}
    await clickId('introClose');await clickId('exploreClose');
-   await wait(()=>ev('!document.getElementById("exploreDialog").open && !document.getElementById("introDialog").open'),id+' return');
+   await wait(()=>ev('!document.getElementById("exploreDialog").open && !document.getElementById("introDialog").open && !document.getElementById("exploreArt").children.length && !document.getElementById("introArt").children.length'),id+' return');
    if(width===390){
     if(id==='cuisine')for(let i=0;i<6;i++)await clickAction({type:'toggle',i});
     if(id==='robots'){await clickAction({type:'append',i:0});await clickAction({type:'append',i:1});await clickAction({type:'run'});}
@@ -170,7 +180,7 @@ try{
     assert.equal(await ev('document.getElementById("feedback").className'),'good',id+' actual answer');
     assert.ok(await ev('document.getElementById("adventureChapter").textContent.includes("1/5 lieux restaurés")'));
     await clickId('exploreOpen');await clickId('exploreMission');
-    await wait(()=>ev('!document.getElementById("exploreDialog").open && !document.getElementById("verify").hidden'),id+' replay');
+    await wait(()=>ev('!document.getElementById("exploreDialog").open && !document.getElementById("exploreArt").children.length && !document.getElementById("verify").hidden'),id+' replay');
     assert.ok(await ev('document.getElementById("adventureChapter").textContent.includes("1/5 lieux restaurés")'));
     await clickId('variantStart');
     const before=await ev('["story","accessibleFacts"].map(id=>document.getElementById(id).textContent).join("|")');
@@ -185,6 +195,8 @@ try{
   }
  }
  await send('Emulation.clearDeviceMetricsOverride');await send('Emulation.setEmulatedMedia',{features:[]});
+ assert.equal(visualCaptures,18);
+ console.log('QP14_VISUAL_OK : '+visualCaptures+' captures des neuf ateliers et rencontres, contrôle des couches et cadrage.');
  console.log('QP13_BROWSER_OK : '+parkVisits+' ouvertures sur deux formats, '+parkSolved+' missions résolues, dialogues, observations et rejeu.');
  console.log('REPLAY_R08_CHROMIUM_OK : '+games+' jeux ouverts, 9 redémarrages et reprise, Delta chargé, aucun module JS manquant ni exception non gérée');
 }finally{ws?.close();browser?.kill();server.close();await sleep(500);if(temp)await rm(temp,{recursive:true,force:true}).catch(()=>{});}
