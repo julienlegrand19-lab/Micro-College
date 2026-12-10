@@ -16,6 +16,13 @@ export function guidePose(phase,time=0){
  const nod=(phase==='success'?pulse(t,.3,1.1,2.2):phase==='hint'?pulse(t,.05,.6,1.55):0)*4;
  return {arm,gaze:shift,nod,gesture};
 }
+// QP08: blend a conversational gesture in native units, using the same joint solver.
+export function conversationalArm(strength=0,style='explain'){
+ const g=clamp(Number.isFinite(strength)?strength:0,0,1);
+ const reach=style==='question'?[82,35]:style==='emphasis'?[90,25]:[87,42];
+ const end=[65+(reach[0]-65)*g,68+(reach[1]-68)*g];
+ return {arm:solveLeg(rest,end),gesture:g};
+}
 export function armPath(pose){return [pose.arm.hip,pose.arm.knee,pose.arm.ankle].map((p,i)=>(i?'L':'M')+p.map(x=>x.toFixed(3)).join(' ')).join('');}
 export function applyGuidePose(root,pose){
  if(!root)return;
