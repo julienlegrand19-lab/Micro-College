@@ -62,6 +62,36 @@ export function renderAmbience(world,rate=22050){
   out[i]=(wind+water+hum+music+birds+hearth+ambienceTexture(world,t,slow,fast))*fade;
  }out[0]=out[n-1]=0;return out;
 }
+// QP11.2: short, quiet, original cues for actual accepted manipulations.
+// Preserve the old public renderCue(kind,rate) behavior for other games.
+const interactionProfiles=Object.freeze({
+ cuisine:[330,1.3],robots:[180,2.1],abyssia:[140,.7],enquetes:[280,1.1],
+ andromede:[520,1.5],city:[220,.9],hasards:[440,1.8],miroirs:[390,2.7],solides:[160,.8]
+});
+const actionSounds=Object.freeze({
+ weigh:'place',reserve:'collect',toggle:'place',draw:'draw',append:'place',run:'run',
+ move:'move',collect:'collect',setCoefficient:'place',setExponent:'place',
+ coefficient:'place',exponent:'place',plot:'place',size:'place',point:'place',
+ baseSize:'place',layer:'build'
+});
+export function interactionCue(type){return Object.hasOwn(actionSounds,type)?actionSounds[type]:null;}
+export function renderInteraction(kind,world,rate=22050){
+ const profile=Object.hasOwn(interactionProfiles,world)?interactionProfiles[world]:null;
+ const shapes={place:[.18,1,1.15],collect:[.28,1,1.75],draw:[.23,1.3,.8],
+  run:[.32,.8,1.8],move:[.20,1.2,.7],build:[.24,1,.65],gate:[.32,.65,1.3]};
+ const shape=Object.hasOwn(shapes,kind)?shapes[kind]:null;
+ if(!profile||!shape)return null;
+ if(!Number.isInteger(rate)||rate<8000||rate>48000)throw Error('Fréquence invalide');
+ const [base,harmonic]=profile,[duration,start,end]=shape,n=Math.ceil(rate*duration),out=new Float32Array(n);
+ for(let i=0;i<n;i++){
+  const t=i/rate,u=t/duration,e=Math.sin(Math.PI*u)**2;
+  const phase=TAU*base*(start*t+(end-start)*t*t/(2*duration));
+  const body=.65*Math.sin(phase)+.23*Math.sin(phase*harmonic);
+  const texture=world==='robots'||world==='solides'?.12*Math.sin(phase*3.17):0;
+  out[i]=.055*e*(body+texture);
+ }
+ out[0]=out[n-1]=0;return out;
+}
 export function renderCue(kind,rate=22050){
  const tones={place:[392,523.251],success:[392,493.883,587.33,783.991],turn:[293.665,392],hint:[440]};
  const fs=tones[kind];if(!fs)throw Error('Signal inconnu');const length=.19*fs.length+.22,n=Math.ceil(length*rate),out=new Float32Array(n);
@@ -85,6 +115,6 @@ export function makeSound(world,{Context=globalThis.AudioContext||globalThis.web
    master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(volume,ctx.currentTime+.18);loop.start();enabled=true;emit();return true;
   }catch{if(ticket===epoch)stop();return false;}
  }
- function cue(kind){if(!enabled||!ctx||ctx.state!=='running'||cues.size>=3)return false;try{const s=ctx.createBufferSource();s.buffer=buffer(renderCue(kind));s.connect(master);cues.add(s);s.onended=()=>{cues.delete(s);s.disconnect();};s.start();return true;}catch{return false;}}
+ function cue(kind){if(!enabled||!ctx||ctx.state!=='running'||cues.size>=3)return false;try{const s=ctx.createBufferSource();s.buffer=buffer(renderInteraction(kind,world)||renderCue(kind));s.connect(master);cues.add(s);s.onended=()=>{cues.delete(s);s.disconnect();};s.start();return true;}catch{return false;}}
  return {start,stop,cue,enabled:()=>enabled,available:!!Context,setVolume(v){if(!Number.isFinite(v))return;volume=Math.min(.65,Math.max(0,v));if(enabled&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(volume,ctx.currentTime,.04);}},async close(){stop();closed=true;if(ctx){try{await ctx.close();}catch{}}}};
 }
