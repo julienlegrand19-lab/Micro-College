@@ -52,7 +52,7 @@ try{
  async function shot(name){const v=await send('Page.captureScreenshot',{format:'png'});const b=Buffer.from(v.data,'base64');assert.ok(b.length>10000);await writeFile(out+'/'+name+'.png',b);}
  const saved=()=>ev('JSON.parse(localStorage.getItem('+JSON.stringify(key)+'))');
  async function click(id){await ev('document.getElementById('+JSON.stringify(id)+').click()');}
- async function station(i){await ev('document.querySelector("#quests [data-station="+JSON.stringify('+i+')+"]").click()');await wait(()=>ev('document.getElementById("mission").open'),'mission open');}
+ async function station(i){await ev('document.querySelectorAll("#quests button")['+i+'].click()');await wait(()=>ev('document.getElementById("mission").open'),'mission open');}
  async function submit(q,val){const value=JSON.stringify(String(val));await ev('(()=>{const v='+value+',n=document.querySelector("#response input[name=answer]");if(n.type==="radio"){[...document.querySelectorAll("#response input")].find(x=>x.value===v).click();}else n.value=v;document.getElementById("form").requestSubmit();})()');}
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await send('Emulation.setDeviceMetricsOverride',{width:1024,height:768,deviceScaleFactor:1,mobile:false});
