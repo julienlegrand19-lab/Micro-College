@@ -17,8 +17,22 @@ const assets={async fetch(req){
  return new Response('Not found',{status:404});
 }};
 const mockAccounts=new Map();
+const profileA={character:'mage-f',skin:'#85563f',hair:'#30283c',base:'#765697',garment:'scholar',trim:'#c3d1db',headwear:'none',hairstyle:'longwaves',cape:'cape-nil',magic:'',head:'',pet:'dragon-emeraude'};
+const profileB={...profileA,character:'scout',skin:'#e1b68c',hair:'#9d5137',base:'#397b85',garment:'traveler',hairstyle:'crew',cape:'',pet:''};
+let mockIdentity=profileA,mockRevision=7,identityWrites=0;
 const server=createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1');
+ // QP15 account fixtures deliberately bypass only the authenticated HTML route;
+ // all packaged JS, styling, API calls and the actual canvas renderer are real.
+ if(u.searchParams.get('qp15test')==='1'&&['/pyramides/index.html','/alchimiste/index.html'].includes(u.pathname)){
+  const page=await assets.fetch(new Request('http://127.0.0.1:'+server.address().port+u.pathname));
+  res.writeHead(page.status,Object.fromEntries(page.headers));res.end(Buffer.from(await page.arrayBuffer()));return;
+ }
+ if(['/api/college/avatar/state','/api/college/alchimiste/state'].includes(u.pathname)){
+  if(req.method!=='GET'){identityWrites++;res.writeHead(405);res.end('{}');return;}
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({classe:'4 Test',done:[],owned:['cape-nil','dragon-emeraude'],avatar:mockIdentity,avatarRevision:mockRevision,customized:true,attempts:0,practice:0,first:{}}));return;
+ }
+ if(u.pathname==='/api/college/avatar/equip'){identityWrites++;res.writeHead(409);res.end('{}');return;}
  if(u.pathname.startsWith('/api/college/expeditions/')){
   const data=req.method==='POST'?JSON.parse(await new Promise(resolve=>{let b='';req.on('data',x=>b+=x);req.on('end',()=>resolve(b));})):{};
   const id=u.searchParams.get('jeu')||data.jeu;let g=mockAccounts.get(id)||{};
@@ -194,6 +208,40 @@ try{
    checkErrors(path);parkVisits++;
   }
  }
+ // QP15: actual account avatars and equipped pets on the two narrative games.
+ await mkdir('artifacts/audit/qp15',{recursive:true});
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ let identityChecks=0;
+ const canvasIdentity=async (profile,game)=>ev('(async()=>{const {appearance}=await import("/pyramides/rules.mjs");const {drawAdventureIdentity}=await import("/shared/cinematic-portrait.mjs");const canvas=document.getElementById("playerPortrait"),expected=document.createElement("canvas"),p='+JSON.stringify(profile)+';drawAdventureIdentity(expected,AstreonHero120,appearance(p),{species:p.pet==="dragon-emeraude"?"dragon":null,light:'+JSON.stringify("LIGHT")+',frame:{actorCue:{expression:.32}}});return canvas.width===384&&canvas.height===416&&canvas.toDataURL()===expected.toDataURL();})()'.replace('"LIGHT"',JSON.stringify(game==='pyramides'?'daylight':'crystal')));
+ for(const game of ['pyramides','alchimiste']){
+  mockIdentity=profileA;mockRevision=7;
+  const path='/'+game+'/index.html?compte=1&qp15test=1';
+  await go(path,'document.getElementById("status")?.textContent.includes("inventaire synchronisé")');
+  assert.equal(await ev('document.getElementById("playerPortrait").dataset.character'),'mage-f');
+  assert.equal(await ev('document.getElementById("playerPortrait").dataset.companion'),'dragon');
+  assert.ok(await canvasIdentity(profileA,game),game+' profile A exact pixels');
+  const before=await ev('document.getElementById("playerPortrait").toDataURL()');
+  // A real GET refresh through the visibility/focus callback; no equip write.
+  mockIdentity=profileB;mockRevision=8;await ev('window.dispatchEvent(new Event("focus"))');
+  await wait(()=>ev('document.getElementById("playerPortrait").dataset.character==="scout"'),game+' account refresh');
+  assert.equal(await ev('document.getElementById("playerPortrait").dataset.companion'),'');
+  assert.ok(await canvasIdentity(profileB,game),game+' profile B exact pixels');
+  assert.notEqual(await ev('document.getElementById("playerPortrait").toDataURL()'),before);
+  mockIdentity=profileA;mockRevision=9;await ev('window.dispatchEvent(new Event("focus"))');
+  await wait(()=>ev('document.getElementById("playerPortrait").dataset.companion==="dragon"'),game+' restored profile');
+  await ev('document.querySelector("#questList .questCard[data-state=active]").click()');
+  await wait(()=>ev('document.getElementById("talk").open'),game+' first mission');
+  assert.ok(await ev('document.getElementById("npcPortrait").width===384 && document.getElementById("npcPortrait").height===416'));
+  assert.ok(await ev('document.getElementById("npcPortrait").toDataURL()!==document.getElementById("playerPortrait").toDataURL()'));
+  assert.ok(await ev('document.getElementById("npcCaption").textContent.length>0&&document.getElementById("playerCompanion").textContent.includes("Émeraude")'));
+  assert.ok(await ev('document.getElementById("talk").scrollWidth<=document.getElementById("talk").clientWidth+2'));
+  assert.ok(await canvasIdentity(profileA,game));
+  const png=await send('Page.captureScreenshot',{format:'png'});
+  await writeFile('artifacts/audit/qp15/'+game+'-mobile-dialogue.png',Buffer.from(png.data,'base64'));
+  await clickId('close');checkErrors(path);identityChecks+=3;
+ }
+ assert.equal(identityWrites,0);
+ console.log('QP15_IDENTITY_OK : '+identityChecks+' contrôles de profil et de rendu exact, deux dialogues HD, aucun changement de profil envoyé.');
  await send('Emulation.clearDeviceMetricsOverride');await send('Emulation.setEmulatedMedia',{features:[]});
  assert.equal(visualCaptures,18);
  console.log('QP14_VISUAL_OK : '+visualCaptures+' captures des neuf ateliers et rencontres, contrôle des couches et cadrage.');
