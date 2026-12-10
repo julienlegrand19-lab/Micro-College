@@ -352,3 +352,24 @@ for(const world of attractions){
  }
 }
 console.log('QP13_SOLVABILITY_OK : '+auditedFixed+' missions fixes, '+auditedVariants+' entrées renouvelables, résolues par les actions publiques.');
+
+// QP14.1: architecture must remain decorative, reproducible and underneath the activity.
+const {architecturalArt,scenicLayer}=await import('../remediation/parc/atelier-decor.mjs');
+const {backdrop,activityArt}=await import('../remediation/parc/atelier-art.mjs');
+const architectureStyles=new Set();
+let architectureShapes=0;
+for(const world of attractions){
+ const art=architecturalArt(world);
+ const match=art.match(/data-qp14-architecture="([^"]+)"/);assert.ok(match);architectureStyles.add(match[1]);
+ assert.ok(art.includes('pointer-events="none"')&&art.includes('aria-hidden="true"'));
+ assert.equal(art,architecturalArt(world));
+ assert.ok(!/<(?:animate|script|image|filter)\b|(?:NaN|Infinity)|data-sector=/.test(art));
+ const count=(art.match(/<(?:path|ellipse|rect|circle)\b/g)||[]).length;
+ assert.ok(count>=8&&count<=60,world.id+' architecture budget');architectureShapes+=count;
+ const scenic=scenicLayer(world);assert.equal(scenic.split(art).length,2);
+ assert.ok(backdrop(world).includes(art));
+ const m=world.missions[0],activity=activityArt(world,m,initial(world,m),false);
+ assert.ok(!activity.includes('data-qp14-architecture'));
+}
+assert.equal(architectureStyles.size,9);assert.equal(architecturalArt({kind:'unknown'}),'');
+console.log('QP14_ARCHITECTURE_OK : neuf architectures originales, '+architectureShapes+' formes, séparées des interactions mathématiques.');
