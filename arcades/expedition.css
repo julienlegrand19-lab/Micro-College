@@ -123,3 +123,8 @@ body[data-world] #mission select:focus-visible{
 .am-guide[data-companion=lintar]{background:linear-gradient(115deg,#493126,#272631);border-color:#f1bc7860;border-left-color:#f1bc78}
 .am-guide[data-companion=lintar] strong{color:#ffd697}
 @media(forced-colors:active){.am-guide[data-companion=lintar]{border:1px solid CanvasText}.am-guide[data-companion=lintar] strong{color:CanvasText}}
+
+/* Q06 — Rose's own identity, a readable companion panel. */
+.am-guide[data-companion=rose]{background:linear-gradient(115deg,#493044,#302c41);border-color:#f1b9cc70;border-left-color:#e9a1bd}
+.am-guide[data-companion=rose] strong{color:#ffd4e4}
+@media(forced-colors:active){.am-guide[data-companion=rose]{border:1px solid CanvasText}.am-guide[data-companion=rose] strong{color:CanvasText}}
