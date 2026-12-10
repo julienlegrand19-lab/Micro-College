@@ -36,7 +36,12 @@ export function dialogueTrack(text){
  let from=0,index=0;const question=String(text).trim().endsWith('?');
  const add=to=>{const span=to-from;if(span>=.7){const count=Math.ceil(span/2.9);for(let i=0;i<count;i++){const a=from+i*span/count,b=from+(i+1)*span/count;
   const start=a+.10,end=b-.08;if(end-start<.45)continue;
-  gestures.push({start,end,style:question&&b===to?'question':index%3===1?'emphasis':'explain',amplitude:index%3===1?.86:.68});index++;
+  const style=question&&b===to?'question':index%3===1?'emphasis':'explain';
+  // QP08.1: sin² has peak derivative pi / duration. Bound native hand
+  // speed to 180 units/s using a conservative 50-unit maximum reach.
+  // Short phrases retain the same timing but use a smaller gesture.
+  const amplitude=Math.min(index%3===1?.86:.68,180*(end-start)/(Math.PI*50));
+  gestures.push({start,end,style,amplitude});index++;
  }}};
  for(const cue of track.cues){if(cue.shape==='closed'&&cue.end-cue.at>=199){add(cue.at/1000);from=cue.end/1000;}}
  add(track.duration/1000);
