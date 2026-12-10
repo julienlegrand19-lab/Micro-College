@@ -56,4 +56,27 @@ export function scenicLayer(w){
  for(let j=0;j<12;j++){const x=j<6?10+r()*155:795+r()*155,y=40+r()*440;s+=circle(x.toFixed(2),y.toFixed(2),(.8+r()*2).toFixed(2),light,'opacity=".45" class="scenicDustV139"');}
  return group(s,'data-scenic="'+id+'" pointer-events="none"');
 }
-export function successScene(w){if(!ids.includes(w.kind))return '';const light=w.palette[2],r=seed(w.id.length*77);let s='';for(let j=0;j<18;j++){const x=j%2?18+r()*150:790+r()*150,y=55+r()*400;s+=path('M'+x+' '+(y-5)+'l2 3 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2Z',light,'class="sceneSuccessSpark"');}return group(s,'data-success-decor="'+w.id+'" pointer-events="none"');}
+// QP10.4: a finite, non-interactive celebration in the side wings only.
+const successMotifs=Object.freeze({parts:'steam',program:'circuit',depth:'bubble',proof:'seal',power:'star',city:'leaf',chance:'confetti',mirror:'prism',solid:'block'});
+export function successScene(w){
+ const motif=successMotifs[w.kind];if(!motif||!ids.includes(w.kind))return '';
+ const light=w.palette[2],trim=w.palette[3],random=seed(w.id.length*77);let s='';
+ for(let j=0;j<18;j++){
+  const x=j%2?26+random()*132:802+random()*132,y=55+random()*400,d=4+j%3;
+  const a='opacity=".8"';
+  let shape='';
+  switch(motif){
+   case 'steam':shape=path('M0 9q-8 -7 0 -14t0 -14','none','stroke="'+light+'" stroke-width="2" '+a);break;
+   case 'circuit':shape=path('M-8 5H0V-5H8','none','stroke="'+light+'" stroke-width="2" '+a)+circle(8,-5,2,trim);break;
+   case 'bubble':shape=circle(0,0,d+2,'none','stroke="'+light+'" stroke-width="2" '+a)+circle(-2,-3,1.5,trim);break;
+   case 'seal':shape=circle(0,0,d+2,'none','stroke="'+trim+'" stroke-width="2" '+a)+path('M-4 0l3 3 6 -7','none','stroke="'+light+'" stroke-width="2"');break;
+   case 'star':shape=path('M0 -9l2 7 7 2 -7 2 -2 7 -2 -7 -7 -2 7 -2Z',light,a);break;
+   case 'leaf':shape=path('M-8 5Q-10 -7 8 -6Q9 5 -8 5Z',light,a)+path('M-8 5L5 -4','none','stroke="'+trim+'" stroke-width="1"');break;
+   case 'confetti':shape=rect(-3,-6,6,12,j%2?light:trim,'rx="1" '+a);break;
+   case 'prism':shape=path('M0 -9L8 0 0 9 -8 0Z',light,a)+path('M0 -9V9L8 0Z',trim,'opacity=".65"');break;
+   case 'block':shape=path('M-7 -4L0 -8 7 -4 0 0Z',light)+path('M-7 -4L0 0V8L-7 4Z',trim)+path('M0 0L7 -4V4L0 8Z',light,'opacity=".65"');break;
+  }
+  s+=group(group(shape,'class="qp10RewardParticle" data-reward-phase="'+j%3+'"'),'transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+')"');
+ }
+ return group(s,'data-success-decor="'+w.id+'" data-success-motif="'+motif+'" pointer-events="none" aria-hidden="true"');
+}
