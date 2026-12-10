@@ -8,7 +8,9 @@ import {variantQuestion} from '../arcades/replay-variants.mjs';
 const source=await readFile('_worker.js','utf8');
 const tmp=await mkdtemp(join(tmpdir(),'qp02-'));
 let serverVariant;
-try{const file=join(tmp,'worker.mjs');await writeFile(file,source+'\nexport {variantQuestion};\n');({variantQuestion:serverVariant}=await import(pathToFileURL(file).href));}finally{await rm(tmp,{recursive:true,force:true});}
+const boundary='return {games,createAttempt,freshState,answerQuestion,executeRobot,parseAnswer,nextIndex};';
+assert.equal(source.split(boundary).length,2,'Frontière du moteur serveur introuvable');
+try{const file=join(tmp,'worker.mjs');const instrumented=source.replace(boundary,'return {games,createAttempt,freshState,answerQuestion,executeRobot,parseAnswer,nextIndex,variantQuestion};');await writeFile(file,instrumented+'\nexport const serverVariant=ARCADE_R12.variantQuestion;\n');({serverVariant}=await import(pathToFileURL(file).href));}finally{await rm(tmp,{recursive:true,force:true});}
 const makeRng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const cases=[
  {game:'pythagore',s:0,i:4,pattern:/^Une échelle de ([\d,]+) m .*Son sommet est à ([\d,]+) m du sol/,check:([c,a],b)=>{assert.ok(c>a&&c>b&&a>0&&b>0);assert.equal(Math.round(c*10)**2-Math.round(a*10)**2,Math.round(b*10)**2);assert.equal(b,Math.round(b*10)/10);}},
