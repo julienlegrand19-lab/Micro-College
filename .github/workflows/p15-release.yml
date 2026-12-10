@@ -40,11 +40,11 @@ jobs:
           grep -q 'P09_BROWSER_OK : 484 cellules' artifacts/audit/classe.html
           for size in 360,800 1024,768; do
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size="$size" --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/am-guide.html > "artifacts/audit/q03-${size}.html"
-            grep -q 'data-motion="animated">Q03_BROWSER_OK</p>' "artifacts/audit/q03-${size}.html"
+            grep -q 'data-motion="animated" data-lintar="ok">Q03_BROWSER_OK</p>' "artifacts/audit/q03-${size}.html"
             "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --window-size="$size" --virtual-time-budget=5000 --screenshot="artifacts/audit/q03-${size}.png" http://127.0.0.1:8766/tests/fixtures/am-guide.html
           done
           "$BROWSER" --headless --no-sandbox --disable-dev-shm-usage --force-prefers-reduced-motion --window-size=360,800 --virtual-time-budget=5000 --dump-dom http://127.0.0.1:8766/tests/fixtures/am-guide.html > artifacts/audit/q04-reduced.html
-          grep -q 'data-motion="static">Q03_BROWSER_OK</p>' artifacts/audit/q04-reduced.html
+          grep -q 'data-motion="static" data-lintar="ok">Q03_BROWSER_OK</p>' artifacts/audit/q04-reduced.html
       - name: Paquet site sans migrations
         run: |
           mkdir -p artifacts/package
