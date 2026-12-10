@@ -399,3 +399,33 @@ assert.equal(materialKinds.size,9);assert.equal(props.size,9);assert.equal(accen
 assert.ok(motionCSS.includes('@keyframes qp14SceneIn{from{opacity:.55}to{opacity:1}}'));
 assert.ok(motionCSS.includes('.calmImmersion #introDialog[open] .introPoster'));
 console.log('QP14_FINISH_OK : neuf matières, 432 marques, neuf accessoires, 18 costumes, neuf accents contrastés et transitions désactivables.');
+
+// QP15: the equipped pet is a cosmetic actor, never an invented inventory reward.
+const {CompanionMotion}=await import('../shared/companion-motion.mjs');
+const {equippedCompanion,adventurePortraitSize}=await import('../shared/cinematic-portrait.mjs');
+assert.deepEqual(adventurePortraitSize,{width:384,height:416});
+assert.equal(equippedCompanion({pet:''},[]),null);
+assert.equal(equippedCompanion({pet:'dragon-emeraude'},[]),null);
+assert.equal(equippedCompanion({pet:'dragon-emeraude'},['dragon-emeraude']),'dragon');
+const motion=new CompanionMotion(),unique=new Set();
+let roamFrames=0,lastPet=null,joySeen=false,curiositySeen=false;
+const canStand=(x,y)=>x>=120&&x<=280&&y>=120&&y<=280&&!(x>225&&y<180);
+for(let t=0;t<=16000;t+=16){
+ if(t===8000)motion.react('reward',t);
+ const pet=motion.sample({x:200,y:200,t,face:1,zone:'nil',species:'dragon',roam:true,canStand,interest:{x:240,y:220}});
+ assert.ok(canStand(pet.x,pet.y+24));
+ assert.ok(Math.hypot(pet.x-200,pet.y+24-200)<=96.001);
+ if(lastPet)assert.ok(Math.hypot(pet.x-lastPet.x,pet.y-lastPet.y)<18);
+ unique.add(Math.round(pet.x)+','+Math.round(pet.y));lastPet=pet;roamFrames++;
+ joySeen||=pet.joy>0;curiositySeen||=pet.mood==='curious';
+}
+assert.ok(unique.size>90);assert.ok(joySeen&&curiositySeen);
+for(let t=16016;t<=18000;t+=16){
+ const pet=motion.sample({x:200,y:200,t,face:1,zone:'nil',species:'dragon',roam:true,canStand,dialog:true});
+ if(t>17700)assert.ok(Math.hypot(pet.x-168,pet.y-176)<1);
+}
+const stillPet=motion.sample({x:200,y:200,t:18016,face:1,zone:'nil',species:'dragon',roam:true,canStand,reduced:true});
+assert.equal(stillPet.x,168);assert.equal(stillPet.y,176);assert.equal(stillPet.joy,0);assert.equal(stillPet.wing,0);
+const resetPet=motion.sample({x:220,y:200,t:18032,face:-1,zone:'tomb',species:'dragon',roam:true,canStand});
+assert.ok(canStand(resetPet.x,resetPet.y+24));assert.equal(resetPet.mood,'idle');
+console.log('QP15_COMPANION_OK : '+roamFrames+' poses, '+unique.size+' positions distinctes, curiosité, joie, retour, obstacles et mode calme.');
