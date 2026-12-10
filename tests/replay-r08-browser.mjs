@@ -16,6 +16,7 @@ const assets={async fetch(req){
  for(const p of candidates){try{const bytes=await readFile(p);return new Response(req.method==='HEAD'?null:bytes,{headers:{'Content-Type':types[extname(p)]||'application/octet-stream'}});}catch{}}
  return new Response('Not found',{status:404});
 }};
+const {appearance:makeAppearance}=await import('../pyramides/rules.mjs');
 const mockAccounts=new Map();
 const profileA={character:'mage-f',skin:'#85563f',hair:'#30283c',base:'#765697',garment:'scholar',trim:'#c3d1db',headwear:'none',hairstyle:'longwaves',cape:'cape-nil',magic:'',head:'',pet:'dragon-emeraude'};
 const profileB={...profileA,character:'scout',skin:'#e1b68c',hair:'#9d5137',base:'#397b85',garment:'traveler',hairstyle:'crew',cape:'',pet:''};
@@ -30,20 +31,20 @@ const server=createServer(async(req,res)=>{try{
  }
  if(['/api/college/avatar/state','/api/college/alchimiste/state'].includes(u.pathname)){
   if(req.method!=='GET'){identityWrites++;res.writeHead(405);res.end('{}');return;}
-  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({classe:'4 Test',done:[],owned:['cape-nil','dragon-emeraude'],avatar:mockIdentity,avatarRevision:mockRevision,customized:true,attempts:0,practice:0,first:{}}));return;
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({classe:'4 Test',done:[],owned:['cape-nil','dragon-emeraude'],avatar:mockIdentity,appearance:makeAppearance(mockIdentity),avatarRevision:mockRevision,customized:true,attempts:0,practice:0,first:{}}));return;
  }
  if(u.pathname==='/api/college/avatar/equip'){identityWrites++;res.writeHead(409);res.end('{}');return;}
  if(u.pathname.startsWith('/api/college/expeditions/')){
   const data=req.method==='POST'?JSON.parse(await new Promise(resolve=>{let b='';req.on('data',x=>b+=x);req.on('end',()=>resolve(b));})):{};
   const id=u.searchParams.get('jeu')||data.jeu;let g=mockAccounts.get(id)||{};
   if(u.pathname.endsWith('/start')||u.pathname.endsWith('/restart')){g=arcadeNew(g,id);mockAccounts.set(id,g);}
-  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({scope:'mock-scope',revision:g.revision||0,attempt:g.attempt||null,state:g.state||null,appearance:{}}));return;
+  res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({scope:'mock-scope',revision:g.revision||0,attempt:g.attempt||null,state:g.state||null,appearance:makeAppearance(mockIdentity)}));return;
  }
 
  if(u.pathname.startsWith('/api/college/delta/')){
   const data=req.method==='POST'?JSON.parse(await new Promise(resolve=>{let b='';req.on('data',x=>b+=x);req.on('end',()=>resolve(b));})):{};
   let result;
-  if(u.pathname.endsWith('/state'))result={identifiant:'E13',scope:'delta-browser-scope',avatar:{character:'ranger'},appearance:{outfit:'#577151',skin:'#e0ac68',hair:'#302a32'},avatarRevision:0,progress:null,revision:0};
+  if(u.pathname.endsWith('/state'))result={identifiant:'E13',scope:'delta-browser-scope',avatar:mockIdentity,appearance:makeAppearance(mockIdentity),avatarRevision:mockRevision,progress:null,revision:0};
   else if(u.pathname.endsWith('/defi')){const q=deltaSkillQuestion(Number(u.searchParams.get('world')),0);result={level:2,question:{id:q.id,skill:q.skill,text:q.text,fields:q.fields.map(({label})=>({label})),confirmation:false,ticket:'mock-delta-ticket'}};}
   else if(u.pathname.endsWith('/defi-answer')){const q=deltaSkillQuestion(data.world,0),expected=q.fields.map(f=>String(Array.isArray(f.answer)?f.answer[0]:f.answer));assert.equal(data.scope,'delta-browser-scope');assert.equal(data.ticket,'mock-delta-ticket');assert.deepEqual(data.answer,expected);result={correct:true,details:expected.map(()=>true),explain:q.explain,competences:[{code:'CA',niveau:3,confirmations:0}]};}
   else if(u.pathname.endsWith('/save'))result={ok:true,revision:data.revision+1};
@@ -219,12 +220,12 @@ try{
   await go(path,'document.getElementById("status")?.textContent.includes("inventaire synchronisé")');
   assert.equal(await ev('document.getElementById("playerPortrait").dataset.character'),'mage-f');
   assert.equal(await ev('document.getElementById("playerPortrait").dataset.companion'),'dragon');
-  assert.ok(await canvasIdentity(profileA,game),game+' profile A exact pixels');
+  assert.ok(await canvasIdentity(profileA,game),game+' profile A exact pixels');await wait(()=>ev('document.getElementById("world").dataset.qp15Companion==="dragon"'),game+' rendered map pet');
   const before=await ev('document.getElementById("playerPortrait").toDataURL()');
   // A real GET refresh through the visibility/focus callback; no equip write.
   mockIdentity=profileB;mockRevision=8;await ev('window.dispatchEvent(new Event("focus"))');
   await wait(()=>ev('document.getElementById("playerPortrait").dataset.character==="scout"'),game+' account refresh');
-  assert.equal(await ev('document.getElementById("playerPortrait").dataset.companion'),'');
+  assert.equal(await ev('document.getElementById("playerPortrait").dataset.companion'),'');await wait(()=>ev('!document.getElementById("world").dataset.qp15Companion'),game+' pet unequipped');
   assert.ok(await canvasIdentity(profileB,game),game+' profile B exact pixels');
   assert.notEqual(await ev('document.getElementById("playerPortrait").toDataURL()'),before);
   mockIdentity=profileA;mockRevision=9;await ev('window.dispatchEvent(new Event("focus"))');
@@ -241,6 +242,32 @@ try{
   await clickId('close');checkErrors(path);identityChecks+=3;
  }
  assert.equal(identityWrites,0);
+ // Same saved free appearance across the hub and each of the twelve DNB maps.
+ await ev('localStorage.setItem("rpm-libre-v1:avatar",'+JSON.stringify(JSON.stringify({avatar:{...profileA,cape:''},appearance:makeAppearance({...profileA,cape:''}),customized:true}))+')');
+ const dnbMaps=['chronolithe','crotone-rpm','thales-rpm','alexandria-rpm','baghdad-rpm','pisa-rpm','euclid-rpm','vesper-rpm','thales-temple','alexandria-temple','baghdad-temple','pisa-temple','euclid-temple'];
+ let petMaps=0;
+ for(const id of dnbMaps){
+  const path='/libre/dnb/'+id+'.html';
+  await go(path,'!!document.querySelector("canvas[data-qp15-companion=dragon]")');
+  assert.equal(await ev('window.__RPM_AVATAR__.character'),'mage-f');
+  checkErrors(path);petMaps++;
+ }
+ // Six different mechanical adventures, including vehicle and robot maps.
+ for(const id of ['signes','pythagore','thales','decimaux','fractions','scratch']){
+  const path='/arcades/?jeu='+id+'&compte=1';mockIdentity=profileA;mockRevision=10;
+  await go(path,'!!document.querySelector("canvas[data-qp15-companion=dragon]")');
+  checkErrors(path);petMaps++;
+ }
+ // Delta keeps the account avatar and its own gameplay-only spells.
+ mockIdentity=profileA;mockRevision=10;
+ await go('/remediation/royaume/campagne.html?compte=1','!!document.querySelector("[data-level]")?.onclick && !document.getElementById("authConnected").hidden');
+ await ev('if(!document.getElementById("story").hidden)document.getElementById("storySkip").click()');
+ await wait(()=>ev('!document.getElementById("intro").hidden'),'Delta account intro');
+ await ev('document.querySelector("[data-level=\"0\"]").click()');
+ await wait(()=>ev('!!document.querySelector("canvas[data-qp15-companion=dragon]")'),'Delta companion draw');
+ checkErrors('Delta companion');petMaps++;
+ assert.equal(petMaps,20);
+ console.log('QP15_MAPS_OK : '+petMaps+' cartes équipées (13 DNB, 6 expéditions, Delta collège simulé).');
  console.log('QP15_IDENTITY_OK : '+identityChecks+' contrôles de profil et de rendu exact, deux dialogues HD, aucun changement de profil envoyé.');
  await send('Emulation.clearDeviceMetricsOverride');await send('Emulation.setEmulatedMedia',{features:[]});
  assert.equal(visualCaptures,18);

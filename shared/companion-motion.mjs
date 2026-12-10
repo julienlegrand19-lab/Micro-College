@@ -115,9 +115,9 @@ export function createProfileCompanion(){
  const motion=new CompanionMotion();
  return {
   draw(ctx,profile,{scale=1,...options}={}){
-   if(profile?.pet!=='dragon-emeraude'){motion.reset();return null;}
+   const data=ctx?.canvas?.dataset;if(profile?.pet!=='dragon-emeraude'){motion.reset();if(data?.qp15Companion)delete data.qp15Companion;return null;}
    const frame=motion.sample({...options,species:'dragon',roam:true});
-   drawCompanion(ctx,frame,scale);return frame;
+   drawCompanion(ctx,frame,scale);if(frame&&data&&data.qp15Companion!==frame.species)data.qp15Companion=frame.species;return frame;
   },
   react(mood,t){motion.react(mood,t);},
   reset(){motion.reset();}
