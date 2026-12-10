@@ -128,5 +128,63 @@ try{
  console.log('R13_CHROMIUM_OK : Delta collège, formulaire de division, réponses envoyées et niveau affiché (API simulée)');
 
 
+
+ // QP13: real packaged workshop pages, actual controls, two viewport sizes.
+ const parkIds=['cuisine','robots','abyssia','enquetes','andromede','city','hasards','miroirs','solides'];
+ const clickAction=async a=>ev('(()=>{const a='+JSON.stringify(a)+';const b=[...document.querySelectorAll("#controls button[data-action]")].find(b=>{const x=JSON.parse(b.dataset.action);return Object.keys(a).every(k=>x[k]===a[k]);});if(!b||b.disabled)throw Error("Control unavailable: "+JSON.stringify(a));b.click();return true;})()');
+ const clickId=async id=>ev('document.getElementById('+JSON.stringify(id)+').click()');
+ let parkVisits=0,parkSolved=0;
+ for(const [width,height] of [[390,844],[1024,768]]){
+  await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  for(const id of parkIds){
+   const path='/remediation/parc/atelier.html?jeu='+id+'&mission=1';
+   await go(path,'!!document.getElementById("verify")?.onclick && !!document.getElementById("controls").children.length');
+   assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth+2'),id+' page overflow '+width);
+   assert.equal(await ev('document.getElementById("soundToggle").getAttribute("aria-pressed")'),'false');
+   await clickId('exploreOpen');
+   assert.equal(await ev('document.getElementById("exploreDialog").open'),true);
+   assert.equal(await ev('document.querySelectorAll("[data-observation-marker]").length'),5);
+   await clickId('exploreObserve');
+   assert.equal(await ev('document.getElementById("exploreObservation").hidden'),false);
+   assert.ok(await ev('document.getElementById("exploreObservation").textContent.endsWith("?")'));
+   assert.ok(await ev('document.getElementById("adventureChapter").textContent.includes("0/5 lieux restaurés")'));
+   await clickId('exploreDialogue');
+   assert.ok(await ev('document.getElementById("introDialog").open'));
+   await clickId('introClose');await clickId('exploreClose');
+   await wait(()=>ev('!document.getElementById("exploreDialog").open && !document.getElementById("introDialog").open'),id+' return');
+   if(width===390){
+    if(id==='cuisine')for(let i=0;i<6;i++)await clickAction({type:'toggle',i});
+    if(id==='robots'){await clickAction({type:'append',i:0});await clickAction({type:'append',i:1});await clickAction({type:'run'});}
+    if(id==='abyssia'){await clickAction({type:'move',delta:-5});for(let i=0;i<4;i++)await clickAction({type:'move',delta:-1});}
+    if(id==='enquetes'){
+     await ev('(()=>{for(const id of ["left","right"]){const el=document.getElementById(id);el.value="100";el.dispatchEvent(new Event("input",{bubbles:true}));}})()');
+     await clickAction({type:'conclusion',value:'reciproque'});
+    }
+    if(id==='andromede')await ev('(()=>{const inputs=document.querySelectorAll("#controls input[type=range]");for(const [i,v] of [72,4].entries()){inputs[i].value=String(v);inputs[i].dispatchEvent(new Event("input",{bubbles:true}));}})()');
+    if(id==='city'){for(let i=0;i<3;i++)await clickAction({type:'size',key:'w',delta:1});for(let i=0;i<2;i++)await clickAction({type:'size',key:'h',delta:1});}
+    if(id==='hasards'){for(let i=0;i<2;i++)await clickAction({type:'toggle',i});for(let i=0;i<20;i++)await clickAction({type:'draw'});}
+    if(id==='miroirs'){for(const [i,[x,y]] of [[9,2],[7,2],[8,4]].entries()){await clickAction({type:'select',i});for(let k=0;k<x;k++)await clickAction({type:'move',dx:1,dy:0});for(let k=0;k<y;k++)await clickAction({type:'move',dx:0,dy:1});}}
+    if(id==='solides')for(let i=0;i<2;i++)await clickAction({type:'layer',delta:1});
+    await clickId('verify');
+    assert.equal(await ev('document.getElementById("feedback").className'),'good',id+' actual answer');
+    assert.ok(await ev('document.getElementById("adventureChapter").textContent.includes("1/5 lieux restaurés")'));
+    await clickId('exploreOpen');await clickId('exploreMission');
+    await wait(()=>ev('!document.getElementById("exploreDialog").open && !document.getElementById("verify").hidden'),id+' replay');
+    assert.ok(await ev('document.getElementById("adventureChapter").textContent.includes("1/5 lieux restaurés")'));
+    await clickId('variantStart');
+    const before=await ev('document.getElementById("story").textContent');
+    await clickId('variantStart');
+    const after=await ev('document.getElementById("story").textContent');
+    assert.notEqual(after,before,id+' renewed story');
+    await clickId('variantBack');
+    assert.ok(await ev('document.getElementById("step").textContent.startsWith("MISSION")'));
+    parkSolved++;
+   }
+   checkErrors(path);parkVisits++;
+  }
+ }
+ await send('Emulation.clearDeviceMetricsOverride');await send('Emulation.setEmulatedMedia',{features:[]});
+ console.log('QP13_BROWSER_OK : '+parkVisits+' ouvertures sur deux formats, '+parkSolved+' missions résolues, dialogues, observations et rejeu.');
  console.log('REPLAY_R08_CHROMIUM_OK : '+games+' jeux ouverts, 9 redémarrages et reprise, Delta chargé, aucun module JS manquant ni exception non gérée');
 }finally{ws?.close();browser?.kill();server.close();await sleep(500);if(temp)await rm(temp,{recursive:true,force:true}).catch(()=>{});}
