@@ -9,7 +9,13 @@ const c=(x,y,r,f,a='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+
 const r=(x,y,w,h,f,a='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" '+a+'/>';
 const g=(s,a='')=>'<g '+a+'>'+s+'</g>';
 const ellipse=(x,y,rx,ry,f,a='')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+a+'/>';
-export const shots=Object.freeze([{name:'Plan d’ensemble',x:480,y:270,zoom:1.04},{name:'Dialogue',x:552,y:267,zoom:1.17},{name:'Préparation de la mission',x:548,y:258,zoom:1.12}]);
+// QP09.3: three intentional beats; hold both faces in frame during the approach,
+// favor the guide during the response, then reveal the mission location.
+export const shots=Object.freeze([
+ {name:'Rencontre · plan d’ensemble',x:530,y:270,zoom:1.04},
+ {name:'Réponse du guide · plan rapproché',x:515,y:268,zoom:1.22},
+ {name:'Mission · ouverture sur le lieu',x:445,y:272,zoom:1.04}
+]);
 const planeDepth={far:.25,middle:.58,actors:1,near:1.35};
 export function blendCamera(a,b,time){
  const u=clamp(Number.isFinite(time)?time/.85:0,0,1);
