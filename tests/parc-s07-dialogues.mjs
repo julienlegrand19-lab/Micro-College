@@ -26,6 +26,25 @@ for(const world of attractions)for(const mission of world.missions)for(const lin
  lines++;
 }
 assert.ok(blinks>0);
+// QP09: mutual gaze, intentional attention shifts and different listening responses.
+const q=dialogueTrack('Comment pouvons-nous trouver la réponse ?');
+const e=dialogueTrack('Observons les mesures puis établissons une preuve.');
+for(const [track,style] of [[q,'question'],[e,'explain']]){
+ const w=track.gestures.find(g=>g.style===style);assert.ok(w);
+ for(const role of ['guide','guest']){
+  const listener=role==='guide'?'guest':'guide',sign=role==='guide'?1:-1;
+  const start=textDialoguePose(role,w.start,track),mid=textDialoguePose(role,w.start+(w.end-w.start)*.65,track),end=textDialoguePose(role,w.end,track);
+  assert.ok(Math.abs(start[role].gaze-sign*1.35)<1e-8);
+  assert.ok(Math.abs(end[role].gaze-sign*1.35)<1e-8);
+  assert.ok((Math.abs(mid[role].gaze)-1.35)*(style==='question'?1:-1)>0);
+  assert.ok(Math.abs(mid[listener].gaze)>1.35);
+  assert.ok(mid[listener].nod*(style==='question'?-1:1)>0);
+  assert.equal(mid[listener].mouth,0);assert.equal(mid[listener].gesture,0);
+  const calm=textDialoguePose(role,(w.start+w.end)/2,track,{reduced:true});assert.equal(calm[role].gaze,sign*1.35);
+ }
+}
+console.log('QP09_ATTENTION_OK : question et explication, deux locuteurs, écoute silencieuse et retour au regard neutre.');
+
 const long='Une longue explication mathématique doit rester animée après deux secondes. '.repeat(3);
 const track=dialogueTrack(long);
 assert.ok(track.seconds>2.4);
