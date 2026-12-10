@@ -92,6 +92,37 @@ export function renderInteraction(kind,world,rate=22050){
  }
  out[0]=out[n-1]=0;return out;
 }
+// QP11.3: nine original miniature victory themes, with distinct melodic contours,
+// tempo and synthetic instrument spectra. No borrowed melodies or recordings.
+const victoryThemes=Object.freeze({
+ cuisine:{notes:[60,64,67,69,72],step:.24,timbre:[1,.24,.08],tail:.65},
+ robots:{notes:[48,55,60,62,67],step:.20,timbre:[1,.35,.17],tail:.48},
+ abyssia:{notes:[53,60,65,69],step:.31,timbre:[1,.10,.03],tail:.72},
+ enquetes:{notes:[57,60,64,62,69],step:.23,timbre:[1,.18,.12],tail:.56},
+ andromede:{notes:[48,60,67,71,76],step:.27,timbre:[1,.16,.05],tail:.75},
+ city:{notes:[55,59,62,67,71],step:.24,timbre:[1,.28,.05],tail:.6},
+ hasards:{notes:[65,69,72,74,77,81],step:.17,timbre:[1,.32,.13],tail:.48},
+ miroirs:{notes:[62,69,74,78],step:.32,timbre:[1,.12,.25],tail:.76},
+ solides:{notes:[48,52,55,60,64],step:.26,timbre:[1,.30,.09],tail:.65}
+});
+export function renderVictory(world,rate=22050){
+ const p=Object.hasOwn(victoryThemes,world)?victoryThemes[world]:null;
+ if(!p)return null;
+ if(!Number.isInteger(rate)||rate<8000||rate>48000)throw Error('Fréquence invalide');
+ const last=(p.notes.length-1)*p.step,length=last+p.tail,n=Math.ceil(length*rate),out=new Float32Array(n);
+ const hz=m=>440*2**((m-69)/12);
+ for(const [j,note] of p.notes.entries()){
+  const start=j*p.step,duration=j===p.notes.length-1?p.tail:Math.min(p.tail,p.step*1.65),f=hz(note);
+  for(let i=Math.ceil(start*rate);i<Math.min(n,Math.ceil((start+duration)*rate));i++){
+   const t=i/rate-start,env=Math.min(1,t/.025)*Math.exp(-t*3)*Math.min(1,(duration-t)/.10);
+   let tone=0;for(const [k,a] of p.timbre.entries())tone+=a*Math.sin(TAU*f*(k+1)*t);
+   // A soft final lower octave gives the cadence a sense of resolution.
+   if(j===p.notes.length-1)tone+=.25*Math.sin(TAU*f*.5*t);
+   out[i]+=.043*env*tone;
+  }
+ }
+ out[0]=out[n-1]=0;return out;
+}
 export function renderCue(kind,rate=22050){
  const tones={place:[392,523.251],success:[392,493.883,587.33,783.991],turn:[293.665,392],hint:[440]};
  const fs=tones[kind];if(!fs)throw Error('Signal inconnu');const length=.19*fs.length+.22,n=Math.ceil(length*rate),out=new Float32Array(n);
@@ -115,6 +146,6 @@ export function makeSound(world,{Context=globalThis.AudioContext||globalThis.web
    master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(volume,ctx.currentTime+.18);loop.start();enabled=true;emit();return true;
   }catch{if(ticket===epoch)stop();return false;}
  }
- function cue(kind){if(!enabled||!ctx||ctx.state!=='running'||cues.size>=3)return false;try{const s=ctx.createBufferSource();s.buffer=buffer(renderInteraction(kind,world)||renderCue(kind));s.connect(master);cues.add(s);s.onended=()=>{cues.delete(s);s.disconnect();};s.start();return true;}catch{return false;}}
+ function cue(kind){if(!enabled||!ctx||ctx.state!=='running'||cues.size>=3)return false;try{const s=ctx.createBufferSource();s.buffer=buffer((kind==='success'?renderVictory(world):renderInteraction(kind,world))||renderCue(kind));s.connect(master);cues.add(s);s.onended=()=>{cues.delete(s);s.disconnect();};s.start();return true;}catch{return false;}}
  return {start,stop,cue,enabled:()=>enabled,available:!!Context,setVolume(v){if(!Number.isFinite(v))return;volume=Math.min(.65,Math.max(0,v));if(enabled&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(volume,ctx.currentTime,.04);}},async close(){stop();closed=true;if(ctx){try{await ctx.close();}catch{}}}};
 }
