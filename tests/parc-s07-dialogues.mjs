@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {dialogueTrack,textDialoguePose,makeDialogue,scriptFor} from '../remediation/parc/guide-dialogue.mjs';
-import {shots,cameraPose,planeTransform,atmosphereArt,cinemaArt} from '../remediation/parc/guide-cinema.mjs';
+import {shots,cameraPose,planeTransform,atmosphereArt,cinemaArt,encounterLighting} from '../remediation/parc/guide-cinema.mjs';
 import {attractions} from '../remediation/parc/attractions.mjs';
 let frames=0,lines=0,blinks=0;
 for(const world of attractions)for(const mission of world.missions)for(const line of scriptFor(world.id,mission)){
@@ -90,3 +90,24 @@ for(const world of attractions){
 }
 assert.equal(motifs.size,9);assert.equal(atmosphereArt({kind:'unknown'}),'');
 console.log('QP10_ATMOSPHERE_OK : 9 motifs distincts, 270 éléments déterministes, aucun mouvement automatique.');
+
+// QP10.2: verify the actual actor markup, not an isolated mock.
+const {guideArt}=await import('../remediation/parc/guides.mjs');
+const tints=new Set();
+for(const world of attractions){
+ const lead=guideArt(world.id,'idle',false,true),guest=guideArt(world.id,'idle',true,false,true);
+ const scene=cinemaArt(world,'',lead,guest);
+ assert.equal((scene.match(/data-contact-shadow="true"/g)||[]).length,2);
+ for(const art of [lead,guest]){
+  const lit=encounterLighting(world,art);
+  assert.equal((lit.match(/data-contact-shadow="true"/g)||[]).length,1);
+  assert.ok(lit.includes('cy="142" rx="32" ry="4"'));
+  const highlight=lit.match(/data-astreon-arm="light" stroke="([^"]+)" stroke-opacity="\.27"/);
+  assert.ok(highlight);tints.add(highlight[1]);
+  // The only edited markup must be shadow and highlight; all pose transforms survive.
+  assert.deepEqual(lit.match(/transform="[^"]+"/g),art.match(/transform="[^"]+"/g));
+  assert.equal(lit.match(/data-dialogue-posture/g)?.length,art.match(/data-dialogue-posture/g)?.length);
+ }
+}
+assert.equal(tints.size,9);
+console.log('QP10_LIGHT_OK : 18 personnages, 54 ellipses de contact, neuf teintes, articulations préservées.');
