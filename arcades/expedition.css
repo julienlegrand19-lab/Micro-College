@@ -110,3 +110,11 @@ body[data-world] #mission select:focus-visible{
  body[data-world] #mission input:focus-visible,
  body[data-world] #mission select:focus-visible{outline:3px solid Highlight;box-shadow:none}
 }
+
+/* Q03 — original AM companion, compact and readable without blocking the exercise. */
+.am-guide{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;margin:12px 0;background:linear-gradient(115deg,#273e43,#172c36);border:1px solid #c1d9a660;border-left:3px solid #b6d485;border-radius:12px;color:#f5f4e3}
+.am-guide img{display:block;width:56px;height:56px;border-radius:10px;object-fit:contain;box-shadow:0 2px 6px #0005}
+.am-guide strong{display:block;font-size:13px;color:#d9efaa;letter-spacing:.025em}
+.am-guide p{font-size:14px;line-height:1.35;color:#f5f4e3;margin:3px 0 0;overflow-wrap:anywhere}
+@media(max-width:420px){.am-guide{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:8px}.am-guide img{width:48px;height:48px}.am-guide p{font-size:13px}}
+@media(forced-colors:active){.am-guide{border:1px solid CanvasText}.am-guide strong,.am-guide p{color:CanvasText}}
