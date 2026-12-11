@@ -72,7 +72,24 @@ function showQuestion(){
  confirmed=false;const q=current(state);$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
  $('skills').replaceChildren();for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
  $('response').replaceChildren();$('visual').replaceChildren();$('visual').className='';
- if(q.visual){const n=q.visual==='gear'?3:q.visual==='water'?4:Math.min(q.b||3,6);for(let i=0;i<n;i++){const e=document.createElement('span');e.className=q.visual==='gear'?'gear':q.visual==='water'?'water':'crate';if(q.visual==='gear')e.textContent='⚙';$('visual').append(e);}}
+ if(q.visual==='crates'){
+  const visual=$('visual'),controls=document.createElement('div'),status=document.createElement('p'),groups=document.createElement('div');
+  let loaded=0;
+  controls.style.cssText='display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center';
+  groups.style.cssText='display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center';
+  status.setAttribute('role','status');
+  const add=document.createElement('button'),remove=document.createElement('button');
+  add.type=remove.type='button';add.textContent='Ajouter un panier';remove.textContent='Retirer un panier';
+  function paint(){
+   groups.replaceChildren();
+   for(let j=0;j<loaded;j++){const basket=document.createElement('span');basket.textContent='🪵 × '+q.c;basket.style.cssText='border:1px solid currentColor;border-radius:.5rem;padding:.4rem';groups.append(basket);}
+   status.textContent=q.a+' bûches isolées · '+loaded+' / '+q.b+' paniers de '+q.c+' bûches';
+   add.disabled=loaded>=q.b||confirmed;remove.disabled=loaded===0||confirmed;
+  }
+  add.onclick=()=>{if(!confirmed&&loaded<q.b){loaded++;paint();}};
+  remove.onclick=()=>{if(!confirmed&&loaded>0){loaded--;paint();}};
+  controls.append(remove,add);visual.append(status,groups,controls);paint();
+ }else if(q.visual){const n=q.visual==='gear'?3:q.visual==='water'?4:Math.min(q.b||3,6);for(let i=0;i<n;i++){const e=document.createElement('span');e.className=q.visual==='gear'?'gear':q.visual==='water'?'water':'crate';if(q.visual==='gear')e.textContent='⚙';$('visual').append(e);}}
  if(q.type==='number'){const input=document.createElement('input');input.name='answer';input.inputMode='decimal';input.required=true;input.placeholder='Ton résultat';input.setAttribute('aria-label','Résultat numérique');$('response').append(input);}
  else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;label.append(input,document.createTextNode(option.text));$('response').append(label);}
 }
@@ -82,7 +99,7 @@ $('form').onsubmit=e=>{
  const result=answer(state,value);state=result.state;save();render();
  if(!result.ok){$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());return;}
  confirmed=true;successAt=performance.now();pet.react('success',successAt);
- $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').className='ready';$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
+ $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').className='ready';for(const b of $('visual').querySelectorAll('button'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
  $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
 };
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
