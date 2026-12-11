@@ -1,3 +1,4 @@
+import {renderCampaign} from './campaign.mjs';
 import {itemObjective} from './objectives.mjs';
 import {interiorArt} from './interiors.mjs';
 import {mountHydraulics,gearIcon} from './mechanisms.mjs';
@@ -38,56 +39,56 @@ if(niveria){
  $('kingdomTitle').textContent='Nivéria';$('kingdomTag').textContent='Les crêtes du zéro';$('chapterTitle').textContent='Chapitre II — Le cristal des neiges';
  $('introStory').textContent='Le gel a immobilisé les refuges et les ascenseurs. Rétablis les repères signés, franchis les niveaux et rallume le cristal de la montagne.';
  $('map').setAttribute('aria-label','Carte interactive de Nivéria');$('map').querySelector('img').src='niveria.svg';$('final').querySelector('h2').textContent='Nivéria retrouve sa lumière !';
- $('realmFooter').textContent='R5.10 · Royaume 2 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 2 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(archipel){
  document.body.dataset.kingdom='archipel';
  $('kingdomTitle').textContent='Archipel';$('kingdomTag').textContent='Les îles des fractions';$('chapterTitle').textContent='Chapitre III — Le phare des partages';
  $('introStory').textContent='La tempête a dispersé les provisions et brisé les passerelles. Réunis les parts, reconstruis les ponts et rallume le phare.';
  $('map').setAttribute('aria-label','Carte interactive de l’Archipel');$('map').querySelector('img').src='archipel.svg';$('final').querySelector('h2').textContent='Le phare guide de nouveau les navires !';
- $('realmFooter').textContent='R5.11 · Royaume 3 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 3 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(astral){
  document.body.dataset.kingdom='astral';$('kingdomTitle').textContent='Astral';$('kingdomTag').textContent='Les jardins du ciel';$('chapterTitle').textContent='Chapitre IV — La constellation perdue';
  $('introStory').textContent='Les matrices stellaires et les cristaux de l’observatoire se sont éteints. Reconstruis les carrés et les cubes, puis règle les formules du télescope.';
  $('map').setAttribute('aria-label','Carte interactive d’Astral');$('map').querySelector('img').src='astral.svg';$('final').querySelector('h2').textContent='La constellation brille de nouveau !';
- $('realmFooter').textContent='R5.12 · Royaume 4 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 4 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(inconnues){
  document.body.dataset.kingdom='inconnues';$('kingdomTitle').textContent='L’Atelier des inconnues';$('kingdomTag').textContent='La cité des formules';$('chapterTitle').textContent='Chapitre V — Le sceau de l’équilibre';
  $('introStory').textContent='Les automates ne comprennent plus leurs instructions et les balances sont verrouillées. Déchiffre les expressions, restaure les plans et isole les inconnues.';
  $('map').setAttribute('aria-label','Carte interactive de l’Atelier des inconnues');$('map').querySelector('img').src='inconnues.svg';$('final').querySelector('h2').textContent='Le sceau de l’équilibre est restauré !';
- $('realmFooter').textContent='R5.13 · Royaume 5 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 5 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(cartographes){
  document.body.dataset.kingdom='cartographes';$('kingdomTitle').textContent='Les Cartographes';$('kingdomTag').textContent='La cité des mesures';$('chapterTitle').textContent='Chapitre VI — Les plans du levant';
  $('introStory').textContent='Les cartes et les plans de construction ont été brouillés. Retrouve les repères, reconstitue les patrons et mesure les réserves.';
  $('map').setAttribute('aria-label','Carte interactive des Cartographes');$('map').querySelector('img').src='cartographes.svg';$('final').querySelector('h2').textContent='Les plans du levant sont restaurés !';
- $('realmFooter').textContent='R5.14 · Royaume 6 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 6 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(batisseurs){
  document.body.dataset.kingdom='batisseurs';$('kingdomTitle').textContent='La Cité des bâtisseurs';$('kingdomTag').textContent='Les jardins de pierre';$('chapterTitle').textContent='Chapitre VII — Le palais des preuves';
  $('introStory').textContent='Les mosaïques et les arches ont perdu leur harmonie. Reconstruis les figures, vérifie les plans et justifie les propriétés pour ouvrir le palais.';
  $('map').setAttribute('aria-label','Carte interactive des bâtisseurs');$('map').querySelector('img').src='batisseurs.svg';$('final').querySelector('h2').textContent='Le palais des preuves est ouvert !';
- $('realmFooter').textContent='R5.15 · Royaume 7 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 7 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(observatoire){
  document.body.dataset.kingdom='observatoire';$('kingdomTitle').textContent='L’Observatoire';$('kingdomTag').textContent='La cité des données';$('chapterTitle').textContent='Chapitre VIII — Les archives du hasard';
  $('introStory').textContent='Les relevés des expéditions sont incomplets et les instruments du hasard sont à l’arrêt. Restaure les registres, les graphiques et le dôme.';
  $('map').setAttribute('aria-label','Carte interactive de l’Observatoire');$('map').querySelector('img').src='observatoire.svg';$('final').querySelector('h2').textContent='Les instruments de l’Observatoire sont restaurés !';
- $('realmFooter').textContent='R5.16 · Royaume 8 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 8 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(marchand){
  document.body.dataset.kingdom='marchand';$('kingdomTitle').textContent='Le Port marchand';$('kingdomTag').textContent='La route des échanges';$('chapterTitle').textContent='Chapitre IX — Le traité des mesures';
  $('introStory').textContent='Les tarifs sont brouillés, les remises incertaines et les cartes inutilisables. Rétablis les échanges pour que la flotte puisse repartir.';
  $('map').setAttribute('aria-label','Carte interactive du Port marchand');$('map').querySelector('img').src='marchand.svg';$('final').querySelector('h2').textContent='La flotte peut reprendre la mer !';
- $('realmFooter').textContent='R5.17 · Royaume 9 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 9 · Entraînement autonome · Aucune note transmise au collège';
 }
 if(automates){
  document.body.dataset.kingdom='automates';$('kingdomTitle').textContent='La Cité des automates';$('kingdomTag').textContent='Les machines du savoir';$('chapterTitle').textContent='Chapitre X — Le noyau logique';
  $('introStory').textContent='Les robots ne connaissent plus leur chemin, les boucles sont bloquées et les variables perdues. Rétablis les programmes pour rallumer la cité.';
  $('map').setAttribute('aria-label','Carte interactive des automates');$('map').querySelector('img').src='automates.svg';$('final').querySelector('h2').textContent='Le noyau logique est restauré !';
- $('realmFooter').textContent='R5.18 · Royaume 10 · Entraînement autonome · Aucune note transmise au collège';
+ $('realmFooter').textContent='R5.28-candidat · Royaume 10 · Entraînement autonome · Aucune note transmise au collège';
 }
 for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink!=='soleane')params.set('royaume',link.dataset.kingdomLink);if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if(link.dataset.kingdomLink===kingdom)link.setAttribute('aria-current','page');}
 const reinforcementParams=new URLSearchParams({royaume:kingdom});if(account)reinforcementParams.set('compte','1');$('reinforceLink').href='renfort.html?'+reinforcementParams;
@@ -128,6 +129,7 @@ function moveTo(i,show=true){
 }
 function render(){
  const count=Math.min(state.station,stations.length);
+ renderCampaign($('campaign'),kingdom,state,account,k=>localStorage.getItem(k));
  $('counter').textContent=count+' / 3';$('score').textContent=score(state).toLocaleString('fr-FR')+' / 20';
  $('final').hidden=!state.done;
  for(const i of [0,1,2]){
@@ -139,7 +141,7 @@ function render(){
  $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':automates?'MACHINES · AUTOMATES':marchand?'FOIRE · PORT MARCHAND':observatoire?'DONNÉES · OBSERVATOIRE':batisseurs?'JARDINS · BÂTISSEURS':cartographes?'LEVANT · CARTOGRAPHES':inconnues?'ATELIERS · INCONNUES':astral?'NUIT · ASTRAL':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
 }
 for(const [i,s] of stations.entries()){
- const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.onclick=()=>moveTo(i);$('markers').append(m);
+ const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.dataset.number=String(i+1);m.onclick=()=>moveTo(i);$('markers').append(m);
  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.station=i;b.textContent=(i+1)+' · '+s.name;b.onclick=()=>moveTo(i);li.append(b);$('quests').append(li);
 }
 function drawEncounter(mood='neutral'){
@@ -154,7 +156,7 @@ function workshopProgress(){
  for(let i=0;i<5;i++){const e=document.createElement('span');e.className='workshop-seal';e.dataset.complete=String(i<count);e.textContent=i<count?'✓':String(i+1);e.setAttribute('aria-hidden','true');root.append(e);}
 }
 function open(i){
- active=i;confirmed=false;$('method').hidden=true;$('methodText').hidden=true;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=roomArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
+ active=i;confirmed=false;dialog.dataset.step=String(i<state.station?5:state.index);$('method').hidden=true;$('methodText').hidden=true;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=roomArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
  $('npcName').textContent=s.keeper;$('encounterStory').open=state.index===0&&i===state.station;drawEncounter();workshopProgress();dialog.dataset.mood='neutral';
  $('next').hidden=true;$('feedback').textContent='';$('feedback').dataset.good='false';
  if(i<state.station){$('missionStep').textContent='MÉCANISME RESTAURÉ';$('prompt').textContent='Cet atelier fonctionne de nouveau. Tu peux reprendre l’aventure depuis la prochaine mission.';$('form').hidden=true;$('hint').hidden=true;$('skills').replaceChildren();$('visual').replaceChildren();}
@@ -162,7 +164,7 @@ function open(i){
  dialog.showModal();render();
 }
 function showQuestion(){
- confirmed=false;const q=current(state);$('method').hidden=true;$('methodText').hidden=true;$('methodText').textContent='';if(state.index>0)$('encounterStory').open=false;dialog.dataset.mood='neutral';drawEncounter();workshopProgress();$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
+ confirmed=false;const q=current(state);$('method').hidden=true;$('methodText').hidden=true;$('methodText').textContent='';if(state.index>0)$('encounterStory').open=false;dialog.dataset.mood='neutral';dialog.dataset.step=String(state.index);drawEncounter();workshopProgress();$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
  $('skills').replaceChildren();const obj=itemObjective(kingdom,state.station,state.index);const goal=document.createElement('p');goal.className='item-objective';goal.textContent=obj.id+' · '+obj.label+(obj.extension?' · Approfondissement (4e)':'');$('skills').append(goal);for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
  $('response').replaceChildren();$('response').className='';$('visual').replaceChildren();$('visual').className='';
  if(q.visual==='crates'){

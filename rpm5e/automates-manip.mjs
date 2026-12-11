@@ -17,7 +17,7 @@ export function mountRobot(root,q,response){
  function paint(){
  hidden.value=program.join(',');grid.replaceChildren();const pos=result?.trace.at(-1)??task.start;
  for(let y=0;y<6;y++)for(let x=0;x<6;x++){const cell=el('span','robot-cell');const wall=task.walls.some(p=>p[0]===x&&p[1]===y),goal=task.goal[0]===x&&task.goal[1]===y,here=pos[0]===x&&pos[1]===y,visited=result?.trace.some(p=>p[0]===x&&p[1]===y);
- cell.dataset.kind=wall?'wall':goal?'goal':visited?'trail':'floor';if(here){cell.textContent='●';cell.dataset.robot='true';}else if(goal)cell.textContent='⚑';grid.append(cell);}
+ cell.dataset.kind=wall?'wall':goal?'goal':visited?'trail':'floor';if(here){cell.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="7" width="24" height="20" rx="6" fill="#9cc7cf" stroke="#416779" stroke-width="2"/><rect x="8" y="12" width="16" height="9" rx="3" fill="#213f55"/><circle cx="12" cy="16" r="2" fill="#e3f7d8"/><circle cx="20" cy="16" r="2" fill="#e3f7d8"/><path d="M16 7V3" stroke="#416779" stroke-width="2"/><circle cx="16" cy="3" r="2" fill="#d5b57a"/></svg>';cell.dataset.robot='true';}else if(goal)cell.textContent='⚑';grid.append(cell);}
  grid.setAttribute('role','img');grid.setAttribute('aria-label','Grille 6 par 6. Robot colonne '+(pos[0]+1)+', ligne '+(pos[1]+1)+'. Balise colonne '+(task.goal[0]+1)+', ligne '+(task.goal[1]+1)+'.');
  programUI.replaceChildren();program.forEach((b,i)=>{const item=el('span','robot-block',b.length===1?arrows[b]:b[1]+' × '+arrows[b[0]]);item.setAttribute('aria-label','Bloc '+(i+1)+' : '+b);programUI.append(item);});
  status.textContent=program.length+' / '+task.budget+' blocs'+(result?' · '+(result.ok?'Balise atteinte !':result.error||'La balise n’est pas encore atteinte.'):'');
