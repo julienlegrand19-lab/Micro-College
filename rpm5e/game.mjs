@@ -90,6 +90,7 @@ if(automates){
  $('realmFooter').textContent='R5.18 · Royaume 10 · Entraînement autonome · Aucune note transmise au collège';
 }
 for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink!=='soleane')params.set('royaume',link.dataset.kingdomLink);if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if(link.dataset.kingdomLink===kingdom)link.setAttribute('aria-current','page');}
+const reinforcementParams=new URLSearchParams({royaume:kingdom});if(account)reinforcementParams.set('compte','1');$('reinforceLink').href='renfort.html?'+reinforcementParams;
 function seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
 function initialRun(){if(!account){try{const old=restore(JSON.parse(localStorage.getItem(key)||'null'));if(old)return old;}catch{}}return newRun(seed());}
 state=initialRun();

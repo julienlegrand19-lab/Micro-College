@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node tests/rpm5e-renfort.mjs
       - run: node tests/rpm5e-soleane.mjs
       - run: node tests/rpm5e-niveria.mjs
       - run: node tests/rpm5e-archipel.mjs
