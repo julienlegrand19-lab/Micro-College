@@ -24,6 +24,8 @@ jobs:
       - run: node tests/rpm5e-batisseurs.mjs
       - run: node tests/rpm5e-observatoire.mjs
       - run: node tests/rpm5e-marchand.mjs
+      - run: node tests/rpm5e-automates.mjs
+      - run: node tests/rpm5e-automates-browser.mjs
       - run: node tests/rpm5e-marchand-browser.mjs
       - run: node tests/rpm5e-observatoire-browser.mjs
       - run: node tests/rpm5e-batisseurs-browser.mjs

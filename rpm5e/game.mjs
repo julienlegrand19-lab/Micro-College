@@ -16,10 +16,12 @@ import {mountData,mountExperiment} from './observatoire-manip.mjs';
 import {observatoireInterior} from './observatoire-art.mjs';
 import {mountMarket} from './marchand-manip.mjs';
 import {marchandInterior} from './marchand-art.mjs';
+import {mountRobot,mountVariable} from './automates-manip.mjs';
+import {automatesInterior} from './automates-art.mjs';
 const requested=new URLSearchParams(location.search).get('royaume');
-const kingdom=['niveria','archipel','astral','inconnues','cartographes','batisseurs','observatoire','marchand'].includes(requested)?requested:'soleane',niveria=kingdom==='niveria',archipel=kingdom==='archipel',astral=kingdom==='astral',inconnues=kingdom==='inconnues',cartographes=kingdom==='cartographes',batisseurs=kingdom==='batisseurs',observatoire=kingdom==='observatoire',marchand=kingdom==='marchand';
-const {stations,competencies,newRun,restore,current,answer,score}=await (marchand?import('./marchand-rules.mjs'):observatoire?import('./observatoire-rules.mjs'):batisseurs?import('./batisseurs-rules.mjs'):cartographes?import('./cartographes-rules.mjs'):inconnues?import('./inconnues-rules.mjs'):astral?import('./astral-rules.mjs'):archipel?import('./archipel-rules.mjs'):niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
-const roomArt=(id,done)=>marchand?marchandInterior(id,done):observatoire?observatoireInterior(id,done):batisseurs?batisseursInterior(id,done):cartographes?cartographesInterior(id,done):inconnues?inconnuesInterior(id,done):astral?astralInterior(id,done):archipel?archipelInterior(id,done):niveria?niveriaInterior(id,done):interiorArt(id,done);
+const kingdom=['niveria','archipel','astral','inconnues','cartographes','batisseurs','observatoire','marchand','automates'].includes(requested)?requested:'soleane',niveria=kingdom==='niveria',archipel=kingdom==='archipel',astral=kingdom==='astral',inconnues=kingdom==='inconnues',cartographes=kingdom==='cartographes',batisseurs=kingdom==='batisseurs',observatoire=kingdom==='observatoire',marchand=kingdom==='marchand',automates=kingdom==='automates';
+const {stations,competencies,newRun,restore,current,answer,score}=await (automates?import('./automates-rules.mjs'):marchand?import('./marchand-rules.mjs'):observatoire?import('./observatoire-rules.mjs'):batisseurs?import('./batisseurs-rules.mjs'):cartographes?import('./cartographes-rules.mjs'):inconnues?import('./inconnues-rules.mjs'):astral?import('./astral-rules.mjs'):archipel?import('./archipel-rules.mjs'):niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
+const roomArt=(id,done)=>automates?automatesInterior(id,done):marchand?marchandInterior(id,done):observatoire?observatoireInterior(id,done):batisseurs?batisseursInterior(id,done):cartographes?cartographesInterior(id,done):inconnues?inconnuesInterior(id,done):astral?astralInterior(id,done):archipel?archipelInterior(id,done):niveria?niveriaInterior(id,done):interiorArt(id,done);
 import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
 import {loadFree} from '../pyramides/free-state.mjs';
 import {drawAdventureIdentity,equippedCompanion} from '../shared/cinematic-portrait.mjs';
@@ -29,7 +31,7 @@ const account=new URLSearchParams(location.search).get('compte')==='1';
 const key='rpm5e:'+kingdom+':training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
 let calm=false,state,avatar={...defaultAvatar},owned=[],look=appearance(avatar),profileReady=!account,active=null,confirmed=false,travel=null,lastFocus=null;
 let p={x:83,y:425},face=1,now=0,successAt=-Infinity;
-const pet=new CompanionMotion(),npcStyles=marchand?[{character:'scout-f',outfit:'#ad734e',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#648a60',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#526e9e',skin:'#d7aa82',hair:'#352f42'}]:observatoire?[{character:'mage-f',outfit:'#416e87',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#ba9764',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#54877f',skin:'#d7aa82',hair:'#352f42'}]:batisseurs?[{character:'mage-f',outfit:'#a66e9d',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#667b9e',skin:'#d7aa82',hair:'#352f42'}]:cartographes?[{character:'scout-f',outfit:'#4e858a',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#597a98',skin:'#d7aa82',hair:'#352f42'}]:inconnues?[{character:'scout-f',outfit:'#aa7152',skin:'#bd8964',hair:'#48323b'},{character:'mage',outfit:'#526c54',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#8866a0',skin:'#d7aa82',hair:'#352f42'}]:astral?[{character:'mage-f',outfit:'#575d9d',skin:'#bd8964',hair:'#332943'},{character:'knight',outfit:'#527b90',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#8f6eaa',skin:'#d7aa82',hair:'#503b34'}]:archipel?[{character:'scout-f',outfit:'#398c8b',skin:'#a96d50',hair:'#322a32'},{character:'ranger',outfit:'#987744',skin:'#e3b58a',hair:'#503b34'},{character:'mage-f',outfit:'#496e92',skin:'#85563f',hair:'#252d3b'}]:niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
+const pet=new CompanionMotion(),npcStyles=automates?[{character:'scout-f',outfit:'#558e9e',skin:'#bd8964',hair:'#48323b'},{character:'mage-f',outfit:'#9370ac',skin:'#936445',hair:'#332e32'},{character:'ranger',outfit:'#b18b5d',skin:'#d7aa82',hair:'#352f42'}]:marchand?[{character:'scout-f',outfit:'#ad734e',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#648a60',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#526e9e',skin:'#d7aa82',hair:'#352f42'}]:observatoire?[{character:'mage-f',outfit:'#416e87',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#ba9764',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#54877f',skin:'#d7aa82',hair:'#352f42'}]:batisseurs?[{character:'mage-f',outfit:'#a66e9d',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#667b9e',skin:'#d7aa82',hair:'#352f42'}]:cartographes?[{character:'scout-f',outfit:'#4e858a',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#597a98',skin:'#d7aa82',hair:'#352f42'}]:inconnues?[{character:'scout-f',outfit:'#aa7152',skin:'#bd8964',hair:'#48323b'},{character:'mage',outfit:'#526c54',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#8866a0',skin:'#d7aa82',hair:'#352f42'}]:astral?[{character:'mage-f',outfit:'#575d9d',skin:'#bd8964',hair:'#332943'},{character:'knight',outfit:'#527b90',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#8f6eaa',skin:'#d7aa82',hair:'#503b34'}]:archipel?[{character:'scout-f',outfit:'#398c8b',skin:'#a96d50',hair:'#322a32'},{character:'ranger',outfit:'#987744',skin:'#e3b58a',hair:'#503b34'},{character:'mage-f',outfit:'#496e92',skin:'#85563f',hair:'#252d3b'}]:niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
 if(niveria){
  document.body.dataset.kingdom='niveria';
  $('kingdomTitle').textContent='Nivéria';$('kingdomTag').textContent='Les crêtes du zéro';$('chapterTitle').textContent='Chapitre II — Le cristal des neiges';
@@ -80,6 +82,12 @@ if(marchand){
  $('map').setAttribute('aria-label','Carte interactive du Port marchand');$('map').querySelector('img').src='marchand.svg';$('final').querySelector('h2').textContent='La flotte peut reprendre la mer !';
  $('realmFooter').textContent='R5.17 · Royaume 9 · Entraînement autonome · Aucune note transmise au collège';
 }
+if(automates){
+ document.body.dataset.kingdom='automates';$('kingdomTitle').textContent='La Cité des automates';$('kingdomTag').textContent='Les machines du savoir';$('chapterTitle').textContent='Chapitre X — Le noyau logique';
+ $('introStory').textContent='Les robots ne connaissent plus leur chemin, les boucles sont bloquées et les variables perdues. Rétablis les programmes pour rallumer la cité.';
+ $('map').setAttribute('aria-label','Carte interactive des automates');$('map').querySelector('img').src='automates.svg';$('final').querySelector('h2').textContent='Le noyau logique est restauré !';
+ $('realmFooter').textContent='R5.18 · Royaume 10 · Entraînement autonome · Aucune note transmise au collège';
+}
 for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink!=='soleane')params.set('royaume',link.dataset.kingdomLink);if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if(link.dataset.kingdomLink===kingdom)link.setAttribute('aria-current','page');}
 function seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
 function initialRun(){if(!account){try{const old=restore(JSON.parse(localStorage.getItem(key)||'null'));if(old)return old;}catch{}}return newRun(seed());}
@@ -126,7 +134,7 @@ function render(){
  }
  $('replay').disabled=!profileReady||!!travel||dialog.open;
  if(!travel&&!dialog.open)$('mapCaption').textContent=state.done?'Les trois mécanismes brillent de nouveau.':'Prochaine étape : '+stations[state.station].name;
- $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':marchand?'FOIRE · PORT MARCHAND':observatoire?'DONNÉES · OBSERVATOIRE':batisseurs?'JARDINS · BÂTISSEURS':cartographes?'LEVANT · CARTOGRAPHES':inconnues?'ATELIERS · INCONNUES':astral?'NUIT · ASTRAL':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
+ $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':automates?'MACHINES · AUTOMATES':marchand?'FOIRE · PORT MARCHAND':observatoire?'DONNÉES · OBSERVATOIRE':batisseurs?'JARDINS · BÂTISSEURS':cartographes?'LEVANT · CARTOGRAPHES':inconnues?'ATELIERS · INCONNUES':astral?'NUIT · ASTRAL':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
 }
 for(const [i,s] of stations.entries()){
  const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.onclick=()=>moveTo(i);$('markers').append(m);
@@ -173,10 +181,12 @@ function showQuestion(){
   remove.onclick=()=>{if(!confirmed&&loaded>0){loaded--;paint();}};
   controls.append(remove,add);visual.append(status,groups,controls);paint();
  }else if(q.visual==='gear'&&q.type==='number'){$('visual').append(gearIcon(q.gearTeeth||24));$('visual').className='gear-display';}
- if(q.type==='proof')mountProof($('response'),q);
+ if(q.type==='program')mountRobot($('visual'),q,$('response'));
+ else if(q.type==='proof')mountProof($('response'),q);
  else if(q.type==='number'||q.type==='fraction'||q.type==='point'){const input=document.createElement('input');input.name='answer';input.inputMode=q.type==='number'?'decimal':'text';input.required=true;input.placeholder=q.type==='point'?'Ex. 2;−3':q.type==='fraction'?'Ex. 3/4':'Ton résultat';input.setAttribute('aria-label',q.type==='point'?'Abscisse point-virgule ordonnée':q.type==='fraction'?'Fraction, numérateur barre oblique dénominateur':'Résultat numérique');$('response').append(input);}
  else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;
  if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+(q.gearUnit||'')));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ if(q.machine&&automates)mountVariable($('visual'),q);
  if(q.table||q.trade||q.discount||q.percent||q.route)mountMarket($('visual'),q);
  if(q.data)mountData($('visual'),q.data);
  if(q.experiment)mountExperiment($('visual'),q.experiment);
@@ -186,7 +196,7 @@ function showQuestion(){
  if(q.plot)mountPlot($('visual'),q,$('response').querySelector('input'));
  if(q.solid)mountSolid($('visual'),q.solid);
  if(q.balance)mountBalance($('visual'),q);
- if(q.machine)mountMachine($('visual'),q);
+ if(q.machine&&!automates)mountMachine($('visual'),q);
  if(q.construction)mountAstral($('visual'),q,$('response').querySelector('input'));
  if(q.operands)mountFractions($('visual'),q,q.type==='fraction'?$('response').querySelector('input'):null);
  if(q.relative)mountRelative($('visual'),q,$('response').querySelector('input'));
