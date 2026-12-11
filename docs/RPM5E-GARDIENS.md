@@ -15,3 +15,7 @@ Couverture projetée (pas une progression annuelle imposée) :
 - Automates : séquences, entrées/sorties, expressions par blocs, calcul de formules, prédiction, modification de paramètres, boucle inconditionnelle à répétitions fixées. Variable limitée à la lecture d'une donnée saisie ; pas de conditions comme objectif 5e.
 Les automatismes et objectifs détaillés seront suivis un par un avant publication complète. Aucun des royaumes futurs n'est déclaré couvert.
 R5.1 : sauvegarde locale d'entraînement uniquement, score /20 au premier essai, remédiation sur erreur, profil connecté en lecture seule et familier équipé ; pas de remontée de note ou validation officielle. Pas de nouvel inventaire. Ne pas annoncer une intégration D1. 
+
+
+## R5.8 — Soléane, candidat de prévisualisation
+Trois lieux, quinze défis et trois mécaniques de manipulation. Décors SVG originaux, détails de matière et lumière, animations uniquement après restauration, mode calme et préférence système. Portraits distincts du guide et du héros réel avec familier équipé ; cinq sceaux de progression. Recette : résoudre le parcours sur 1024×768 puis 390×844, contrôler reprise, rejeu, note au premier essai, animations, identité simulée et aucune écriture de compte. Ne déclarer la recette réussie qu'après consultation de l'exécution CI. Ce n'est pas le programme entier de 5e, ni une note officielle. Pas de rendu photoréaliste, ni de véritable cinématique parlée. Pas de déploiement ni d'écriture D1.

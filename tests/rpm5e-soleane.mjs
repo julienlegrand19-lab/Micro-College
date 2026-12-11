@@ -41,3 +41,19 @@ for(let seed=0;seed<512;seed++){
  }
 }
 console.log('RPM5E_MECHANISMS_OK : '+hydraulicCases+' réglages hydrauliques exacts, '+gearCases+' engrenages à dents géométriquement définies.');
+
+// R5.8: deterministic, standalone art with no mathematical authority or external resources.
+const {interiorArt}=await import('../rpm5e/interiors.mjs');
+for(const id of ['forge','locks','tower']){
+ const dormant=interiorArt(id,false),restored=interiorArt(id,true);
+ assert.equal(dormant,interiorArt(id,false));assert.notEqual(dormant,restored);
+ for(const art of [dormant,restored]){
+  assert.ok(art.startsWith('<svg')&&art.endsWith('</svg>'));
+  assert.ok(art.includes('data-interior="'+id+'"'));
+  assert.ok(art.includes('data-room-motion='));
+  assert.ok(!/<(?:script|image|animate)\b|NaN|Infinity/.test(art));
+ }
+ assert.ok(dormant.includes('data-restored="false"'));assert.ok(restored.includes('data-restored="true"'));
+}
+assert.equal(interiorArt('unknown'),'');
+console.log('RPM5E_INTERIORS_OK : trois décors, six états déterministes, ressources autonomes.');

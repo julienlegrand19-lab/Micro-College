@@ -74,6 +74,9 @@ try{
   assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.interior'),room);
   assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.restored'),'false');
   assert.ok(await ev('document.getElementById("workshopScene").getBoundingClientRect().height>70'));
+  assert.equal(await ev('document.querySelectorAll("#workshopProgress [data-complete=true]").length'),0);
+  assert.ok(await ev('document.getElementById("missionHero").toDataURL()!==document.getElementById("npc").toDataURL()'));
+  assert.ok(await ev('[...document.querySelectorAll("#workshopScene [data-room-motion]")].every(e=>getComputedStyle(e).animationName==="none")'));
   await shot('interieur-'+room+'-tablette');
   for(let j=0;j<5;j++){
    q=current(await saved());
@@ -101,7 +104,15 @@ try{
    }
    assert.ok(await ev('document.getElementById("feedback").dataset.good==="true"'));
    assert.ok(await ev('[...document.querySelectorAll("#visual button,#visual input")].every(e=>e.disabled)'));
-   if(j===4){assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.restored'),'true');await shot('interieur-'+room+'-restaure');}
+   assert.equal(await ev('document.querySelectorAll("#workshopProgress [data-complete=true]").length'),j+1);
+   if(j===4){
+    assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.restored'),'true');
+    assert.ok(await ev('[...document.querySelectorAll("#workshopScene [data-room-motion]")].every(e=>getComputedStyle(e).animationName==="none")'));
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+    await wait(()=>ev('[...document.querySelectorAll("#workshopScene [data-room-motion]")].every(e=>getComputedStyle(e).animationName!=="none")'),room+' restored motion');
+    await shot('interieur-'+room+'-restaure');
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+   }
    await click('next');n++;
   }
   assert.equal(await ev('document.getElementById("mission").open'),false);
@@ -111,12 +122,44 @@ try{
  assert.equal(await ev('document.getElementById("final").hidden'),false);await shot('soleane-restauree');
  await click('replay');const fresh=await saved();assert.equal(fresh.first.length,0);assert.notEqual(fresh.seed,done.seed);checkErrors(freePath);
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
- await go(freePath,'document.getElementById("accountStatus")?.textContent.includes("sauvegarde locale")');assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth+2'));await shot('soleane-mobile');await station(0);assert.ok(await ev('document.getElementById("mission").scrollWidth<=document.getElementById("mission").clientWidth+2'));await shot('forge-mobile');await click('close');checkErrors(freePath);
+ await go(freePath,'document.getElementById("accountStatus")?.textContent.includes("sauvegarde locale")');assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth+2'));await shot('soleane-mobile');await station(0);assert.ok(await ev('document.getElementById("mission").scrollWidth<=document.getElementById("mission").clientWidth+2'));await shot('forge-mobile');
+ let mobileSolved=0;
+ for(let i=0;i<3;i++){
+  if(i>0)await station(i);
+  for(let j=0;j<5;j++){
+   q=current(await saved());
+   assert.ok(await ev('document.getElementById("mission").scrollWidth<=document.getElementById("mission").clientWidth+2'));
+   if(q.hydraulic){
+    const h=q.hydraulic,v=h.kind==='divide'?q.answer:Math.round(q.answer*10);
+    await ev('(()=>{const s=document.querySelector(".valve-range");s.value='+JSON.stringify(String(v))+';s.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    assert.equal(Number((await ev('document.querySelector("#response input").value')).replace(',','.')),q.answer);
+    if(j===1)await shot('ecluses-mobile');
+    await ev('document.getElementById("form").requestSubmit()');
+   }else{
+    if(i===2&&j===1)await shot('engrenages-mobile');
+    await submit(q,q.answer);
+   }
+   assert.equal(await ev('document.querySelectorAll("#workshopProgress [data-complete=true]").length'),j+1);
+   await click('next');mobileSolved++;
+  }
+ }
+ assert.equal(score(await saved()),20);assert.equal(mobileSolved,15);
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+ await station(2);
+ assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.restored'),'true');
+ await click('close');
+ await click('calm');assert.equal(await ev('document.body.classList.contains("calm")'),true);
+ await station(2);assert.ok(await ev('[...document.querySelectorAll("#workshopScene [data-room-motion]")].every(e=>getComputedStyle(e).animationName==="none")'));
+ await click('close');checkErrors(freePath);
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  const accountPath='/rpm5e/index.html?compte=1';
  await go(accountPath,'document.getElementById("accountStatus")?.textContent.includes("lecture seule") && document.getElementById("world").dataset.companion==="dragon"');
  assert.ok(await ev('document.getElementById("petLabel").textContent.includes("Émeraude")'));
  assert.ok(await ev('(async()=>{const {drawAdventureIdentity}=await import("/shared/cinematic-portrait.mjs");const p=document.createElement("canvas");drawAdventureIdentity(p,AstreonHero120,'+JSON.stringify(appearance(profile))+',{species:"dragon",light:"daylight"});return p.toDataURL()===document.getElementById("portrait").toDataURL();})()'));
  await shot('soleane-profil-connecte-mobile');
+ await station(0);
+ assert.ok(await ev('(async()=>{const {drawAdventureIdentity}=await import("/shared/cinematic-portrait.mjs");const p=document.createElement("canvas");drawAdventureIdentity(p,AstreonHero120,'+JSON.stringify(appearance(profile))+',{species:"dragon",light:"daylight",frame:{actorCue:{expression:.32}}});return p.toDataURL()===document.getElementById("missionHero").toDataURL();})()'));
+ await shot('rencontre-profil-connecte-mobile');await click('close');
  profile={...profile,character:'scout',pet:''};await ev('window.dispatchEvent(new Event("focus"))');await wait(()=>ev('!document.getElementById("world").dataset.companion && document.getElementById("petLabel").textContent.includes("Sans familier")'),'companion removal');assert.equal(writes,0);checkErrors(accountPath);
- console.log('RPM5E_BROWSER_OK : '+n+' défis résolus, reprise après erreur, note 18,7/20, rejeu, deux formats, profil simulé et familier, 15 captures, trois intérieurs et leur restauration, paniers, réglages hydrauliques et engrenages testés.');
+ console.log('RPM5E_BROWSER_OK : '+n+' défis résolus, reprise après erreur, note 18,7/20, rejeu, deux formats, profil simulé et familier, 18 captures, 15 défis supplémentaires sur mobile, portraits du profil, animations restaurées et mode calme, paniers, réglages hydrauliques et engrenages testés.');
 }finally{ws?.close();browser?.kill();server.close();await sleep(500);if(temp)await rm(temp,{recursive:true,force:true}).catch(()=>{});}
