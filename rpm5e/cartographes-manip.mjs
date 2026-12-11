@@ -9,7 +9,7 @@ export function mesh(s){
  return {vertices,faces};
 }
 export function project(s,angle){
- const {vertices,faces}=mesh(s),center=[0,1,2].map(k=>vertices.reduce((v,p)=>v+p[k],0)/vertices.length),scale=76/Math.max(s.a*(s.kind==='cylinder'?2:1),s.b,s.h);
+ const {vertices,faces}=mesh(s),center=[0,1,2].map(k=>vertices.reduce((v,p)=>v+p[k],0)/vertices.length),scale=62/Math.max(s.a*(s.kind==='cylinder'?2:1),s.b,s.h);
  const c=Math.cos(angle),sn=Math.sin(angle),tilt=.48,ct=Math.cos(tilt),st=Math.sin(tilt);
  const pts=vertices.map(v=>{const [x,y,z]=v.map((a,i)=>a-center[i]),u=x*c-y*sn,w=x*sn+y*c;return [150+u*scale,95+(w*st-z*ct)*scale,w*ct+z*st];});
  return faces.map((face,i)=>({points:face.map(k=>pts[k].slice(0,2).map(x=>x.toFixed(2)).join(',')).join(' '),depth:face.reduce((v,k)=>v+pts[k][2],0)/face.length,i})).sort((a,b)=>a.depth-b.depth);
@@ -53,6 +53,6 @@ export function mountPlot(root,q,input){
  root.dataset.point=pos.join(';');status.textContent=interactive?'Position choisie : ('+pos.join(' ; ')+')':'Lis les graduations du repère.';
  if(write&&interactive)input.value=pos.join(';');
  }
- if(interactive){panel.onclick=e=>{const r=panel.querySelector('svg').getBoundingClientRect();const x=Math.round(((e.clientX-r.left)*300/r.width-150)/24),y=Math.round((150-(e.clientY-r.top)*300/r.height)/24);set(x,y);};input.oninput=()=>{const m=input.value.trim().match(/^(-?\d+)\s*;\s*(-?\d+)$/);if(m&&Math.abs(+m[1])<=5&&Math.abs(+m[2])<=5){pos=[+m[1],+m[2]];paint();}};}
+ if(interactive){panel.onclick=e=>{const r=panel.querySelector('svg').getBoundingClientRect();const x=Math.round(((e.clientX-r.left)*300/r.width-150)/24),y=Math.round((150-(e.clientY-r.top)*300/r.height)/24);set(x,y);};input.oninput=()=>{const m=input.value.trim().replace(/−/g,'-').match(/^(-?\d+)\s*;\s*(-?\d+)$/);if(m&&Math.abs(+m[1])<=5&&Math.abs(+m[2])<=5){pos=[+m[1],+m[2]];paint();}};}
  paint();
 }

@@ -12,7 +12,6 @@ function choice(r,prompt,correct,wrong,hint,why,skills,extra={}){
  for(let i=options.length-1;i>0;i--){const j=int(r,0,i);[options[i],options[j]]=[options[j],options[i]];}
  return {type:'choice',prompt,options,answer:'0',hint,why,skills,...extra};
 }
-const fr=n=>String(n).replace('.',',');
 export function question(station,i,seed){
  if(!stations[station]||!Number.isInteger(i)||i<0||i>4)throw Error('Étape inconnue');
  let mixed=(seed^Math.imul(i+1,0x9e3779b9)^Math.imul(station+51,0x85ebca6b))>>>0;
@@ -37,10 +36,10 @@ export function question(station,i,seed){
  if(i===0)return choice(r,'Quels éléments constituent le patron du cylindre ?','2 disques et 1 rectangle',['2 cercles et 2 rectangles','1 disque et 1 triangle','3 disques'],'Les bases sont des disques et la surface latérale se déroule.','Deux disques identiques et un rectangle.',['RE'],{solid:cyl});
  if(i===1)return num('Un disque a un rayon de '+a+' cm. Donne le coefficient de π dans son aire en cm² (réponse exacte).',a*a,'Aire du disque = π × r².','A = '+a*a+'π cm².',['CA','RE'],{solid:cyl});
  if(i===2)return num('Un cylindre a un rayon de '+a+' cm et une hauteur de '+h+' cm. Donne le coefficient de π dans son volume en cm³.',a*a*h,'Volume = π × r² × hauteur.','V = '+a*a*h+'π cm³.',['MO','CA'],{solid:cyl});
- if(i===3)return num('Un réservoir cylindrique a une aire de base de '+(a*b)+' dm² et une hauteur de '+h+' dm. Quelle est sa capacité en litres ?',a*b*h,'Calcule le volume en dm³. 1 dm³ = 1 L.',a*b+' × '+h+' = '+a*b*h+' dm³, soit '+a*b*h+' L.',['MO','CA'],{solid:cyl});
+ if(i===3)return num('Un réservoir cylindrique a une aire de base de '+(a*b)+' dm² et une hauteur de '+h+' dm. Quelle est sa capacité en litres ?',a*b*h,'Calcule le volume en dm³. 1 dm³ = 1 L.',a*b+' × '+h+' = '+a*b*h+' dm³, soit '+a*b*h+' L.',['MO','CA']);
  return num('Convertis '+a+' m³ en litres.',a*1000,'1 m³ = 1 000 dm³ = 1 000 L.',a+' × 1 000 = '+a*1000+' L.',['CA']);
 }
-export function check(q,value){if(q.type==='point')return String(value).trim().replace(/\s/g,'')===q.answer;return accepts(q,value);}
+export function check(q,value){if(q.type==='point')return String(value).trim().replace(/−/g,'-').replace(/\s/g,'')===q.answer;return accepts(q,value);}
 export function current(s){return s.done?null:question(s.station,s.index,s.seed);}
 export function answer(s,value){if(s.done)return {state:s,ok:false};const q=current(s),ok=check(q,value),next={...s,first:[...s.first]};if(!s.attempted)next.first.push({station:s.station,index:s.index,correct:ok,skills:q.skills});next.attempted=true;if(ok){next.index++;next.attempted=false;if(next.index===5){next.index=0;next.station++;next.done=next.station===3;}}return {state:next,ok,why:q.why};}
 export function restore(raw){const s=restoreSoleane(raw);return s?{...s,first:s.first.map((x,i)=>({...x,skills:question(Math.floor(i/5),i%5,s.seed).skills}))}:null;}
