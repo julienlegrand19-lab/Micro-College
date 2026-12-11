@@ -22,6 +22,8 @@ jobs:
       - run: node tests/rpm5e-inconnues.mjs
       - run: node tests/rpm5e-cartographes.mjs
       - run: node tests/rpm5e-batisseurs.mjs
+      - run: node tests/rpm5e-observatoire.mjs
+      - run: node tests/rpm5e-observatoire-browser.mjs
       - run: node tests/rpm5e-batisseurs-browser.mjs
       - run: node tests/rpm5e-cartographes-browser.mjs
       - run: node tests/rpm5e-inconnues-browser.mjs

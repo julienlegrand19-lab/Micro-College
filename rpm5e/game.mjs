@@ -12,10 +12,12 @@ import {mountSolid,mountPlot} from './cartographes-manip.mjs';
 import {cartographesInterior} from './cartographes-art.mjs';
 import {mountSymmetry,mountTriangle,mountFigure,mountProof} from './batisseurs-manip.mjs';
 import {batisseursInterior} from './batisseurs-art.mjs';
+import {mountData,mountExperiment} from './observatoire-manip.mjs';
+import {observatoireInterior} from './observatoire-art.mjs';
 const requested=new URLSearchParams(location.search).get('royaume');
-const kingdom=['niveria','archipel','astral','inconnues','cartographes','batisseurs'].includes(requested)?requested:'soleane',niveria=kingdom==='niveria',archipel=kingdom==='archipel',astral=kingdom==='astral',inconnues=kingdom==='inconnues',cartographes=kingdom==='cartographes',batisseurs=kingdom==='batisseurs';
-const {stations,competencies,newRun,restore,current,answer,score}=await (batisseurs?import('./batisseurs-rules.mjs'):cartographes?import('./cartographes-rules.mjs'):inconnues?import('./inconnues-rules.mjs'):astral?import('./astral-rules.mjs'):archipel?import('./archipel-rules.mjs'):niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
-const roomArt=(id,done)=>batisseurs?batisseursInterior(id,done):cartographes?cartographesInterior(id,done):inconnues?inconnuesInterior(id,done):astral?astralInterior(id,done):archipel?archipelInterior(id,done):niveria?niveriaInterior(id,done):interiorArt(id,done);
+const kingdom=['niveria','archipel','astral','inconnues','cartographes','batisseurs','observatoire'].includes(requested)?requested:'soleane',niveria=kingdom==='niveria',archipel=kingdom==='archipel',astral=kingdom==='astral',inconnues=kingdom==='inconnues',cartographes=kingdom==='cartographes',batisseurs=kingdom==='batisseurs',observatoire=kingdom==='observatoire';
+const {stations,competencies,newRun,restore,current,answer,score}=await (observatoire?import('./observatoire-rules.mjs'):batisseurs?import('./batisseurs-rules.mjs'):cartographes?import('./cartographes-rules.mjs'):inconnues?import('./inconnues-rules.mjs'):astral?import('./astral-rules.mjs'):archipel?import('./archipel-rules.mjs'):niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
+const roomArt=(id,done)=>observatoire?observatoireInterior(id,done):batisseurs?batisseursInterior(id,done):cartographes?cartographesInterior(id,done):inconnues?inconnuesInterior(id,done):astral?astralInterior(id,done):archipel?archipelInterior(id,done):niveria?niveriaInterior(id,done):interiorArt(id,done);
 import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
 import {loadFree} from '../pyramides/free-state.mjs';
 import {drawAdventureIdentity,equippedCompanion} from '../shared/cinematic-portrait.mjs';
@@ -25,7 +27,7 @@ const account=new URLSearchParams(location.search).get('compte')==='1';
 const key='rpm5e:'+kingdom+':training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
 let calm=false,state,avatar={...defaultAvatar},owned=[],look=appearance(avatar),profileReady=!account,active=null,confirmed=false,travel=null,lastFocus=null;
 let p={x:83,y:425},face=1,now=0,successAt=-Infinity;
-const pet=new CompanionMotion(),npcStyles=batisseurs?[{character:'mage-f',outfit:'#a66e9d',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#667b9e',skin:'#d7aa82',hair:'#352f42'}]:cartographes?[{character:'scout-f',outfit:'#4e858a',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#597a98',skin:'#d7aa82',hair:'#352f42'}]:inconnues?[{character:'scout-f',outfit:'#aa7152',skin:'#bd8964',hair:'#48323b'},{character:'mage',outfit:'#526c54',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#8866a0',skin:'#d7aa82',hair:'#352f42'}]:astral?[{character:'mage-f',outfit:'#575d9d',skin:'#bd8964',hair:'#332943'},{character:'knight',outfit:'#527b90',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#8f6eaa',skin:'#d7aa82',hair:'#503b34'}]:archipel?[{character:'scout-f',outfit:'#398c8b',skin:'#a96d50',hair:'#322a32'},{character:'ranger',outfit:'#987744',skin:'#e3b58a',hair:'#503b34'},{character:'mage-f',outfit:'#496e92',skin:'#85563f',hair:'#252d3b'}]:niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
+const pet=new CompanionMotion(),npcStyles=observatoire?[{character:'mage-f',outfit:'#416e87',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#ba9764',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#54877f',skin:'#d7aa82',hair:'#352f42'}]:batisseurs?[{character:'mage-f',outfit:'#a66e9d',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#667b9e',skin:'#d7aa82',hair:'#352f42'}]:cartographes?[{character:'scout-f',outfit:'#4e858a',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#597a98',skin:'#d7aa82',hair:'#352f42'}]:inconnues?[{character:'scout-f',outfit:'#aa7152',skin:'#bd8964',hair:'#48323b'},{character:'mage',outfit:'#526c54',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#8866a0',skin:'#d7aa82',hair:'#352f42'}]:astral?[{character:'mage-f',outfit:'#575d9d',skin:'#bd8964',hair:'#332943'},{character:'knight',outfit:'#527b90',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#8f6eaa',skin:'#d7aa82',hair:'#503b34'}]:archipel?[{character:'scout-f',outfit:'#398c8b',skin:'#a96d50',hair:'#322a32'},{character:'ranger',outfit:'#987744',skin:'#e3b58a',hair:'#503b34'},{character:'mage-f',outfit:'#496e92',skin:'#85563f',hair:'#252d3b'}]:niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
 if(niveria){
  document.body.dataset.kingdom='niveria';
  $('kingdomTitle').textContent='Nivéria';$('kingdomTag').textContent='Les crêtes du zéro';$('chapterTitle').textContent='Chapitre II — Le cristal des neiges';
@@ -63,6 +65,12 @@ if(batisseurs){
  $('introStory').textContent='Les mosaïques et les arches ont perdu leur harmonie. Reconstruis les figures, vérifie les plans et justifie les propriétés pour ouvrir le palais.';
  $('map').setAttribute('aria-label','Carte interactive des bâtisseurs');$('map').querySelector('img').src='batisseurs.svg';$('final').querySelector('h2').textContent='Le palais des preuves est ouvert !';
  $('realmFooter').textContent='R5.15 · Royaume 7 · Entraînement autonome · Aucune note transmise au collège';
+}
+if(observatoire){
+ document.body.dataset.kingdom='observatoire';$('kingdomTitle').textContent='L’Observatoire';$('kingdomTag').textContent='La cité des données';$('chapterTitle').textContent='Chapitre VIII — Les archives du hasard';
+ $('introStory').textContent='Les relevés des expéditions sont incomplets et les instruments du hasard sont à l’arrêt. Restaure les registres, les graphiques et le dôme.';
+ $('map').setAttribute('aria-label','Carte interactive de l’Observatoire');$('map').querySelector('img').src='observatoire.svg';$('final').querySelector('h2').textContent='Les instruments de l’Observatoire sont restaurés !';
+ $('realmFooter').textContent='R5.16 · Royaume 8 · Entraînement autonome · Aucune note transmise au collège';
 }
 for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink!=='soleane')params.set('royaume',link.dataset.kingdomLink);if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if(link.dataset.kingdomLink===kingdom)link.setAttribute('aria-current','page');}
 function seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
@@ -110,7 +118,7 @@ function render(){
  }
  $('replay').disabled=!profileReady||!!travel||dialog.open;
  if(!travel&&!dialog.open)$('mapCaption').textContent=state.done?'Les trois mécanismes brillent de nouveau.':'Prochaine étape : '+stations[state.station].name;
- $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':batisseurs?'JARDINS · BÂTISSEURS':cartographes?'LEVANT · CARTOGRAPHES':inconnues?'ATELIERS · INCONNUES':astral?'NUIT · ASTRAL':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
+ $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':observatoire?'DONNÉES · OBSERVATOIRE':batisseurs?'JARDINS · BÂTISSEURS':cartographes?'LEVANT · CARTOGRAPHES':inconnues?'ATELIERS · INCONNUES':astral?'NUIT · ASTRAL':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
 }
 for(const [i,s] of stations.entries()){
  const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.onclick=()=>moveTo(i);$('markers').append(m);
@@ -161,6 +169,8 @@ function showQuestion(){
  else if(q.type==='number'||q.type==='fraction'||q.type==='point'){const input=document.createElement('input');input.name='answer';input.inputMode=q.type==='number'?'decimal':'text';input.required=true;input.placeholder=q.type==='point'?'Ex. 2;−3':q.type==='fraction'?'Ex. 3/4':'Ton résultat';input.setAttribute('aria-label',q.type==='point'?'Abscisse point-virgule ordonnée':q.type==='fraction'?'Fraction, numérateur barre oblique dénominateur':'Résultat numérique');$('response').append(input);}
  else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;
  if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+(q.gearUnit||'')));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ if(q.data)mountData($('visual'),q.data);
+ if(q.experiment)mountExperiment($('visual'),q.experiment);
  if(q.symmetry)mountSymmetry($('visual'),q,$('response').querySelector('input'));
  if(q.triangle)mountTriangle($('visual'),q);
  if(q.angles||q.quad||q.median)mountFigure($('visual'),q);
