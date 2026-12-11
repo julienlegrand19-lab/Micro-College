@@ -36,3 +36,27 @@
 .wood-basket:before{content:'';width:25px;height:20px;display:inline-block;border:2px solid #b98f63;border-radius:5px 5px 9px 9px;background:repeating-linear-gradient(15deg,#805a3b 0 4px,#c3a078 4px 8px);box-shadow:inset 0 -4px 0 #5c4030}
 #visual.ready{border-color:#9bd9b2}
 @media(max-width:500px){#mission .challenge{padding:9px}#mission .workshop-scene{margin-top:8px;aspect-ratio:640/180}.workbench-heading{font-size:.60rem}}
+
+/* R5.6c / R5.7: live restored scenery, close-up actors and five visible seals. */
+#mission .meet{grid-template-columns: minmax(0,200px) minmax(0,1fr)}
+.encounter-cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.encounter-cast figure{margin:0;min-width:0;background:#172b37;border:1px solid #d5bc8b66;border-radius:9px;overflow:hidden;text-align:center}
+.encounter-cast canvas{display:block;width:100%;height:auto;border:0;border-radius:0}
+.encounter-cast figcaption{font-size:.68rem;color:#f5dcad;padding:4px;overflow-wrap:anywhere}
+#workshopProgress{display:flex;gap:7px;padding-top:9px;justify-content:center}
+.workshop-seal{width:26px;height:26px;display:grid;place-items:center;border:1px solid #aeb8b475;border-radius:50%;font-size:.8rem;color:#b9c9c4;background:#142833}
+.workshop-seal[data-complete=true]{color:#102d25;background:#a2d9b2;border-color:#c3e6c6}
+#mission[data-mood=success] .encounter-cast figure{border-color:#b4dfbc}
+#mission[open] .workshop-scene{animation:roomEntrance .35s ease-out both}
+@keyframes roomEntrance{from{opacity:.55}to{opacity:1}}
+#mission[open] svg[data-restored=true] [data-room-motion=flame]{animation:roomFlame 2.8s ease-in-out infinite;transform-origin:320px 162px}
+#mission[open] svg[data-restored=true] [data-room-motion=ember]{animation:roomEmber 3.2s ease-in-out infinite;animation-delay:var(--phase,0s)}
+#mission[open] svg[data-restored=true] [data-room-motion=ripple]{animation:roomRipple 3s ease-in-out infinite;animation-delay:var(--phase,0s)}
+#mission[open] svg[data-restored=true] [data-room-motion=gear]{animation:roomSpin 14s linear infinite;animation-direction:var(--direction,normal)}
+#mission[open] svg[data-restored=true] [data-room-motion=clock]{animation:roomSpin 48s linear infinite}
+@keyframes roomFlame{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.9)}}
+@keyframes roomEmber{0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(-13px);opacity:.65}}
+@keyframes roomRipple{0%,100%{transform:translateX(0);opacity:.35}50%{transform:translateX(4px);opacity:.8}}
+@keyframes roomSpin{to{transform:rotate(360deg)}}
+body.calm #mission *,body.calm .map *{animation:none!important;transition:none!important}
+@media(max-width:500px){#mission .meet{grid-template-columns:1fr;gap:8px}.encounter-cast{width:100%;max-width:176px;margin-inline:auto}#mission .meet p{margin:4px 0 0}.workshop-seal{width:23px;height:23px}}

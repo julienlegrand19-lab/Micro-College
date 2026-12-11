@@ -30,14 +30,30 @@ export function interiorArt(id,restored=false){
   s+=rect(x-14,17,28,12,accent,'opacity=".45"')+rect(x-15,166,30,11,shade,'stroke="'+accent+'" stroke-opacity=".42"');
  }
  s+=path('M83 171V72Q83 14 150 14H490Q557 14 557 72V171','none','stroke="'+accent+'" stroke-opacity=".52" stroke-width="6"');
+ // R5.6c: carved stone bevels, contact shading and individual material marks.
  s+=ellipse(320,100,244,122,'url(#room-light-'+id+')');
+ for(let i=0;i<60;i++){
+  const x=108+(i*83)%423,y=34+(i*47)%132,len=3+i%7;
+  s+=path('M'+x+' '+y+'l'+len+' '+(i%3-1),'none','stroke="'+(i%2?accent:'#18232b')+'" stroke-opacity=".15" stroke-width=".8" stroke-linecap="round"');
+ }
+ for(const x of [85,555]){
+  s+=path('M'+(x-7)+' 28v134','none','stroke="'+accent+'" stroke-opacity=".5" stroke-width="1.5"');
+  s+=path('M'+(x+10)+' 31v135','none','stroke="#121d28" stroke-opacity=".5" stroke-width="4"');
+  s+=ellipse(x,175,26,5,'#18232b','opacity=".46"');
+ }
+ s+=path('M103 32L210 173H260L143 32Z',accent,'opacity=".075"');
+ s+=path('M503 32L396 173H446L543 32Z',accent,'opacity=".055"');
+ s+=ellipse(320,180,185,12,'#121b27','opacity=".38"');
  if(id==='forge'){
   s+=path('M234 176V89Q234 45 320 45Q406 45 406 89V176Z','#a4876a','stroke="#d9b48b" stroke-width="3"');
   s+=path('M253 171V99Q253 66 320 66Q387 66 387 99V171Z','#231f27','stroke="#5c4d45" stroke-width="6"');
   for(let x=243;x<402;x+=18)s+=path('M'+x+' 176v-17','none','stroke="#655446" stroke-width="2"');
   s+=ellipse(320,150,84,54,'url(#room-light-'+id+')');
+  s+='<g data-room-motion="flame">';
   s+=path('M280 162q-9-24 13-38l2 15 13-30 12 23 10-13 13 23 10-12 8 32Z',restored?'#ffd18a':'#c67a54');
   s+=path('M302 162l10-25 8 10 12-18 10 33Z',restored?'#fff1c1':'#e4ad74');
+  s+='</g>';
+  for(let i=0;i<12;i++)s+=circle(282+(i*19)%76,93+(i*13)%49,1+i%3*.45,'#ffd9a1','opacity=".62" data-room-motion="ember" style="--phase:-'+(i*.17)+'s"');
   s+=path('M142 166h61l-9-12h-17l-3-18h11l12-12h-65l11 12h16l-4 18h-7Z','url(#room-metal-'+id+')','stroke="#514841" stroke-width="2"');
   for(const x of [448,472,496]){s+=path('M'+x+' 49v59','none','stroke="#c2aa8b" stroke-width="3"');s+=path('M'+(x-8)+' 108h16l-4 15h-8Z','url(#room-metal-'+id+')');}
   s+=rect(434,135,90,8,'#926d50')+rect(442,143,6,29,'#5e4d42')+rect(510,143,6,29,'#5e4d42');
@@ -45,7 +61,8 @@ export function interiorArt(id,restored=false){
   s+=path('M208 171V79Q208 43 320 43Q432 43 432 79V171Z','#778e8a','stroke="#c7d7bc" stroke-width="3"');
   s+=path('M225 171V86Q225 57 320 57Q415 57 415 86V171Z','#204656','stroke="#1c343f" stroke-width="5"');
   s+=path('M229 134q24-9 47 0t47 0t47 0t41 0v37H229Z',restored?'#77c8bb':'#427d89');
-  for(let i=0;i<5;i++)s+=path('M'+(240+i*32)+' 147q12-4 23 0','none','stroke="#e0f0d4" stroke-opacity=".65"');
+  for(let i=0;i<5;i++)s+=path('M'+(240+i*32)+' 147q12-4 23 0','none','stroke="#e0f0d4" stroke-opacity=".65" data-room-motion="ripple" style="--phase:-'+(i*.4)+'s"');
+  for(let i=0;i<7;i++)s+=path('M'+(241+i*24)+' 159l12 0','none','stroke="#a6e3d3" stroke-opacity=".4"');
   for(const x of [159,481]){
    s+=path('M'+x+' 176V98q0-24 '+(x<320?52:-52)+' -24','none','stroke="#263b45" stroke-width="24"');
    s+=path('M'+x+' 176V98q0-24 '+(x<320?52:-52)+' -24','none','stroke="url(#room-metal-'+id+')" stroke-width="17"');
@@ -55,10 +72,12 @@ export function interiorArt(id,restored=false){
  }else{
   s+=circle(320,90,73,'#323749','stroke="#a99ab1" stroke-width="7"')+circle(320,90,59,'#9b95a1','stroke="#e8d2ac" stroke-width="3"');
   for(let j=0;j<12;j++){const a=j*Math.PI/6;s+=path('M'+(320+49*Math.sin(a))+' '+(90-49*Math.cos(a))+'L'+(320+55*Math.sin(a))+' '+(90-55*Math.cos(a)),'none','stroke="#3a3b50" stroke-width="3"');}
-  s+=path('M320 90L320 53M320 90l26 15','none','stroke="#444052" stroke-width="5" stroke-linecap="round"')+circle(320,90,5,'#dfc99e');
+  s+='<g data-room-motion="clock" style="transform-origin:320px 90px">'+path('M320 90L320 53M320 90l26 15','none','stroke="#444052" stroke-width="5" stroke-linecap="round"')+circle(320,90,5,'#dfc99e')+'</g>';
   for(const [x,y,rad,n] of [[169,122,36,14],[217,151,22,10],[466,114,42,16],[423,153,23,10]]){
    const pts=[];for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=(i+j/4)*Math.PI*2/n,rr=j===1||j===2?rad:rad*.81;pts.push((x+rr*Math.cos(a)).toFixed(2)+' '+(y+rr*Math.sin(a)).toFixed(2));}
-   s+=path('M'+pts.join('L')+'Z','url(#room-metal-'+id+')','stroke="#5b5364" stroke-width="1.5"')+circle(x,y,rad*.58,'#494659','stroke="#c7b49f" stroke-width="2"')+circle(x,y,rad*.18,'#d9c6a5');
+   s+='<g data-room-motion="gear" style="transform-origin:'+x+'px '+y+'px;--direction:'+(n===10?'reverse':'normal')+'">'+path('M'+pts.join('L')+'Z','url(#room-metal-'+id+')','stroke="#5b5364" stroke-width="1.5"')+circle(x,y,rad*.58,'#494659','stroke="#c7b49f" stroke-width="2"');
+   for(let j=0;j<6;j++){const a=j*Math.PI/3;s+=circle(x+rad*.39*Math.cos(a),y+rad*.39*Math.sin(a),rad*.09,'#252b39');}
+   s+=circle(x,y,rad*.18,'#d9c6a5')+'</g>';
   }
   s+=path('M306 164h28l-5 25h-18Z','#bba687','stroke="#504b59" stroke-width="2"');
  }
@@ -66,5 +85,9 @@ export function interiorArt(id,restored=false){
   s+=path('M'+(x-8)+' 61h16l-3 25h-10Z','#dbc69c','stroke="#423c42" stroke-width="2"');
   s+=ellipse(x,76,32,38,'url(#room-light-'+id+')');
  }
+ 
+ // Foreground framing with dark stone and narrow rim highlights.
+ s+=path('M0 0H43L30 220H0ZM597 0H640V220H610Z',shade,'opacity=".9"');
+ s+=path('M43 0L30 220M597 0L610 220','none','stroke="'+accent+'" stroke-opacity=".35" stroke-width="2"');
  return s+'</svg>';
 }
