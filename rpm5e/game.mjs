@@ -1,3 +1,4 @@
+import {interiorArt} from './interiors.mjs';
 import {mountHydraulics,gearIcon} from './mechanisms.mjs';
 import {stations,competencies,newRun,restore,current,answer,score} from './rules.mjs';
 import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
@@ -62,7 +63,7 @@ for(const [i,s] of stations.entries()){
  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.station=i;b.textContent=(i+1)+' · '+s.name;b.onclick=()=>moveTo(i);li.append(b);$('quests').append(li);
 }
 function open(i){
- active=i;confirmed=false;const s=stations[i];$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
+ active=i;confirmed=false;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=interiorArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
  drawAdventureIdentity($('npc'),globalThis.AstreonHero120,npcStyles[i],{light:'daylight',frame:{actorCue:{expression:.24}}});
  $('next').hidden=true;$('feedback').textContent='';$('feedback').dataset.good='false';
  if(i<state.station){$('missionStep').textContent='MÉCANISME RESTAURÉ';$('prompt').textContent='Cet atelier fonctionne de nouveau. Tu peux reprendre l’aventure depuis la prochaine mission.';$('form').hidden=true;$('hint').hidden=true;$('skills').replaceChildren();$('visual').replaceChildren();}
@@ -70,7 +71,7 @@ function open(i){
  dialog.showModal();render();
 }
 function showQuestion(){
- confirmed=false;const q=current(state);$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
+ confirmed=false;const q=current(state);$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
  $('skills').replaceChildren();for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
  $('response').replaceChildren();$('visual').replaceChildren();$('visual').className='';
  if(q.visual==='crates'){
@@ -83,7 +84,7 @@ function showQuestion(){
   add.type=remove.type='button';add.textContent='Ajouter un panier';remove.textContent='Retirer un panier';
   function paint(){
    groups.replaceChildren();
-   for(let j=0;j<loaded;j++){const basket=document.createElement('span');basket.textContent='🪵 × '+q.c;basket.style.cssText='border:1px solid currentColor;border-radius:.5rem;padding:.4rem';groups.append(basket);}
+   for(let j=0;j<loaded;j++){const basket=document.createElement('span');basket.className='wood-basket';basket.textContent='× '+q.c;basket.setAttribute('aria-label',q.c+' bûches');groups.append(basket);}
    status.textContent=q.a+' bûches isolées · '+loaded+' / '+q.b+' paniers de '+q.c+' bûches';
    add.disabled=loaded>=q.b||confirmed;remove.disabled=loaded===0||confirmed;
   }
@@ -104,7 +105,7 @@ $('form').onsubmit=e=>{
  const result=answer(state,value);state=result.state;save();render();
  if(!result.ok){$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());return;}
  confirmed=true;successAt=performance.now();pet.react('success',successAt);
- $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').className='ready';for(const b of $('visual').querySelectorAll('button,input'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
+ $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').classList.add('ready');$('workbenchStatus').textContent='Réglage validé';if(state.station!==active)$('workshopScene').innerHTML=interiorArt(stations[active].id,true);for(const b of $('visual').querySelectorAll('button,input'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
  $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
 };
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};

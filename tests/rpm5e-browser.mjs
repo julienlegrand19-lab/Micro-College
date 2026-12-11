@@ -70,6 +70,11 @@ try{
  let n=0;
  for(let i=0;i<3;i++){
   await station(i);
+  const room=['forge','locks','tower'][i];
+  assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.interior'),room);
+  assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.restored'),'false');
+  assert.ok(await ev('document.getElementById("workshopScene").getBoundingClientRect().height>70'));
+  await shot('interieur-'+room+'-tablette');
   for(let j=0;j<5;j++){
    q=current(await saved());
    if(q.visual==='crates'){
@@ -96,6 +101,7 @@ try{
    }
    assert.ok(await ev('document.getElementById("feedback").dataset.good==="true"'));
    assert.ok(await ev('[...document.querySelectorAll("#visual button,#visual input")].every(e=>e.disabled)'));
+   if(j===4){assert.equal(await ev('document.querySelector("#workshopScene svg").dataset.restored'),'true');await shot('interieur-'+room+'-restaure');}
    await click('next');n++;
   }
   assert.equal(await ev('document.getElementById("mission").open'),false);
@@ -112,5 +118,5 @@ try{
  assert.ok(await ev('(async()=>{const {drawAdventureIdentity}=await import("/shared/cinematic-portrait.mjs");const p=document.createElement("canvas");drawAdventureIdentity(p,AstreonHero120,'+JSON.stringify(appearance(profile))+',{species:"dragon",light:"daylight"});return p.toDataURL()===document.getElementById("portrait").toDataURL();})()'));
  await shot('soleane-profil-connecte-mobile');
  profile={...profile,character:'scout',pet:''};await ev('window.dispatchEvent(new Event("focus"))');await wait(()=>ev('!document.getElementById("world").dataset.companion && document.getElementById("petLabel").textContent.includes("Sans familier")'),'companion removal');assert.equal(writes,0);checkErrors(accountPath);
- console.log('RPM5E_BROWSER_OK : '+n+' défis résolus, reprise après erreur, note 18,7/20, rejeu, deux formats, profil simulé et familier, 9 captures, paniers, réglages hydrauliques et engrenages testés.');
+ console.log('RPM5E_BROWSER_OK : '+n+' défis résolus, reprise après erreur, note 18,7/20, rejeu, deux formats, profil simulé et familier, 15 captures, trois intérieurs et leur restauration, paniers, réglages hydrauliques et engrenages testés.');
 }finally{ws?.close();browser?.kill();server.close();await sleep(500);if(temp)await rm(temp,{recursive:true,force:true}).catch(()=>{});}

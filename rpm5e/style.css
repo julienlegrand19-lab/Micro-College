@@ -21,3 +21,18 @@
 
 /* R5.6a: stronger environmental framing and portrait readability. */
 .map{box-shadow:inset 0 0 28px #081c2c}.map:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 32px 7px #12273255}.identity canvas{width:88px}.meet{grid-template-columns:116px minmax(0,1fr)}@media(max-width:500px){.meet{grid-template-columns:84px minmax(0,1fr)}.identity canvas{width:80px}}
+
+/* R5.6b — dedicated workshop interiors with clear, responsive control surfaces. */
+#mission[data-workshop=forge]{--room-accent:#edc18b;--room-base:#49392f}
+#mission[data-workshop=locks]{--room-accent:#aee6d7;--room-base:#284b50}
+#mission[data-workshop=tower]{--room-accent:#ddd0ee;--room-base:#444058}
+#mission .workshop-scene{position:relative;overflow:hidden;border:1px solid var(--room-accent,#e7c68c);border-radius:11px;margin-top:12px;aspect-ratio:640/190;background:#192934;box-shadow:0 6px 15px #08151c65}
+.workshop-scene svg{width:100%;height:100%;display:block}
+#mission .challenge{margin-top:9px;padding:12px;border:1px solid #c7af8140;border-radius:12px;background:linear-gradient(150deg,var(--room-base,#263a43),#172a36 64%)}
+.workbench-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.67rem;font-weight:750;letter-spacing:.07em;color:var(--room-accent,#e7c68c);border-bottom:1px solid #ffffff20;padding-bottom:8px}
+#workbenchStatus{letter-spacing:0;font-size:.76rem;color:#d4dfd5}
+#mission .meet h2{color:var(--room-accent,#e7c68c)}
+.wood-basket{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #d5ac7d;border-radius:7px;padding:5px 8px;color:#ffe3b5;background:linear-gradient(#8b684a,#5c4537);font-weight:700;font-size:.8rem}
+.wood-basket:before{content:'';width:25px;height:20px;display:inline-block;border:2px solid #b98f63;border-radius:5px 5px 9px 9px;background:repeating-linear-gradient(15deg,#805a3b 0 4px,#c3a078 4px 8px);box-shadow:inset 0 -4px 0 #5c4030}
+#visual.ready{border-color:#9bd9b2}
+@media(max-width:500px){#mission .challenge{padding:9px}#mission .workshop-scene{margin-top:8px;aspect-ratio:640/180}.workbench-heading{font-size:.60rem}}
