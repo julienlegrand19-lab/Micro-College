@@ -19,6 +19,8 @@ jobs:
       - run: node tests/rpm5e-niveria.mjs
       - run: node tests/rpm5e-archipel.mjs
       - run: node tests/rpm5e-astral.mjs
+      - run: node tests/rpm5e-inconnues.mjs
+      - run: node tests/rpm5e-inconnues-browser.mjs
       - run: node tests/rpm5e-astral-browser.mjs
       - run: node tests/rpm5e-archipel-browser.mjs
       - run: node tests/rpm5e-niveria-browser.mjs
