@@ -8,7 +8,7 @@ export function mountData(root,data){
  for(let i=0;i<data.labels.length;i++){const tr=el('tr');tr.append(el('td','',data.labels[i]),el('td','',data.missing===i?'?':String(data.counts[i])));body.append(tr);}table.append(body);
  if(data.mode==='table'){root.append(table);return;}
  const panel=el('div','observatoire-chart');const max=Math.ceil(Math.max(...data.counts)/2)*2;let art='';
- for(let k=0;k<=max;k+=2){const y=152-120*k/max;art+='<path d="M37 '+y+'H292" stroke="#b8d5d24d"/><text x="29" y="'+(y+4)+'" text-anchor="end" fill="#dbe9df" font-size="10">'+k+'</text>';}
+ for(let k=0;k<=max;k+=(max<=12?1:2)){const y=152-120*k/max;art+='<path d="M37 '+y+'H292" stroke="#b8d5d24d"/><text x="29" y="'+(y+4)+'" text-anchor="end" fill="#dbe9df" font-size="10">'+k+'</text>';}
  const step=250/data.counts.length;
  for(let i=0;i<data.counts.length;i++){const h=120*data.counts[i]/max,x=39+i*step+step*.18;art+='<rect data-bar="'+i+'" x="'+x+'" y="'+(152-h)+'" width="'+step*.64+'" height="'+h+'" rx="2" fill="#75b6b4" stroke="#c5e0d7"/><text x="'+(x+step*.32)+'" y="168" text-anchor="middle" fill="#e1eadc" font-size="10">'+data.labels[i]+'</text>';}
  panel.innerHTML='<svg viewBox="0 0 300 180" role="img" aria-label="Diagramme en bâtons">'+art+'<path d="M37 24V152H292" fill="none" stroke="#e1eadc"/></svg>';
@@ -16,7 +16,6 @@ export function mountData(root,data){
 }
 function wheelArt(weights){let a=-Math.PI/2,art='',total=weights.reduce((s,n)=>s+n,0),k=0;for(let i=0;i<weights.length;i++)for(let j=0;j<weights[i];j++){const b=a+Math.PI*2/total;art+='<path d="M90 90L'+(90+73*Math.cos(a))+' '+(90+73*Math.sin(a))+'A73 73 0 0 1 '+(90+73*Math.cos(b))+' '+(90+73*Math.sin(b))+'Z" fill="'+(i===0?'#d9b477':'#5f9fb9')+'" stroke="#233d4b" stroke-width="2"/>';a=b;k++;}return '<svg viewBox="0 0 180 180" aria-hidden="true">'+art+'<circle cx="90" cy="90" r="6" fill="#e1e9d7"/></svg>';}
 export function mountExperiment(root,e){
- if(e.kind==='data'){mountData(root,e.data);return;}
  root.className='observatoire-instrument';let counts=e.weights.map(()=>0),last=null;
  const panel=el('div','experiment-panel'),device=el('div','experiment-device'),result=el('p','experiment-last','Aucun tirage'),stats=el('div','experiment-stats'),controls=el('div','experiment-controls'),total=el('p','experiment-total');
  result.setAttribute('role','status');

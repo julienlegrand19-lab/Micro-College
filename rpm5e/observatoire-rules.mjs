@@ -23,7 +23,7 @@ export function question(station,i,seed){
  if(i===0)return num('Combien d’expéditions figurent dans ce relevé ?',30,'Additionne tous les effectifs.',a+' + '+b+' + '+c+' + '+d+' = 30.',['RE','CA'],{data});
  if(i===1)return num('Quel est l’effectif des expéditions vers le Sud ?',b,'Lis la ligne Sud du tableau.','L’effectif demandé est '+b+'.',['RE'],{data});
  if(i===2){const n=int(r,1,19);return num('Sur 20 relevés, '+n+' concernent le Nord. Donne leur fréquence en pourcentage.',5*n,'Fréquence = effectif ÷ effectif total. Multiplie par 100.',n+' ÷ 20 × 100 = '+5*n+' %.',['CA','MO'],{data:{labels:['Nord','Autres'],counts:[n,20-n],mode:'table'}});}
- if(i===3)return frac('Quelle fraction des 30 expéditions part vers l’Est ?',c,30,'Divise l’effectif de la catégorie par l’effectif total.',c+'/30.',['RE','CA'],nullWithData(data));
+ if(i===3)return {...frac('Quelle fraction des 30 expéditions part vers l’Est ?',c,30,'Divise l’effectif de la catégorie par l’effectif total.',c+'/30.',['RE','CA'],null),data};
  return num('Le registre annonce 30 expéditions. Retrouve l’effectif manquant pour Ouest.',d,'Soustrais la somme des effectifs connus à 30.','30 − '+(a+b+c)+' = '+d+'.',['CA','RA'],{data:{...data,missing:3}});
  }
  if(station===1){
@@ -42,7 +42,6 @@ export function question(station,i,seed){
  if(i===3)return choice(r,'Après 20 lancers, le 6 est apparu 5 fois. Peut-on en déduire que la probabilité exacte du 6 vaut 1/4 ?','Non, c’est une fréquence observée.',['Oui, toujours.','Oui, le dé a nécessairement quatre faces.'],'Distingue fréquence expérimentale et probabilité théorique.','La fréquence observée est 5/20, mais la probabilité théorique du dé équilibré reste 1/6.',['RA','CO'],{experiment:die});
  return frac('Sur cette roue, quelle est la probabilité de ne pas obtenir ambre ?',8-red,8,'Compte les secteurs azur, ou soustrais la probabilité d’ambre à 1.', '(8 − '+red+')/8 = '+(8-red)+'/8.',['RA','CA'],wheel);
 }
-function nullWithData(data){return {kind:'data',data};}
 export function check(q,value){
  if(q.type==='fraction'){const m=String(value??'').trim().match(/^([+]?\d{1,7})\s*\/\s*(\d{1,7})$/);return !!m&&Number(m[2])>0&&Number(m[1])*q.target[1]===Number(m[2])*q.target[0];}
  return accepts(q,value);
