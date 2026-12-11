@@ -16,6 +16,8 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/rpm5e-soleane.mjs
+      - run: node tests/rpm5e-niveria.mjs
+      - run: node tests/rpm5e-niveria-browser.mjs
       - run: node tests/rpm5e-browser.mjs
       - name: Préparer une prévisualisation autonome (hors D1)
         run: |
