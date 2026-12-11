@@ -10,7 +10,10 @@ export const power=(n,e)=>n**e;
 const num=(prompt,answer,hint,why,skills,construction=null)=>({type:'number',prompt,answer,hint,why,skills,construction});
 export function question(station,i,seed){
  if(!stations[station]||!Number.isInteger(i)||i<0||i>4)throw Error('Étape inconnue');
- const r=rng((seed^Math.imul(i+1,0x9e3779b9)^Math.imul(station+31,0x85ebca6b))>>>0);
+ // Avalanche the seed before the LCG so nearby seeds cover the whole square table.
+ let mixed=(seed^Math.imul(i+1,0x9e3779b9)^Math.imul(station+31,0x85ebca6b))>>>0;
+ mixed=Math.imul(mixed^(mixed>>>16),0x7feb352d);mixed=Math.imul(mixed^(mixed>>>15),0x846ca68b);
+ const r=rng((mixed^(mixed>>>16))>>>0);
  const n=int(r,0,12),a=int(r,2,8),b=int(r,2,5);
  if(station===0){
   if(i===0)return num('Calcule '+n+'².',power(n,2),'Un carré est le produit de deux facteurs égaux.',n+'² = '+n+' × '+n+' = '+power(n,2)+'.',['CA'],{mode:'inspect',side:n,dimension:2});
