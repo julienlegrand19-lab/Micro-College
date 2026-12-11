@@ -92,3 +92,12 @@ body.calm #mission *,body.calm .map *{animation:none!important;transition:none!i
  #mission .gear-display .gear-icon{width:55px;height:55px}
  #mission #form{gap:6px}
 }
+
+/* R5.10: common kingdom navigation and signed-scale instrument. */
+.kingdom-nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.kingdom-nav a{color:#d8e6e2;border:1px solid #879d9c66;padding:8px 13px;border-radius:8px;text-decoration:none;font-size:.85rem;min-height:44px;display:flex;align-items:center}.kingdom-nav a[aria-current=page]{color:#19313c;background:#d9e8e4;border-color:#d9e8e4}
+body[data-kingdom=niveria]{--gold:#c7e9ef;--ink:#edf5f5;--line:#bbdfea55;background:radial-gradient(ellipse at 60% -20%,#466982,transparent 58%),linear-gradient(145deg,#172e46,#213e51 60%,#111f35)}
+body[data-kingdom=niveria] h1,body[data-kingdom=niveria] h2{color:#d7eff4}
+#mission[data-workshop=refuge],#mission[data-workshop=ascenseur],#mission[data-workshop=grotte]{--room-accent:#d1eaf5;--room-base:#29465b}
+#visual.relative-instrument{display:block;background:linear-gradient(145deg,#244559,#172b43);border:1px solid #96c5d788;border-radius:10px;padding:12px}
+.relative-panel{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center}.relative-scale{position:relative;height:146px;margin:12px 0}.relative-rail{position:absolute;inset:0 12px 0 42px;border-radius:6px;border:1px solid #99bfc7;background:linear-gradient(to bottom,#8cbad480 0 50%,#333c7e80 50%);box-shadow:inset 0 0 8px #081b30}.relative-tick{position:absolute;left:0;transform:translateY(-50%);font-size:.72rem;color:#c9e8eb}.relative-cabin{position:absolute;left:50%;width:26px;height:13px;border-radius:4px;transform:translate(-50%,-50%);background:#d8e8d9;border:2px solid #1b4f61;box-shadow:0 0 6px #bde8ed}.relative-start{position:absolute;left:100%;font-size:.57rem;transform:translateY(-50%);color:#e8c99a;writing-mode:vertical-rl}.relative-read{min-width:0}.relative-read p{font-size:.75rem;margin:4px 0}.relative-value{font-size:1.55rem;font-weight:700;color:#d9f4f4}.relative-range{width:100%;min-height:44px;accent-color:#b3e3ed}.relative-buttons{display:flex;gap:6px}.relative-buttons button{flex:1;padding:5px;font-size:.83rem}
+@media(max-width:500px){.relative-panel{grid-template-columns:76px minmax(0,1fr);gap:8px}.relative-scale{height:115px}.relative-read p{font-size:.7rem}}

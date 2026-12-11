@@ -1,16 +1,28 @@
 import {interiorArt} from './interiors.mjs';
 import {mountHydraulics,gearIcon} from './mechanisms.mjs';
-import {stations,competencies,newRun,restore,current,answer,score} from './rules.mjs';
+import {mountRelative} from './relative.mjs';
+import {niveriaInterior} from './niveria-art.mjs';
+const niveria=new URLSearchParams(location.search).get('royaume')==='niveria';
+const {stations,competencies,newRun,restore,current,answer,score}=await (niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
+const roomArt=(id,done)=>niveria?niveriaInterior(id,done):interiorArt(id,done);
 import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
 import {loadFree} from '../pyramides/free-state.mjs';
 import {drawAdventureIdentity,equippedCompanion} from '../shared/cinematic-portrait.mjs';
 import {CompanionMotion,drawCompanion} from '../shared/companion-motion.mjs';
 const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d'),dialog=$('mission');
 const account=new URLSearchParams(location.search).get('compte')==='1';
-const key='rpm5e:soleane:training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
+const key='rpm5e:'+(niveria?'niveria':'soleane')+':training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
 let calm=false,state,avatar={...defaultAvatar},owned=[],look=appearance(avatar),profileReady=!account,active=null,confirmed=false,travel=null,lastFocus=null;
 let p={x:83,y:425},face=1,now=0,successAt=-Infinity;
-const pet=new CompanionMotion(),npcStyles=[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
+const pet=new CompanionMotion(),npcStyles=niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
+if(niveria){
+ document.body.dataset.kingdom='niveria';
+ $('kingdomTitle').textContent='Nivéria';$('kingdomTag').textContent='Les crêtes du zéro';$('chapterTitle').textContent='Chapitre II — Le cristal des neiges';
+ $('introStory').textContent='Le gel a immobilisé les refuges et les ascenseurs. Rétablis les repères signés, franchis les niveaux et rallume le cristal de la montagne.';
+ $('map').setAttribute('aria-label','Carte interactive de Nivéria');$('map').querySelector('img').src='niveria.svg';$('final').querySelector('h2').textContent='Nivéria retrouve sa lumière !';
+ $('realmFooter').textContent='R5.10 · Royaume 2 · Entraînement autonome · Aucune note transmise au collège';
+}
+for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink==='niveria')params.set('royaume','niveria');if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if((link.dataset.kingdomLink==='niveria')===niveria)link.setAttribute('aria-current','page');}
 function seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
 function initialRun(){if(!account){try{const old=restore(JSON.parse(localStorage.getItem(key)||'null'));if(old)return old;}catch{}}return newRun(seed());}
 state=initialRun();
@@ -56,7 +68,7 @@ function render(){
  }
  $('replay').disabled=!profileReady||!!travel||dialog.open;
  if(!travel&&!dialog.open)$('mapCaption').textContent=state.done?'Les trois mécanismes brillent de nouveau.':'Prochaine étape : '+stations[state.station].name;
- $('sceneStatus').textContent=count===3?'CITÉ RESTAURÉE':'AUBE · SOLÉANE';
+ $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
 }
 for(const [i,s] of stations.entries()){
  const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.onclick=()=>moveTo(i);$('markers').append(m);
@@ -74,7 +86,7 @@ function workshopProgress(){
  for(let i=0;i<5;i++){const e=document.createElement('span');e.className='workshop-seal';e.dataset.complete=String(i<count);e.textContent=i<count?'✓':String(i+1);e.setAttribute('aria-hidden','true');root.append(e);}
 }
 function open(i){
- active=i;confirmed=false;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=interiorArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
+ active=i;confirmed=false;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=roomArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
  $('npcName').textContent=s.keeper;$('encounterStory').open=state.index===0&&i===state.station;drawEncounter();workshopProgress();dialog.dataset.mood='neutral';
  $('next').hidden=true;$('feedback').textContent='';$('feedback').dataset.good='false';
  if(i<state.station){$('missionStep').textContent='MÉCANISME RESTAURÉ';$('prompt').textContent='Cet atelier fonctionne de nouveau. Tu peux reprendre l’aventure depuis la prochaine mission.';$('form').hidden=true;$('hint').hidden=true;$('skills').replaceChildren();$('visual').replaceChildren();}
@@ -106,6 +118,7 @@ function showQuestion(){
  if(q.type==='number'){const input=document.createElement('input');input.name='answer';input.inputMode='decimal';input.required=true;input.placeholder='Ton résultat';input.setAttribute('aria-label','Résultat numérique');$('response').append(input);}
  else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;
  if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+(q.gearUnit||'')));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ if(q.relative)mountRelative($('visual'),q,$('response').querySelector('input'));
  if(q.hydraulic)mountHydraulics($('visual'),q.hydraulic,$('response').querySelector('input'));
  if(q.visual==='crates')$('visual').className='basket-controls';
  $('response').classList.toggle('gear-options',q.visual==='gear'&&q.type==='choice');
@@ -116,7 +129,7 @@ $('form').onsubmit=e=>{
  const result=answer(state,value);state=result.state;save();render();
  if(!result.ok){$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());dialog.dataset.mood='retry';drawEncounter('retry');return;}
  confirmed=true;successAt=performance.now();pet.react('success',successAt);dialog.dataset.mood='success';drawEncounter('success');workshopProgress();
- $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').classList.add('ready');$('workbenchStatus').textContent='Réglage validé';if(state.station!==active)$('workshopScene').innerHTML=interiorArt(stations[active].id,true);for(const b of $('visual').querySelectorAll('button,input'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
+ $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').classList.add('ready');$('workbenchStatus').textContent='Réglage validé';if(state.station!==active)$('workshopScene').innerHTML=roomArt(stations[active].id,true);for(const b of $('visual').querySelectorAll('button,input'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
  $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
 };
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
@@ -134,11 +147,11 @@ function frame(t){
   const done=i<state.station;if(done){glow(s.x,s.y-64,58,'#ffd28c5c');c.save();c.fillStyle='#ffdea4';for(let j=0;j<8;j++){const a=j*Math.PI/4+(reduced()?0:t/1700),r=24+j%3*7;c.beginPath();c.arc(s.x+Math.cos(a)*r,s.y-80+Math.sin(a)*r,1.8,0,Math.PI*2);c.fill();}c.restore();}
   if(globalThis.AstreonHero120?.hero){globalThis.AstreonHero120.hero(c,{...npcStyles[i],x:s.x+30,y:s.y,scale:.68,face:p.x<s.x?-1:1,time:reduced()?0:t+i*780,pose:'idle',personalPreview:true});}
  }
- if(!reduced()){c.fillStyle='#fee5b6';for(let j=0;j<22;j++){const x=20+(j*137)%920,y=85+(j*59)%210+Math.sin(t/2100+j)*5;c.globalAlpha=.16+.18*Math.pow(Math.sin(t/2500+j),2);c.beginPath();c.arc(x,y,1.2,0,Math.PI*2);c.fill();}c.globalAlpha=1;}
+ if(!reduced()){c.fillStyle=niveria?'#d9f3ff':'#fee5b6';for(let j=0;j<22;j++){const x=20+(j*137)%920,y=85+(j*59)%210+Math.sin(t/2100+j)*5;c.globalAlpha=.16+.18*Math.pow(Math.sin(t/2500+j),2);c.beginPath();c.arc(x,y,1.2,0,Math.PI*2);c.fill();}c.globalAlpha=1;}
  if(profileReady&&globalThis.AstreonHero120?.hero){
   globalThis.AstreonHero120.hero(c,{...look,x:p.x,y:p.y,scale:.96,face,time:reduced()?0:t,pose:travel?'run':'idle',personalPreview:true});
   const species=equippedCompanion(avatar,owned);
-  if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:'soleane',species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
+  if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:niveria?'niveria':'soleane',species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
  }
  if(arrived){if(arrived.show)open(arrived.i);else render();}
  requestAnimationFrame(frame);
