@@ -1,3 +1,4 @@
+import {mountHydraulics,gearIcon} from './mechanisms.mjs';
 import {stations,competencies,newRun,restore,current,answer,score} from './rules.mjs';
 import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
 import {loadFree} from '../pyramides/free-state.mjs';
@@ -89,9 +90,13 @@ function showQuestion(){
   add.onclick=()=>{if(!confirmed&&loaded<q.b){loaded++;paint();}};
   remove.onclick=()=>{if(!confirmed&&loaded>0){loaded--;paint();}};
   controls.append(remove,add);visual.append(status,groups,controls);paint();
- }else if(q.visual){const n=q.visual==='gear'?3:q.visual==='water'?4:Math.min(q.b||3,6);for(let i=0;i<n;i++){const e=document.createElement('span');e.className=q.visual==='gear'?'gear':q.visual==='water'?'water':'crate';if(q.visual==='gear')e.textContent='⚙';$('visual').append(e);}}
+ }else if(q.visual==='gear'&&q.type==='number'){$('visual').append(gearIcon(24));$('visual').className='gear-display';}
  if(q.type==='number'){const input=document.createElement('input');input.name='answer';input.inputMode='decimal';input.required=true;input.placeholder='Ton résultat';input.setAttribute('aria-label','Résultat numérique');$('response').append(input);}
- else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;
+ if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+' dents'));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ if(q.hydraulic)mountHydraulics($('visual'),q.hydraulic,$('response').querySelector('input'));
+ if(q.visual==='crates')$('visual').className='basket-controls';
+ $('response').classList.toggle('gear-options',q.visual==='gear'&&q.type==='choice');
 }
 $('form').onsubmit=e=>{
  e.preventDefault();if(confirmed||active!==state.station||state.done)return;
@@ -99,7 +104,7 @@ $('form').onsubmit=e=>{
  const result=answer(state,value);state=result.state;save();render();
  if(!result.ok){$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());return;}
  confirmed=true;successAt=performance.now();pet.react('success',successAt);
- $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').className='ready';for(const b of $('visual').querySelectorAll('button'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
+ $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').className='ready';for(const b of $('visual').querySelectorAll('button,input'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
  $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
 };
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
