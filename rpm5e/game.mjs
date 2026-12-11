@@ -90,10 +90,10 @@ function showQuestion(){
   add.onclick=()=>{if(!confirmed&&loaded<q.b){loaded++;paint();}};
   remove.onclick=()=>{if(!confirmed&&loaded>0){loaded--;paint();}};
   controls.append(remove,add);visual.append(status,groups,controls);paint();
- }else if(q.visual==='gear'&&q.type==='number'){$('visual').append(gearIcon(24));$('visual').className='gear-display';}
+ }else if(q.visual==='gear'&&q.type==='number'){$('visual').append(gearIcon(q.gearTeeth||24));$('visual').className='gear-display';}
  if(q.type==='number'){const input=document.createElement('input');input.name='answer';input.inputMode='decimal';input.required=true;input.placeholder='Ton résultat';input.setAttribute('aria-label','Résultat numérique');$('response').append(input);}
  else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;
- if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+' dents'));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+(q.gearUnit||'')));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
  if(q.hydraulic)mountHydraulics($('visual'),q.hydraulic,$('response').querySelector('input'));
  if(q.visual==='crates')$('visual').className='basket-controls';
  $('response').classList.toggle('gear-options',q.visual==='gear'&&q.type==='choice');
@@ -120,11 +120,11 @@ function frame(t){
  // Warm lanterns and restored machinery add a visible consequence to each mission.
  for(const [i,s] of stations.entries()){
   const done=i<state.station;if(done){glow(s.x,s.y-64,58,'#ffd28c5c');c.save();c.fillStyle='#ffdea4';for(let j=0;j<8;j++){const a=j*Math.PI/4+(reduced()?0:t/1700),r=24+j%3*7;c.beginPath();c.arc(s.x+Math.cos(a)*r,s.y-80+Math.sin(a)*r,1.8,0,Math.PI*2);c.fill();}c.restore();}
-  if(globalThis.AstreonHero120?.hero){globalThis.AstreonHero120.hero(c,{...npcStyles[i],x:s.x+30,y:s.y,scale:.54,face:p.x<s.x?-1:1,time:reduced()?0:t+i*780,pose:'idle',personalPreview:true});}
+  if(globalThis.AstreonHero120?.hero){globalThis.AstreonHero120.hero(c,{...npcStyles[i],x:s.x+30,y:s.y,scale:.68,face:p.x<s.x?-1:1,time:reduced()?0:t+i*780,pose:'idle',personalPreview:true});}
  }
  if(!reduced()){c.fillStyle='#fee5b6';for(let j=0;j<22;j++){const x=20+(j*137)%920,y=85+(j*59)%210+Math.sin(t/2100+j)*5;c.globalAlpha=.16+.18*Math.pow(Math.sin(t/2500+j),2);c.beginPath();c.arc(x,y,1.2,0,Math.PI*2);c.fill();}c.globalAlpha=1;}
  if(profileReady&&globalThis.AstreonHero120?.hero){
-  globalThis.AstreonHero120.hero(c,{...look,x:p.x,y:p.y,scale:.79,face,time:reduced()?0:t,pose:travel?'run':'idle',personalPreview:true});
+  globalThis.AstreonHero120.hero(c,{...look,x:p.x,y:p.y,scale:.96,face,time:reduced()?0:t,pose:travel?'run':'idle',personalPreview:true});
   const species=equippedCompanion(avatar,owned);
   if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:'soleane',species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
  }

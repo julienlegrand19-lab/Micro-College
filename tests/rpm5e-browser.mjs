@@ -70,7 +70,34 @@ try{
  let n=0;
  for(let i=0;i<3;i++){
   await station(i);
-  for(let j=0;j<5;j++){q=current(await saved());await submit(q,q.answer);assert.ok(await ev('document.getElementById("feedback").dataset.good==="true"'));await click('next');n++;}
+  for(let j=0;j<5;j++){
+   q=current(await saved());
+   if(q.visual==='crates'){
+    assert.ok(await ev('!document.getElementById("visual").hasAttribute("aria-hidden")'));
+    for(let k=0;k<q.b;k++)await ev('[...document.querySelectorAll("#visual button")].find(b=>b.textContent.includes("Ajouter")).click()');
+    assert.ok(await ev('[...document.querySelectorAll("#visual button")].find(b=>b.textContent.includes("Ajouter")).disabled'));
+    await ev('[...document.querySelectorAll("#visual button")].find(b=>b.textContent.includes("Retirer")).click()');
+    assert.equal(await ev('[...document.querySelectorAll("#visual button")].find(b=>b.textContent.includes("Ajouter")).disabled'),false);
+    await shot('forge-paniers-tablette');
+   }
+   if(q.hydraulic){
+    const h=q.hydraulic,v=h.kind==='divide'?q.answer:Math.round(q.answer*10);
+    await ev('(()=>{const s=document.querySelector(".valve-range");s.value='+JSON.stringify(String(v))+';s.dispatchEvent(new Event("input",{bubbles:true}));})()');
+    assert.equal(Number(await ev('document.getElementById("visual").dataset.overflow')),0);
+    assert.equal(Number((await ev('document.querySelector("#response input").value')).replace(',','.')),q.answer);
+    if(j===1)await shot('ecluses-tablette');
+    await ev('document.getElementById("form").requestSubmit()');
+   }else{
+    if(q.visual==='gear'&&q.type==='choice'){
+     assert.equal(await ev('document.querySelectorAll("#response .gear-option svg").length'),q.options.length);
+     if(j===1)await shot('engrenages-tablette');
+    }
+    await submit(q,q.answer);
+   }
+   assert.ok(await ev('document.getElementById("feedback").dataset.good==="true"'));
+   assert.ok(await ev('[...document.querySelectorAll("#visual button,#visual input")].every(e=>e.disabled)'));
+   await click('next');n++;
+  }
   assert.equal(await ev('document.getElementById("mission").open'),false);
  }
  const done=restore(await saved());assert.ok(done?.done);assert.equal(score(done),18.7);
@@ -85,5 +112,5 @@ try{
  assert.ok(await ev('(async()=>{const {drawAdventureIdentity}=await import("/shared/cinematic-portrait.mjs");const p=document.createElement("canvas");drawAdventureIdentity(p,AstreonHero120,'+JSON.stringify(appearance(profile))+',{species:"dragon",light:"daylight"});return p.toDataURL()===document.getElementById("portrait").toDataURL();})()'));
  await shot('soleane-profil-connecte-mobile');
  profile={...profile,character:'scout',pet:''};await ev('window.dispatchEvent(new Event("focus"))');await wait(()=>ev('!document.getElementById("world").dataset.companion && document.getElementById("petLabel").textContent.includes("Sans familier")'),'companion removal');assert.equal(writes,0);checkErrors(accountPath);
- console.log('RPM5E_BROWSER_OK : '+n+' défis résolus, reprise après erreur, note 18,7/20, rejeu, deux formats, profil simulé et familier, 6 captures.');
+ console.log('RPM5E_BROWSER_OK : '+n+' défis résolus, reprise après erreur, note 18,7/20, rejeu, deux formats, profil simulé et familier, 9 captures, paniers, réglages hydrauliques et engrenages testés.');
 }finally{ws?.close();browser?.kill();server.close();await sleep(500);if(temp)await rm(temp,{recursive:true,force:true}).catch(()=>{});}

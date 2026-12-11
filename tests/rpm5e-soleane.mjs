@@ -22,3 +22,22 @@ trial=answer(trial,q.answer).state;assert.equal(trial.index,1);assert.equal(tria
 while(!trial.done)trial=answer(trial,current(trial).answer).state;
 assert.equal(score(trial),18.7);assert.equal(restore({...trial,station:2}),null);
 console.log('RPM5E_RULES_OK : '+n+' défis générés, '+seen.size+' situations distinctes, 512 parcours complets, note et reprise contrôlées.');
+
+// R5.5b-c: exact conservation, range boundaries, tooth count and existing answer authority.
+const {hydraulicModel,gearOutline}=await import('../rpm5e/mechanisms.mjs');
+let hydraulicCases=0,gearCases=0;
+for(let seed=0;seed<512;seed++){
+ for(const i of [0,1,2,4]){
+  const q=question(1,i,seed),h=q.hydraulic,v=h.kind==='divide'?q.answer:Math.round(q.answer*10),m=hydraulicModel(h,v);
+  assert.ok(m&&m.used>=0&&m.fill>=0&&m.fill<=1);
+  assert.equal(m.used+m.remaining-m.overflow,h.capacity);
+  assert.equal(m.overflow,0);
+  if(i===2){assert.ok(m.remaining<h.unit);assert.ok(hydraulicModel(h,v+1).overflow>0);}
+  else assert.equal(m.remaining,0);
+  assert.equal(hydraulicModel(h,-1),null);assert.equal(hydraulicModel(h,.5),null);hydraulicCases++;
+ }
+ for(const i of [1,2,3]){
+  const q=question(2,i,seed);for(const option of q.options){const n=Number(option.text),d=gearOutline(n);assert.equal((d.match(/L/g)||[]).length,4*n-1);assert.ok(!d.includes('NaN'));gearCases++;}
+ }
+}
+console.log('RPM5E_MECHANISMS_OK : '+hydraulicCases+' réglages hydrauliques exacts, '+gearCases+' engrenages à dents géométriquement définies.');
