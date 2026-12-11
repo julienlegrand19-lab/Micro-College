@@ -1,3 +1,4 @@
+import {itemObjective} from './objectives.mjs';
 import {interiorArt} from './interiors.mjs';
 import {mountHydraulics,gearIcon} from './mechanisms.mjs';
 import {mountRelative} from './relative.mjs';
@@ -152,7 +153,7 @@ function workshopProgress(){
  for(let i=0;i<5;i++){const e=document.createElement('span');e.className='workshop-seal';e.dataset.complete=String(i<count);e.textContent=i<count?'✓':String(i+1);e.setAttribute('aria-hidden','true');root.append(e);}
 }
 function open(i){
- active=i;confirmed=false;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=roomArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
+ active=i;confirmed=false;$('method').hidden=true;$('methodText').hidden=true;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=roomArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
  $('npcName').textContent=s.keeper;$('encounterStory').open=state.index===0&&i===state.station;drawEncounter();workshopProgress();dialog.dataset.mood='neutral';
  $('next').hidden=true;$('feedback').textContent='';$('feedback').dataset.good='false';
  if(i<state.station){$('missionStep').textContent='MÉCANISME RESTAURÉ';$('prompt').textContent='Cet atelier fonctionne de nouveau. Tu peux reprendre l’aventure depuis la prochaine mission.';$('form').hidden=true;$('hint').hidden=true;$('skills').replaceChildren();$('visual').replaceChildren();}
@@ -160,8 +161,8 @@ function open(i){
  dialog.showModal();render();
 }
 function showQuestion(){
- confirmed=false;const q=current(state);if(state.index>0)$('encounterStory').open=false;dialog.dataset.mood='neutral';drawEncounter();workshopProgress();$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
- $('skills').replaceChildren();for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
+ confirmed=false;const q=current(state);$('method').hidden=true;$('methodText').hidden=true;$('methodText').textContent='';if(state.index>0)$('encounterStory').open=false;dialog.dataset.mood='neutral';drawEncounter();workshopProgress();$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
+ $('skills').replaceChildren();const obj=itemObjective(kingdom,state.station,state.index);const goal=document.createElement('p');goal.className='item-objective';goal.textContent=obj.id+' · '+obj.label+(obj.extension?' · Approfondissement (4e)':'');$('skills').append(goal);for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
  $('response').replaceChildren();$('response').className='';$('visual').replaceChildren();$('visual').className='';
  if(q.visual==='crates'){
   const visual=$('visual'),controls=document.createElement('div'),status=document.createElement('p'),groups=document.createElement('div');
@@ -208,11 +209,12 @@ $('form').onsubmit=e=>{
  e.preventDefault();if(confirmed||active!==state.station||state.done)return;
  const q=current(state),value=new FormData(e.target).get('answer');if(value===null||String(value).trim()==='')return;
  const result=answer(state,value);state=result.state;save();render();
- if(!result.ok){$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());dialog.dataset.mood='retry';drawEncounter('retry');return;}
+ if(!result.ok){$('method').hidden=false;$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());dialog.dataset.mood='retry';drawEncounter('retry');return;}
  confirmed=true;successAt=performance.now();pet.react('success',successAt);dialog.dataset.mood='success';drawEncounter('success');workshopProgress();
- $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').classList.add('ready');$('workbenchStatus').textContent='Réglage validé';if(state.station!==active)$('workshopScene').innerHTML=roomArt(stations[active].id,true);for(const b of $('visual').querySelectorAll('button,input,select'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
+ $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').classList.add('ready');$('workbenchStatus').textContent='Réglage validé';if(state.station!==active)$('workshopScene').innerHTML=roomArt(stations[active].id,true);for(const b of $('visual').querySelectorAll('button,input,select'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('method').hidden=true;$('methodText').hidden=true;$('next').hidden=false;
  $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
 };
+$('method').onclick=()=>{if(!confirmed&&!state.done&&active===state.station&&state.attempted){$('methodText').hidden=false;$('methodText').textContent=current(state).why;}};
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
 $('next').onclick=()=>{if(state.station!==active||state.done)dialog.close();else{showQuestion();dialog.scrollTop=0;}};
 $('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(dialog.open)return;active=null;confirmed=false;render();lastFocus?.focus();});
