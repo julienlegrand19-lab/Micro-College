@@ -7,7 +7,7 @@ const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" fill="#f3deb0" font-size="12">'+
 export function mountSymmetry(root,q,input){
  root.className='builder-instrument';const {p,o}=q.symmetry;let pos=[0,0];const panel=el('div','builder-panel'),status=el('p','builder-status'),controls=el('div','plot-controls');
  const X=x=>150+23*x,Y=y=>150-23*y;const set=(x,y)=>{pos=[Math.max(-5,Math.min(5,x)),Math.max(-5,Math.min(5,y))];paint(true);};
- for(const [name,dx,dy] of [['←',-1,0],['→',1,0],['↑',0,1],['↓',0,-1]])controls.append(btn(name,()=>set(pos[0]+dx,pos[1]+dy)));
+ for(const [name,dx,dy,aria] of [['←',-1,0,'Gauche'],['→',1,0,'Droite'],['↑',0,1,'Haut'],['↓',0,-1,'Bas']]){const b=btn(name,()=>set(pos[0]+dx,pos[1]+dy));b.setAttribute('aria-label',aria);controls.append(b);}
  status.setAttribute('role','status');root.append(panel,controls,status);
  function paint(write=false){let art='';for(let i=-5;i<=5;i++){art+=line(X(i),35,X(i),265,'opacity=".2"')+line(35,Y(i),265,Y(i),'opacity=".2"');if(i)art+=label(X(i)-4,164,i)+label(133,Y(i)-4,i);}
  art+=line(28,150,275,150)+line(150,28,150,275);
@@ -18,7 +18,7 @@ export function mountSymmetry(root,q,input){
 }
 export function mountTriangle(root,q){
  root.className='builder-instrument';const {a,b,c}=q.triangle;let shown=false;const panel=el('div','builder-panel'),status=el('p','builder-status'),toggle=btn('Tracer les arcs du compas',()=>{shown=!shown;paint();});root.append(panel,toggle,status);
- function paint(){const scale=240/(a+b+c),x=150-a*scale/2,y=135,B=x+a*scale;let art=line(x,y,B,y)+label(x-8,y+18,'A')+label(B+4,y+18,'B')+label(135,y+18,a+' cm');
+ function paint(){const scale=110/(Math.max(b,c)+a/2),x=150-a*scale/2,y=135,B=x+a*scale;let art=line(x,y,B,y)+label(x-8,y+18,'A')+label(B+4,y+18,'B')+label(135,y+18,a+' cm');
  if(shown){art+='<circle cx="'+x+'" cy="'+y+'" r="'+c*scale+'" stroke="#e5c28a" stroke-dasharray="4 3" fill="none"/><circle cx="'+B+'" cy="'+y+'" r="'+b*scale+'" stroke="#91cfca" stroke-dasharray="4 3" fill="none"/>';const v=triangleVertex(a,b,c);if(v){const xx=x+v[0]*scale,yy=y-v[1]*scale;art+=line(x,y,xx,yy)+line(B,y,xx,yy)+label(xx+5,yy-5,'C');}root.dataset.constructible=String(!!v);}else delete root.dataset.constructible;
  panel.innerHTML=svg(art,'0 0 300 270');toggle.textContent=shown?'Masquer les arcs':'Tracer les arcs du compas';status.textContent='AB = '+a+' cm · BC = '+b+' cm · AC = '+c+' cm';}
  paint();

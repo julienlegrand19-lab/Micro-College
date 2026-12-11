@@ -20,7 +20,7 @@ function proof(r,prompt,steps,why,extra={}){
 export function question(station,i,seed){
  if(!stations[station]||!Number.isInteger(i)||i<0||i>4)throw Error('Étape inconnue');
  let mixed=(seed^Math.imul(i+1,0x9e3779b9)^Math.imul(station+61,0x85ebca6b))>>>0;mixed=Math.imul(mixed^(mixed>>>16),0x7feb352d);mixed=Math.imul(mixed^(mixed>>>15),0x846ca68b);
- const r=rng((mixed^(mixed>>>16))>>>0),a=int(r,3,7),b=int(r,2,6),x=int(r,-3,3),y=int(r,-3,3),o=[int(r,-1,1),int(r,-1,1)],p=[x,y],t=reflect(p,o);
+ const r=rng((mixed^(mixed>>>16))>>>0),a=int(r,3,7),b=int(r,2,6),x=int(r,-3,3),y=int(r,-3,3),o=[int(r,-1,1),int(r,-1,1)],p=x===o[0]&&y===o[1]?[x+1,y]:[x,y],t=reflect(p,o);
  if(station===0){
  if(i===0||i===2)return {type:'point',prompt:'Construis A′, symétrique de A par rapport au centre O.',answer:t.join(';'),hint:'O est le milieu du segment [AA′].',why:'A, O et A′ sont alignés et O est le milieu de [AA′].',skills:['RE','RA'],symmetry:{p,o}};
  if(i===1)return choice(r,'Par symétrie centrale, quelle est l’image d’un segment de longueur '+a+' cm ?','Un segment de longueur '+a+' cm',['Un segment de longueur '+(a+1)+' cm','Un point','Un cercle'],'La symétrie centrale conserve les longueurs.','Les longueurs sont conservées.',['RA']);

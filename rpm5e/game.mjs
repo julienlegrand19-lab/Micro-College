@@ -138,7 +138,7 @@ function open(i){
 function showQuestion(){
  confirmed=false;const q=current(state);if(state.index>0)$('encounterStory').open=false;dialog.dataset.mood='neutral';drawEncounter();workshopProgress();$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
  $('skills').replaceChildren();for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
- $('response').replaceChildren();$('visual').replaceChildren();$('visual').className='';
+ $('response').replaceChildren();$('response').className='';$('visual').replaceChildren();$('visual').className='';
  if(q.visual==='crates'){
   const visual=$('visual'),controls=document.createElement('div'),status=document.createElement('p'),groups=document.createElement('div');
   let loaded=0;
