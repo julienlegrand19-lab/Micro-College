@@ -2,19 +2,22 @@ import {interiorArt} from './interiors.mjs';
 import {mountHydraulics,gearIcon} from './mechanisms.mjs';
 import {mountRelative} from './relative.mjs';
 import {niveriaInterior} from './niveria-art.mjs';
-const niveria=new URLSearchParams(location.search).get('royaume')==='niveria';
-const {stations,competencies,newRun,restore,current,answer,score}=await (niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
-const roomArt=(id,done)=>niveria?niveriaInterior(id,done):interiorArt(id,done);
+import {mountFractions} from './fraction-manip.mjs';
+import {archipelInterior} from './archipel-art.mjs';
+const requested=new URLSearchParams(location.search).get('royaume');
+const kingdom=['niveria','archipel'].includes(requested)?requested:'soleane',niveria=kingdom==='niveria',archipel=kingdom==='archipel';
+const {stations,competencies,newRun,restore,current,answer,score}=await (archipel?import('./archipel-rules.mjs'):niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
+const roomArt=(id,done)=>archipel?archipelInterior(id,done):niveria?niveriaInterior(id,done):interiorArt(id,done);
 import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
 import {loadFree} from '../pyramides/free-state.mjs';
 import {drawAdventureIdentity,equippedCompanion} from '../shared/cinematic-portrait.mjs';
 import {CompanionMotion,drawCompanion} from '../shared/companion-motion.mjs';
 const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d'),dialog=$('mission');
 const account=new URLSearchParams(location.search).get('compte')==='1';
-const key='rpm5e:'+(niveria?'niveria':'soleane')+':training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
+const key='rpm5e:'+kingdom+':training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
 let calm=false,state,avatar={...defaultAvatar},owned=[],look=appearance(avatar),profileReady=!account,active=null,confirmed=false,travel=null,lastFocus=null;
 let p={x:83,y:425},face=1,now=0,successAt=-Infinity;
-const pet=new CompanionMotion(),npcStyles=niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
+const pet=new CompanionMotion(),npcStyles=archipel?[{character:'scout-f',outfit:'#398c8b',skin:'#a96d50',hair:'#322a32'},{character:'ranger',outfit:'#987744',skin:'#e3b58a',hair:'#503b34'},{character:'mage-f',outfit:'#496e92',skin:'#85563f',hair:'#252d3b'}]:niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
 if(niveria){
  document.body.dataset.kingdom='niveria';
  $('kingdomTitle').textContent='Nivéria';$('kingdomTag').textContent='Les crêtes du zéro';$('chapterTitle').textContent='Chapitre II — Le cristal des neiges';
@@ -22,7 +25,14 @@ if(niveria){
  $('map').setAttribute('aria-label','Carte interactive de Nivéria');$('map').querySelector('img').src='niveria.svg';$('final').querySelector('h2').textContent='Nivéria retrouve sa lumière !';
  $('realmFooter').textContent='R5.10 · Royaume 2 · Entraînement autonome · Aucune note transmise au collège';
 }
-for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink==='niveria')params.set('royaume','niveria');if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if((link.dataset.kingdomLink==='niveria')===niveria)link.setAttribute('aria-current','page');}
+if(archipel){
+ document.body.dataset.kingdom='archipel';
+ $('kingdomTitle').textContent='Archipel';$('kingdomTag').textContent='Les îles des fractions';$('chapterTitle').textContent='Chapitre III — Le phare des partages';
+ $('introStory').textContent='La tempête a dispersé les provisions et brisé les passerelles. Réunis les parts, reconstruis les ponts et rallume le phare.';
+ $('map').setAttribute('aria-label','Carte interactive de l’Archipel');$('map').querySelector('img').src='archipel.svg';$('final').querySelector('h2').textContent='Le phare guide de nouveau les navires !';
+ $('realmFooter').textContent='R5.11 · Royaume 3 · Entraînement autonome · Aucune note transmise au collège';
+}
+for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink!=='soleane')params.set('royaume',link.dataset.kingdomLink);if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if(link.dataset.kingdomLink===kingdom)link.setAttribute('aria-current','page');}
 function seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
 function initialRun(){if(!account){try{const old=restore(JSON.parse(localStorage.getItem(key)||'null'));if(old)return old;}catch{}}return newRun(seed());}
 state=initialRun();
@@ -68,7 +78,7 @@ function render(){
  }
  $('replay').disabled=!profileReady||!!travel||dialog.open;
  if(!travel&&!dialog.open)$('mapCaption').textContent=state.done?'Les trois mécanismes brillent de nouveau.':'Prochaine étape : '+stations[state.station].name;
- $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
+ $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
 }
 for(const [i,s] of stations.entries()){
  const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.onclick=()=>moveTo(i);$('markers').append(m);
@@ -115,9 +125,10 @@ function showQuestion(){
   remove.onclick=()=>{if(!confirmed&&loaded>0){loaded--;paint();}};
   controls.append(remove,add);visual.append(status,groups,controls);paint();
  }else if(q.visual==='gear'&&q.type==='number'){$('visual').append(gearIcon(q.gearTeeth||24));$('visual').className='gear-display';}
- if(q.type==='number'){const input=document.createElement('input');input.name='answer';input.inputMode='decimal';input.required=true;input.placeholder='Ton résultat';input.setAttribute('aria-label','Résultat numérique');$('response').append(input);}
+ if(q.type==='number'||q.type==='fraction'){const input=document.createElement('input');input.name='answer';input.inputMode=q.type==='fraction'?'text':'decimal';input.required=true;input.placeholder=q.type==='fraction'?'Ex. 3/4':'Ton résultat';input.setAttribute('aria-label',q.type==='fraction'?'Fraction, numérateur barre oblique dénominateur':'Résultat numérique');$('response').append(input);}
  else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;
  if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+(q.gearUnit||'')));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ if(q.operands)mountFractions($('visual'),q,q.type==='fraction'?$('response').querySelector('input'):null);
  if(q.relative)mountRelative($('visual'),q,$('response').querySelector('input'));
  if(q.hydraulic)mountHydraulics($('visual'),q.hydraulic,$('response').querySelector('input'));
  if(q.visual==='crates')$('visual').className='basket-controls';
@@ -129,7 +140,7 @@ $('form').onsubmit=e=>{
  const result=answer(state,value);state=result.state;save();render();
  if(!result.ok){$('feedback').dataset.good='false';$('feedback').textContent='Le mécanisme résiste. '+q.hint;pet.react('retry',performance.now());dialog.dataset.mood='retry';drawEncounter('retry');return;}
  confirmed=true;successAt=performance.now();pet.react('success',successAt);dialog.dataset.mood='success';drawEncounter('success');workshopProgress();
- $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').classList.add('ready');$('workbenchStatus').textContent='Réglage validé';if(state.station!==active)$('workshopScene').innerHTML=roomArt(stations[active].id,true);for(const b of $('visual').querySelectorAll('button,input'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
+ $('feedback').dataset.good='true';$('feedback').textContent='Réglage réussi ! '+result.why;$('visual').classList.add('ready');$('workbenchStatus').textContent='Réglage validé';if(state.station!==active)$('workshopScene').innerHTML=roomArt(stations[active].id,true);for(const b of $('visual').querySelectorAll('button,input,select'))b.disabled=true;$('form').hidden=true;$('hint').hidden=true;$('next').hidden=false;
  $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
 };
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
@@ -151,7 +162,7 @@ function frame(t){
  if(profileReady&&globalThis.AstreonHero120?.hero){
   globalThis.AstreonHero120.hero(c,{...look,x:p.x,y:p.y,scale:.96,face,time:reduced()?0:t,pose:travel?'run':'idle',personalPreview:true});
   const species=equippedCompanion(avatar,owned);
-  if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:niveria?'niveria':'soleane',species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
+  if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:kingdom,species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
  }
  if(arrived){if(arrived.show)open(arrived.i);else render();}
  requestAnimationFrame(frame);
