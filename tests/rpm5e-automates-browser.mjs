@@ -64,7 +64,7 @@ try{
  for(let i=0;i<3;i++){await ev('document.querySelectorAll("#quests button")['+i+'].click()');await wait(()=>ev('document.getElementById("mission").open'),'Automates mission');
  for(let j=0;j<5;j++){const q=current(await saved());assert.ok(await ev('document.getElementById("mission").scrollWidth<=document.getElementById("mission").clientWidth+2'));
  if(q.type==='program'){
- for(const b of q.answer.split(','))await ev('document.querySelector("[data-block="+ '+JSON.stringify(b)+' +"]").click()');
+ for(const block of q.answer.split(','))await ev('[...document.querySelectorAll("[data-block]")].find(b=>b.dataset.block==='+JSON.stringify(block)+').click()');
  await ev('document.querySelector(".robot-controls button").click()');assert.equal(await ev('document.getElementById("visual").dataset.reached'),'true');
  assert.equal(await ev('document.querySelector("#response input").value'),q.answer);await shot('automates-programme-'+i+'-'+j);
  }else{

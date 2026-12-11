@@ -44,7 +44,7 @@ export function question(station,i,seed){
  if(i===1)return robot([0,row],[3,row+2],[],['E3','S2'],true,2);
  if(i===2)return num('Un bloc « répéter '+a+' fois » contient '+b+' déplacements. Combien de déplacements sont exécutés ?',a*b,'Multiplie le nombre de répétitions par le nombre de déplacements.',''+a+' × '+b+' = '+a*b+'.',['CA','RA']);
  if(i===3)return robot([5,row+2],[2,row],[[4,row+2]],['N2','W3'],true,2);
- return choice(r,'Quel programme fait avancer le robot de '+(a*b)+' cases en répétant '+a+' fois une instruction de '+b+' cases ?', 'Répéter '+a+' fois : avancer de '+b+' cases',['Avancer de '+(a+b)+' cases','Répéter '+a+' fois : avancer d’une case','Avancer de '+(a*b+1)+' cases'],'Développe mentalement les répétitions.','Le déplacement total est '+a+' × '+b+'.',['RE','RA']);
+ return choice(r,'Quel programme fait avancer le robot de '+(a*b)+' cases en répétant '+a+' fois une instruction de '+b+' cases ?', 'Répéter '+a+' fois : avancer de '+b+' cases',['Avancer de '+(a*b-1)+' cases','Répéter '+a+' fois : avancer d’une case','Avancer de '+(a*b+1)+' cases'],'Développe mentalement les répétitions.','Le déplacement total est '+a+' × '+b+'.',['RE','RA']);
  }
  if(i===0)return num('La variable énergie vaut '+x+'. On ajoute '+a+', puis on multiplie par '+b+'. Quelle est sa valeur finale ?',(x+a)*b,'Exécute les instructions dans l’ordre.', '('+x+' + '+a+') × '+b+' = '+(x+a)*b+'.',['CA','RE'],{machine:{start:x,ops:[['add',a],['mul',b]]}});
  if(i===1)return num('La variable score vaut '+x+'. Répéter '+a+' fois : ajouter '+b+' au score. Quelle est la valeur finale ?',x+a*b,'La variable conserve sa valeur entre deux répétitions.',x+' + '+a+' × '+b+' = '+(x+a*b)+'.',['CA','RA'],{machine:{start:x,ops:Array.from({length:a},()=>['add',b])}});
