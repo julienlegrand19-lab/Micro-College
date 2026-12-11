@@ -8,10 +8,12 @@ import {mountAstral} from './astral-manip.mjs';
 import {astralInterior} from './astral-art.mjs';
 import {mountBalance,mountMachine} from './inconnues-manip.mjs';
 import {inconnuesInterior} from './inconnues-art.mjs';
+import {mountSolid,mountPlot} from './cartographes-manip.mjs';
+import {cartographesInterior} from './cartographes-art.mjs';
 const requested=new URLSearchParams(location.search).get('royaume');
-const kingdom=['niveria','archipel','astral','inconnues'].includes(requested)?requested:'soleane',niveria=kingdom==='niveria',archipel=kingdom==='archipel',astral=kingdom==='astral',inconnues=kingdom==='inconnues';
-const {stations,competencies,newRun,restore,current,answer,score}=await (inconnues?import('./inconnues-rules.mjs'):astral?import('./astral-rules.mjs'):archipel?import('./archipel-rules.mjs'):niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
-const roomArt=(id,done)=>inconnues?inconnuesInterior(id,done):astral?astralInterior(id,done):archipel?archipelInterior(id,done):niveria?niveriaInterior(id,done):interiorArt(id,done);
+const kingdom=['niveria','archipel','astral','inconnues','cartographes'].includes(requested)?requested:'soleane',niveria=kingdom==='niveria',archipel=kingdom==='archipel',astral=kingdom==='astral',inconnues=kingdom==='inconnues',cartographes=kingdom==='cartographes';
+const {stations,competencies,newRun,restore,current,answer,score}=await (cartographes?import('./cartographes-rules.mjs'):inconnues?import('./inconnues-rules.mjs'):astral?import('./astral-rules.mjs'):archipel?import('./archipel-rules.mjs'):niveria?import('./niveria-rules.mjs'):import('./rules.mjs'));
+const roomArt=(id,done)=>cartographes?cartographesInterior(id,done):inconnues?inconnuesInterior(id,done):astral?astralInterior(id,done):archipel?archipelInterior(id,done):niveria?niveriaInterior(id,done):interiorArt(id,done);
 import {appearance,defaultAvatar,validateAvatar} from '../pyramides/rules.mjs';
 import {loadFree} from '../pyramides/free-state.mjs';
 import {drawAdventureIdentity,equippedCompanion} from '../shared/cinematic-portrait.mjs';
@@ -21,7 +23,7 @@ const account=new URLSearchParams(location.search).get('compte')==='1';
 const key='rpm5e:'+kingdom+':training-v1',systemCalm=matchMedia('(prefers-reduced-motion: reduce)');
 let calm=false,state,avatar={...defaultAvatar},owned=[],look=appearance(avatar),profileReady=!account,active=null,confirmed=false,travel=null,lastFocus=null;
 let p={x:83,y:425},face=1,now=0,successAt=-Infinity;
-const pet=new CompanionMotion(),npcStyles=inconnues?[{character:'scout-f',outfit:'#aa7152',skin:'#bd8964',hair:'#48323b'},{character:'mage',outfit:'#526c54',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#8866a0',skin:'#d7aa82',hair:'#352f42'}]:astral?[{character:'mage-f',outfit:'#575d9d',skin:'#bd8964',hair:'#332943'},{character:'knight',outfit:'#527b90',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#8f6eaa',skin:'#d7aa82',hair:'#503b34'}]:archipel?[{character:'scout-f',outfit:'#398c8b',skin:'#a96d50',hair:'#322a32'},{character:'ranger',outfit:'#987744',skin:'#e3b58a',hair:'#503b34'},{character:'mage-f',outfit:'#496e92',skin:'#85563f',hair:'#252d3b'}]:niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
+const pet=new CompanionMotion(),npcStyles=cartographes?[{character:'scout-f',outfit:'#4e858a',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#b68f61',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#597a98',skin:'#d7aa82',hair:'#352f42'}]:inconnues?[{character:'scout-f',outfit:'#aa7152',skin:'#bd8964',hair:'#48323b'},{character:'mage',outfit:'#526c54',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#8866a0',skin:'#d7aa82',hair:'#352f42'}]:astral?[{character:'mage-f',outfit:'#575d9d',skin:'#bd8964',hair:'#332943'},{character:'knight',outfit:'#527b90',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#8f6eaa',skin:'#d7aa82',hair:'#503b34'}]:archipel?[{character:'scout-f',outfit:'#398c8b',skin:'#a96d50',hair:'#322a32'},{character:'ranger',outfit:'#987744',skin:'#e3b58a',hair:'#503b34'},{character:'mage-f',outfit:'#496e92',skin:'#85563f',hair:'#252d3b'}]:niveria?[{character:'mage-f',outfit:'#648ba4',skin:'#bd8964',hair:'#48323b'},{character:'knight',outfit:'#526a83',skin:'#936445',hair:'#332e32'},{character:'scout-f',outfit:'#846ca9',skin:'#d7aa82',hair:'#352f42'}]:[{character:'scout-f',outfit:'#9d6543',skin:'#bd8964',hair:'#48323b'},{character:'ranger',outfit:'#487c74',skin:'#936445',hair:'#332e32'},{character:'mage-f',outfit:'#73688a',skin:'#d7aa82',hair:'#352f42'}];
 if(niveria){
  document.body.dataset.kingdom='niveria';
  $('kingdomTitle').textContent='Nivéria';$('kingdomTag').textContent='Les crêtes du zéro';$('chapterTitle').textContent='Chapitre II — Le cristal des neiges';
@@ -47,6 +49,12 @@ if(inconnues){
  $('introStory').textContent='Les automates ne comprennent plus leurs instructions et les balances sont verrouillées. Déchiffre les expressions, restaure les plans et isole les inconnues.';
  $('map').setAttribute('aria-label','Carte interactive de l’Atelier des inconnues');$('map').querySelector('img').src='inconnues.svg';$('final').querySelector('h2').textContent='Le sceau de l’équilibre est restauré !';
  $('realmFooter').textContent='R5.13 · Royaume 5 · Entraînement autonome · Aucune note transmise au collège';
+}
+if(cartographes){
+ document.body.dataset.kingdom='cartographes';$('kingdomTitle').textContent='Les Cartographes';$('kingdomTag').textContent='La cité des mesures';$('chapterTitle').textContent='Chapitre VI — Les plans du levant';
+ $('introStory').textContent='Les cartes et les plans de construction ont été brouillés. Retrouve les repères, reconstitue les patrons et mesure les réserves.';
+ $('map').setAttribute('aria-label','Carte interactive des Cartographes');$('map').querySelector('img').src='cartographes.svg';$('final').querySelector('h2').textContent='Les plans du levant sont restaurés !';
+ $('realmFooter').textContent='R5.14 · Royaume 6 · Entraînement autonome · Aucune note transmise au collège';
 }
 for(const link of document.querySelectorAll('[data-kingdom-link]')){const params=new URLSearchParams();if(link.dataset.kingdomLink!=='soleane')params.set('royaume',link.dataset.kingdomLink);if(account)params.set('compte','1');link.href='index.html'+(params.size?'?'+params:'');if(link.dataset.kingdomLink===kingdom)link.setAttribute('aria-current','page');}
 function seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
@@ -94,7 +102,7 @@ function render(){
  }
  $('replay').disabled=!profileReady||!!travel||dialog.open;
  if(!travel&&!dialog.open)$('mapCaption').textContent=state.done?'Les trois mécanismes brillent de nouveau.':'Prochaine étape : '+stations[state.station].name;
- $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':inconnues?'ATELIERS · INCONNUES':astral?'NUIT · ASTRAL':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
+ $('sceneStatus').textContent=count===3?'ROYAUME RESTAURÉ':cartographes?'LEVANT · CARTOGRAPHES':inconnues?'ATELIERS · INCONNUES':astral?'NUIT · ASTRAL':archipel?'MARÉES · ARCHIPEL':niveria?'NEIGES · NIVÉRIA':'AUBE · SOLÉANE';
 }
 for(const [i,s] of stations.entries()){
  const m=document.createElement('button');m.type='button';m.className='marker';m.dataset.station=i;m.style.left=(s.x/9.6)+'%';m.style.top=((s.y+26)/5.4)+'%';m.textContent=s.name;m.onclick=()=>moveTo(i);$('markers').append(m);
@@ -141,9 +149,11 @@ function showQuestion(){
   remove.onclick=()=>{if(!confirmed&&loaded>0){loaded--;paint();}};
   controls.append(remove,add);visual.append(status,groups,controls);paint();
  }else if(q.visual==='gear'&&q.type==='number'){$('visual').append(gearIcon(q.gearTeeth||24));$('visual').className='gear-display';}
- if(q.type==='number'||q.type==='fraction'){const input=document.createElement('input');input.name='answer';input.inputMode=q.type==='fraction'?'text':'decimal';input.required=true;input.placeholder=q.type==='fraction'?'Ex. 3/4':'Ton résultat';input.setAttribute('aria-label',q.type==='fraction'?'Fraction, numérateur barre oblique dénominateur':'Résultat numérique');$('response').append(input);}
+ if(q.type==='number'||q.type==='fraction'||q.type==='point'){const input=document.createElement('input');input.name='answer';input.inputMode=q.type==='number'?'decimal':'text';input.required=true;input.placeholder=q.type==='point'?'Ex. 2;−3':q.type==='fraction'?'Ex. 3/4':'Ton résultat';input.setAttribute('aria-label',q.type==='point'?'Abscisse point-virgule ordonnée':q.type==='fraction'?'Fraction, numérateur barre oblique dénominateur':'Résultat numérique');$('response').append(input);}
  else for(const option of q.options){const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='answer';input.required=true;input.value=option.id;
  if(q.visual==='gear'){label.className='gear-option';label.append(input,gearIcon(Number(option.text)),document.createTextNode(option.text+(q.gearUnit||'')));}else label.append(input,document.createTextNode(option.text));$('response').append(label);}
+ if(q.plot)mountPlot($('visual'),q,$('response').querySelector('input'));
+ if(q.solid)mountSolid($('visual'),q.solid);
  if(q.balance)mountBalance($('visual'),q);
  if(q.machine)mountMachine($('visual'),q);
  if(q.construction)mountAstral($('visual'),q,$('response').querySelector('input'));
