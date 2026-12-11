@@ -1,6 +1,6 @@
 // Nivéria: one vertical signed scale, synchronized with the answer field.
 export function mountRelative(root,q,input){
- const h=q.relative,lo=Math.min(h.min,q.answer),hi=Math.max(h.max,q.answer);
+ const h=q.relative,lo=h.min,hi=h.max;
  root.className='relative-instrument';
  const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls||'';if(txt!==undefined)e.textContent=txt;return e;};
  const fmt=n=>String(n).replace('.',',');

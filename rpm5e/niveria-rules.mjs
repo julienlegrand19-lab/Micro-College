@@ -9,7 +9,7 @@ export const stations=Object.freeze([
 const int=(r,a,b)=>a+Math.floor(r()*(b-a+1));
 const fr=n=>String(n/2).replace('-', '−').replace('.',',');
 const signed=n=>n>0?'+'+fr(n):fr(n);
-const q=(prompt,t,hint,why,skills,from=null)=>({type:'number',prompt,answer:t/2,hint,why,skills,relative:{from,unit:'',step:.5,min:-20,max:20}});
+const q=(prompt,t,hint,why,skills,from=null)=>({type:'number',prompt,answer:t/2,hint,why,skills,relative:{from,unit:'',step:.5,min:-25,max:25}});
 function choice(prompt,a,b,r){
  const options=[{id:'lt',text:'<'},{id:'eq',text:'='},{id:'gt',text:'>'}];
  const answer=a<b?'lt':a>b?'gt':'eq';
@@ -28,7 +28,7 @@ export function question(station,i,seed){
  }
  if(station===1){
   const starts=[-a,a,-a,a,x],deltas=[b,-b,-b,b,y],s=starts[i],d=deltas[i],end=s+d;
-  return q('La cabine est au niveau '+signed(s)+'. Elle '+(d<0?'descend de ':'monte de ')+fr(Math.abs(d))+' unités. À quel niveau arrive-t-elle ?',end,'Pars du niveau initial. Ajoute la variation signée.',fr(s)+' + ('+signed(d)+') = '+fr(end)+'.',['MO','CA'],s/2);
+  return q('La cabine est au niveau '+signed(s)+'. Elle '+(d===0?'reste immobile. Elle ne se déplace pas':(d<0?'descend de ':'monte de ')+fr(Math.abs(d))+' unités')+'. À quel niveau arrive-t-elle ?',end,'Pars du niveau initial. Ajoute la variation signée.',fr(s)+' + ('+signed(d)+') = '+fr(end)+'.',['MO','CA'],s/2);
  }
  if(i===0)return q('Calcule '+fr(x)+' − ('+fr(-b)+').',x+b,'Soustraire un nombre revient à ajouter son opposé.',fr(x)+' + '+fr(b)+' = '+fr(x+b)+'.',['CA'],x/2);
  if(i===1)return q('Calcule '+fr(-a)+' − ('+fr(b)+').',-a-b,'Soustrais la quantité positive en te déplaçant vers les nombres plus petits.',fr(-a)+' − '+fr(b)+' = '+fr(-a-b)+'.',['CA'],-a/2);
