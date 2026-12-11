@@ -75,14 +75,14 @@ function workshopProgress(){
 }
 function open(i){
  active=i;confirmed=false;const s=stations[i];dialog.dataset.workshop=s.id;$('workshopScene').innerHTML=interiorArt(s.id,i<state.station);$('workbenchStatus').textContent=i<state.station?'Restauré':'En attente';$('keeper').textContent=s.keeper.toUpperCase();$('missionTitle').textContent=s.name;$('missionStory').textContent=s.intro;
- $('npcName').textContent=s.keeper;drawEncounter();workshopProgress();dialog.dataset.mood='neutral';
+ $('npcName').textContent=s.keeper;$('encounterStory').open=state.index===0&&i===state.station;drawEncounter();workshopProgress();dialog.dataset.mood='neutral';
  $('next').hidden=true;$('feedback').textContent='';$('feedback').dataset.good='false';
  if(i<state.station){$('missionStep').textContent='MÉCANISME RESTAURÉ';$('prompt').textContent='Cet atelier fonctionne de nouveau. Tu peux reprendre l’aventure depuis la prochaine mission.';$('form').hidden=true;$('hint').hidden=true;$('skills').replaceChildren();$('visual').replaceChildren();}
  else showQuestion();
  dialog.showModal();render();
 }
 function showQuestion(){
- confirmed=false;const q=current(state);dialog.dataset.mood='neutral';drawEncounter();workshopProgress();$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
+ confirmed=false;const q=current(state);if(state.index>0)$('encounterStory').open=false;dialog.dataset.mood='neutral';drawEncounter();workshopProgress();$('workbenchStatus').textContent='Réglage en cours';$('missionStep').textContent='RÉGLAGE '+(state.index+1)+' / 5';$('prompt').textContent=q.prompt;$('feedback').textContent='';$('feedback').dataset.good='false';$('next').hidden=true;$('form').hidden=false;$('hint').hidden=false;$('validate').disabled=false;
  $('skills').replaceChildren();for(const k of q.skills){const tag=document.createElement('span');tag.textContent=k+' · '+competencies[k];$('skills').append(tag);}
  $('response').replaceChildren();$('visual').replaceChildren();$('visual').className='';
  if(q.visual==='crates'){
@@ -120,7 +120,7 @@ $('form').onsubmit=e=>{
  $('next').textContent=state.station!==active?'Retour à la cité →':'Réglage suivant →';$('next').focus();
 };
 $('hint').onclick=()=>{if(!confirmed&&!state.done&&active===state.station)$('feedback').textContent=current(state).hint;};
-$('next').onclick=()=>{if(state.station!==active||state.done)dialog.close();else showQuestion();};
+$('next').onclick=()=>{if(state.station!==active||state.done)dialog.close();else{showQuestion();dialog.scrollTop=0;}};
 $('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{if(dialog.open)return;active=null;confirmed=false;render();lastFocus?.focus();});
 $('calm').onclick=()=>{calm=!calm;$('calm').setAttribute('aria-pressed',String(calm));document.body.classList.toggle('calm',calm);};
 $('replay').onclick=()=>{if(!confirm('Recommencer avec de nouveaux réglages ? Le bilan local précédent sera remplacé.'))return;state=newRun(seed());p={x:83,y:425};pet.reset();successAt=-Infinity;save();render();};

@@ -129,6 +129,8 @@ try{
   for(let j=0;j<5;j++){
    q=current(await saved());
    assert.ok(await ev('document.getElementById("mission").scrollWidth<=document.getElementById("mission").clientWidth+2'));
+   if(j>0){assert.equal(await ev('document.getElementById("encounterStory").open'),false);assert.equal(await ev('document.querySelector(".skill-details").open'),false);}
+   if(j===1){assert.ok(await ev('document.getElementById("validate").getBoundingClientRect().bottom<=innerHeight+2'), 'validation visible without scrolling: '+i);await ev('document.querySelector(".skill-details summary").click()');assert.ok(await ev('document.querySelector(".skill-details").open'));await ev('document.querySelector(".skill-details summary").click()');}
    if(q.hydraulic){
     const h=q.hydraulic,v=h.kind==='divide'?q.answer:Math.round(q.answer*10);
     await ev('(()=>{const s=document.querySelector(".valve-range");s.value='+JSON.stringify(String(v))+';s.dispatchEvent(new Event("input",{bubbles:true}));})()');

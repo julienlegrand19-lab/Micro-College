@@ -16,6 +16,13 @@ export function interiorArt(id,restored=false){
  '<radialGradient id="room-light-'+id+'"><stop stop-color="'+accent+'" stop-opacity="'+(restored?'.58':'.27')+'"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></radialGradient>'+
  '<linearGradient id="room-metal-'+id+'" x2="1" y2="1"><stop stop-color="#f0d7a7"/><stop offset=".5" stop-color="#b39a79"/><stop offset="1" stop-color="#605653"/></linearGradient></defs>';
  s+=rect(0,0,640,220,'url(#room-wall-'+id+')');
+ // R5.9: side-wall bays and inlaid floor, drawn with separate lit/shaded faces.
+ for(const side of [-1,1]){
+  const cx=320+side*202;
+  s+=path('M'+(cx-42)+' 162V89Q'+(cx-42)+' 42 '+cx+' 42Q'+(cx+42)+' 42 '+(cx+42)+' 89V162Z',shade,'stroke="'+accent+'" stroke-opacity=".38" stroke-width="2"');
+  s+=path('M'+(cx-34)+' 160V89Q'+(cx-34)+' 51 '+cx+' 51Q'+(cx+34)+' 51 '+(cx+34)+' 89V160Z',wall,'opacity=".72"');
+  s+=path('M'+cx+' 54V156M'+(cx-32)+' 98h64','none','stroke="'+accent+'" stroke-opacity=".22" stroke-width="2"');
+ }
  s+=path('M0 0L96 26H544L640 0V220L544 174H96L0 220Z',shade,'opacity=".46"');
  s+=path('M96 174H544L640 220H0Z',floor);
  for(let i=0;i<9;i++)s+=path('M'+(96+i*56)+' 174L'+(-65+i*96)+' 220','none','stroke="#d1bea0" stroke-opacity=".20"');
@@ -86,6 +93,21 @@ export function interiorArt(id,restored=false){
   s+=ellipse(x,76,32,38,'url(#room-light-'+id+')');
  }
  
+ // A close workbench rim and hardware tie each chamber to its playable controls.
+ const metal='url(#room-metal-'+id+')';
+ s+=path('M108 205L154 187H486L532 205V220H108Z',shade,'stroke="'+accent+'" stroke-opacity=".35" stroke-width="2"');
+ s+=path('M108 205L154 187H486L532 205Z',floor,'stroke="'+accent+'" stroke-opacity=".55" stroke-width="1.5"');
+ for(let i=0;i<9;i++)s+=path('M'+(161+i*40)+' 190l-16 13','none','stroke="#e0cba1" stroke-opacity=".23"');
+ for(const x of [133,507])s+=circle(x,211,4,metal,'stroke="#34353a" stroke-width="1"');
+ if(id==='forge'){
+  for(let i=0;i<7;i++){const x=176+i*20;s+=path('M'+x+' 182l15 -5 6 8 -15 5Z','#89654b','stroke="#d5aa76" stroke-width="1"');s+=ellipse(x+19,181,4,4,'#c9a477','stroke="#735340" stroke-width="1"');}
+ }else if(id==='locks'){
+  for(const x of [184,456])s+=circle(x,185,10,'#244652','stroke="#a9c7bc" stroke-width="2"')+path('M'+x+' 185l4 -6','none','stroke="#e6d9aa" stroke-width="2"');
+  s+=path('M213 185h214','none','stroke="#a3d8ce" stroke-opacity=".6" stroke-width="2"');
+ }else{
+  for(const x of [183,457])s+=circle(x,183,12,metal,'stroke="#554d5e" stroke-width="2"')+circle(x,183,4,'#383646');
+  s+=path('M204 185H436','none','stroke="#c7b7da" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 7"');
+ }
  // Foreground framing with dark stone and narrow rim highlights.
  s+=path('M0 0H43L30 220H0ZM597 0H640V220H610Z',shade,'opacity=".9"');
  s+=path('M43 0L30 220M597 0L610 220','none','stroke="'+accent+'" stroke-opacity=".35" stroke-width="2"');

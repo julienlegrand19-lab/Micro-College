@@ -60,3 +60,35 @@
 @keyframes roomSpin{to{transform:rotate(360deg)}}
 body.calm #mission *,body.calm .map *{animation:none!important;transition:none!important}
 @media(max-width:500px){#mission .meet{grid-template-columns:1fr;gap:8px}.encounter-cast{width:100%;max-width:176px;margin-inline:auto}#mission .meet p{margin:4px 0 0}.workshop-seal{width:23px;height:23px}}
+
+/* R5.9: information hierarchy, close portrait pairing and compact touch layout. */
+#encounterStory{margin-top:5px;color:#c5d5ce;font-size:.81rem}
+#encounterStory summary,.skill-details summary{cursor:pointer;min-height:32px;display:list-item;padding:5px 0;color:#d4dfd5;font-size:.78rem}
+#encounterStory p{margin:4px 0 0}
+.skill-details{margin:5px 0 7px;border-top:1px solid #ffffff1a}
+.skill-details .skills{margin:4px 0}
+#mission .dialog-head{position:sticky;top:0;background:#203541;z-index:5;border-radius:8px;padding:2px 6px;margin-bottom:8px}
+#mission .encounter-cast figure{box-shadow:0 3px 8px #08192366}
+#mission .workshop-scene{border-color:#b9b69b80}
+#mission .challenge{box-shadow:inset 0 2px 0 #ffffff0d,0 4px 18px #08162055}
+@media(max-width:500px){
+ #mission .dialog-shell{padding:10px}
+ #mission .meet{grid-template-columns:112px minmax(0,1fr);gap:8px;padding-bottom:7px;align-items:start}
+ #mission .encounter-cast{max-width:none;gap:4px;margin:0}
+ #mission .encounter-cast figcaption{font-size:.58rem;padding:3px 1px;line-height:1.2}
+ #mission .meet h2{font-size:1.14rem}
+ #mission .meet .kicker{font-size:.6rem;letter-spacing:.1em}
+ #encounterStory p{font-size:.76rem;line-height:1.35}
+ #mission .workshop-scene{aspect-ratio:640/190;margin-top:6px}
+ #mission .challenge{margin-top:6px;padding:8px}
+ #mission #prompt{font-size:1rem;line-height:1.35;margin:7px 0}
+ #workshopProgress{padding-top:6px}
+ #mission .workbench-heading{padding-bottom:5px}
+ #mission #feedback:empty{display:none}
+ #mission #feedback{margin:7px 0}
+ #mission .skill-details{margin:2px 0 4px}
+ #mission #visual:not(:empty){padding:8px;margin:4px 0}
+ #mission .tank{height:80px}
+ #mission .gear-display .gear-icon{width:55px;height:55px}
+ #mission #form{gap:6px}
+}
