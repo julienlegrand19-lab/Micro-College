@@ -166,3 +166,5 @@ body[data-kingdom=automates]{--gold:#e5d6b1;--line:#b8d5e566;background:radial-g
 body.calm #mission *,body.calm .map *{animation:none!important;transition:none!important}
 
 .robot-cell svg{width:100%;height:100%;display:block}
+/* R5.29: the illustration keeps all coordinates and readable UI contrast. */
+body:not([data-kingdom]) .map{background:#284e51}body:not([data-kingdom]) .map img{filter:saturate(1.09) contrast(1.025)}

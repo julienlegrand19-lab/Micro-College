@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check college.js
+      - run: node tests/rpm5e-soleane-art.mjs
       - run: node tests/rpm5e-renfort.mjs
       - run: node tests/rpm5e-perfection-browser.mjs
       - run: node tests/rpm5e-soleane.mjs

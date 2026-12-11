@@ -1,0 +1,2 @@
+# R5.29 — Soléane, première passe artistique
+Huit couches vectorielles enrichissent le décor original : relief, forêt, eau, pavage, trois bâtiments et végétation de premier plan. Une atmosphère animée sur Canvas ajoute fumée et reflets ; des ombres de contact accompagnent les personnages. Le mode calme fige l’atmosphère. Coordonnées et règles conservées. Aucun PNG peint HD créé, aucune refonte des rigs, aucun changement D1. Le rendu doit être examiné à partir des captures de recette.
