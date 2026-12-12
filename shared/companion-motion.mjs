@@ -83,7 +83,7 @@ export function drawCompanion(c,frame,scale=1){
  const E=(x,y,a,b,col,edge=dark)=>{c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fillStyle=col;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=.65;c.stroke();}};
  const P=(d,col,edge=dark,w=.65)=>{c.beginPath();for(const [op,...a] of d){if(op==='M')c.moveTo(...a);else if(op==='L')c.lineTo(...a);else if(op==='Q')c.quadraticCurveTo(...a);else c.closePath();}if(col){c.fillStyle=col;c.fill();}if(edge){c.strokeStyle=edge;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.stroke();}};
  c.save();c.translate(frame.x,frame.y);c.scale(scale*(frame.face<0?-1:1),scale);
- E(0,6,12,2.4,'#10232d55',null);c.translate(0,-(frame.bob||0)-(frame.joy||0));
+ E(0,6+(p.flying&&frame.groundShadow===true?24/scale-6:0),12,2.4,'#10232d55',null);c.translate(0,-(frame.bob||0)-(frame.joy||0));
  c.rotate(frame.reduced?0:frame.tilt||0);c.scale(1+(frame.breath||0)*.5,1+(frame.breath||0));
  const g=c.createLinearGradient(-9,-16,10,5);g.addColorStop(0,light);g.addColorStop(.5,color);g.addColorStop(1,dark);
  const blink=!frame.reduced&&(frame.blink??0)>.55;
