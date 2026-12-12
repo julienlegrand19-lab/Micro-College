@@ -240,7 +240,7 @@ function frame(t){
   contactShadow(c,p.x,p.y,.96);
   globalThis.AstreonHero120.hero(c,{...look,x:p.x,y:p.y,scale:.96,face,time:reduced()?0:t,pose:travel?'run':'idle',personalPreview:true});
   const species=equippedCompanion(avatar,owned);
-  if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:kingdom,species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
+  if(species){const f=pet.sample({x:p.x,y:p.y,t,face,zone:kingdom,species,roam:true,reduced:reduced(),dialog:dialog.open,celebrate:t-successAt<2100,interest:stations[Math.min(state.station,2)],canStand:(x,y)=>x>24&&x<930&&y>326&&y<456});drawCompanion(c,f?{...f,groundShadow:true}:f,1.1);canvas.dataset.companion=species;}else{pet.reset();delete canvas.dataset.companion;}
  }
  if(arrived){if(arrived.show)open(arrived.i);else render();}
  requestAnimationFrame(frame);
